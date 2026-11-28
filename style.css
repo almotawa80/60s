@@ -2195,7 +2195,7 @@ html body[data-theme] .pv .opts.kc .opt .letter.shp{width:26px;height:26px;font-
 .cp-code{background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:14px}
 .cp-code small{color:var(--muted);font-weight:700}
 .cp-code b{font-size:42px;font-weight:900;letter-spacing:4px;font-variant-numeric:tabular-nums}
-.btn.cp-share{width:100%;background:#1E9E57;box-shadow:0 5px 0 #146A39;color:#fff;font-size:18px;font-weight:900;min-height:54px}
+.btn.cp-share{width:100%;background:#C8102E;box-shadow:0 5px 0 #8E0B21;color:#fff;font-size:18px;font-weight:900;min-height:54px}
 .cp-list{background:var(--card);border-radius:20px;overflow:hidden}
 .cp-row{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
 .cp-row b{font-size:16.5px;font-weight:800}
@@ -2215,7 +2215,7 @@ html body[data-theme] .pv .opts.kc .opt .letter.shp{width:26px;height:26px;font-
 .st1-nav .icon-btn[disabled]{opacity:.3}
 .st1-nav small{color:var(--muted);font-weight:700}
 .st1-h{padding-inline-end:48px}
-.btn.cp-share{background:#1E9E57!important;background-image:none!important;box-shadow:0 5px 0 #146A39!important}
+.btn.cp-share{background:#C8102E!important;background-image:none!important;box-shadow:0 5px 0 #8E0B21!important}
 .btn.cp-newc{font-size:19px!important;min-height:60px}
 .st1-opts{display:flex;flex-direction:column;gap:10px}
 .st1-o{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:0 18px;border:0;border-radius:18px;background:var(--soft);font:inherit;color:var(--ink);text-align:start;cursor:pointer}
@@ -4883,3 +4883,8 @@ html body.wide.dark .card:not(#z),html body.wide.dark .stat:not(#z),html body.wi
 html body.wide.dark .sj-tabs button.on{background:#2a151c!important}
 /* v572 (Khalid): teacher bottom bar = frosted wine glass */
 html body.wide.dark .t-nav{background:rgba(40,12,20,.62)!important;border:1px solid rgba(200,16,46,.30)!important;box-shadow:0 10px 30px rgba(0,0,0,.5)!important}
+/* v573 type scale + spacing on teacher screens: page title 32 (unchanged), section titles 22, names 19, small 13; 16px between cards, 22px before sections */
+html body.wide.dark .q5-lbl{font-size:22px;font-weight:800;color:var(--ink);margin:22px 4px 10px}
+html body.wide.dark .cp-gh b,html body.wide.dark .cg-g>summary b{font-size:22px;font-weight:800}
+html body.wide.dark .cp1>*+*,html body.wide.dark .cp1 .cp-list{margin-top:16px}
+html body.wide.dark .card+.card{margin-top:16px}
