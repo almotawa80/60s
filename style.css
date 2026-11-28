@@ -4072,7 +4072,7 @@ html body[data-theme] .play.pv.pvx .opts.kc .opt:nth-child(n):not(.good):not(.ba
 html body[data-theme] .play.pv.pvx .pv-panel .qbox{background:linear-gradient(#26090f,#140306)!important;color:#fff!important}
 html body[data-theme] .play.pv.pvx .opts.kc .opt:nth-child(n):not(.good):not(.bad):not(.picked){background:linear-gradient(#2a0d12,#1a0508)!important;color:#fff!important}
 /* v440 teacher redesign (dark): red-glow cards like the student screens */
-html body.wide.dark{--tcard:linear-gradient(160deg,#1d0b0f,#111113 60%);--tbrd:rgba(200,16,46,.55);--tglow:0 0 0 1px rgba(200,16,46,.15),0 8px 22px rgba(200,16,46,.18)}
+html body.wide.dark{--tcard:linear-gradient(160deg,#1d0b0f,#111113 60%);--tbrd:rgba(200,16,46,.24);--tglow:0 0 0 0 transparent}
 html body.wide.dark .t-top{background:radial-gradient(120% 140% at 100% 0,rgba(200,16,46,.38),transparent 60%)!important}
 html body.wide.dark .h-nb:not(#z),html body.wide.dark .hc:not(#z),html body.wide.dark .ch-hero:not(#z),html body.wide.dark .cp-code:not(#z),html body.wide.dark .cp-tile:not(#z),html body.wide.dark .nw-tile:not(#z),html body.wide.dark .set-profile:not(#z),html body.wide.dark .set-grp:not(#z),html body.wide.dark .cp-list:not(#z),html body.wide.dark .ch-a:not(#z),html body.wide.dark .ch-b:not(#z),html body.wide.dark .nw-mode:not(#z){background:var(--tcard)!important;border:1.5px solid var(--tbrd)!important;box-shadow:var(--tglow)!important}
 html body.wide.dark .hc:not(#z){border-width:2px!important}
@@ -4849,7 +4849,7 @@ html body:not(.wide) .s-top .av-btn svg{width:22px;height:22px}
 .cg-g>summary .cg-ch{background:none;width:20px;height:20px;transform:rotate(-90deg)}
 .cg-g:not([open])>summary .cg-ch{transform:rotate(0)}
 .cg-g>summary>span:not(.cg-m){display:none}
-.cg-g .cg-l,.cg-l:not(.cg-g .cg-l){background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;border:1px solid rgba(200,16,46,.32)!important;border-radius:20px;overflow:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.cg-g .cg-l,.cg-l:not(.cg-g .cg-l){background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;border:1px solid var(--tbrd,rgba(200,16,46,.24))!important;border-radius:20px;overflow:hidden;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .cg-r{position:relative;min-height:68px!important;gap:12px!important;padding:12px 14px!important}
 .cg-r+.cg-r{border-top:0!important}
 .cg-r::after{content:"";position:absolute;bottom:0;right:68px;left:16px;height:1px;background:rgba(200,16,46,.28)}
@@ -4873,3 +4873,5 @@ html body .cp-swr .sw-act button i{width:42px!important;height:42px!important}
 html body .cp-swr .sw-act,html body.wide.dark .cp-swr .sw-act{background:#120a0d!important}
 /* v569 (Khalid): student name bigger and bolder */
 html body .cp-swr .sw-main.cp-row b,html body.wide .cp-swr .sw-main.cp-row b{font-size:19.5px!important;font-weight:900!important;color:#fff!important}
+/* v570 (Khalid «خففها» + «لجميع الشاشات»): red card edge lighter everywhere on teacher screens via --tbrd/--tglow */
+html body.wide.dark .stp{border-color:var(--tbrd)!important}
