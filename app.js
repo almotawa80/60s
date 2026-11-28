@@ -3412,11 +3412,13 @@ function cpExit(){ CPS.on = false; CPS.ids.clear(); document.querySelectorAll('.
 document.addEventListener('touchstart', e => { const row = e.target.closest && e.target.closest('.cp-swr'); if (!row || e.target.closest('.sw-act')) return; clearTimeout(CPS.lp); CPS.drag = false;
   const t0 = e.touches[0], x0 = t0.clientX, y0 = t0.clientY;
   CPS.lp = setTimeout(() => { CPS.lp = 0; if (!CPS.on) { CPS.on = true; row.closest('.cp1').classList.add('picking'); } G = null; CPS.drag = true; CPS.hold = Date.now(); haptic(); cpMark(row, true); cpSelBar(); }, 450);
+  if (CPS.on) { const rc = row.getBoundingClientRect(); if (x0 - rc.left < 72) { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = true; CPS.hold = Date.now(); G = null; cpMark(row, !row.classList.contains('cps-on')); haptic(); if (CPS.ids.size) cpSelBar(); else cpExit(); } }
   row._xy = [x0, y0]; }, { passive: true });
 document.addEventListener('touchmove', e => { const t = e.touches[0];
   if (CPS.lp) { const row = e.target.closest && e.target.closest('.cp-swr'); const xy = row && row._xy; if (!xy || Math.abs(t.clientX - xy[0]) > 10 || Math.abs(t.clientY - xy[1]) > 10) { clearTimeout(CPS.lp); CPS.lp = 0; } return; }
   if (CPS.drag) { e.preventDefault(); const el = document.elementFromPoint(t.clientX, t.clientY), row = el && el.closest && el.closest('.cp-swr'); if (row && !row.classList.contains('cps-on')) { cpMark(row, true); haptic(); cpSelBar(); } } }, { passive: false });
 document.addEventListener('touchend', () => { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = false; }, { passive: true });
+document.addEventListener('touchcancel', () => { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = false; }, { passive: true });
 document.addEventListener('click', e => { const row = e.target.closest && e.target.closest('.cp-swr');
   if (CPS.on && row) { e.stopPropagation(); e.preventDefault(); if (Date.now() - CPS.hold < 600) return; cpMark(row, !row.classList.contains('cps-on')); haptic(); if (!CPS.ids.size) { cpExit(); } else cpSelBar(); return; }
   const b = e.target.closest && e.target.closest('[data-cps]'); if (!b) return; e.stopPropagation(); e.preventDefault(); const a = b.dataset.cps;
@@ -7446,7 +7448,7 @@ const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') ||
 function backTarget(){ if (!$app.querySelector(':scope > .t-top .back-btn') && $app.querySelector(':scope > .sh .s-back')) return { html: S.pgSnap, y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
 function hScrollable(el){ for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2) { const o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 document.addEventListener('touchstart', e => {
-  if (e.touches.length !== 1) { G = null; return; }
+  if (e.touches.length !== 1 || CPS.drag) { G = null; return; }
   if (e.target.closest('.t-nav, .crop, .drag-h, .np-list, input[type=range]')) { G = null; return; }
   const t = e.touches[0], row = e.target.closest('.sw-main');
   const rw = row ? row.parentElement : null;
