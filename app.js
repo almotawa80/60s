@@ -7472,7 +7472,7 @@ document.addEventListener('touchmove', e => {
   if (!G) return;
   const t = e.touches[0], dx = t.clientX - G.x, dy = t.clientY - G.y;
   if (G.lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
-    G.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+    G.lock = Math.abs(dx) > Math.abs(dy) * (G.row ? 2.4 : 1.2) ? 'x' : 'y';
     if (G.page && G.lock === 'x' && dx < 0) swipeBegin(); else if (G.page) G.page = false;
   }
   if (G.lock !== 'x') return;
