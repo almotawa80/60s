@@ -4881,3 +4881,5 @@ html body.wide.dark .sj-hero,html body.wide.dark .sj-ls,html body.wide.dark .sj-
 html body.wide.dark .rs-sum,html body.wide.dark .sw-list,html body.wide.dark .pick,html body.wide.dark .stat,html body.wide.dark .cls-head,html body.wide.dark .qb,html body.wide.dark .q-search,html body.wide.dark .q-selbar,html body.wide.dark .qf-tile,html body.wide.dark .qs-stage,html body.wide.dark .tb-row,html body.wide.dark .nc2-c,html body.wide.dark .nc2-name,html body.wide.dark .cf-th,html body.wide.dark .cf-chip{background:#130b0e!important}
 html body.wide.dark .card:not(#z),html body.wide.dark .stat:not(#z),html body.wide.dark .kpi:not(#z),html body.wide.dark .cls:not(#z),html body.wide.dark .class-card:not(#z){background:#130b0e!important;border:1px solid var(--tbrd)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body.wide.dark .sj-tabs button.on{background:#2a151c!important}
+/* v572 (Khalid): teacher bottom bar = frosted wine glass */
+html body.wide.dark .t-nav{background:rgba(40,12,20,.62)!important;border:1px solid rgba(200,16,46,.30)!important;box-shadow:0 10px 30px rgba(0,0,0,.5)!important}
