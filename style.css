@@ -4871,3 +4871,5 @@ html body .cp-swr .sw-r{height:auto!important;align-self:center}
 html body .cp-swr .sw-act button{padding:0 4px!important;gap:4px!important}
 html body .cp-swr .sw-act button i{width:42px!important;height:42px!important}
 html body .cp-swr .sw-act,html body.wide.dark .cp-swr .sw-act{background:#120a0d!important}
+/* v569 (Khalid): student name bigger and bolder */
+html body .cp-swr .sw-main.cp-row b,html body.wide .cp-swr .sw-main.cp-row b{font-size:19.5px!important;font-weight:900!important;color:#fff!important}
