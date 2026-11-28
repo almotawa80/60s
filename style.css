@@ -4834,3 +4834,8 @@ html body:not(.wide) .s-top .av-btn svg{width:22px;height:22px}
 .cp-swr{border-radius:0!important}
 .cp-swr .sw-main.cp-row{min-height:72px;border-radius:0!important}
 .cp-swr .sw-act{background:transparent!important}
+/* v565 Apple-style inset separators: start after the number badge, end before the left edge */
+.cp-swr{position:relative}
+.cp-swr .sw-main.cp-row{border-bottom:0!important}
+.cp-swr::after{content:"";position:absolute;z-index:2;pointer-events:none;bottom:0;right:62px;left:16px;height:1px;background:var(--line,rgba(255,255,255,.12))}
+.cp-swr:last-child::after{display:none}
