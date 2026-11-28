@@ -4858,3 +4858,16 @@ html body:not(.wide) .s-top .av-btn svg{width:22px;height:22px}
 .cg-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
 .cg-t b{flex:none;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cg-t small{min-width:0!important;text-align:start!important;font-size:13px;font-weight:500;color:var(--muted)}
+/* v568: class-page student rows: same wine colour as the card (were grey) and bold names */
+.cp-swr .sw-main.cp-row,html body.wide.dark .cp-swr .sw-main.cp-row,html body.wide .cp-swr .sw-main.cp-row{background:#120a0d!important}
+.cp-swr .sw-main.cp-row b,html body.wide .cp-swr .sw-main.cp-row b{font-size:16.5px!important;font-weight:800!important}
+.cp-swr::after{background:rgba(200,16,46,.28)!important}
+.cp-swr,html body.wide .cp-swr,html body.wide.dark .cp-swr{border-bottom:0!important}
+html body.wide .cp-swr+.cp-swr .sw-main,html body.wide.dark .cp-swr+.cp-swr .sw-main{border-top:0!important}
+/* v568: delete icon centred with air above and below */
+html body .cp-swr .sw-main.cp-row{min-height:86px!important}
+html body .cp-swr .sw-act{align-items:center!important;padding:0 10px!important}
+html body .cp-swr .sw-r{height:auto!important;align-self:center}
+html body .cp-swr .sw-act button{padding:0 4px!important;gap:4px!important}
+html body .cp-swr .sw-act button i{width:42px!important;height:42px!important}
+html body .cp-swr .sw-act,html body.wide.dark .cp-swr .sw-act{background:#120a0d!important}
