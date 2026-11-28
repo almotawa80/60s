@@ -5254,7 +5254,7 @@ ACTS['sj-none'] = async t => {
   const ids = QS.glob.filter(q => q.curriculum_id === QS.subjCu && (QS.pick || new Set()).has(q.id)).map(q => q.id); if (!ids.length) return;
   if (!await ask('ما يطلع أي درس من هالمادة لطلابك لين تعلّمه ✓ مرة ثانية.', { title: 'تشيل ✓ من كل الدروس؟', ok: 'شيل الكل', cancel: 'رجوع' })) return;
   t.setAttribute('aria-busy', 'true'); if (await qPickSet(ids, false)) { renderQuestions(); toast('ما عاد يطلع شي من هالمادة'); } else t.removeAttribute('aria-busy'); };
-const q4Bank = (cu, l) => { const c = CU.list.find(x => x.id === cu); return !q4Mine(cu, l) && !(c && c.owner_id && c.owner_id === T.user.id) && !(ADM.st && ADM.st.is); };
+const q4Bank = (cu, l) => { const c = CU.list.find(x => x.id === cu); return !q4Mine(cu, l) && !(c && c.owner_id && c.owner_id === T.user.id) && !admBank(); };
 function q4LedSheet(l){
   if (sjOn()) { QS.led = l; SJ.open = l; closeModals(); return renderQuestions(); }
   if (QS.subj3) { QS.led = l; SJ.open = SJ.keep = l; QS.qHome = false; closeModals(); return go('#/t/subj/' + encodeURIComponent(QS.subj3)); }
@@ -5329,12 +5329,12 @@ function q4QForm(id, pre){
     <div class="q4-mc"><label>اكتب الإجابات، واضغط ⭕ جنب الإجابة الصح</label>
     ${o.slice(0, 4).map((v, j) => `<div class="q4-op"><button type="button" class="${j === ci ? 'ok' : ''}" data-act="q4-ok" data-j="${j}" aria-label="الإجابة الصحيحة">${j === ci ? '✓' : ''}</button><input class="input" name="o${j}" value="${esc(v)}" maxlength="120" placeholder="الإجابة ${j + 1}"></div>`).join('')}</div>
     <input type="hidden" name="c" value="${ci}">
-    ${q && !q.owner_id ? '<p class="p3-note">التعديل عندك بس، وما يتغيّر عند المعلمين الثانيين.</p>' : ''}
+    ${q && !q.owner_id ? `<p class="p3-note">${admBank() ? 'التعديل يتغيّر عند كل المعلمين.' : 'التعديل عندك بس، وما يتغيّر عند المعلمين الثانيين.'}</p>` : ''}
     <button class="p3-big" type="submit">حفظ</button></form>
     ${!q && !pre ? '<button class="q5-addl" data-act="q4-imp">📷 عندك ورقة أسئلة؟ صوّرها</button>' : ''}
     ${q ? '<button class="q4-del" data-act="q4-qdel">حذف السؤال</button>' : ''}
     ${q && !q.owner_id ? `<button class="q4-rep" data-act="q-report" data-id="${q.id}">🚩 بلّغ عن خطأ في السؤال</button>` : ''}
-    ${q && !q.owner_id && admBank() ? `<div class="q4-adm"><b>🛠 المشرف</b><button type="submit" form="q4-qf" name="all" value="1">حفظ التعديل للجميع</button><button data-act="adm-qdel" data-id="${q.id}" data-back="led">حذف من البنك للجميع</button></div>` : ''}</div>`);
+    ${q && !q.owner_id && admBank() ? `<div class="q4-adm"><b>🛠 المشرف</b><button data-act="adm-qdel" data-id="${q.id}" data-back="led">حذف من البنك للجميع</button></div>` : ''}</div>`);
 }
 const admBank = () => !!(ADM.st && ADM.st.is && !ADM.st.act);
 ACTS['q4-bl'] = () => q4LedSheet(QS.led);
@@ -5353,7 +5353,7 @@ ACTS['q4-qsave'] = async (f, ev) => {
     opts = raw.filter(Boolean); ci = opts.indexOf(raw[c]); if (opts.length < 2) return toast('اكتب إجابتين على الأقل');
   }
   const old = QS.qe ? (QS.glob.find(x => x.id === QS.qe) || QS.list.find(x => x.id === QS.qe)) : null;
-  if (ev && ev.submitter && ev.submitter.name === 'all' && old && !old.owner_id && admBank()) {
+  if (old && !old.owner_id && admBank()) {
     if (!await ask('يتغيّر السؤال عند كل المعلمين.', { title: 'حفظ للجميع؟', ok: 'حفظ' })) return;
     try { await rpc('admin_question_set', { p_q: old.id, p_body: body, p_options: opts, p_correct: ci }); } catch(e){ return toast(/function|not find/i.test(String(e.message)) ? 'شغّل ملف bank_admin.sql أول' : errMsg(e)); }
     toast('انحفظ للجميع ✓'); await tQuestions(); return q4LedSheet(l);
