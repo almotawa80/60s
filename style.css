@@ -4895,3 +4895,5 @@ html body:not(.wide) .s-nav{background:rgba(40,12,20,.62)!important;border:1px s
 html body:not(.wide) .sh.pvx .lbx-r:not(.me),html body:not(.wide) .sh.pvx .s-me-l,html body:not(.wide) .sh.pvx .s-prof-pg .sp-rows{background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;border:1px solid rgba(200,16,46,.24)!important}
 /* v575 (Khalid): student number badge smaller, no glowing edge */
 html body.wide.dark .cp-row .cp-rk:not(#z),html body .cp-swr .cp-rk{width:38px!important;height:38px!important;min-width:38px!important;font-size:16px!important;font-weight:800!important;background:rgba(200,16,46,.22)!important;color:#ff5a6e!important;border:0!important;box-shadow:none!important}
+/* v576 (Khalid): the number itself bigger */
+html body.wide.dark .cp-row .cp-rk:not(#z),html body .cp-swr .cp-rk{width:44px!important;height:44px!important;min-width:44px!important;font-size:22px!important;font-weight:900!important;color:#fff!important}
