@@ -4897,3 +4897,15 @@ html body:not(.wide) .sh.pvx .lbx-r:not(.me),html body:not(.wide) .sh.pvx .s-me-
 html body.wide.dark .cp-row .cp-rk:not(#z),html body .cp-swr .cp-rk{width:38px!important;height:38px!important;min-width:38px!important;font-size:16px!important;font-weight:800!important;background:rgba(200,16,46,.22)!important;color:#ff5a6e!important;border:0!important;box-shadow:none!important}
 /* v576 (Khalid): the number itself bigger */
 html body.wide.dark .cp-row .cp-rk:not(#z),html body .cp-swr .cp-rk{width:44px!important;height:44px!important;min-width:44px!important;font-size:22px!important;font-weight:900!important;color:#fff!important}
+/* v577 undo toast */
+.utoast{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:80;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 12px 10px 18px;border-radius:99px;background:rgba(40,12,20,.92);border:1px solid rgba(200,16,46,.35);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:utin .22s ease-out}
+.utoast button{border:0;border-radius:99px;background:#C8102E;color:#fff;font:inherit;font-weight:800;padding:8px 16px;cursor:pointer}
+.utoast.out{opacity:0;transform:translateX(-50%) translateY(8px);transition:.22s}
+@keyframes utin{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%)}}
+.cp-q{margin-top:16px}.cp-qi{width:100%;min-height:46px;border-radius:16px;border:1px solid var(--tbrd,rgba(200,16,46,.24));background:#130b0e;color:#fff;font:inherit;font-size:16px;padding:0 16px;outline:0;-webkit-appearance:none}
+.cp-qi::placeholder{color:#98989F}
+/* v577 soft motion + friendlier empty states */
+html body.wide.dark .cg-g[open]>.cg-l{animation:q5od .25s ease-out}
+html body.wide.dark :is(.cg-r,.cp-row,.sj-lt,.q5-sb):active{transform:scale(.985);transition:transform .1s}
+html body.wide.dark .cl-empty::before{content:"📭";display:block;font-size:44px;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.cg-g[open]>.cg-l,.utoast{animation:none!important}}
