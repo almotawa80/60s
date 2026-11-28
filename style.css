@@ -4839,3 +4839,23 @@ html body:not(.wide) .s-top .av-btn svg{width:22px;height:22px}
 .cp-swr .sw-main.cp-row{border-bottom:0!important}
 .cp-swr::after{content:"";position:absolute;z-index:2;pointer-events:none;bottom:0;right:62px;left:16px;height:1px;background:var(--line,rgba(255,255,255,.12))}
 .cp-swr:last-child::after{display:none}
+/* v566 (Khalid): Apple-style grade groups: title outside the card, fold arrow + student count on the left, rows in one card with inset separators */
+.cg-g{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;margin-top:18px}
+.cg-g>summary{padding:0 4px 10px!important}
+.cg-g>summary b{font-size:22px;font-weight:800}
+.cg-g>summary .cg-m{margin-inline-start:auto;flex:none;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:15px;font-weight:600;flex-direction:row-reverse}
+.cg-g>summary .cg-m em{font-style:normal}
+.cg-g>summary .cg-m svg{width:17px;height:17px}
+.cg-g>summary .cg-ch{background:none;width:20px;height:20px;transform:rotate(-90deg)}
+.cg-g:not([open])>summary .cg-ch{transform:rotate(0)}
+.cg-g>summary>span:not(.cg-m){display:none}
+.cg-g .cg-l,.cg-l:not(.cg-g .cg-l){background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);border-radius:20px;overflow:hidden}
+.cg-g .cg-l{border-top:1px solid rgba(255,255,255,.10)}
+.cg-r{position:relative;min-height:68px!important;gap:12px!important;padding:12px 14px!important}
+.cg-r+.cg-r{border-top:0!important}
+.cg-r::after{content:"";position:absolute;bottom:0;right:68px;left:16px;height:1px;background:rgba(255,255,255,.12)}
+.cg-r:last-child::after{display:none}
+.cg-bd{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(200,16,46,.22);color:#ff5a6e;display:grid;place-items:center;font-weight:800;font-size:17px}
+.cg-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+.cg-t b{flex:none;font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg-t small{min-width:0!important;text-align:start!important;font-size:13px;font-weight:500;color:var(--muted)}
