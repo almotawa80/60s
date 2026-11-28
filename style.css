@@ -4909,3 +4909,6 @@ html body.wide.dark .cg-g[open]>.cg-l{animation:q5od .25s ease-out}
 html body.wide.dark :is(.cg-r,.cp-row,.sj-lt,.q5-sb):active{transform:scale(.985);transition:transform .1s}
 html body.wide.dark .cl-empty::before{content:"📭";display:block;font-size:44px;margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.cg-g[open]>.cg-l,.utoast{animation:none!important}}
+/* v580 idle-students alert */
+.ch-idle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:12px;min-height:50px;padding:0 16px;border-radius:16px;border:1px solid rgba(245,183,43,.35);background:rgba(245,183,43,.10);color:#F5F5F7;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.ch-idle b{background:#C8102E;color:#fff;border-radius:99px;padding:6px 14px;font-size:14px}

@@ -3207,7 +3207,7 @@ async function tClasses(){
   if (k.data.length) {
     const a = await sb.from('attempts').select('student_id,play_date,total_points').eq('kind', 'official').eq('status', 'finished').in('competition_id', k.data.map(x => x.id));
     const td = todayKW();
-    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === td) o.today = true; });
+    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === td) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; });
   }
   await loadCurricula().catch(() => {});
   if (T.compPreset && CL.tab === 'comps') { const p = T.compPreset; T.compPreset = null; if (CL.classes.length) { T.compEdit = 'new'; await ACTS['cp-new'](); CC.cu = p.cu || ''; CC.lessons = p.lessons || []; renderClasses(); return; } }
@@ -3241,7 +3241,7 @@ function renderChallenge(gid){
   const body = `<div class="ch1"><div class="ch-sub">${esc(names)}</div><div id="ch-warn"></div>
     <div class="ch-hero"><small>لعبوا اليوم</small><div class="ch-big"><b>${played}</b> <span>من ${n}</span></div><div class="ch-bar"><i style="width:${n ? played * 100 / n : 0}%"></i></div>
     ${left && !c.paused_at && ph === 'points' ? `<button class="btn ch-rem" data-act="ch-remind">🔔 ذكّر الباقين (${left})</button>` : ''}</div>
-    ${chJoinLine(ks)}
+    ${chJoinLine(ks)}${chIdleLine(ks, st, ph)}
     <div class="ch-acts">${[['cp-try', '🎮', 'جرّب'], ['ch-code', '🔗', 'الرمز'], ['ch-edit', '✏️', 'تعديل'], ['ch-det', '📊', 'التفاصيل']].map(o => `<button class="ch-a" data-act="ch-run" data-a="${o[0]}" data-g="${esc(gid)}"><span>${o[1]}</span>${o[2]}</button>`).join('')}</div>
     <div class="ch-2">${c.paused_at ? `<button class="ch-b" data-act="cp-resume" data-g="${esc(gid)}">▶️ استئناف</button>` : `<button class="ch-b" data-act="cp-pause" data-g="${esc(gid)}">⏸ إيقاف مؤقت</button>`}<button class="ch-b end" data-act="cp-end" data-g="${esc(gid)}">🏁 إنهاء</button></div>
     <p class="ch-meta">${esc(meta)}</p><div id="ch-star"></div>
@@ -3300,6 +3300,17 @@ ACTS['ch-join'] = async t => { const ks = chComps(), b = chBare(ks); if (!ks.len
   toast('انضمت ✓'); rerender(); };
 const chComps = () => (CL.allComps || []).filter(k => (k.group_id || k.id) === CL.chg);
 const chStudents = () => chComps().flatMap(k => CL.students[k.class_id] || []);
+/* v580 (Khalid): one alert for students who have not played for 3+ days */
+const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
+function chIdleIds(ks, st){ const td = todayKW(), c = ks[0]; if (!c || c.paused_at || !c.start_date || dayDiff(c.start_date, td) < 3) return [];
+  return st.filter(x => { const l = CST(x.id).last; return l ? dayDiff(l, td) >= 3 : true; }).map(x => x.id); }
+function chIdleLine(ks, st, ph){ if (ph !== 'points') return ''; const ids = chIdleIds(ks, st); if (!ids.length) return '';
+  return `<button class="ch-idle" data-act="ch-idle">⏰ ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'} ما لعبوا من 3 أيام<b>ذكّرهم</b></button>`; }
+ACTS['ch-idle'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
+  const ids = chIdleIds(ks, chStudents().filter(x => x.approved !== false)); if (!ids.length) return;
+  CL.remIds = ids; CL.remTxt = `يا أبطال ⏱️ ما لعبتوا من فترة في «${c.title || 'اهزم الدقيقة'}»، ارجعوا ولعبوا دقيقة وحدة اليوم!`;
+  modal(`<div class="s-avs center"><h3>⏰ ذكّر ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">ما لعبوا من 3 أيام أو أكثر. توصلهم رسالة داخل التطبيق.</p>
+    <button class="btn" data-act="ch-rem-in">أرسل التذكير</button><button class="btn soft" data-act="ch-rem-wa">أو شارك بقروب الواتساب</button></div>`); };
 ACTS['ch-remind'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
   const cls = ks.map(k => CL.byId[k.class_id]).filter(Boolean), url = location.origin + location.pathname;
   const txt = `يا أبطال ⏱️ لا تنسون جولة اليوم في «${c.title || 'اهزم الدقيقة'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
