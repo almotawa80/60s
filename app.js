@@ -3411,12 +3411,15 @@ function cpMark(row, on){ if (!row) return; const id = row.querySelector('[data-
 function cpExit(){ CPS.on = false; CPS.ids.clear(); document.querySelectorAll('.cps-on').forEach(r => r.classList.remove('cps-on')); document.querySelectorAll('.cp1.picking').forEach(e => e.classList.remove('picking')); cpSelBar(); }
 document.addEventListener('touchstart', e => { const row = e.target.closest && e.target.closest('.cp-swr'); if (!row || e.target.closest('.sw-act')) return; clearTimeout(CPS.lp); CPS.drag = false;
   const t0 = e.touches[0], x0 = t0.clientX, y0 = t0.clientY;
-  CPS.lp = setTimeout(() => { CPS.lp = 0; if (!CPS.on) { CPS.on = true; row.closest('.cp1').classList.add('picking'); } G = null; CPS.drag = true; CPS.hold = Date.now(); haptic(); cpMark(row, true); cpSelBar(); }, 450);
-  if (CPS.on) { const rc = row.getBoundingClientRect(); if (x0 - rc.left < 72) { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = true; CPS.hold = Date.now(); G = null; cpMark(row, !row.classList.contains('cps-on')); haptic(); if (CPS.ids.size) cpSelBar(); else cpExit(); } }
+  CPS.lp = setTimeout(() => { CPS.lp = 0; if (!CPS.on) { CPS.on = true; row.closest('.cp1').classList.add('picking'); } G = null; CPS.drag = true; CPS.mode = true; CPS.path = [row]; CPS.hold = Date.now(); haptic(); cpMark(row, true); cpSelBar(); }, 450);
+  if (CPS.on) { const rc = row.getBoundingClientRect(); if (x0 - rc.left < 72) { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = true; CPS.hold = Date.now(); G = null; CPS.mode = !row.classList.contains('cps-on'); CPS.path = [row]; cpMark(row, CPS.mode); haptic(); if (CPS.ids.size) cpSelBar(); else cpExit(); } }
   row._xy = [x0, y0]; }, { passive: true });
 document.addEventListener('touchmove', e => { const t = e.touches[0];
   if (CPS.lp) { const row = e.target.closest && e.target.closest('.cp-swr'); const xy = row && row._xy; if (!xy || Math.abs(t.clientX - xy[0]) > 10 || Math.abs(t.clientY - xy[1]) > 10) { clearTimeout(CPS.lp); CPS.lp = 0; } return; }
-  if (CPS.drag) { e.preventDefault(); const el = document.elementFromPoint(t.clientX, t.clientY), row = el && el.closest && el.closest('.cp-swr'); if (row && !row.classList.contains('cps-on')) { cpMark(row, true); haptic(); cpSelBar(); } } }, { passive: false });
+  if (CPS.drag) { e.preventDefault(); const el = document.elementFromPoint(t.clientX, t.clientY), row = el && el.closest && el.closest('.cp-swr'); if (row) { const P = CPS.path = CPS.path || [], k = P.indexOf(row);
+      if (k < 0) { P.push(row); if (row.classList.contains('cps-on') !== CPS.mode) { cpMark(row, CPS.mode); haptic(); } }
+      else if (k === P.length - 2) { const g = P.pop(); cpMark(g, !CPS.mode); haptic(); }
+      if (CPS.ids.size) cpSelBar(); } } }, { passive: false });
 document.addEventListener('touchend', () => { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = false; }, { passive: true });
 document.addEventListener('touchcancel', () => { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = false; }, { passive: true });
 document.addEventListener('click', e => { const row = e.target.closest && e.target.closest('.cp-swr');
