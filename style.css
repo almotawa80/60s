@@ -4875,3 +4875,9 @@ html body .cp-swr .sw-act,html body.wide.dark .cp-swr .sw-act{background:#120a0d
 html body .cp-swr .sw-main.cp-row b,html body.wide .cp-swr .sw-main.cp-row b{font-size:19.5px!important;font-weight:900!important;color:#fff!important}
 /* v570 (Khalid «خففها» + «لجميع الشاشات»): red card edge lighter everywhere on teacher screens via --tbrd/--tglow */
 html body.wide.dark .stp{border-color:var(--tbrd)!important}
+/* v571 (Khalid «وحّد»): one wine card colour on all teacher screens (was grey #1C1C1E / #2C2C2E) */
+html body.wide.dark{--card:#130b0e;--soft:#24141a}
+html body.wide.dark .sj-hero,html body.wide.dark .sj-ls,html body.wide.dark .sj-tabs,html body.wide.dark .sj-sec{border:1px solid var(--tbrd)}
+html body.wide.dark .rs-sum,html body.wide.dark .sw-list,html body.wide.dark .pick,html body.wide.dark .stat,html body.wide.dark .cls-head,html body.wide.dark .qb,html body.wide.dark .q-search,html body.wide.dark .q-selbar,html body.wide.dark .qf-tile,html body.wide.dark .qs-stage,html body.wide.dark .tb-row,html body.wide.dark .nc2-c,html body.wide.dark .nc2-name,html body.wide.dark .cf-th,html body.wide.dark .cf-chip{background:#130b0e!important}
+html body.wide.dark .card:not(#z),html body.wide.dark .stat:not(#z),html body.wide.dark .kpi:not(#z),html body.wide.dark .cls:not(#z),html body.wide.dark .class-card:not(#z){background:#130b0e!important;border:1px solid var(--tbrd)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.wide.dark .sj-tabs button.on{background:#2a151c!important}
