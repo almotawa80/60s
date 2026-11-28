@@ -4888,3 +4888,8 @@ html body.wide.dark .q5-lbl{font-size:22px;font-weight:800;color:var(--ink);marg
 html body.wide.dark .cp-gh b,html body.wide.dark .cg-g>summary b{font-size:22px;font-weight:800}
 html body.wide.dark .cp1>*+*,html body.wide.dark .cp1 .cp-list{margin-top:16px}
 html body.wide.dark .card+.card{margin-top:16px}
+/* v574 (Khalid): student cards = same wine card as teacher (were grey glass) */
+html body:not(.wide) .sh.pvx:not(.ar-find):not(.ar-res):not(#z) :is(.card,.comp,.rows.card,.bdg,.bg2,.bg2.on,.bg2-next,.goal,.wk-star,.sp-done,.rv2-w,.rv2-all,.rv2-ok,.rv2-dr,.ms-r,.code-pill){background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(200,16,46,.24)!important;box-shadow:none!important}
+html body:not(.wide) .sh.pvx .sp-prize{background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;box-shadow:none!important}
+html body:not(.wide) .s-nav{background:rgba(40,12,20,.62)!important;border:1px solid rgba(200,16,46,.30)!important}
+html body:not(.wide) .sh.pvx .lbx-r:not(.me),html body:not(.wide) .sh.pvx .s-me-l,html body:not(.wide) .sh.pvx .s-prof-pg .sp-rows{background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;border:1px solid rgba(200,16,46,.24)!important}
