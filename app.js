@@ -3388,7 +3388,7 @@ function classPage(c){
     nw.map(x => `<div class="cp-row"><span class="grow"><b>${esc(x.name)}</b> <span class="cn-tag">جديد</span></span><button class="cn-ok" data-act="s-approve" data-id="${x.id}" aria-label="موافقة">✓</button><button class="cn-no" data-act="s-reject" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('') +
     st.map((x, i) => `<div class="sw-row cp-swr"><div class="sw-act"><div class="sw-r"><button class="del" data-act="t-del-student" data-id="${x.id}"><i>${ic('trash')}</i><span>حذف</span></button></div><div class="sw-l"><button class="wa" data-act="s-wa" data-id="${x.id}"><i>${ic('send')}</i><span>واتساب</span></button></div></div><div class="sw-main cp-row" data-act="s-card" data-id="${x.id}" role="button" tabindex="0"><span class="cp-rk">${i + 1}</span><span class="grow"><b>${esc(fmtStu(x.name))}</b>${x.del_req ? ' <span class="cn-tag cn-del">طلب حذف</span>' : ''}</span><span class="chev">${ic('back')}</span></div></div>`).join('') +
     `<form class="cl-add1 cp-add" data-form="c-add1"><span class="pl">＋</span><input name="n" placeholder="اكتب اسم طالب" autocomplete="off" enterkeyhint="send"><button class="btn sm" type="submit">إضافة</button></form>` +
-    `<button class="cp-many" data-act="aw-start" data-cid="${c.id}">📷 أضف أسماء كثيرة من صورة أو Excel</button></div></div>`;
+    `<button class="cp-many" data-act="aw-start" data-cid="${c.id}">📷 أضف أسماء كثيرة: صورة، Excel، أو لصق</button></div></div>`;
 }
 ACTS['c-open'] = t => go('#/t/class/' + t.dataset.id);
 /* v577: search box on the class page (more than 10 students) */
