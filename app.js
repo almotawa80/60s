@@ -3402,6 +3402,35 @@ function classPage(c){
     `<button class="cp-many" data-act="aw-start" data-cid="${c.id}">📷 أضف أسماء كثيرة: صورة، Excel، أو لصق</button></div></div>`;
 }
 ACTS['c-open'] = t => go('#/t/class/' + t.dataset.id);
+/* v581 (Khalid): long-press a student on the class page to select, drag a finger over more names to add them */
+const CPS = { on: false, ids: new Set(), lp: 0, drag: false, hold: 0 };
+function cpSelBar(){ let b = document.getElementById('cp-selbar'); if (!CPS.on) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'cp-selbar'; document.body.appendChild(b); }
+  const n = CPS.ids.size; b.innerHTML = `<button class="x" data-cps="x" aria-label="إلغاء">✕</button><b>${n ? n + ' محدد' : 'حدد الطلاب'}</b><button class="soft" data-cps="all">الكل</button><button data-cps="wa"${n ? '' : ' disabled'}>واتساب</button><button class="dng" data-cps="del"${n ? '' : ' disabled'}>🗑 حذف</button>`; }
+function cpMark(row, on){ if (!row) return; const id = row.querySelector('[data-id]').dataset.id; on ? CPS.ids.add(id) : CPS.ids.delete(id); row.classList.toggle('cps-on', on); }
+function cpExit(){ CPS.on = false; CPS.ids.clear(); document.querySelectorAll('.cps-on').forEach(r => r.classList.remove('cps-on')); document.querySelectorAll('.cp1.picking').forEach(e => e.classList.remove('picking')); cpSelBar(); }
+document.addEventListener('touchstart', e => { const row = e.target.closest && e.target.closest('.cp-swr'); if (!row || e.target.closest('.sw-act')) return; clearTimeout(CPS.lp); CPS.drag = false;
+  const t0 = e.touches[0], x0 = t0.clientX, y0 = t0.clientY;
+  CPS.lp = setTimeout(() => { CPS.lp = 0; if (!CPS.on) { CPS.on = true; row.closest('.cp1').classList.add('picking'); } G = null; CPS.drag = true; CPS.hold = Date.now(); haptic(); cpMark(row, true); cpSelBar(); }, 450);
+  row._xy = [x0, y0]; }, { passive: true });
+document.addEventListener('touchmove', e => { const t = e.touches[0];
+  if (CPS.lp) { const row = e.target.closest && e.target.closest('.cp-swr'); const xy = row && row._xy; if (!xy || Math.abs(t.clientX - xy[0]) > 10 || Math.abs(t.clientY - xy[1]) > 10) { clearTimeout(CPS.lp); CPS.lp = 0; } return; }
+  if (CPS.drag) { e.preventDefault(); const el = document.elementFromPoint(t.clientX, t.clientY), row = el && el.closest && el.closest('.cp-swr'); if (row && !row.classList.contains('cps-on')) { cpMark(row, true); haptic(); cpSelBar(); } } }, { passive: false });
+document.addEventListener('touchend', () => { clearTimeout(CPS.lp); CPS.lp = 0; CPS.drag = false; }, { passive: true });
+document.addEventListener('click', e => { const row = e.target.closest && e.target.closest('.cp-swr');
+  if (CPS.on && row) { e.stopPropagation(); e.preventDefault(); if (Date.now() - CPS.hold < 600) return; cpMark(row, !row.classList.contains('cps-on')); haptic(); if (!CPS.ids.size) { cpExit(); } else cpSelBar(); return; }
+  const b = e.target.closest && e.target.closest('[data-cps]'); if (!b) return; e.stopPropagation(); e.preventDefault(); const a = b.dataset.cps;
+  if (a === 'x') return cpExit();
+  if (a === 'all') { const rows = [...document.querySelectorAll('.cp-swr')], all = rows.every(r => r.classList.contains('cps-on')); rows.forEach(r => cpMark(r, !all)); if (all) cpExit(); else cpSelBar(); return; }
+  const ids = [...CPS.ids], all = Object.values(CL.students).flat(); if (!ids.length) return;
+  if (a === 'wa') { const url = location.origin + location.pathname, txt = ids.map(id => all.find(x => x.id === id)).filter(Boolean).map(x => `${x.name}: ${x.code}\n${url}#/c/${x.code}`).join('\n\n'); window.open('https://wa.me/?text=' + encodeURIComponent('رموز الدخول إلى «اهزم الدقيقة»:\n\n' + txt), '_blank'); return; }
+  if (a === 'del') { cpDelSel(ids); } }, true);
+window.addEventListener('hashchange', () => { if (CPS.on) cpExit(); });
+async function cpDelSel(ids){ const cid = (document.querySelector('.cp1') || {}).dataset && document.querySelector('.cp1').dataset.cid, arr = CL.students[cid] || [];
+  const gone = ids.map(id => ({ s: arr.find(x => x.id === id), i: arr.findIndex(x => x.id === id) })).filter(x => x.s); if (!gone.length) return;
+  if (!await hideStu(gone.map(x => x.s.id))) return; gone.forEach(x => { const i = arr.findIndex(y => y.id === x.s.id); if (i >= 0) arr.splice(i, 1); }); cpExit(); renderClasses();
+  undoToast('تم حذف ' + gone.length + (gone.length === 1 ? ' طالب' : ' طلاب'), async () => { try { for (const x of gone) await rpc('teacher_restore_student', { p_student: x.s.id }); gone.sort((a, b) => a.i - b.i).forEach(x => arr.splice(Math.min(x.i, arr.length), 0, x.s)); renderClasses(); toast('رجعوا ✓'); } catch(e){ toast(errMsg(e)); } }); }
+
 /* v577: search box on the class page (more than 10 students) */
 document.addEventListener('input', e => { const q = e.target.closest && e.target.closest('.cp-qi'); if (!q) return; const v = q.value.trim(); q.closest('.cp1').querySelectorAll('.cp-swr').forEach(r => { const n = (r.querySelector('.grow b') || {}).textContent || ''; r.style.display = !v || n.includes(v) ? '' : 'none'; }); });
 
