@@ -3433,7 +3433,7 @@ a.btn{text-decoration:none}
 .obr-cl.add{background:none;border:1.5px dashed rgba(255,255,255,.35)}
 .obr-nav{display:flex;gap:10px;width:100%}.obr-nav .obr-go{flex:1;margin:0}.obr-nav .obr-bk{flex:none;width:52px;padding:0;margin:0;font-size:22px;font-weight:800;display:flex;align-items:center;justify-content:center}
 /* v286 subjects on one screen: 3 columns, compact */
-#ob .obr-sm>.ob-t{min-height:78px;padding:8px 4px;border-radius:16px}
+#ob .obr-sm>.ob-t{min-height:72px;padding:8px 4px;border-radius:16px}
 #ob .obr-sm .ob-t .e{font-size:24px}
 #ob .obr-sm .ob-t b{font-size:13.5px;line-height:1.3}
 #ob .obr-sm.obr-chk .ob-t::before{top:6px;right:6px;width:18px;height:18px;border-radius:6px}
@@ -4828,3 +4828,9 @@ html body:not(.wide) .s-top .av-btn svg{width:22px;height:22px}
 .q5-od[open]>.q5-sq,.q5-od[open]>.q5-newl{animation:q5od .28s ease-out}
 .q5-od>.q5-sq{margin-top:12px}
 @keyframes q5od{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* v564: swipe-to-delete on the class page rows reuses .sw-row */
+.cp-swr .sw-main.cp-row{border:0;border-radius:0;border-bottom:1px solid var(--line);background:#120d10;width:auto;padding:13px 14px}
+.cp-swr+.cp-swr .sw-main{border-top:0}
+.cp-swr{border-radius:0!important}
+.cp-swr .sw-main.cp-row{min-height:72px;border-radius:0!important}
+.cp-swr .sw-act{background:transparent!important}

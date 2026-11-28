@@ -3385,7 +3385,7 @@ function classPage(c){
   const cl = st0.filter(x => x.claim_at), clb = cl.map(x => `<div class="cp-claim"><span class="grow"><b>🚨 «${esc(fmtStu(x.name))}»: أحد دخل باسمي</b><small>شكله طالب ثاني اختار اسمه بالغلط</small></span><button class="btn sm" data-act="nm-fix" data-id="${x.id}" data-cid="${c.id}">صلّحها</button></div>`).join('');
   return `<div class="cp1" data-cid="${c.id}">${clb}${box}<div class="cp-list">` +
     nw.map(x => `<div class="cp-row"><span class="grow"><b>${esc(x.name)}</b> <span class="cn-tag">جديد</span></span><button class="cn-ok" data-act="s-approve" data-id="${x.id}" aria-label="موافقة">✓</button><button class="cn-no" data-act="s-reject" data-id="${x.id}" aria-label="حذف">✕</button></div>`).join('') +
-    st.map((x, i) => `<button class="cp-row" data-act="s-card" data-id="${x.id}"><span class="cp-rk">${i + 1}</span><span class="grow"><b>${esc(fmtStu(x.name))}</b>${x.del_req ? ' <span class="cn-tag cn-del">طلب حذف</span>' : ''}</span><span class="chev">${ic('back')}</span></button>`).join('') +
+    st.map((x, i) => `<div class="sw-row cp-swr"><div class="sw-act"><div class="sw-r"><button class="del" data-act="t-del-student" data-id="${x.id}"><i>${ic('trash')}</i><span>حذف</span></button></div><div class="sw-l"></div></div><div class="sw-main cp-row" data-act="s-card" data-id="${x.id}" role="button" tabindex="0"><span class="cp-rk">${i + 1}</span><span class="grow"><b>${esc(fmtStu(x.name))}</b>${x.del_req ? ' <span class="cn-tag cn-del">طلب حذف</span>' : ''}</span><span class="chev">${ic('back')}</span></div></div>`).join('') +
     `<form class="cl-add1 cp-add" data-form="c-add1"><span class="pl">＋</span><input name="n" placeholder="اكتب اسم طالب" autocomplete="off" enterkeyhint="send"><button class="btn sm" type="submit">إضافة</button></form>` +
     `<button class="cp-many" data-act="aw-start" data-cid="${c.id}">📷 أضف أسماء كثيرة من صورة أو Excel</button></div></div>`;
 }
@@ -7403,7 +7403,7 @@ document.addEventListener('touchstart', e => {
   const page = !row && canSwipeBack() && !hScrollable(e.target);
   G = { x: t.clientX, y: t.clientY, t0: Date.now(), row, page, edge: !row && !page && t.clientX > innerWidth - 28, dx: 0, lock: null,
     base: row ? (Number(row.dataset.off) || 0) : 0,
-    wr: rw ? rw.querySelector('.sw-r').offsetWidth + 22 : 0, wl: rw ? rw.querySelector('.sw-l').offsetWidth + 22 : 0 };
+    wr: rw ? rw.querySelector('.sw-r').offsetWidth + 22 : 0, wl: rw && rw.querySelector('.sw-l').offsetWidth ? rw.querySelector('.sw-l').offsetWidth + 22 : 0 };
   if (!row) document.querySelectorAll('.sw-main.open').forEach(r => { if (!e.target.closest('.sw-act')) { r.classList.remove('open'); r.style.transform = ''; r.dataset.off = 0; } });
 }, { passive: true });
 function swipeBegin(){
