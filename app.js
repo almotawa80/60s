@@ -2966,11 +2966,11 @@ function subjList(c, extra){
   let cus = CU.list.filter(x => !x.owner_id && x.stage === (c.stage || 'primary') && glob[x.id]);
   if (g) { const exact = cus.filter(x => x.grade === g); if (exact.length) cus = exact; }
   /* v239 (Khalid): only the teacher's own subjects (profile), others behind «مادة ثانية؟» */
-  let hid = 0; { const my = mySubjects(); if (my.length && !NW.allSubj) { const f = cus.filter(x => my.includes(x.subject) || (extra || []).includes(x.id)); hid = new Set(cus.map(x => x.subject)).size - new Set(f.map(x => x.subject)).size; cus = f; } }
+  let hid = 0, less = 0; { const my = mySubjects(); if (my.length && NW.allSubj) less = 1; if (my.length && !NW.allSubj) { const f = cus.filter(x => my.includes(x.subject) || (extra || []).includes(x.id)); hid = new Set(cus.map(x => x.subject)).size - new Set(f.map(x => x.subject)).size; cus = f; } }
   const bySub = {}; cus.forEach(x => { (bySub[x.subject] = bySub[x.subject] || []).push(x); });
   const list = []; Object.keys(bySub).forEach(sb2 => { const xs = bySub[sb2]; (xs.length === 1 || g ? [xs[0]] : xs).forEach(x => list.push([x, xs.length === 1 || g ? (x.grade ? gradeAr(x) + ' · ' : '') + glob[x.id] + ' سؤال' : gradeAr(x)])); });
   mine.forEach(x => list.push([x, glob[x.id] + ' سؤال']));
-  list.hid = hid;
+  list.hid = hid; list.less = less;
   (extra || []).forEach(id => { if (!list.some(y => y[0].id === id)) { const x = CU.list.find(y => y.id === id); if (x) list.push([x, (glob[id] || 0) + ' سؤال']); } });
   return list;
 }
@@ -2984,7 +2984,7 @@ function subjTiles(c, sel, act, extra, afterMine){
     + none.map(s => tile('x:' + s, SUBJ_EMOJI[s] || '📚', String(s).replace(/^(اللغة|التربية) /, ''), 'ما فيها أسئلة بعد', true)).join('');
   if (none.length) afterMine = (afterMine || '') + `<button type="button" class="link nw-link" data-act="nw-goq">＋ أضف أسئلة ${esc(none[0])}</button>`;
   const gt = NW_GEN.filter(o => gen[o[0]] || sel.includes(o[0])).map(o => tile(o[0], o[1], o[2], gen[o[0]] ? gen[o[0]] + ' سؤال' : '', false)).join('');
-  return (mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>${afterMine || ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة عامة</div><div class="nw-tiles">${gt}</div>` : '');
+  return (mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>${afterMine || ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : sl.less ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-mysubj">موادي بس</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة عامة</div><div class="nw-tiles">${gt}</div>` : '');
 }
 ACTS['nw-goq'] = () => go('#/t/questions');
 async function tNew(fresh){
@@ -3177,6 +3177,7 @@ ACTS['nw-set'] = t => { const [k, v] = t.dataset.v.split(':');
   if (k === 'start') NW.startOff = Number(v); else if (k === 'diff') NW.diff = v; else if (k === 'ko') NW.koQ = Number(v);
   closeModals(); nwRender(); };
 ACTS['nw-ko'] = () => { if (NW.koQ) { NW.koQ = 0; nwRender(); } else ACTS['nw-opt']({ dataset: { k: 'ko' } }); };
+ACTS['nw-mysubj'] = () => { NW.allSubj = false; const el = document.getElementById('ce-subj'); if (el) { el.innerHTML = ceTiles(); return; } nwRender(); };
 ACTS['nw-allsubj'] = () => { NW.allSubj = true; const el = document.getElementById('ce-subj'); if (el) { el.innerHTML = ceTiles(); return; } nwRender(); };
 ACTS['nw-days'] = t => { NW.days = Number(t.dataset.d); nwRender(); };
 ACTS['nw-cls'] = async f => {
