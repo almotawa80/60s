@@ -1108,7 +1108,7 @@ function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && A
 function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
   $app.innerHTML = '<div class="ar-vs2"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
-    '<div class="mid"><div class="sw" id="ar-num" role="status"><img src="img/ic/106.png" alt="مواجهة" draggable="false"></div></div>' +
+    '<div class="mid"><div class="ar-pens vs-pens" style="--h:26px"><div class="pn op" style="--f:.6"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="pn me" style="--f:.6"><i class="h"></i><i class="b"></i><i class="t"></i></div></div><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
     '<div class="side b"><small>درجة ' + o.lvl + '</small><b>' + esc(o.name || '') + '</b>' + arAv(o.avatar, o.name, '', o.av) + '</div>' +
     '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + esc(arSubj(r.subject).n) + ' · ' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;

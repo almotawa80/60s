@@ -5765,3 +5765,14 @@ html body .ar-tgm{padding-top:28px!important}
 .ar-pens .op .t{background-image:url(img/ar/pn-r-t.webp)}.ar-pens .op .b{background-image:url(img/ar/pn-r-b.webp)}.ar-pens .op .h{background-image:url(img/ar/pn-r-h.webp)}
 .ar-pens .me .t{background-image:url(img/ar/pn-g-t.webp)}.ar-pens .me .b{background-image:url(img/ar/pn-g-b.webp)}.ar-pens .me .h{background-image:url(img/ar/pn-g-h.webp)}
 @media (prefers-reduced-motion:reduce){.ar-pens .pn{transition:none}}
+/* v713 (Khalid): face-off screen — no crossed-pencils badge; the two pencils come from the sides and meet in the middle, the 3-2-1 sits in the gap */
+html body .ar-vs2 .mid{display:flex;align-items:center;justify-content:center;width:100%}
+html body .ar-vs2 .mid::before{display:none!important}
+html body .ar-vs2 .vs-pens{width:100%}
+html body .ar-vs2 .vs-pens .pn{transition:none}
+html body .ar-vs2 .vs-pens .pn.op{animation:vsPl .55s .15s cubic-bezier(.2,1.1,.4,1) both}
+html body .ar-vs2 .vs-pens .pn.me{animation:vsPr .55s .15s cubic-bezier(.2,1.1,.4,1) both}
+@keyframes vsPl{from{transform:translateX(-120%)}}
+@keyframes vsPr{from{transform:translateX(120%)}}
+html body .ar-vs2 .sw{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){html body .ar-vs2 .vs-pens .pn{animation:none!important}}
