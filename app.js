@@ -5104,10 +5104,10 @@ function q3Home(){
   const gen = NW_GEN.map(([k, e, n]) => { const c = qGenQs(k).length; return `<button class="q5-sb q5-gen${c ? '' : ' soon'}" data-act="q5-gen" data-t="${k}"><span class="e">${e}</span><b>${n}</b><small>${c ? c + ' سؤال' : 'قريباً'}</small></button>`; }).join('');
   return `<div class="q4">
     ${total ? '' : `<div class="q4-start"><b>👋 أول خطوة</b>اختر المادة، ثم علّم ✓ الدروس اللي تبي طلابك ينسألون منها</div>`}
-    ${total ? '<button class="p3-big" data-act="q3-add">＋ أضف سؤال</button>' : ''}
-    <div class="q5-lbl q5-lr"><span>موادي</span>${total ? `<em class="${days >= 7 ? '' : 'low'}">${total} سؤال · تكفي ${daysAr(days)}${days >= 7 ? '' : ' ⚠️'}</em>` : ''}</div>
+    ${total ? `<button class="emp-add q3-add" data-act="q3-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف سؤال</button><div class="q3-cap${days >= 7 ? '' : ' low'}">أسئلتك تكفي ${daysAr(days)}${days >= 7 ? '' : ' · الأفضل أسبوع'}</div>` : ''}
+    <div class="q5-lbl q5-lr"><span>موادي</span></div>
     <div class="q5-sq${sqMine.length === 1 ? ' one' : ''}">${sqMine.join('')}</div>
-    <details class="q5-od"><summary class="q5-orow"><span class="grow">مواد أخرى${sqOther.length ? ' (' + sqOther.length + ')' : ''}</span><span class="q4-chev">‹</span></summary>${sqOther.length ? `<div class="q5-sq">${sqOther.join('')}</div>` : ''}<button class="q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button></details>
+    <button class="q5-orow" data-act="q5-oth"><span class="grow">مواد أخرى${sqOther.length ? ' (' + sqOther.length + ')' : ''}</span><span class="q4-chev">‹</span></button>
     <div class="q5-lbl">أسئلة منوّعة</div><div class="q5-sq q5-g3">${gen}</div>
     ${total ? '' : '<button class="q5-addl" data-act="q3-add">✍️ أو اكتب سؤالك بنفسك</button>'}</div>`;
 }
