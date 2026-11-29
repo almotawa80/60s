@@ -5738,3 +5738,8 @@ html body .play.pv.pvx.ar-round .opts .opt .opt-mk,html body .play.pv.pvx.ar-rou
 html body .ar-rhero.draw .ar-rico{display:none!important}
 html body .sh.pvx.ar-res:not(.ar-pres){padding-top:max(8px,calc(env(safe-area-inset-top) - 22px))!important}
 html body .sh.ar-res .ar-rhero.draw .ar-rbn{margin-top:6px!important}
+/* v706 (Khalid «ليش رمادي»): solo profile card = same wine glass as the other cards, not grey */
+html body .so-rows{background:linear-gradient(180deg,#3B0A14,#1E0509)!important;border:1.5px solid rgba(232,177,58,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45)}
+html body .so-rows>div+div,html body .so-rows .so-grrow{border-color:rgba(232,177,58,.18)!important}
+html body .so-rows span{color:#C7A770}
+html body .so-cp{background:rgba(255,255,255,.12)!important}
