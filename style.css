@@ -5672,3 +5672,16 @@ html body:not(.wide) .sh.pvx .ar-rbtns{align-self:stretch;box-sizing:border-box}
 .cg-pick.picked .cg-ck{background:#C8102E;border-color:#C8102E}
 html body .cl-toprow .btn.ghost.cl-selb{background:rgba(200,16,46,.16)!important;background-image:none!important;border:1px solid rgba(200,16,46,.5)!important;color:#fff!important;box-shadow:none!important;display:inline-flex;align-items:center;gap:6px}
 html body .btn.ghost.cl-selb svg{width:18px;height:18px}
+/* v689 (Khalid approved preview): thin colour bar (green → yellow → red) + small stopwatch icon; number only in last 5 seconds */
+html body .ar-clk,html body .ar-clk.cr-clk{display:flex!important;justify-content:flex-start!important;direction:ltr;align-items:center;gap:8px;position:relative;height:42px;margin:6px 16px 4px!important}
+html body .ar-rays{display:none!important}
+html body .ar-clk .ar-swc,html body .ar-clk.hurry .ar-swc{flex:none;width:36px!important;height:42px!important;padding:0!important;margin:0;background:url(img/ar/rd-sw2.webp?v=1) center/contain no-repeat!important;filter:none!important;animation:none!important;position:relative}
+html body .ar-clk.hurry .ar-swc{background-image:url(img/ar/rd-swh.webp?v=1)!important}
+html body .ar-clk .ar-swc::before{display:none!important}
+html body .ar-clk .ar-swc small{display:none!important}
+html body .ar-clk .ar-swc b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px!important;padding-top:7px;visibility:hidden}
+html body .ar-clk.hurry .ar-swc b{visibility:visible;animation:arTk 1s ease-out infinite}
+@keyframes arTk{0%{transform:scale(1.3)}40%{transform:scale(1)}}
+html body .ar-clk::after{content:"";position:absolute;left:44px;right:0;top:50%;height:12px;margin-top:-6px;border-radius:9px;background:rgba(255,255,255,.14)}
+html body .ar-clk #tfg{display:block!important;position:absolute;left:44px;top:50%;height:12px;margin-top:-6px;border-radius:9px;z-index:1;width:calc((100% - 44px)*var(--p,1))!important;transition:none}
+@media (prefers-reduced-motion:reduce){html body .ar-clk.hurry .ar-swc b{animation:none}}

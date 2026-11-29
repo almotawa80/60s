@@ -1138,7 +1138,7 @@ function arQ(){
   const st = AR.tm = {}, end = performance.now() + r.secs * 1000, num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left);
     if (sec !== shown) { shown = sec; num.textContent = sec; if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } }
-    { const fr = Math.max(0, Math.min(1, left / r.secs)), h = Math.round(120 * fr); fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important'); fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important'); }
+    { const fr = Math.max(0, Math.min(1, left / r.secs)), h = Math.round(120 * fr); fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); box.style.setProperty('--hc', `hsl(${h},78%,46%)`); fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important'); fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important'); }
     if (left <= 0) { AR.tm = null; if (!AR.lock) { AR.lock = true; MG.end = null; MG.tap = null; arSubmit(null); } return; }
     requestAnimationFrame(tick); };
   tick();
@@ -1731,7 +1731,7 @@ function runTimer(secs, tot){
     if (fg.tagName === 'circle') { fg.style.strokeDashoffset = String(301.6 * (1 - left / total)); fg.style.stroke = left <= 5 ? '#E5484D' : ''; }
     else {
       const fr = Math.max(0, Math.min(1, left / total)), h = Math.round(120 * fr); /* green → yellow → red */
-      fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3));
+      fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); box.style.setProperty('--hc', `hsl(${h},78%,46%)`);
       fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important');
       fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important');
     }
