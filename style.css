@@ -5247,3 +5247,12 @@ html body .play.pv.pvx.ar-round .opts .opt.bad::after{content:"";display:block!i
 @media (prefers-reduced-motion:reduce){.ar-rays{animation:none}}
 .ar-clk .bl,.ar-clk .bl:first-child{transform:none}
 .ar-clk .bl.r{transform:scaleX(-1)}
+/* v636: ChatGPT feedback parts — check/X badges, green sparkle burst on the right tile, red shake arcs on the wrong tile, coins over your picture */
+html body .play.pv.pvx.ar-round .opts .opt .opt-mk{width:34px!important;height:34px!important;top:-12px!important;left:-8px!important;border:0!important;color:transparent!important;font-size:0!important;background:url(img/ar/rd-ok.webp?v=1) center/contain no-repeat!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+html body .play.pv.pvx.ar-round .opts .opt.bad .opt-mk{background:url(img/ar/rd-no.webp?v=1) center/contain no-repeat!important}
+html body .play.pv.pvx.ar-round .opts .opt.bad::after{inset:20% -16px;border:0;border-radius:0;background:url(img/ar/rd-vib.webp?v=1) center/100% 100% no-repeat}
+html body .play.pv.pvx.ar-round .opts .opt.good::after{content:"";display:block!important;position:absolute;left:50%;top:50%;width:230px;height:220px;margin:-110px 0 0 -115px;border-radius:0;inset:auto;background:url(img/ar/rd-spk.webp?v=1) center/contain no-repeat;pointer-events:none;z-index:3;animation:arSpk .9s ease-out forwards}
+@keyframes arSpk{0%{opacity:0;transform:scale(.4)}30%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.ar-coins{position:absolute;left:50%;top:50%;width:130px;height:122px;margin:-61px 0 0 -65px;background:url(img/ar/rd-coin.webp?v=1) center/contain no-repeat;pointer-events:none;z-index:7;animation:arSpk 1.2s ease-out forwards}
+@media (prefers-reduced-motion:reduce){html body .play.pv.pvx.ar-round .opts .opt.good::after,.ar-coins{animation:none;opacity:0}}
+html body .play.pv.pvx.ar-round .opts .opt .opt-mk{z-index:4!important}
