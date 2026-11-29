@@ -5896,3 +5896,7 @@ html body .s-avg.s-avt{grid-template-columns:repeat(3,minmax(0,1fr))}
 html body .s-avg.s-avt button .avi,html body .s-avg.s-avt button .avi img{border-radius:0;overflow:visible;clip-path:none;-webkit-mask:none;mask:none}
 html body .ar-me3 .ar-ttb{flex:0 0 74px;width:74px;height:74px;margin:-14px 0 -8px -2px;padding:0;border:0;background:none;cursor:pointer;align-self:center}
 html body .ar-me3 .ar-ttb img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+/* v729 island screen locked (no page scroll) */
+html:has(body.ar-lock),body.ar-lock{overflow:hidden;overscroll-behavior:none}
+body.ar-lock{position:fixed;inset:0;width:100%}
+@media (max-height:720px){html body .ar .ar-go img{width:min(30vw,112px)!important}html body .kw-nm>b{font-size:26px}html body .ar .ar-cap{margin-top:0}}
