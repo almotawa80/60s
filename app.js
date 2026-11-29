@@ -1169,7 +1169,7 @@ function arVs(g){
   $app.innerHTML = '<div class="ar-vs2"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"><div class="xp op"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="xp me"><i class="h"></i><i class="b"></i><i class="t"></i></div></div></div>' +
     '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b><small>درجة ' + o.lvl + '</small></div>' /* v731 (Khalid): opponent name under his picture */ +
-    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + esc(arSubj(r.subject).n) + ' · ' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
+    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
       n.innerHTML = '<span class="cd">' + c + '</span>'; FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
@@ -1250,7 +1250,7 @@ function arResult(sm){
   const r = AR.r, g = ++AR.gen, b = sm.before, a = sm.after, SEG = 14, f0 = Math.round(b.into / b.need * SEG), f1 = sm.up ? SEG : Math.round(a.into / a.need * SEG);
   r.done = true;
   if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
-      '<p class="ar-vsbot">تدريب ' + esc(arSubj(r.subject).n) + ' · بدون نقاط</p>' +
+      '<p class="ar-vsbot">تدريب بدون نقاط</p>' +
       '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
     FX.meh && FX.meh(); return; }
   const head = { win: 'فزت!', draw: 'تعادل!', lose: 'قربت!' }[sm.result], hk = { win: 'trophy', draw: 'draw', lose: 'medal' }[sm.result] || 'medal';
