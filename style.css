@@ -4985,3 +4985,9 @@ html body.wide.dark .nw-dots i{background:#24141a!important;border-color:rgba(20
 html body.wide.dark .nw-dots i::before{color:#fff}
 html body.wide.dark .nw-dots i::after{color:#b7a9ad}
 html body.wide.dark .nw-in{background:#130b0e;border:1px solid rgba(200,16,46,.28)}
+/* v604: wizard steps: active = red with a soft glow, inactive = dim grey */
+html body.wide.dark .nw-dots i.on{box-shadow:0 0 7px rgba(200,16,46,.38)!important;border-color:#C8102E}
+html body.wide.dark .nw-dots i:not(.on){background:#1a1517!important;border-color:rgba(255,255,255,.16)}
+html body.wide.dark .nw-dots i:not(.on)::before{color:#8e8e93}
+html body.wide.dark .nw-dots i:not(.on)::after{color:#7c7c82}
+html body.wide.dark .nw-dots::before{background:rgba(255,255,255,.14)}
