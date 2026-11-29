@@ -205,12 +205,15 @@ function studentLogin(){
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
     '<div class="hero sl-hero"><img src="img/logo-hero.webp" alt="60s" draggable="false"><h1>اهزم الدقيقة</h1></div>' +
     '<div class="pad col">' + profPicker() +
-    '<div class="col sl1"><b class="sl1-q">' + (profs().length ? 'لاعب جديد؟' : 'عندك رمز؟') + '</b>' +
+    /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
+    '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
+    '<button class="btn sl-solo sl-solo2" data-act="solo-go">العب الحين<small>تحدَّ طلاب الكويت</small></button>' +
+    '<button class="btn sl-hc" data-act="sl-code"' + (S.preCode ? ' hidden' : '') + '>🔑 عندي رمز من معلمي</button>' +
+    '<div class="col sl-code"' + (S.preCode ? '' : ' hidden') + '><b class="sl1-q">اكتب رمزك</b>' +
     '<div class="code-wrap"><div class="code-boxes">' + '<div class="code-box"></div>'.repeat(6) + '</div>' +
     '<input class="code-input" id="code" inputmode="latin" autocomplete="off" autocapitalize="characters" maxlength="20" aria-label="رمز الدخول"></div>' +
     '<div id="lerr"></div>' +
-    '<button class="btn sl1-go" data-act="s-login">دخول</button><p class="sl1-h">الرمز عند معلمك، أو في رسالة الواتساب</p>' +
-    '<div class="sl-or"><span>أو</span></div><button class="btn sl-solo" data-act="solo-go">العب الحين بدون رمز</button></div>' +
+    '<button class="btn sl1-go" data-act="s-login">دخول</button><p class="sl1-h">الرمز عند معلمك، أو في رسالة الواتساب</p></div></div>' +
     '<div class="center sl-t"><button class="sl1-t" data-act="go-teacher">🍎 أنا معلم؟ <b>ادخل من هنا</b></button></div></div></div>';
   const inp = document.getElementById('code');
   const paint = v => $app.querySelectorAll('.code-box').forEach((el, i) => { el.textContent = v[i] || ''; el.classList.toggle('on', i === Math.min(v.length, 5)); });
@@ -222,7 +225,7 @@ function studentLogin(){
   paint('');
   inp.addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData || { getData: () => '' }).getData('text'); if (!t) return; e.preventDefault(); S.fill(t); });
   S.fill = v => { const m = String(v || '').match(/#\/[jc]\/([A-Za-z0-9]+)/); inp.value = normCode(m ? m[1] : v).slice(0, 6); paint(inp.value); if (inp.value.length === 6) ACTS['s-login'](); };
-  if (S.preCode) { const c = S.preCode; S.preCode = null; setTimeout(() => S.fill(c), 50); } else if (!profs().length) setTimeout(() => inp.focus(), 50);
+  if (S.preCode) { const c = S.preCode; S.preCode = null; setTimeout(() => S.fill(c), 50); }
 }
 ACTS['sl-code'] = t => { const c = $app.querySelector('.sl-code'), i = document.getElementById('code'); if (!c) return; c.hidden = false; t.hidden = true; if (i) i.focus(); };
 ACTS['s-paste'] = async () => {
