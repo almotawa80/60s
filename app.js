@@ -2980,11 +2980,13 @@ function subjTiles(c, sel, act, extra, afterMine){
   const sl = subjList(c, extra);
   /* v384 (Khalid): a subject he teaches with no questions yet shows greyed, never another teacher's subject in its place */
   const none = mySubjects().filter(s => !sl.some(([x]) => x.subject === s));
-  const mt = sl.map(([x, sm]) => tile(x.id, SUBJ_EMOJI[x.subject] || '📚', String(x.subject).replace(/^(اللغة|التربية) /, ''), sm)).join('')
+  const myS = mySubjects(), isMine = x => !myS.length || myS.includes(x.subject) || !!x.owner_id;
+  const ot = sl.filter(([x]) => !isMine(x)).map(([x, sm]) => tile(x.id, SUBJ_EMOJI[x.subject] || '📚', String(x.subject).replace(/^(اللغة|التربية) /, ''), sm)).join('');
+  const mt = sl.filter(([x]) => isMine(x)).map(([x, sm]) => tile(x.id, SUBJ_EMOJI[x.subject] || '📚', String(x.subject).replace(/^(اللغة|التربية) /, ''), sm)).join('')
     + none.map(s => tile('x:' + s, SUBJ_EMOJI[s] || '📚', String(s).replace(/^(اللغة|التربية) /, ''), 'ما فيها أسئلة بعد', true)).join('');
   if (none.length) afterMine = (afterMine || '') + `<button type="button" class="link nw-link" data-act="nw-goq">＋ أضف أسئلة ${esc(none[0])}</button>`;
   const gt = NW_GEN.filter(o => gen[o[0]] || sel.includes(o[0])).map(o => tile(o[0], o[1], o[2], gen[o[0]] ? gen[o[0]] + ' سؤال' : '', false)).join('');
-  return (mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>${afterMine || ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : sl.less ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-mysubj">موادي بس</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة عامة</div><div class="nw-tiles">${gt}</div>` : '');
+  return (mt || ot ? `${mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>` : ''}${afterMine || ''}${ot ? `<div class="nw-lbl">مواد أخرى</div><div class="nw-tiles">${ot}</div>` : ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : sl.less ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-mysubj">موادي بس</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة عامة</div><div class="nw-tiles">${gt}</div>` : '');
 }
 ACTS['nw-goq'] = () => go('#/t/questions');
 async function tNew(fresh){
