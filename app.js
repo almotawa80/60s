@@ -929,11 +929,14 @@ function arDraw(){
 ACTS['ar-play'] = async t => {
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
   const h = AR.h || {};
-  $app.innerHTML = '<div class="sh pvx ar-find"><img class="ar-logo" src="img/logo-wide.webp" alt="اهزم الدقيقة"><div class="ar-radar"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, '', h.av) + '</div><h2>ندوّر لك خصم…</h2><p id="ar-fp">' + esc(arSubj(s).n) + ' · قريب من مستواك</p><b class="ar-fs" id="ar-fs">0</b><button class="btn ar-fx ar-fnow" id="ar-fnow" data-act="ar-now" hidden>🤖 العب مع خصم آلي</button><button class="btn ghost ar-fx" data-act="ar-cancel">إلغاء</button></div>';
+  /* v631 (Khalid ✓ preview): radar shows other characters blinking, the subject island, a small seconds pill, same-size buttons */
+  { const im = AR_IMG[s], pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
+    const blips = pool.map((x, i) => { const a = Math.random() * 6.283, rr = 41 + Math.random() * 6; return '<span class="ar-blip" style="left:' + (50 + Math.cos(a) * rr).toFixed(1) + '%;top:' + (50 + Math.sin(a) * rr).toFixed(1) + '%;animation-delay:' + (i * .7).toFixed(1) + 's">' + avI(x) + '</span>'; }).join('');
+    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (im ? '<img class="ar-fisl" src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<p class="ar-fsub">' + esc(arSubj(s).n) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع خصم آلي</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
   AR.now = false;
   try {
     /* the search takes 10 to 25 seconds, like a real queue; the round is only created once it ends, so cancelling costs nothing */
-    let live = null, seeking = false, noSeek = false, lastSeek = -9999; const wait = 30000, t0 = performance.now(), msgs = [esc(arSubj(s).n) + ' · قريب من مستواك', 'نطابق المستوى…', 'ندوّر بين اللاعبين…', 'قربنا…'];
+    let live = null, seeking = false, noSeek = false, lastSeek = -9999; const wait = 30000, t0 = performance.now(), msgs = ['قريب من مستواك', 'نطابق المستوى…', 'ندوّر بين اللاعبين…', 'قربنا…'];
     await new Promise(z => { const iv = setInterval(() => { const el = performance.now() - t0, n = document.getElementById('ar-fs'), fp = document.getElementById('ar-fp');
       if (AR.gen !== g || !n) { if (seeking) return; clearInterval(iv); return z(); }
       n.textContent = Math.floor(el / 1000); if (el >= 7000) { const fb = document.getElementById('ar-fnow'); if (fb && fb.hidden) fb.hidden = false; } fp.innerHTML = msgs[Math.min(msgs.length - 1, Math.floor(el / wait * msgs.length))];
@@ -947,33 +950,45 @@ ACTS['ar-play'] = async t => {
     haptic();
     AR.r = Object.assign(got[0], { pos: 0, me: [], op: [], emoN: 3, q: got[0].question });
     arPoll(AR.r);
+    await arLock(g); if (AR.gen !== g) return;
     await arVs(g); if (AR.gen !== g) return;
     arQ();
   } catch(e){ if (AR.gen === g) { toast(errMsg(e)); arHome(); } }
   finally { AR.busy = false; }
 };
+/* v631: found → the opponent locks on the radar for a moment */
+function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && AR.r.opp; if (!rad || !o) return Promise.resolve();
+  rad.classList.add('found'); const el = document.createElement('span'); el.className = 'ar-blip lock'; el.innerHTML = arAv(o.avatar, o.name, '', o.av); rad.appendChild(el);
+  const hh = document.getElementById('ar-fh'); if (hh) hh.innerHTML = 'لقينا خصمك: <b>' + esc(o.name || '') + '</b>';
+  ['ar-fp', 'ar-fpl', 'ar-fnow', 'ar-fcx'].forEach(k => { const x = document.getElementById(k); if (x) x.hidden = true; });
+  return new Promise(res => setTimeout(res, AR.gen === g ? 1100 : 0)); }
+/* v631 (Khalid ✓ preview): face-off in the app theme: black, red, gold; crossed pencils, then 3-2-1 in the same circle */
 function arVs(g){
-  const r = AR.r, h = AR.h || {}, o = r.opp;
-  $app.innerHTML = '<div class="ar-vs"><img class="ar-logo" src="img/logo-wide.webp" alt="اهزم الدقيقة"><div class="half a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
-    '<div class="half b"><small>مستوى ' + o.lvl + '</small><b>' + esc(o.name || '') + '</b>' + arAv(o.avatar, o.name, '', o.av) + '</div>' +
-    '<div class="mid"><svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="50" fill="none" stroke="#2A2A2E" stroke-width="8"/><circle id="ar-cdr" cx="56" cy="56" r="50" fill="none" stroke="#F5B72B" stroke-width="8" stroke-linecap="round" stroke-dasharray="314.2 314.2" transform="rotate(-90 56 56)"/></svg><div class="num" id="ar-num" role="status"><span class="vs">VS</span></div></div>' +
-    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + esc(arSubj(r.subject).n) + ' · ' + r.nq + ' أسئلة · ' + r.secs + ' ثانية للسؤال</p></div>';
-  return new Promise(res => { let c = 3; const col = { 3: '#FF453A', 2: '#FFD60A', 1: '#30D158' };
-    const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'), ring = document.getElementById('ar-cdr'); if (c === 0 || !n) return res();
-      n.innerHTML = '<span style="color:' + col[c] + '">' + c + '</span>'; ring.style.stroke = col[c]; ring.style.strokeDashoffset = String(314.2 * (4 - c) / 3); FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
-    setTimeout(step, 1500); });
+  const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
+  $app.innerHTML = '<div class="ar-vs2"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
+    '<div class="mid"><div class="sw" id="ar-num" role="status"><img src="img/ic/106.png" alt="مواجهة" draggable="false"></div></div>' +
+    '<div class="side b"><small>درجة ' + o.lvl + '</small><b>' + esc(o.name || '') + '</b>' + arAv(o.avatar, o.name, '', o.av) + '</div>' +
+    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + esc(arSubj(r.subject).n) + ' · ' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
+  return new Promise(res => { let c = 3;
+    const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
+      n.innerHTML = '<span class="cd">' + c + '</span>'; FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
+    setTimeout(step, 1600); });
 }
 function arScore(){ const r = AR.r, m = r.me.filter(Boolean).length, o = r.op.filter(Boolean).length; return { m, o, pct: 50 + (m - o) * (40 / r.nq) }; }
-function arTug(){ const s = arScore(), a = document.getElementById('ar-mine'), k = document.getElementById('ar-knot'); if (!a) return; a.style.width = s.pct + '%'; k.style.right = s.pct + '%';
+function arCrown(s){ return s.m > s.o ? 25 : s.o > s.m ? 75 : 50; }
+function arTug(){ const s = arScore(), a = document.getElementById('ar-mine'); if (!a) return; a.style.width = s.pct + '%';
+  const cr = document.getElementById('ar-crown'); if (cr) cr.style.right = arCrown(s) + '%';
   document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; }
+/* v631: face-off bar = gold (you) vs red (opponent), score pills under the pictures, a crown over whoever leads */
 function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
-  return '<div class="ar-tug"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span>' + '<div class="ar-ropew"><div class="ar-rope"><div class="mine" id="ar-mine" style="width:' + s.pct + '%"></div></div><span class="knot" id="ar-knot" style="right:' + s.pct + '%"></span></div><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span></div>' +
-    '<div class="ar-sc"><span>أنت <b id="ar-m">' + s.m + '</b></span><span><b id="ar-o">' + s.o + '</b> ' + esc(r.opp.name || '') + '</span></div>'; }
+  return '<div class="ar-tug ar-tg2"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span></div>' +
+    '<div class="ar-tgm"><img class="ar-crown" id="ar-crown" src="img/ic/82.png" alt="" draggable="false" style="right:' + arCrown(s) + '%"><div class="ar-rope"><div class="mine" id="ar-mine" style="width:' + s.pct + '%"></div></div></div>' +
+    '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(r.opp.name || '') + '<b id="ar-o">' + s.o + '</b></span></div></div>'; }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
   const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game');
   $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة">' + ic('x') + '</button>' + arTugHtml() +
-    '<div class="pvx-tm" id="timer"><div class="pvx-bar"><i id="tfg"></i></div><span><b id="tnum">' + r.secs + '</b> ثانية</span></div><div class="ar-qn">السؤال ' + (r.pos + 1) + ' من ' + r.nq + '</div>' +
+    '<div class="ar-clk" id="timer"><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + r.secs + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div><div class="ar-qn">السؤال ' + (r.pos + 1) + ' من ' + r.nq + '</div>' +
     '<div class="pv-panel"><div class="qbox"><span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
     (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arEmoHtml() + '</div>';
   AR.q0 = performance.now();
@@ -2697,7 +2712,7 @@ const SUBJ_EMOJI_TXT = { 'الرياضيات': '📐', 'التربية الإس�
 const SUBJ_EMOJI = { 'الرياضيات': '<i class="si s1"></i>', 'التربية الإسلامية': '<i class="si s2"></i>', 'اللغة العربية': '<i class="si s3"></i>', 'العلوم': '<i class="si s4"></i>', 'اللغة الإنجليزية': '<i class="si s5"></i>', 'الاجتماعيات': '<i class="si s6"></i>', 'الحاسوب': '<i class="si s7"></i>', 'القرآن الكريم': '<i class="si s8"></i>', 'الكيمياء': '<i class="si s9"></i>', 'الفيزياء': '<i class="si s10"></i>', 'الأحياء': '<i class="si s11"></i>', 'الجيولوجيا': '<i class="si s12"></i>', 'المعلوماتية': '<i class="si s13"></i>', 'الفرنسية': '<i class="si s14"></i>', 'التاريخ': '<i class="si s15"></i>', 'الجغرافيا': '<i class="si s16"></i>', 'علم النفس': '<i class="si s17"></i>', 'الفلسفة': '<i class="si s18"></i>', 'الدستور': '<i class="si s19"></i>' };
 const SI = n => `<i class="si s${n}"></i>`;
 /* v609 (Khalid): 3D icons replace UI emoji everywhere in the DOM (not in rounds, mini games, inputs, avatars or share texts) */
-const EMO_SI = {'🚨':48,'🙏':89,'👀':90,'🔑':91,'🤝':92,'🔍':93,'🔎':93,'📚':64,'💯':65,'⏳':66,'⌛':66,'👍':67,'👏':68,'❌':69,'🎮':70,'⏸️':71,'⏸':71,'🔒':72,'🔓':72,'🔊':73,'🔇':74,'🔕':74,'🖨️':75,'🖨':75,'🖼️':76,'🖼':76,'📱':77,'📺':78,'✨':79,'🎲':80,'💡':81,'👑':82,'🏫':83,'🎒':84,'📢':85,'🎓':86,'🛠️':87,'🛠':87,'⚡':22,'📘':27,'🌍':21,'🧠':23,'🏠':26,'🏅':30,'🎖':30,'🌙':52,'🔁':62,'📞':61,'⏰':25,'🥇':39,'🥈':38,'🥉':37,'⭐':40,'🌟':40,'🏆':29,'🔔':36,'🔥':32,'✉️':42,'✉':42,'📷':43,'✏️':44,'✏':44,'🗑️':45,'🗑':45,'🚩':50,'📤':46,'🔗':46,'⚠️':48,'⚠':48,'📊':47,'🎉':49,'🎯':35,'💪':58,'👋':59,'📋':60,'📲':61,'🔄':62,'👁️':63,'👁':63,'🛡️':33,'🛡':33,'🎁':34,'✅':41,'🚀':51,'👤':31,'👥':24,'⚙️':28,'❓':27,'ℹ️':53,'💬':57,'🗄️':54,'📥':55,'🚪':56,'⏱️':25,'⏱':25,'📅':27,'📝':44,'✍️':20};
+const EMO_SI = {'🤖':94,'🚨':48,'🙏':89,'👀':90,'🔑':91,'🤝':92,'🔍':93,'🔎':93,'📚':64,'💯':65,'⏳':66,'⌛':66,'👍':67,'👏':68,'❌':69,'🎮':70,'⏸️':71,'⏸':71,'🔒':72,'🔓':72,'🔊':73,'🔇':74,'🔕':74,'🖨️':75,'🖨':75,'🖼️':76,'🖼':76,'📱':77,'📺':78,'✨':79,'🎲':80,'💡':81,'👑':82,'🏫':83,'🎒':84,'📢':85,'🎓':86,'🛠️':87,'🛠':87,'⚡':22,'📘':27,'🌍':21,'🧠':23,'🏠':26,'🏅':30,'🎖':30,'🌙':52,'🔁':62,'📞':61,'⏰':25,'🥇':39,'🥈':38,'🥉':37,'⭐':40,'🌟':40,'🏆':29,'🔔':36,'🔥':32,'✉️':42,'✉':42,'📷':43,'✏️':44,'✏':44,'🗑️':45,'🗑':45,'🚩':50,'📤':46,'🔗':46,'⚠️':48,'⚠':48,'📊':47,'🎉':49,'🎯':35,'💪':58,'👋':59,'📋':60,'📲':61,'🔄':62,'👁️':63,'👁':63,'🛡️':33,'🛡':33,'🎁':34,'✅':41,'🚀':51,'👤':31,'👥':24,'⚙️':28,'❓':27,'ℹ️':53,'💬':57,'🗄️':54,'📥':55,'🚪':56,'⏱️':25,'⏱':25,'📅':27,'📝':44,'✍️':20};
 const EMO_RE = new RegExp('(' + Object.keys(EMO_SI).sort((a, b) => b.length - a.length).map(k => k.replace(/[\u{FE0F}]/gu, '\\uFE0F')).join('|') + ')', 'gu');
 const EMO_SKIP = 'option,select,.play,.qbox,[class^="mg"],[class*=" mg-"],input,textarea,[contenteditable],script,style,.no-si,.avatar,.av-btn,.s-me-av,.lbx-av,.av2,.ar-av,.ob-av,title';
 function emoSwap(root){
