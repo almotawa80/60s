@@ -882,13 +882,13 @@ ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 function arOrb(){
   const o = document.getElementById('ar-orb'); if (!o) return;
   const els = [].slice.call(o.querySelectorAll('.ar-isl')), n = els.length, nm = document.getElementById('ar-onm'), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ang = 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
+  let ang = AR.ang || 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
   const place = () => { const RX = Math.min(150, o.offsetWidth * .34), RY = 64; let best = -2, bi = 0;
     els.forEach((e, i) => { const a = ang + i * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = .38 + .67 * d;
       e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.3 + .7 * d).toFixed(2); e.style.filter = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')'; if (y > best) { best = y; bi = i; } });
     if (fi !== bi) { fi = bi; const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
       nm.querySelector(':scope > b').textContent = f.dataset.n; pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
-  const tick = t => { if (!o.isConnected) return; const dt = Math.min(50, t - last); last = t;
+  const tick = t => { if (!o.isConnected) return; AR.ang = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!red && (idle += dt) > 1500) ang += .00016 * dt; }
     place(); requestAnimationFrame(tick); };
   o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
@@ -896,6 +896,9 @@ function arOrb(){
   const up = () => { drag = null; idle = 0; }; o.addEventListener('pointerup', up); o.addEventListener('pointercancel', up); o.addEventListener('pointerleave', up);
   o.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   place(); requestAnimationFrame(tick);
+  /* v627 (Khalid): coming back to the arena keeps the scroll spot and the orbit angle */
+  if (AR.sy) { const y = AR.sy; requestAnimationFrame(() => window.scrollTo(0, y)); }
+  if (!AR.syOn) { AR.syOn = 1; window.addEventListener('scroll', () => { if (S.tab === 'ar' && document.getElementById('ar-orb')) AR.sy = window.scrollY; }, { passive: true }); }
 }
 function arDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
