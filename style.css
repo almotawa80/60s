@@ -4991,3 +4991,6 @@ html body.wide.dark .nw-dots i:not(.on){background:#1a1517!important;border-colo
 html body.wide.dark .nw-dots i:not(.on)::before{color:#8e8e93}
 html body.wide.dark .nw-dots i:not(.on)::after{color:#7c7c82}
 html body.wide.dark .nw-dots::before{background:rgba(255,255,255,.14)}
+/* v605: finished wizard step = green */
+html body.wide.dark .nw-dots i.done{background:#1d3a2a!important;border-color:#2f9e63!important}
+html body.wide.dark .nw-dots i.done::before{color:#5fe39a}
