@@ -883,10 +883,12 @@ function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' |
   } catch(e){}
   arNow(g); }, 8000); }
 /* v625 (Khalid ❤ preview): arena subjects float on an orbit like planets; tap an island to play, drag to spin. Subjects not open yet are dim with «قريباً». */
+/* v654 (Khalid «نسوي الكل»): islands with a moving part: [layers behind the island, layers in front]; they move while the island is in front */
+const ISL_FX = { soc: ['<i class="glb"><i></i></i>', ''], isl: ['', '<img class="fx-moon" src="img/ar/isl-moon.webp?v=1" alt="" draggable="false">'] };
 function arOrbHtml(subs){
   const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
   return '<div class="ar-orb" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
-      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-isl' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im === 'soc' ? '<span class="isl-g"><i class="glb"><i></i></i><img src="img/ar/soc2.webp?v=1" alt="" draggable="false" decoding="sync" data-k="soc2"></span>' : im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-isl' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (ISL_FX[im] ? '<span class="isl-g isl-' + im + '">' + ISL_FX[im][0] + '<img src="img/ar/' + im + '2.webp?v=1" alt="" draggable="false" decoding="sync" data-k="' + im + '2">' + ISL_FX[im][1] + '</span>' : im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');

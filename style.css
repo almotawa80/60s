@@ -5410,3 +5410,8 @@ html body:not(.wide) .sh.pvx .ar .ar-go>span{font-size:28px}
 .lba-ok{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#30D158;color:#000;font-style:normal;font-size:10px;font-weight:900;vertical-align:middle;margin-inline-start:2px}
 html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:5;background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:8px 8px 6px;border-top:0;box-shadow:0 -8px 20px rgba(0,0,0,.5)}
 .lba-next{text-align:center;color:#C7C7CC;font-size:13px;font-weight:600;margin:4px 0 0}.lba-next b{color:#FFD60A}
+/* v654 mosque island: the crescent sways and glows while the island is in front */
+.ar-isl .isl-g img.fx-moon{position:absolute;left:41.3%;top:4.5%;right:auto;bottom:auto;width:11.9%;height:auto;transform-origin:50% 100%}
+.ar-isl.front .isl-g img.fx-moon{animation:moonSway 3.2s ease-in-out infinite!important}
+@keyframes moonSway{0%,100%{transform:rotate(-7deg);filter:drop-shadow(0 0 2px rgba(255,214,10,.4))}50%{transform:rotate(7deg);filter:drop-shadow(0 0 12px rgba(255,214,10,.95))}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-moon{animation:none!important}}
