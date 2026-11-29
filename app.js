@@ -696,7 +696,12 @@ function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); const tp
   const ob = old ? old.querySelectorAll('button') : [], nb = nw ? nw.querySelectorAll('button') : [];
   if (!old || !nw || ob.length !== nb.length) { $app.innerHTML = html; return; }
   let k = 0; nb.forEach((b, j) => { const on = b.classList.contains('on'); if (on) k = j; ob[j].classList.toggle('on', on); ob[j].classList.remove('hover'); if (on) ob[j].setAttribute('aria-current', 'page'); else ob[j].removeAttribute('aria-current'); });
-  nw.remove(); [...$app.childNodes].forEach(n => { if (n !== old) n.remove(); }); $app.insertBefore(tp.content, old); lensMove(old, k); }
+  nw.remove();
+  /* v622: keep the top bar (character + bell) too when it is unchanged, so the picture doesn't flash */
+  const ot = $app.querySelector(':scope > .s-top'), nt = [...tp.content.children].find(e => e.classList.contains('s-top'));
+  const keepTop = ot && nt && ot.querySelector('.s-meav') && nt.querySelector('.s-meav') && ot.querySelector('.s-meav').innerHTML === nt.querySelector('.s-meav').innerHTML;
+  if (keepTop) nt.remove();
+  [...$app.childNodes].forEach(n => { if (n !== old && !(keepTop && n === ot)) n.remove(); }); $app.insertBefore(tp.content, keepTop ? ot : old); lensMove(old, k); }
 const S_OUT = () => '<button class="avatar av-btn s-out" data-act="s-logout-ask" aria-label="خروج">' + ic('logout') + '</button>'; /* v542 (Khalid): logout = door icon top-left on every student screen; v556: inside fixed top bar .s-top (same place on every tab, content scrolls under it) */
 function sNav(cur){ const i = Math.max(0, S_TABS.indexOf(cur)), p = S.navPrev == null ? i : S.navPrev; S.navPrev = i;
   setTimeout(() => requestAnimationFrame(() => lensMove(document.querySelector('.s-nav'), i)), 20);
@@ -1879,7 +1884,11 @@ function viewRaw(title, body, active, top, back){
   if (nav && oldTop && oldBody) {
     // keep the tab bar on screen; swap only the header and the page
     const tmp = document.createElement('div'); tmp.innerHTML = shell(title, body, active, top, back);
-    oldTop.replaceWith(tmp.querySelector('.t-top')); oldBody.replaceWith(tmp.querySelector('.t-body'));
+    const nTop = tmp.querySelector('.t-top'), oAv = oldTop.querySelector('.t-av'), nAv = nTop.querySelector('.t-av'), oB = oldTop.querySelector('.t-bell'), nB = nTop.querySelector('.t-bell');
+    /* v622: move the unchanged avatar and bell buttons into the new header, so the picture doesn't flash */
+    if (oAv && nAv && oAv.innerHTML === nAv.innerHTML) nAv.replaceWith(oAv);
+    if (oB && nB && oB.innerHTML === nB.innerHTML) nB.replaceWith(oB);
+    oldTop.replaceWith(nTop); oldBody.replaceWith(tmp.querySelector('.t-body'));
     nav.querySelectorAll('a').forEach((a, j) => a.classList.toggle('on', j === i0));
     const lens = nav.querySelector('.lens'); if (lens) { lens.style.opacity = i0 < 0 ? '0' : ''; lensMove(nav, i); }
     NAVI.prev = i; window.scrollTo(0, 0); return;
