@@ -5362,7 +5362,7 @@ html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-h span{backgro
 html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-dr{background:linear-gradient(180deg,#4a0c18,#2a0610)!important;border:1.5px solid #F5B72B!important;color:#FFD66B!important;box-shadow:0 4px 0 #6e4a0a,0 0 14px rgba(245,183,43,.25)!important}
 /* v648 arena: one «العب» + spinning islands + day island ×2 + practice */
 html body:not(.wide) .sh.pvx .ar .ar-go{margin:6px auto 0}
-.ar .ar-go img{width:min(40vw,150px)}
+.ar .ar-go img{width:min(30vw,116px)}
 html body:not(.wide) .sh.pvx .ar .ar-go>span{font-size:28px}
 .ar-hint{text-align:center;color:#C7C7CC;font-size:13px;font-weight:600;margin:10px 16px 4px;line-height:1.6}.ar-hint b{color:#FFD60A}
 .ar-isl .x2,.ar-sisl .x2{position:absolute;top:18%;right:14%;font-style:normal;background:linear-gradient(#FFE27A,#E0A100);color:#3A2300;font-weight:900;font-size:17px;padding:2px 9px;border-radius:999px;box-shadow:0 3px 0 #8A5A00,0 0 14px rgba(255,214,10,.6);pointer-events:none}
@@ -5644,3 +5644,18 @@ html body:not(.wide) .sh.pvx .result .rs-st2 .big{font-size:64px!important;color
 html body:not(.wide) .sh.pvx .result .rs-st2 .muted{background:none!important;color:#C7C7CC!important;box-shadow:none!important;border:0!important;padding:0!important}
 .cr-chest{display:none!important}
 html body:not(.wide) .sh .result::before,html body:not(.wide) .sh .result::after{display:none!important}
+/* v683 (Khalid 👍): arena result fits one screen — smaller trophy + ribbon, «جولة ثانية» pinned at the bottom */
+html body .sh.ar-res .ar-rico{height:78px}
+html body .sh.ar-res .ar-rst{width:84px;margin-top:-8px}
+html body .sh.ar-res .ar-rbn{width:200px;height:94px;margin-top:-22px;padding-bottom:20px}
+html body .sh.ar-res .ar-rbn h1{font-size:21px!important}
+html body .sh.ar-res .ar-conf{width:220px;height:204px;margin-left:-110px}
+.ar-rbtns{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:8px;margin:6px -16px 0;padding:14px 16px max(12px,env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),#000 26%)}
+.ar-rbtns{align-items:stretch}.ar-rbtns .btn{margin:0!important;width:100%!important;max-width:none!important}
+.ar-rbtns .btn.ghost{min-height:44px;padding-block:8px}
+/* v683 (Khalid 👍 option 1): calmer question card for class + arena rounds: dark wine, thin red edge, no gloss */
+html body .play.pv.pvx.ar-round .qbox,html body[data-theme] .play.pv.pvx.ar-round .pv-panel .qbox,html body .play.pv.pvx.ar-round.cr .qbox,html body[data-theme] .play.pv.pvx.ar-round.cr .pv-panel .qbox{background:linear-gradient(180deg,#3A0E18,#24080F)!important;border:1.5px solid rgba(255,69,90,.45)!important;border-radius:22px!important;box-shadow:none!important;padding:22px 20px!important}
+/* v683 (Khalid): no lightning bolts beside the stopwatch */
+.ar-clk .bl{display:none!important}
+html body:not(.wide) .sh.pvx .ar-rbtns .btn{display:flex!important;width:100%!important;max-width:none!important;align-self:stretch!important}
+html body:not(.wide) .sh.pvx .ar-rbtns{align-self:stretch;box-sizing:border-box}
