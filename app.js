@@ -2043,7 +2043,7 @@ const tPing = () => { try { if (T.user && !T.user.real && document.visibilitySta
 setInterval(tPing, 60e3); document.addEventListener('visibilitychange', tPing); setTimeout(tPing, 4e3);
 const admMode = () => location.hash.indexOf('#/t/admin') === 0;
 const ALN = p => `<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-const ADM_NAV = [['admin', 'الرئيسية', NAV_LN.home, 1], ['admin/acc', 'الحسابات', NAV_LN.classes, 1], ['admin/rep', 'البلاغات', NAV_LN.home.replace('26.png', '50.png'), 1], ['admin/bank', 'البنك', NAV_LN.questions, 1], ['admin/more', 'المزيد', NAV_LN.home.replace('26.png', '88.png'), 1]];
+const ADM_NAV = [['admin', 'الرئيسية', NAV_LN.home, 1], ['admin/acc', 'الحسابات', NAV_LN.classes, 1], ['admin/arena', 'التحدي العام', NAV_LN.home.replace('26.png', '50.png'), 1], ['admin/bank', 'البنك', NAV_LN.questions, 1], ['admin/more', 'المزيد', NAV_LN.home.replace('26.png', '88.png'), 1]];
 const curNav = () => admMode() ? ADM_NAV : NAV;
 const admNb = () => { const n = ((ADM.fb || []).length + (ADM.rep || []).length); return n ? `<em class="nb">${n > 9 ? '9+' : n}</em>` : ''; };
 /* v303 (Khalid): centre tab icon = golden stopwatch from the app icon (was the 4 answer squares) */
@@ -2429,15 +2429,15 @@ const nf = n => Number(n || 0).toLocaleString('en-US');
 async function tAdmin(p){
   if (!ADM.st.is) return tHome();
   p = p || []; const sub = p[0] || '';
-  const act = sub === 'rate' || sub === 'met' || sub === 'arena' ? 'admin/more' : sub ? 'admin/' + sub : 'admin';
+  const act = sub === 'rate' || sub === 'met' || sub === 'rep' ? 'admin/more' : sub ? 'admin/' + sub : 'admin';
   const V = (title, body, back) => view(title, body, act, '', back);
-  if (sub === 'rep') { V('البلاغات', '<div id="ad-fb"></div><div id="ad-rep"></div><div id="ad-none"></div>'); await Promise.all([admFb(), admReports()]);
+  if (sub === 'rep') { V('البلاغات', '<div id="ad-fb"></div><div id="ad-rep"></div><div id="ad-none"></div>', '#/t/admin/more'); await Promise.all([admFb(), admReports()]);
     const n = document.getElementById('ad-none'); if (n && !(ADM.fb || []).length && !(ADM.rep || []).length) n.innerHTML = '<div class="ad-empty"><b>✅</b><p>ما فيه بلاغات</p></div>'; return; }
   if (sub === 'bank') return admBankPg(p[1], p[2] ? decodeURIComponent(p[2]) : null);
   if (sub === 'more') return V('المزيد', admMoreHtml());
   if (sub === 'rate') return admRate(p[1] === 's' ? 's' : 't');
   if (sub === 'met') { V('القياس', '<div id="ad-met"></div>', '#/t/admin/more'); return admMetrics(); }
-  if (sub === 'arena') { V('التحدي العام', '<div class="spin"></div>', '#/t/admin/more'); return admArena(); }
+  if (sub === 'arena') { V('التحدي العام', '<div class="spin"></div>'); return admArena(); }
   if (!ADM.d) { V(sub === 'acc' ? 'الحسابات' : 'لوحة المشرف', '<div class="spin"></div>'); try { ADM.d = await rpc('admin_overview'); } catch(e){ return V('لوحة المشرف', `<p class="sub center">${esc(errMsg(e))}</p>`); } }
   if (sub === 'acc') return admAcc();
   admRender();
@@ -2499,7 +2499,7 @@ function admMoreHtml(){
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/rate/t"', icon: 'star', label: 'تقييمات المعلمين', val: st('t') }),
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/rate/s"', icon: 'star', label: 'تقييمات الطلبة', val: st('s') })]) +
     sGrp('أدوات', [
-    sRow({ act: 'go', attrs: 'data-h="#/t/admin/arena"', icon: 'trophy', label: 'التحدي العام', sub: 'الحين · اليوم · الرجوع · الجزر' }),
+    sRow({ act: 'go', attrs: 'data-h="#/t/admin/rep"', icon: 'flag', label: 'البلاغات', sub: 'بلاغات الأسئلة والملاحظات' }),
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/met"', icon: 'chart', label: 'القياس', sub: 'الرجوع · السلسلة · الصناديق' }),
     sRow({ act: 'ob-demo', icon: 'play', label: 'جرّب جولة البداية' })]) +
     '';
@@ -2627,7 +2627,7 @@ async function admMetrics(){
 }
 /* v678 (Khalid «كلها»): public challenge for the admin (rpc admin_arena, sql/admin_arena.sql) */
 async function admArena(){
-  let m; try { m = await rpc('admin_arena'); } catch(e){ return view('التحدي العام', `<p class="sub center">${esc(errMsg(e))}</p>`, 'admin/more', '', '#/t/admin/more'); }
+  let m; try { m = await rpc('admin_arena'); } catch(e){ return view('التحدي العام', `<p class="sub center">${esc(errMsg(e))}</p>`, 'admin/arena'); }
   if (location.hash !== '#/t/admin/arena') return;
   const k = (n, l, e) => `<div class="ad-k"><b>${n}</b><span>${l}</span>${e ? `<em>${e}</em>` : ''}</div>`, pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
   const t = m.today || {}, d = m.drop || {}, r = m.ret || {}, al = m.alerts || {}, tot = m.total || {};
@@ -2654,7 +2654,7 @@ async function admArena(){
     <div class="ad-h">تنبيهات آخر 7 أيام</div>
     <div class="ad-k4">${k(nf(al.not_kw), 'محاولة من برّا الكويت', `من ${nf(al.tries)} تسجيل`)}${k(nf(al.dev_limit), 'جهاز وصل الحد', '3 حسابات باليوم')}</div>
     <div class="ad-h">أفضل 10 هالأسبوع</div>
-    <div class="ad-rows">${top}</div>`, 'admin/more', '', '#/t/admin/more');
+    <div class="ad-rows">${top}</div>`, 'admin/arena');
 }
 /* v617 (Khalid 👍): teacher sheet = avatar + name + email + one status line, 3 numbers, non-zero extras only, main enter button + two small (message / delete) */
 ACTS['adm-one'] = t => {
