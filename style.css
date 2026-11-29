@@ -5659,3 +5659,8 @@ html body .play.pv.pvx.ar-round .qbox,html body[data-theme] .play.pv.pvx.ar-roun
 .ar-clk .bl{display:none!important}
 html body:not(.wide) .sh.pvx .ar-rbtns .btn{display:flex!important;width:100%!important;max-width:none!important;align-self:stretch!important}
 html body:not(.wide) .sh.pvx .ar-rbtns{align-self:stretch;box-sizing:border-box}
+/* v684 (Khalid): character step = boys rows then girls rows, no tile background (only the picked one gets a red ring) */
+.so-g12{row-gap:4px}.so-g12 .so-t{background:none!important;border-color:transparent}
+.so-g12 .so-t.on{background:none!important;border-color:transparent}.so-g12 .so-t.on .avi{border-radius:50%;box-shadow:0 0 0 3px #C8102E}
+.so-g12 .so-t:nth-child(7){margin-top:14px}.so-g12 .so-t:nth-child(8),.so-g12 .so-t:nth-child(9){margin-top:14px}
+.so-g12 .avi{width:84px!important;height:84px!important}
