@@ -5794,3 +5794,4 @@ html body .ar-tgm{padding-top:28px!important}
 .rs2-cert{width:100%;margin:10px 0 4px}
 .s-cert{width:100%;margin-top:12px}
 html body.wide .nw-foot{max-width:calc(min(980px, 100vw) - 32px)} /* v721 (Khalid): «التالي» as wide as the cards on iPad */
+html body .nw-foot .btn.nw-go{min-height:62px;height:62px} /* v722 (Khalid «ارتفاع الزر»): same height with or without the back button */
