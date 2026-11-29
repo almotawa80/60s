@@ -5215,3 +5215,15 @@ html body .play.pv.pvx.ar-round .opts .opt{min-height:72px!important;font-size:1
 .ar-clk{position:relative;margin:0}
 .ar-clk::before{content:"";position:absolute;left:50%;top:50%;width:220px;height:140px;margin:-70px 0 0 -110px;background:radial-gradient(closest-side,rgba(255,69,58,.45),transparent);pointer-events:none;z-index:-1}
 html body .play.pvx.ar-round .ar-qn{margin:-18px auto 4px;position:relative;z-index:2}
+/* v633: round parts from the ChatGPT sheet (stopwatch, bolts, tiles, question card) */
+.ar-clk .bl{content:url(img/ar/rd-bolt.webp?v=1);width:64px;height:36px;object-fit:contain;filter:none}
+.ar-clk .bl:first-child{transform:scaleX(-1)}
+.ar-swc,.ar-clk.hurry .ar-swc{width:100px;height:117px;border-radius:0;border:0;box-shadow:none;background:url(img/ar/rd-sw.webp?v=1) center/100% 100% no-repeat;padding-top:30px;box-sizing:border-box;filter:drop-shadow(0 0 16px rgba(245,183,43,.45))}
+.ar-swc b{font-size:34px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+html body .play.pv.pvx.ar-round .opts .opt,
+html body[data-theme] .play.pv.pvx.ar-round .opts.kc .opt:nth-child(n):not(.good):not(.bad):not(.picked){background:url(img/ar/rd-ti.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 16px!important}
+html body .play.pv.pvx.ar-round .opts .opt:active:not(:disabled){box-shadow:none!important}
+html body[data-theme] .play.pv.pvx.ar-round .opts.kc .opt:nth-child(n).good,html body .play.pv.pvx.ar-round .opts .opt.good{background:url(img/ar/rd-tg.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 0 14px rgba(48,209,88,.6))}
+html body[data-theme] .play.pv.pvx.ar-round .opts.kc .opt:nth-child(n).bad,html body .play.pv.pvx.ar-round .opts .opt.bad{background:url(img/ar/rd-tr.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}
+html body .play.pv.pvx.ar-round .opts .opt .opt-mk{top:-6px!important;left:-2px!important}
+html body .play.pv.pvx.ar-round .qbox,html body[data-theme] .play.pv.pvx.ar-round .pv-panel .qbox{background:url(img/ar/rd-q.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:24px 22px!important}
