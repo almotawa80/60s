@@ -3920,8 +3920,7 @@ ACTS['nc2-save'] = async t => {
   if ((T.settings || {}).lastStage !== NC.stage) saveSettings({ lastStage: NC.stage });
   learnStage(NC.stage);
   closeModals(); CL.open.add(data.id); CL.tab = 'classes';
-  if (location.hash !== '#/t/classes') location.hash = '#/t/classes'; else await tClasses();
-  setTimeout(() => ACTS['aw-start']({ dataset: { cid: data.id, made: data.name } }), location.hash === '#/t/classes' ? 50 : 700);
+  CL.last = data.id; if (location.hash === '#/t/class/' + data.id) await tClasses(); else location.hash = '#/t/class/' + data.id;
 };
 ACTS['nc-name'] = t => { const f = t.closest('form'); const sec = (f.querySelector('.nc-secs .on') || {}).dataset; f.name.value = f.g.value ? f.g.value + (sec && sec.v ? ' / ' + sec.v : '') : f.name.value; };
 ACTS['nc-sec'] = t => { const on = t.classList.contains('on'); t.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on')); if (!on) t.classList.add('on'); const f = t.closest('form'); if (f.g.value) ACTS['nc-name'](f.g); else if (!on) f.name.value = (f.name.value.split('/')[0].trim() ? f.name.value.split('/')[0].trim() + ' / ' : '') + t.dataset.v; };
@@ -6054,7 +6053,8 @@ ACTS['aw-start'] = t => {
   AW.cid = t && t.dataset && t.dataset.cid || null; const made = t && t.dataset && t.dataset.made;
   asSheet('كيف تضيف الطلاب؟', [['aw-paste', AS_IC.pen, 'أضيفهم بنفسي'], ['aw-photo', AS_IC.cam, 'أصوّر الكشف'], ['aw-file', AS_IC.up, 'من ملف Excel'], ['aw-self', AS_IC.link, 'رابط تسجيل']], made ? 'لاحقاً' : 'إلغاء', made ? `✓ تم إنشاء «${esc(made)}»` : '');
 };
-ACTS['c-addsheet'] = () => asSheet('كيف تضيف الصفوف؟', [['t-add-class', AS_IC.pen, 'أضيف صفاً بنفسي'], ['c-xl', AS_IC.up, 'من ملف Excel']]);
+ACTS['c-addsheet'] = () => asSheet('كيف تضيف الصفوف؟', [['t-add-class', AS_IC.pen, 'أضيف صفاً بنفسي'], ['c-photo', AS_IC.cam, 'أصوّر الكشف'], ['c-xl', AS_IC.up, 'من ملف Excel']]);
+ACTS['c-photo'] = () => { AW.cid = null; AW.pick = null; AW.detect = null; closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
 /* v163: the file pickers may not be on the page (class page), so make them when needed */
 function awInput(id, accept, act){ let i = document.getElementById(id); if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = id; i.accept = accept; i.className = 'hide'; i.dataset.change = act; document.body.appendChild(i); } return i; }
 ACTS['aw-photo'] = () => { closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
