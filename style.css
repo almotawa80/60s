@@ -5932,3 +5932,4 @@ html body .ar-sea .bt{bottom:14px;z-index:2}
 @media (prefers-reduced-motion:reduce){html body .ar-sea::before{animation:none}}
 html body .ar-vs2 .xp{--h:20px;margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-2.625)}
 html body .ar-vs2 .xp .b{width:calc(var(--h)*2.2)}
+html body .ar-fisl.ar-fkw{width:min(56vw,200px,20dvh)}
