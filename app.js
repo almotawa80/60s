@@ -1118,13 +1118,14 @@ function arVs(g){
 }
 function arScore(){ const r = AR.r, m = r.me.filter(Boolean).length, o = r.op.filter(Boolean).length; return { m, o, pct: 50 + (m - o) * (40 / r.nq) }; }
 function arCrown(s){ return s.m > s.o ? 25 : s.o > s.m ? 75 : 50; }
-function arTug(){ const s = arScore(), a = document.getElementById('ar-mine'); if (!a) return; a.style.width = s.pct + '%';
+function arPens(s){ const n = (AR.r && AR.r.nq) || 1; return '<div class="ar-pens"><div class="pn op" id="ar-po" style="--f:' + (s.o / n).toFixed(3) + '"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="pn me" id="ar-pm" style="--f:' + (s.m / n).toFixed(3) + '"><i class="h"></i><i class="b"></i><i class="t"></i></div></div>'; }
+function arTug(){ const s = arScore(), n = (AR.r && AR.r.nq) || 1, pm = document.getElementById('ar-pm'), po = document.getElementById('ar-po'); if (!pm || !po) return; pm.style.setProperty('--f', (s.m / n).toFixed(3)); po.style.setProperty('--f', (s.o / n).toFixed(3));
   const cr = document.getElementById('ar-crown'); if (cr) cr.style.right = arCrown(s) + '%';
   document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; }
 /* v631: face-off bar = gold (you) vs red (opponent), score pills under the pictures, a crown over whoever leads */
 function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
   return '<div class="ar-tug ar-tg2' + (r.prac ? ' prac' : '') + '"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span></div>' +
-    '<div class="ar-tgm"><img class="ar-crown" id="ar-crown" src="img/ic/82.png" alt="" draggable="false" style="right:' + arCrown(s) + '%"><div class="ar-rope"><div class="mine" id="ar-mine" style="width:' + s.pct + '%"></div></div></div>' +
+    '<div class="ar-tgm">' + arPens(s) + '</div>' +
     '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(r.opp.name || '') + '<b id="ar-o">' + s.o + '</b></span></div></div>'; }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);

@@ -5754,3 +5754,14 @@ html body .ar-rhero .ar-rico,html body .ar-rhero .ar-rst{display:none!important}
 html body .sh.ar-res .ar-rhero .ar-rbn{margin-top:14px!important}
 /* v711 (Khalid circled the crown): no crown over the tug bar */
 html body .ar-crown{display:none!important}
+/* v712 (Khalid, his ChatGPT pencils): the tug bar is two real pencils facing each other; red = opponent (left), gold = you (right); each grows from its eraser toward the middle with its own score (full score = half of the track) */
+html body .ar-tgm{padding-top:28px!important}
+.ar-pens{--h:17px;--mn:calc(var(--h)*2.55);direction:ltr;display:flex;justify-content:space-between;align-items:center;height:var(--h);width:100%}
+.ar-pens .pn{display:flex;height:var(--h);width:calc(var(--mn) + (50% - 3px - var(--mn))*var(--f,0));transition:width .6s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.ar-pens .pn i{display:block;height:100%}
+.ar-pens .t{width:calc(var(--h)*1.47);flex:none;background-size:100% 100%;background-repeat:no-repeat}
+.ar-pens .h{width:calc(var(--h)*1.08);flex:none;background-size:100% 100%;background-repeat:no-repeat}
+.ar-pens .b{flex:1;background-size:100% 100%;background-repeat:no-repeat}
+.ar-pens .op .t{background-image:url(img/ar/pn-r-t.webp)}.ar-pens .op .b{background-image:url(img/ar/pn-r-b.webp)}.ar-pens .op .h{background-image:url(img/ar/pn-r-h.webp)}
+.ar-pens .me .t{background-image:url(img/ar/pn-g-t.webp)}.ar-pens .me .b{background-image:url(img/ar/pn-g-b.webp)}.ar-pens .me .h{background-image:url(img/ar/pn-g-h.webp)}
+@media (prefers-reduced-motion:reduce){.ar-pens .pn{transition:none}}
