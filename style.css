@@ -5901,3 +5901,25 @@ html:has(body.ar-lock),body.ar-lock{overflow:hidden;overscroll-behavior:none}
 body.ar-lock{position:fixed;inset:0;width:100%}
 @media (max-height:720px){html body .ar .ar-go img{width:min(30vw,112px)!important}html body .kw-nm>b{font-size:26px}html body .ar .ar-cap{margin-top:0}}
 html body .ar-fisl.ar-fkw{width:min(56vw,220px);height:auto;margin:-6px auto 0}
+/* v732 (Khalid): oars instead of pencils (face-off cross + points bar) */
+html body .ar-pens{--h:28px;--mn:calc(var(--h)*3.1)}
+html body .ar-pens .t{width:calc(var(--h)*.91)}html body .ar-pens .h{width:calc(var(--h)*2.14)}
+html body .ar-pens .op .t{background-image:url(img/ar/or-r-t.webp)}html body .ar-pens .op .b{background-image:url(img/ar/or-r-b.webp)}html body .ar-pens .op .h{background-image:url(img/ar/or-r-h.webp)}
+html body .ar-pens .me .t{background-image:url(img/ar/or-g-t.webp)}html body .ar-pens .me .b{background-image:url(img/ar/or-g-b.webp)}html body .ar-pens .me .h{background-image:url(img/ar/or-g-h.webp)}
+html body .ar-vs2 .xp{--h:30px;margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-2.775)}
+html body .ar-vs2 .xp .t{width:calc(var(--h)*.91)}html body .ar-vs2 .xp .h{width:calc(var(--h)*2.14)}html body .ar-vs2 .xp .b{width:calc(var(--h)*2.5)}
+html body .ar-vs2 .xp.op .t{background-image:url(img/ar/or-r-t.webp)}html body .ar-vs2 .xp.op .b{background-image:url(img/ar/or-r-b.webp)}html body .ar-vs2 .xp.op .h{background-image:url(img/ar/or-r-h.webp)}
+html body .ar-vs2 .xp.me .t{background-image:url(img/ar/or-g-t.webp)}html body .ar-vs2 .xp.me .b{background-image:url(img/ar/or-g-b.webp)}html body .ar-vs2 .xp.me .h{background-image:url(img/ar/or-g-h.webp)}
+/* v732 sea bar */
+.ar-sea{position:relative;height:56px;direction:ltr}
+.ar-sea::before{content:'';position:absolute;left:0;right:0;bottom:6px;height:14px;border-radius:99px;background:linear-gradient(180deg,#1f6f8b,#0d3b52);box-shadow:inset 0 2px 3px rgba(255,255,255,.25),0 2px 6px rgba(0,0,0,.5)}
+.ar-sea .wv{position:absolute;left:8px;right:8px;bottom:10px;height:6px;background:radial-gradient(circle at 50% 0,transparent 3px,rgba(255,255,255,.45) 3.5px,transparent 4.5px) 0 0/12px 6px repeat-x;animation:seaWv 2.4s linear infinite;opacity:.8}
+@keyframes seaWv{to{background-position:24px 0}}
+.ar-sea .fl{position:absolute;bottom:4px;width:6px;height:30px;border-radius:3px}
+.ar-sea .fl::after{content:'';position:absolute;top:0;width:16px;height:12px}
+.ar-sea .fl.op{left:-2px;background:#C8102E}.ar-sea .fl.op::after{left:6px;background:#C8102E;clip-path:polygon(0 0,100% 50%,0 100%)}
+.ar-sea .fl.me{right:-2px;background:#F5C542}.ar-sea .fl.me::after{right:6px;background:#F5C542;clip-path:polygon(100% 0,0 50%,100% 100%)}
+.ar-sea .bt{position:absolute;bottom:9px;width:54px;height:auto;left:calc((1 - var(--w,.5)) * (100% - 54px));transition:left .8s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:btBob 2.2s ease-in-out infinite}
+@keyframes btBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.ar-sea .bt,.ar-sea .wv{animation:none}.ar-sea .bt{transition:none}}
+html body .ar-sea .bt{width:62px;left:calc((1 - var(--w,.5)) * (100% - 62px))}
