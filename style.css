@@ -5055,3 +5055,15 @@ html body:not(.wide) .s-top .s-meav .avi,html body:not(.wide) .s-top .s-meav img
 .tm-sw .tm-ok{font-style:normal;color:#30D158;font-weight:900;margin-inline-start:8px}
 /* v616: icons 88-93 */
 .si.s88{--m:url(img/ic/88.png)}.si.s89{--m:url(img/ic/89.png)}.si.s90{--m:url(img/ic/90.png)}.si.s91{--m:url(img/ic/91.png)}.si.s92{--m:url(img/ic/92.png)}.si.s93{--m:url(img/ic/93.png)}
+/* v617: admin teacher sheet */
+.ad-sh2{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)!important}
+.ad-h2{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ad-h2 .ad-av{width:52px;height:52px;flex:none;font-size:22px}
+.ad-h2 h3{margin:0;font-size:22px}.ad-h2 .sub{margin:2px 0 0;text-align:right;font-size:14px}
+.ad-s1{display:inline-block;font-size:14px;font-weight:700;padding:6px 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted);margin-bottom:14px}
+.ad-s1.g{color:#30D158;background:rgba(48,209,88,.12)}
+.ad-s1.w{color:#E3B23C;background:rgba(227,178,60,.13)}
+.ad-ex{text-align:center;color:var(--muted);font-size:14px;margin:10px 0 0}
+.ad-sh2 .btn{margin-top:14px}
+.ad-2b{display:flex;gap:10px}.ad-2b .btn{flex:1;margin-top:10px!important}
+.ad-2b .ad-del2{color:#FF453A!important;border:1px solid rgba(255,69,58,.45)!important;background:transparent!important}

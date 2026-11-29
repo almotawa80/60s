@@ -2291,15 +2291,19 @@ async function admMetrics(){
   el.innerHTML = `<div class="ad-k4">${rt(1)}${rt(7)}${rt(30)}${k2(m.streak && m.streak.avg != null ? m.streak.avg : 0, 'متوسط السلسلة 🔥', `أطول ${m.streak && m.streak.max || 0}`)}${k2(nf(m.boxes || 0), 'صندوق انفتح', 'آخر 7 أيام')}${(ADM.d ? k2(nf(ADM.d.live), 'تحدي شغّال') : '')}</div>`;
   function k2(n, l, e){ return `<div class="ad-k"><b>${n}</b><span>${l}</span>${e ? `<em>${e}</em>` : ''}</div>`; }
 }
+/* v617 (Khalid 👍): teacher sheet = avatar + name + email + one status line, 3 numbers, non-zero extras only, main enter button + two small (message / delete) */
 ACTS['adm-one'] = t => {
   const x = (ADM.d.list || []).find(r => r.id === t.dataset.id); if (!x) return;
-  const row = (l, v) => `<div class="set-row"><span class="grow">${l}</span><span class="set-val">${v}</span></div>`;
-  modal(`<div class="ad-sh"><h3>${esc(x.name || '')}</h3><p class="sub" dir="ltr" style="text-align:right">${esc(x.email || '')}</p>
+  const on = x.last_seen && Date.now() - new Date(x.last_seen) < 3 * 60e3;
+  const st = on ? '<span class="ad-s1 g">🟢 متصل الحين</span>'
+    : !x.last_sign_in_at ? `<span class="ad-s1 w">سجّل ${admAgo(x.created_at)} · ما فعّل الإيميل</span>`
+    : `<span class="ad-s1${x.classes ? '' : ' w'}">سجّل ${admAgo(x.created_at)} · آخر دخول ${admAgo(x.last_sign_in_at)}${x.classes ? '' : ' · ما سوّى صف بعد'}</span>`;
+  const ex = [x.live ? `${nf(x.live)} تحدي شغّال` : '', x.own_q ? `${nf(x.own_q)} سؤال كتبه بنفسه` : ''].filter(Boolean).join(' · ');
+  modal(`<div class="ad-sh ad-sh2"><div class="ad-h2"><span class="ad-av">${esc((x.name || '?')[0])}</span><div class="grow"><h3>${esc(x.name || '')}</h3><p class="sub" dir="ltr">${esc(x.email || '')}</p></div></div>${st}
     <div class="ad-st3"><div><b>${nf(x.classes)}</b><span>صفوف</span></div><div><b>${nf(x.students)}</b><span>طالب</span></div><div><b>${nf(x.rounds)}</b><span>جولة</span></div></div>
-    <div class="set-grp">${row('التحديات الشغّالة', nf(x.live))}${row('أسئلة كتبها بنفسه', nf(x.own_q))}${row('سجّل', admAgo(x.created_at))}${row('آخر دخول', admAgo(x.last_sign_in_at))}</div>
+    ${ex ? `<p class="ad-ex">${ex}</p>` : ''}
     <button class="btn" data-act="adm-enter" data-id="${x.id}">👁 ادخل على حسابه</button>
-    ${x.email ? `<a class="btn ghost" href="mailto:${esc(x.email)}">✉️ راسله</a>` : ''}
-    ${x.id !== T.user.id ? `<button class="link ad-del" data-act="adm-del" data-id="${x.id}">🗑 حذف الحساب</button>` : ''}</div>`);
+    <div class="ad-2b">${x.email ? `<a class="btn ghost" href="mailto:${esc(x.email)}">✉️ راسله</a>` : ''}${x.id !== T.user.id ? `<button class="btn ghost ad-del2" data-act="adm-del" data-id="${x.id}">🗑 حذف</button>` : ''}</div></div>`);
 };
 ACTS['adm-del'] = async t => {
   const x = (ADM.d.list || []).find(r => r.id === t.dataset.id); if (!x) return;
