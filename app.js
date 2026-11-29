@@ -250,18 +250,18 @@ ACTS['s-login'] = async () => {
   finally { S.logging = null; if (btn && document.contains(btn)) { btn.removeAttribute('aria-busy'); btn.textContent = lbl; } }
 };
 /* ===== v666 «العب بدون رمز» (Khalid «نفذ» 2026-11-29): a student with no class plays the arena only.
-   Steps: boy/girl → character → district → nickname (dice only, his word lists) → arena. Server: sql/solo_play.sql (solo_signup, solo_me). */
-const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','علي','سالم','مصعب'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','فطوم','فرح'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
+   Steps: boy/girl → character → district → first name from his list (v667: server adds a 3-digit number, «ماجد 482») → arena. Server: sql/solo_play.sql (solo_signup, solo_me). */
+const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','علي','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
 const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهراء', 'الأحمدي', 'مبارك الكبير'];
 const SO = { st: 1, g: 'b', av: 'p1', d: '', nk: '' };
-const soRoll = () => { const a = SO_W[SO.g], pick = l => l[Math.floor(Math.random() * l.length)]; let n; do { n = pick(a) + ' ' + pick(SO_W.x); } while (n === SO.nk); SO.nk = n; };
+const soRoll = () => { const l = SO_W[SO.g]; SO.nk = l[Math.floor(Math.random() * l.length)]; };
 function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
   const dots = '<div class="so-dots">' + [1, 2, 3, 4].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">›</button>';
   let b = '';
   if (n === 1) b = '<h2>أنت ولد ولا بنت؟</h2><div class="so-g2">' + [['b', 'p1', 'ولد'], ['g', 'p7', 'بنت']].map(x => '<button class="so-t" data-act="so-g" data-v="' + x[0] + '">' + avI(x[1]) + '<b>' + x[2] + '</b></button>').join('') + '</div>';
   if (n === 2) b = '<h2>اختر شخصيتك</h2><div class="so-g3">' + (SO.g === 'g' ? ['p7','p8','p9','p10','p11','p12'] : ['p1','p2','p3','p4','p5','p6']).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><button class="btn" data-act="so-next">التالي</button>';
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div>';
-  if (n === 4) b = '<h2>هذا لقبك</h2><div class="so-nk"><span class="so-nav">' + avI(SO.av) + '</span><b id="so-nk">' + esc(SO.nk) + '</b><button class="so-dice" data-act="so-dice">🎲 غيّره</button></div><p class="so-sub">اللقب يطلع للكل في المراكز. اسمك الحقيقي ما يطلع.</p><div id="so-err"></div><button class="btn so-go" data-act="so-go">يلا نلعب</button>';
+  if (n === 4) b = '<h2>اختر اسمك</h2><div class="so-nk"><span class="so-nav">' + avI(SO.av) + '</span><b id="so-nk">' + esc(SO.nk) + ' <i>###</i></b></div><div class="so-nms">' + SO_W[SO.g].map(w => '<button class="so-nm' + (w === SO.nk ? ' on' : '') + '" data-act="so-nm" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div><p class="so-sub">الرقم يجي تلقائي. اسمك مع الرقم يطلع للكل في المراكز.</p><div id="so-err"></div><button class="btn so-go" data-act="so-go">يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">›</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
 ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: 'p1', d: '', nk: '' }); soStep(1); };
@@ -271,7 +271,7 @@ ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; 
 ACTS['so-av'] = t => { SO.av = t.dataset.v; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); };
 ACTS['so-next'] = () => soStep(3);
 ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(4), 220); };
-ACTS['so-dice'] = () => { soRoll(); const b = document.getElementById('so-nk'); if (b) { b.textContent = SO.nk; b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); } };
+ACTS['so-nm'] = t => { SO.nk = t.dataset.v; $app.querySelectorAll('.so-nm').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('so-nk'); if (b) b.innerHTML = esc(SO.nk) + ' <i>###</i>'; };
 ACTS['so-go'] = async t => { if (t.disabled) return; t.disabled = true; const lbl = t.textContent; t.textContent = 'لحظة…';
   try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d, p_nick: SO.nk, p_device: devId() });
     if (r && r._err === 'not_kw') return soNotKw();
@@ -904,7 +904,7 @@ ACTS['ar-pf-g'] = t => { const f = AR.pf, g = t.dataset.g; if (!f || f.g === g) 
 ACTS['ar-pf-av'] = t => { if (!AR.pf) return; AR.pf.av = t.dataset.v; arPfDraw(); };
 ACTS['ar-pf-roll'] = () => { const f = AR.pf; if (!f) return; f.nick = arRoll(f.g, f.nick); arPfDraw(); FX.tick && FX.tick(); };
 ACTS['ar-pf-save'] = async t => { const f = AR.pf; if (!f || t.disabled) return; t.disabled = true;
-  try { await rpc('arena_profile', { p_token: S.token, p_nick: f.nick, p_av: f.av }); if (AR.h) { AR.h.nick = f.nick; AR.h.av = f.av; AR.h.setup = false; } closeModals(); if (S.tab === 'ar') arDraw(); }
+  try { const pr = await rpc('arena_profile', { p_token: S.token, p_nick: f.nick, p_av: f.av }); if (AR.h) { AR.h.nick = (pr && pr.nick) || AR.h.nick; AR.h.av = f.av; AR.h.setup = false; } closeModals(); if (S.tab === 'ar') arDraw(); }
   catch(e){ t.disabled = false; toast(errMsg(e)); } };
 /* reactions: no chat, six drawn faces, three per round; the opponent's recorded ones replay at the moment they were sent */
 function arMuted(){ return LS.get('mc_ar_mute') === '1'; }

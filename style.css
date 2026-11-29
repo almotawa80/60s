@@ -5575,3 +5575,10 @@ html body .sl .sl-solo{min-height:62px;font-size:20px;font-weight:900}
 .lb-solo-h{margin:4px 0 10px}
 .s-nav.s-nav3>button{flex:1}
 .s-nav.s-nav3 .lens{width:calc((100% - 12px) / 3)!important;right:calc(6px + (100% - 12px) / 3 * var(--i))!important}
+/* v667 solo: pick a first name, number comes from the server */
+.so .so-nk{flex-direction:row;justify-content:center;padding:12px 16px}
+.so .so-nk .so-nav .avi{width:60px;height:60px}
+.so .so-nk b{font-size:26px}.so .so-nk b i{font-style:normal;color:#636366;letter-spacing:2px}
+.so-nms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.so-nm{background:#1C1C1E;border:2px solid transparent;border-radius:14px;padding:10px 2px;color:#F5F5F7;font:800 15px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.so-nm.on{border-color:#C8102E;background:rgba(200,16,46,.14)}
