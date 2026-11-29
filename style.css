@@ -5930,3 +5930,5 @@ html body .ar-sea .wv{left:0;right:0;bottom:4px;height:24px;opacity:1;animation:
 html body .ar-sea .fl{bottom:2px;height:34px;z-index:1}
 html body .ar-sea .bt{bottom:14px;z-index:2}
 @media (prefers-reduced-motion:reduce){html body .ar-sea::before{animation:none}}
+html body .ar-vs2 .xp{--h:20px;margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-2.625)}
+html body .ar-vs2 .xp .b{width:calc(var(--h)*2.2)}
