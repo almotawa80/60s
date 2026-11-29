@@ -3219,7 +3219,7 @@ function renderClasses(){
   const more = cl ? `<button class="icon-btn" data-act="c-more" aria-label="المزيد">${ic('more')}</button>` : '';
   const onNew = location.hash.indexOf('#/t/new') === 0;
   const cur = cl && CL.cur && !CL.sel && CL.byId[CL.cur];
-  if (cl && CL.cur && !cur && !CL.sel) { CL.cur = null; return location.replace('#/t/classes'); }
+  if (cl && CL.cur && !cur && !CL.sel) { CL.cur = null; CL.last = null; return location.replace('#/t/classes'); }
   if (cur) { view(cur.name, classPage(cur), 'classes', `<button class="icon-btn" data-act="c-pmore" aria-label="المزيد">${ic('more')}</button>`, '#/t/classes'); if (CL.addFocus) { const i = document.querySelector('.cp1 .cl-add1 input'); CL.addFocus = null; if (i) i.focus(); } return; }
   if (!cl && !onNew && T.compEdit && T.compEdit !== 'new') { view('تعديل التحدي', compForm(), 'home', `<button class="icon-btn" data-act="cp-cancel" aria-label="إغلاق">${ic('x')}</button>`); cfAuto(); cfUpdate(); cfLessons(); ceSum(); return; }
   view(cl ? 'الصفوف' : onNew && T.compEdit ? 'تحدي جديد' : T.compEdit ? 'التحديات' : 'التحديات السابقة', (cl ? classesList() : compsPanel()) + selBar(), cl ? 'classes' : onNew ? 'new' : 'home', more, cl || onNew ? undefined : '#/t/home');
@@ -3403,6 +3403,17 @@ function classPage(c){
     `<button class="cp-many" data-act="aw-start" data-cid="${c.id}">📷 أضف أسماء كثيرة: صورة، Excel، أو لصق</button></div></div>`;
 }
 ACTS['c-open'] = t => go('#/t/class/' + t.dataset.id);
+/* v593: the Classes tab remembers the class you were in (like iOS tabs): leaving to another tab and coming back reopens it; back / tapping the tab inside the class goes to the list */
+let TABTAP = 0;
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.t-nav a')) TABTAP = Date.now(); }, true);
+document.addEventListener('touchend', e => { if (e.target.closest && e.target.closest('.t-nav')) TABTAP = Date.now(); }, true);
+window.addEventListener('hashchange', e => {
+  const o = e.oldURL || '', n = e.newURL || '', isCls = u => /#\/t\/class\/[^/?]+/.test(u);
+  if (/#\/t\/classes$/.test(n)) {
+    if (isCls(o)) CL.last = null;
+    else if (CL.last && Date.now() - TABTAP < 700 && CL.byId && CL.byId[CL.last]) location.replace('#/t/class/' + CL.last);
+  }
+});
 /* v581 (Khalid): long-press a student on the class page to select, drag a finger over more names to add them */
 const CPS = { on: false, ids: new Set(), lp: 0, drag: false, hold: 0 };
 function cpSelBar(){ let b = document.getElementById('cp-selbar'); if (!CPS.on) { if (b) b.remove(); return; }
@@ -4001,7 +4012,7 @@ ACTS['t-multi-confirm'] = async t => {
 };
 
 /* ---- class helpers ---- */
-async function tClass(id){ CL.tab = 'classes'; CL.cur = id || null; if (!id) return location.replace('#/t/classes'); await tClasses(); }
+async function tClass(id){ CL.tab = 'classes'; CL.cur = id || null; if (id) CL.last = id; if (!id) return location.replace('#/t/classes'); await tClasses(); }
 ACTS['t-upload'] = t => { ctx(t); document.getElementById('xl').click(); };
 function joinLink(code){ return code ? location.origin + location.pathname + '#/j/' + code : ''; }
 ACTS['copy'] = async t => {
