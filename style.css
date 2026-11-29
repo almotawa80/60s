@@ -5442,3 +5442,12 @@ html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bot
 @keyframes boltF{0%,60%,100%{transform:scale(1) rotate(0);filter:none}65%{transform:scale(1.25) rotate(-8deg);filter:drop-shadow(0 0 10px #FFD60A) brightness(1.4)}72%{transform:scale(1) rotate(0);filter:none}78%{transform:scale(1.15) rotate(6deg);filter:drop-shadow(0 0 8px #FFD60A) brightness(1.3)}}
 @keyframes bulbOn{0%,100%{filter:brightness(.8);transform:scale(1)}50%{filter:brightness(1.25) drop-shadow(0 0 14px #FFE27A);transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-bolt,.ar-isl.front .isl-g img.fx-bulb{animation:none!important}}
+
+/* v656 English bubble + science atom */
+.ar-isl .isl-g img.fx-bub{position:absolute;left:24%;top:2%;right:auto;bottom:auto;width:26%;height:auto;transform-origin:70% 100%}
+.ar-isl .isl-g img.fx-atom{position:absolute;left:66%;top:0;right:auto;bottom:auto;width:26%;height:auto}
+.ar-isl.front .isl-g img.fx-bub{animation:bubPop 2.6s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.fx-atom{animation:atomSpin 4s linear infinite!important}
+@keyframes bubPop{0%,100%{transform:scale(1) translateY(0)}12%{transform:scale(1.14) translateY(-4%)}22%{transform:scale(.96) translateY(0)}30%{transform:scale(1.04)}40%{transform:scale(1)}}
+@keyframes atomSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-bub,.ar-isl.front .isl-g img.fx-atom{animation:none!important}}
