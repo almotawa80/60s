@@ -1608,7 +1608,7 @@ ACTS['s-quit'] = async () => {
 };
 /* correct answers in a row at the end of this round's log (visual only, points unchanged) */
 function comboN(pos){ const L = (S.log || []).slice(-(pos || 4)); let n = 0; for (let i = L.length - 1; i >= 0 && L[i].ok; i--) n++; return n; }
-function comboTxt(n){ return n >= 4 ? ' · كاملة! 🏆' : n === 3 ? ' · ما ينوقف! 🔥🔥' : n === 2 ? ' · مولّع! 🔥' : ''; }
+function comboTxt(n){ return n >= 4 ? ' · كاملة! 🏆' : n === 3 ? ' · ما ينوقف!' : n === 2 ? ' · مولّع!' : ''; }
 async function submit(idx, seq){
   if (S.demo) return demoSubmit(idx, seq);
   const st = S.cur, gen = S.gen;
@@ -1641,6 +1641,8 @@ async function submit(idx, seq){
     if (pop) {
       pop.className = 'pts-pop ' + (r.correct ? 'good' + (combo >= 2 ? ' combo' : '') : 'bad');
       pop.textContent = r.correct ? '+' + r.points + ' نقطة' + comboTxt(combo) : (idx == null || r.timeout ? 'انتهى الوقت' : '');
+      /* v639: answer streak flame on the stopwatch (2+ right in a row) */
+      if (r.correct && combo >= 2) { const tb = document.getElementById('timer'); if (tb) { let f = tb.querySelector('.cr-fire'); if (!f) { f = document.createElement('span'); f.className = 'cr-fire'; tb.appendChild(f); } f.innerHTML = '<b>' + combo + '</b>'; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } }
     }
     clearTimeout(S.nextT);
     S.nextT = setTimeout(() => {
