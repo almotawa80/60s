@@ -5086,3 +5086,7 @@ html body:not(.wide) .sh.pvx .s-me-x .s-del{background:none!important;box-shadow
 .ar-card.ar-im .ar-cn{bottom:62px;inset-inline:0;text-align:center;font-size:28px}
 .ar-card.ar-im .ar-pill{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 @media (prefers-reduced-motion:reduce){.ar-pic{animation:none}}
+/* v624: «أنا» 3 squares — icon and label centred on one line */
+html body:not(.wide) .sh.pvx .s-me-o.s-me-3>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 4px;line-height:1.2}
+.s-me-o.s-me-3 button i{display:flex!important;align-items:center;justify-content:center;width:100%;height:42px;margin:0!important;font-size:38px!important;line-height:1}
+.s-me-o.s-me-3 button i .si{width:42px;height:42px;vertical-align:0;margin:0}
