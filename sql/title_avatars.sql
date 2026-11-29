@@ -1,0 +1,2 @@
+-- v728 title characters as avatars (APPLIED 2026-11-29 as migration title_avatars)
+-- private.arena_island(sid) 1..9; students_avatar_chk allows ^t[bg][1-9]$; student_set_avatar raises 'locked' when the island is not reached.

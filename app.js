@@ -485,7 +485,7 @@ function lvlOf(xp){ let n = 1; while (25 * n * (n + 1) <= xp) n++; const lo = 25
 /* v536 (Khalid 2026-11-27): 12 hero animals (ChatGPT art). Keys stay the old emoji codes (DB check constraint); boys 6 / girls 6, no unicorn art */
 const AV_HERO = { '🦁': 'g-falcon', '🐯': 'g-horse', '🐢': 'g-camel', '🐸': 'g-wolf', '🦅': 'g-leopard', '🦊': 'g-caracal', '🐼': 'g-gazelle', '🦉': 'g-oryx', '🐬': 'g-cat', '🐨': 'g-hare', '🐉': 'g-turtle', '🦄': 'g-dolphin' }; /* v537 (Khalid): Gulf animals, same frame as the people (head out of the ring) */
 const AV_ANM = ['🦁','🐯','🐢','🐸','🦅','🦊'], AV_ANF = ['🐼','🦉','🐬','🐨','🐉','🦄'];
-const AV_IMG = {}; Object.keys(AV_HERO).forEach(k => { AV_IMG[k] = AV_HERO[k]; });
+const AV_IMG = {}; Object.keys(AV_HERO).forEach(k => { AV_IMG[k] = AV_HERO[k]; }); ['b','g'].forEach(g => { for (let i = 1; i <= 9; i++) AV_IMG['t' + g + i] = '../img/ar/tt/' + g + i; }); /* v728 (Khalid): title characters can be worn once their island is reached */
 for (let i = 1; i <= 12; i++) AV_IMG['p' + i] = 'p' + i;
 function avI(v){ const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
@@ -1065,6 +1065,7 @@ function arDraw(){
     /* v671 (Khalid «تمام»): name lives inside the level card, no second avatar, «موجودين» pill only when someone is here */
     '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<div class="ar-me ar-me2 ar-me3">' +
+      '<button class="ar-ttb" data-act="ar-lvs" aria-label="ألقابي"><img src="' + ktImg(ktG(), kwCur(l.n)) + '" alt="" draggable="false"></button>' + /* v728 (Khalid): the current title character sits beside the card */
       '<button class="ar-lvb" data-act="ar-lvs" aria-label="ألقابي"><span class="r1"><b class="ar-nm">' + esc(h.nick || '') + '</b><b>الجزيرة ' + (kwCur(l.n) + 1) + ' من 9</b></span>' +
       '<span class="kw-trip">' + KW.map((x, i) => { const c = kwCur(l.n); return '<i class="' + (i < c || l.n > 60 ? 'd' : i === c ? 'c' : '') + '"' + (i === c && l.n <= 60 ? ' style="--p:' + Math.round((l.n - x[1] + Math.min(1, l.into / Math.max(1, l.need))) / (x[2] - x[1] + 1) * 100) + '%"' : '') + '></i>'; }).join('') + '</span>' +
       '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="ألقابي">‹</button></div>' +
@@ -1361,11 +1362,15 @@ ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 function avTabs(){ const dl = S.daily || {}, own = dl.stickers || [], pool = dl.pool || [], g = S.home && S.home.student && S.home.student.gender;
   const ppl = S_AVS.slice(0, 12), kids = g === 'f' ? ppl.slice(6) : g === 'm' ? ppl.slice(0, 6) : ppl; /* v514 (Khalid): a boys' class sees boys only, a girls' class girls only */
   const t = [{ k: 'p', l: 'شخصيات', a: kids }]; /* v718 (Khalid): animals tab removed; old animal avatars still render */
+  { const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1, tg = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v728 (Khalid): the island titles join the picker; locked ones show as a shadow */
+    t.push({ k: 't', l: '⛵ ألقابي', a: tg.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }); }
   if (false && pool.length) t.push({ k: 's', l: '🎁 ملصقاتي', a: pool.filter(x => own.indexOf(x) >= 0), n: own.length, of: pool.length }); /* v539 (Khalid): stickers tab hidden until the hero stickers are ready */
   return t; }
 function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>'; }
 function avGrid(){ const t = avTabs().find(x => x.k === S.avTab) || avTabs()[0];
-  return (t.a.length ? '<div class="s-avg">' + t.a.map(a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>').join('') + '</div>' : '') +
+  return (t.a.length ? '<div class="s-avg' + (t.k === 't' ? ' s-avt' : '') + '">' + t.a.map(a => { const lk = t.k === 't' && +a.slice(2) > t.isl;
+      return lk ? '<button class="lk" data-act="s-avlk" data-i="' + (+a.slice(2) - 1) + '">' + avI(a) + '<em>🔒</em></button>' : '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>'; }).join('') + '</div>' : '') +
+    (t.k === 't' ? '<p class="av2-note">كل جزيرة توصلها في «تحدّي الجزر» تفتح لك شخصية جديدة ⛵</p>' : '') +
     (t.k === 's' ? '<p class="av2-note">' + (t.n ? 'عندك ' + t.n + ' من ' + t.of + '. ' : 'ما عندك ملصقات للحين. ') + 'افتح الصندوق كل يوم وتفوز بملصق جديد 🎁</p>' : ''); }
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
@@ -1377,7 +1382,9 @@ function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avT
     (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : '') + '</div>'; } /* v719 (Khalid): «بدون شخصية» removed */
 ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avatar || ''; S.avTab = '';
   if (!S.daily && !S.demo) { try { S.daily = await rpc('student_daily', { p_token: S.token }); } catch(e){} }
+  if (!AR.h && !S.demo) { try { AR.h = await rpc('arena_home', { p_token: S.token }); } catch(e){} }
   modal(avHtml(false)); };
+ACTS['s-avlk'] = t => { toast('توصل جزيرة ' + KW[+t.dataset.i][0] + ' وتنفتح لك 🔒'); haptic(); };
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); haptic(); };
 /* first time a student opens the app: one skippable screen to pick a character, then straight to «العب» */
