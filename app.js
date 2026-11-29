@@ -6051,7 +6051,7 @@ function asSheet(title, rows, cancel, note){
 const AS_IC = { pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>', up: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>', link: '<path d="M12 16V4M7 9l5-5 5 5M5 14v6h14v-6"/>' };
 ACTS['aw-start'] = t => {
   AW.cid = t && t.dataset && t.dataset.cid || null; const made = t && t.dataset && t.dataset.made;
-  asSheet('كيف تضيف الطلاب؟', [['aw-paste', AS_IC.pen, 'أضيفهم بنفسي'], ['aw-photo', AS_IC.cam, 'أصوّر الكشف'], ['aw-file', AS_IC.up, 'من ملف Excel'], ['aw-self', AS_IC.link, 'رابط تسجيل']], made ? 'لاحقاً' : 'إلغاء', made ? `✓ تم إنشاء «${esc(made)}»` : '');
+  asSheet('كيف تضيف الطلاب؟', [['aw-paste', AS_IC.pen, 'أضيفهم بنفسي'], ['aw-photo', AS_IC.cam, 'أصوّر الكشف'], ['aw-file', AS_IC.up, 'من ملف Excel']], made ? 'لاحقاً' : 'إلغاء', made ? `✓ تم إنشاء «${esc(made)}»` : '');
 };
 ACTS['c-addsheet'] = () => asSheet('كيف تضيف الصفوف؟', [['t-add-class', AS_IC.pen, 'أضيف صفاً بنفسي'], ['c-photo', AS_IC.cam, 'أصوّر الكشف'], ['c-xl', AS_IC.up, 'من ملف Excel']]);
 ACTS['c-photo'] = () => { AW.cid = null; AW.pick = null; AW.detect = null; closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
