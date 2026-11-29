@@ -886,10 +886,12 @@ function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' |
 function arOrbHtml(subs){
   const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
   return '<div class="ar-orb" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
-      const day = ok && AR.h && AR.h.day === s; return '<button class="ar-isl' + (ok ? '' : ' soon') + (day ? ' day' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-prac' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? (day ? '<em class="x2">×2</em>' : '') : '<em>قريباً</em>') + '</button>'; }).join('') +
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-isl' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
+/* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
+ACTS['ar-isl'] = () => {};
 function arOrb(){
   const o = document.getElementById('ar-orb'); if (!o) return;
   /* v628: reuse the same decoded <img> nodes between renders so islands show at once */
@@ -923,8 +925,7 @@ function arDraw(){
       '<div class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></div>' +
       '<div class="ar-mrow"><span><b>' + l.into + '</b> / ' + l.need + ' نقطة</span><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></div></div>' +
     '<div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div>' +
-    (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' +
-      '<p class="ar-hint">' + (h.day ? 'جزيرة اليوم <b>' + esc(arSubj(h.day).n) + '</b> نقاطها ×2<br>' : '') + 'اضغط أي جزيرة تتدرّب بدون خصم</p>' : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }
 ACTS['ar-play'] = async t => {
@@ -961,7 +962,7 @@ ACTS['ar-play'] = async t => {
 /* v648 (Khalid «نفذ ونجرب»): one «العب» for everyone (one queue); while searching the islands spin, and once matched
    they slow down and stop on the subject the server chose (day island weighted, ×2 points) */
 function arSpinList(){ const on = ((AR.h && AR.h.subjects) || []).map(x => x.s).filter(x => AR_SHOW.indexOf(x) >= 0 && AR_IMG[x]); return on.length ? on : AR_SHOW.filter(x => AR_IMG[x]); }
-function arSpinHtml(){ const l = arSpinList(); return '<div class="ar-sorb" id="ar-sorb">' + l.map(x => '<span class="ar-sisl" data-s="' + esc(x) + '"><img src="img/ar/' + AR_IMG[x] + '.webp?v=2" alt="" draggable="false">' + (AR.h && AR.h.day === x ? '<em class="x2">×2</em>' : '') + '</span>').join('') + '</div>'; }
+function arSpinHtml(){ const l = arSpinList(); return '<div class="ar-sorb" id="ar-sorb">' + l.map(x => '<span class="ar-sisl" data-s="' + esc(x) + '"><img src="img/ar/' + AR_IMG[x] + '.webp?v=2" alt="" draggable="false">' + '</span>').join('') + '</div>'; }
 function arSpinRun(){ const o = document.getElementById('ar-sorb'); if (!o) return; const els = [].slice.call(o.children), n = els.length, SP = AR.sp = { ang: 0, v: .0045, to: null, fi: -1 };
   let last = performance.now();
   const place = () => { const RX = Math.min(118, o.offsetWidth * .36), RY = 30; let best = -2, bi = 0;
@@ -978,7 +979,7 @@ function arSpinTo(g, subj){ const SP = AR.sp, o = document.getElementById('ar-so
   const D = aT - SP.ang, T = Math.max(1400, Math.min(3200, 3 * D / SP.v));
   return new Promise(res => { SP.to = { a0: SP.ang, D, T, t0: performance.now(), done: () => {
     els[i].classList.add('win'); o.classList.add('done'); haptic();
-    const fs = document.getElementById('ar-fsub'); if (fs) fs.innerHTML = esc(arSubj(subj).n) + (AR.h && AR.h.day === subj ? ' <b class="x2">×2</b>' : '');
+    const fs = document.getElementById('ar-fsub'); if (fs) fs.innerHTML = esc(arSubj(subj).n);
     setTimeout(res, AR.gen === g ? 900 : 0); } }; });
 }
 /* v648: tap an island = practice that subject, no opponent, no points */
@@ -1091,7 +1092,7 @@ function arResult(sm){
   r.done = true;
   if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
       '<p class="ar-vsbot">تدريب ' + esc(arSubj(r.subject).n) + ' · بدون نقاط</p>' +
-      '<button class="btn" data-act="ar-prac" data-s="' + esc(r.subject) + '">تدرّب مرة ثانية</button><button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
+      '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
     FX.meh && FX.meh(); return; }
   const head = { win: 'فزت!', draw: 'تعادل!', lose: 'قربت، الجاية لك' }[sm.result], hk = { win: 'trophy', draw: 'draw', lose: 'medal' }[sm.result] || 'medal';
   /* v637: result hero from the ChatGPT sheet: confetti, trophy / medal / shields, red ribbon with the title, three stars for a perfect round */
@@ -1099,7 +1100,7 @@ function arResult(sm){
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">🤖 لعبت ضد خصم آلي</p>' : '') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' +
-    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + (sm.x2 ? '<div class="x2"><span>جزيرة اليوم</span><b>×2</b></div>' : '') + '</div>' +
+    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
