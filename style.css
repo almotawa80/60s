@@ -5602,3 +5602,11 @@ html body:not(.wide) .sh.sl .btn.sl-hc,html body .sl .sl-hc{min-height:56px;back
 /* v673: no top bar on most student tabs → content starts under the status bar */
 #app:not(:has(> .s-top)) > .sh.s-tabpg{padding-top:calc(env(safe-area-inset-top) + 18px)!important}
 html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
+/* v674 Quran island */
+.ar-isl.front .isl-g img.fx-qst{animation:qst 2.6s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes qst{0%,100%{transform:scale(1);filter:brightness(1) drop-shadow(0 0 0 rgba(255,214,90,0))}50%{transform:scale(1.06) translateY(-2%);filter:brightness(1.35) drop-shadow(0 0 8px rgba(255,214,90,.8))}}
+.ar-isl.front .isl-g .fx-qbk{animation-duration:3.6s;animation-delay:-1.2s}
+.ar-isl.front .isl-g .fx-qlt{animation-duration:2.2s}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-qst{animation:none}}
+/* v674 Quran icons 112-117: closed mushaf, mushaf on rehal, star badge, lantern, bookmark, wreath */
+.si.s112{--m:url(img/ic/112.png)}.si.s113{--m:url(img/ic/113.png)}.si.s114{--m:url(img/ic/114.png)}.si.s115{--m:url(img/ic/115.png)}.si.s116{--m:url(img/ic/116.png)}.si.s117{--m:url(img/ic/117.png)}

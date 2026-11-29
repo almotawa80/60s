@@ -790,9 +790,10 @@ function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; { cons
    Server: sql/arena.sql (arena_home / arena_start / arena_served / arena_answer). */
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
 /* v621 (Khalid 👍): 3D floating-island art per subject card (img/ar/*.webp from his ChatGPT renders) */
-const AR_IMG = { 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc' };
+const AR_IMG = { 'القرآن الكريم': 'qrn', 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc' };
 const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD60A', '#8F6B00'], g: ['#30D158', '#1B8A3A'] };
 const AR_SUBJ = {
+  'القرآن الكريم': { n: 'قرآن', c: 'g', b: ['star', 'moon', 'star'] },
   'التربية الإسلامية': { n: 'إسلامية', c: 'g', b: ['moon', 'kaaba', 'dome'] },
   'الاجتماعيات': { n: 'اجتماعيات', c: 'b', b: ['globe', 'pin', 'flag'] },
   'عامة': { n: 'مخ وسرعة', c: 'y', b: ['?', 'bulb', '!'] },
@@ -802,7 +803,7 @@ const AR_SUBJ = {
   'العلوم': { n: 'علوم', c: 'g', b: ['?', 'bulb', '!'] }
 };
 /* v508 (Khalid, soft opening): the student arena shows only Islamic + the general card (general, quick, memory); add names here to show the rest later */
-const AR_SHOW = ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'عامة'];
+const AR_SHOW = ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'عامة'];
 function arSubj(s, i){ return AR_SUBJ[s] || { n: s, c: 'rbyg'[(i || 0) % 4], b: ['?', 'bulb', '!'] }; }
 function arGlyph(g, ink){
   if (g === 'moon') return '<path d="M33 12a20 20 0 1 0 16 31A16.5 16.5 0 1 1 33 12z" fill="' + ink + '"/>';
@@ -957,6 +958,8 @@ const ISL_FX = { soc: ['<i class="glb"><i></i></i>', '<span class="flg" style="l
   mth: ['', ['plus', 'times', 'eq'].map(k => '<img class="fx-m fx-' + k + '" src="img/ar/mth-' + k + '.webp?v=1" alt="" draggable="false">').join('')],
   gen: ['', '<img class="fx-pt fx-brain" src="img/ar/gen-brain.webp?v=2" alt="" draggable="false" style="left:16.7%;top:14.3%;width:57.1%"><img class="fx-bolt" src="img/ar/gen-bolt.webp?v=1" alt="" draggable="false"><img class="fx-bulb" src="img/ar/gen-bulb.webp?v=1" alt="" draggable="false">'],
   eng: ['', '<i class="fx-clk" style="left:71.67%;top:33.33%;width:7.14%"><b></b><b></b></i><img class="fx-bub" src="img/ar/eng-bub.webp?v=1" alt="" draggable="false">'],
+  /* v674 Quran island (Khalid's ChatGPT render): stars twinkle, lantern + pages glow */
+  qrn: ['', '<i class="fx-nur fx-qlt" style="left:12.8%;top:25.8%;width:20%;height:18%"></i><i class="fx-nur fx-qbk" style="left:36.9%;top:6.5%;width:36%;height:30%"></i><img class="fx-pt fx-qst" src="img/ar/qrn-stars.webp?v=1" alt="" draggable="false" style="left:35.66%;top:-0.4%;width:37.62%"><i class="fx-tw" style="left:30%;top:30%"></i><i class="fx-tw" style="left:76%;top:16%"></i>'],
   sci: ['', '<img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:0s;--x:-30%"><img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:-0.9s;--x:40%"><img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:-1.8s;--x:-10%"><img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:-2.7s;--x:60%"><img class="fx-atom" src="img/ar/sci-atom.webp?v=1" alt="" draggable="false">'] };
 function arOrbHtml(subs){
   const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
