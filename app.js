@@ -744,7 +744,7 @@ const AR_SUBJ = {
   'العلوم': { n: 'علوم', c: 'g', b: ['?', 'bulb', '!'] }
 };
 /* v508 (Khalid, soft opening): the student arena shows only Islamic + the general card (general, quick, memory); add names here to show the rest later */
-const AR_SHOW = ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'عامة'];
+const AR_SHOW = ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'عامة'];
 function arSubj(s, i){ return AR_SUBJ[s] || { n: s, c: 'rbyg'[(i || 0) % 4], b: ['?', 'bulb', '!'] }; }
 function arGlyph(g, ink){
   if (g === 'moon') return '<path d="M33 12a20 20 0 1 0 16 31A16.5 16.5 0 1 1 33 12z" fill="' + ink + '"/>';
