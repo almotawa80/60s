@@ -2168,7 +2168,7 @@ function admMoreHtml(){
     sGrp('أدوات', [
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/met"', icon: 'chart', label: 'القياس', sub: 'الرجوع · السلسلة · الصناديق' }),
     sRow({ act: 'ob-demo', icon: 'play', label: 'جرّب جولة البداية' })]) +
-    sGrp('', [sRow({ act: 'go', attrs: 'data-h="#/t/settings"', icon: 'back', label: 'رجوع لحسابي', noChev: true })]);
+    '';
 }
 /* ratings: in-app stars + optional comment (sql/ratings.sql) */
 async function admRate(k){
@@ -7127,6 +7127,7 @@ ACTS['t-menu'] = t => {
   const el = document.createElement('div'); el.className = 'tm-pop-back';
   el.innerHTML = `<div class="tm-pop" role="menu" style="top:${Math.round(b.bottom + 10)}px;left:${Math.max(12, Math.round(b.left))}px">
     <button class="tm-p-h" role="menuitem" data-act="tm-go" data-a="${profMiss().length ? 'ac-open' : 'st-profile'}">${avatarHtml('big-av')}<span class="grow"><b>${esc(T.name)}</b><small>حسابي${profMiss().length ? ' · <u class="tm-miss">ملفك ناقص</u>' : ''}</small></span><i>‹</i></button>
+    ${ADM.st && ADM.st.is && !ADM.st.act ? `<div class="tm-sw"><button class="tm-p-r${admMode() ? '' : ' on'}" role="menuitem" data-act="tm-go" data-a="tm-to-t"><span>👤</span><span class="grow">حسابي (معلم)</span>${admMode() ? '' : '<i class="tm-ok">✓</i>'}</button><button class="tm-p-r${admMode() ? ' on' : ''}" role="menuitem" data-act="tm-go" data-a="tm-to-a"><span>🛡️</span><span class="grow">لوحة المشرف</span>${admMode() ? '<i class="tm-ok">✓</i>' : ''}</button></div>` : ''}
     <button class="tm-p-r" role="menuitem" data-act="tm-go" data-a="tm-settings"><span>⚙️</span>الإعدادات</button>
     <button class="tm-p-r" role="menuitem" data-act="tm-go" data-a="t-rep"><span>🚩</span>فيه مشكلة؟ بلّغنا</button>
     <button class="tm-p-r dng" role="menuitem" data-act="tm-go" data-a="st-logout-ask"><span>🚪</span>تسجيل الخروج</button></div>`;
@@ -7134,6 +7135,9 @@ ACTS['t-menu'] = t => {
   document.body.appendChild(el); haptic();
 };
 window.addEventListener('hashchange', tmClose);
+/* v615 (Khalid 👍): account switcher in the avatar menu (teacher ⇄ admin), replaces «رجوع لحسابي» in admin «المزيد» */
+ACTS['tm-to-t'] = () => { if (admMode()) go('#/t/home'); };
+ACTS['tm-to-a'] = () => { if (!admMode()) go('#/t/admin'); };
 ACTS['tm-go'] = t => { const a = t.dataset.a; tmClose(); closeModals(); setTimeout(() => ACTS[a](t), 30); };
 ACTS['tm-settings'] = () => go('#/t/settings');
 ACTS['go-qset'] = () => go('#/t/qset');

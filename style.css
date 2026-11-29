@@ -5047,3 +5047,9 @@ html body:not(.wide) .sh.pvx .btn:is(.ghost,.soft){background:linear-gradient(18
 /* v612: student header avatar button (→ «أنا») */
 html body:not(.wide) .s-top .s-meav{overflow:hidden;font-weight:900;font-size:19px;padding:0}
 html body:not(.wide) .s-top .s-meav .avi,html body:not(.wide) .s-top .s-meav img{width:44px!important;height:44px!important;max-width:none;display:block;object-fit:cover;border-radius:50%}
+/* v615: account switcher (teacher ⇄ admin) in the avatar menu */
+.tm-sw{display:flex;flex-direction:column;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.tm-sw .tm-p-r{display:flex;align-items:center}
+.tm-sw .tm-p-r .grow{flex:1;text-align:start;font-size:16px;width:auto}
+.tm-sw .tm-p-r.on{font-weight:900}
+.tm-sw .tm-ok{font-style:normal;color:#30D158;font-weight:900;margin-inline-start:8px}
