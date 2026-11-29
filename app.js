@@ -2316,11 +2316,12 @@ async function teacherRoute(){
   const parts = location.hash.replace(/^#\/t\/?/, '').split('/');
   const page = parts[0] || 'home';
   if (!ADM.st) pcLoad(data.session.user.id);
+  const navTab = page === 'class' ? 'classes' : page;
   let cached = PCACHE[location.hash];
-  if (cached && !ADM.st) view(cached.title, cached.body, page, cached.top, cached.back);
+  if (cached && !ADM.st) view(cached.title, cached.body, navTab, cached.top, cached.back);
   await admLoad(); admApply(data.session.user);
   if (ADM.st && ADM.st.act) { Object.keys(PCACHE).forEach(h => delete PCACHE[h]); LS.del('mc_pc'); cached = null; }
-  if (cached) view(cached.title, cached.body, page, cached.top, cached.back); else view('', '<div class="spin"></div>', page);
+  if (cached) view(cached.title, cached.body, navTab, cached.top, cached.back); else view('', '<div class="spin"></div>', navTab);
   try {
     if (!T.name) {
       const r = await sb.from('teachers').select('display_name,avatar_url,settings').eq('id', T.user.id).maybeSingle();
