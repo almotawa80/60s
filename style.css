@@ -4953,3 +4953,5 @@ a.emp-add{text-decoration:none}
 .aw-as .grp p{padding:18px 14px}
 /* v591: the three empty screens sit at exactly the same place */
 .emp{position:fixed;left:max(16px,calc(50vw - 224px));right:max(16px,calc(50vw - 224px));top:calc(50dvh - 190px);min-height:0;padding:0;justify-content:flex-start;z-index:1}
+.emp small{min-height:3.2em;display:block}
+.emp b{min-height:1.5em}
