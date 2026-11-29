@@ -5090,3 +5090,22 @@ html body:not(.wide) .sh.pvx .s-me-x .s-del{background:none!important;box-shadow
 html body:not(.wide) .sh.pvx .s-me-o.s-me-3>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 4px;line-height:1.2}
 .s-me-o.s-me-3 button i{display:flex!important;align-items:center;justify-content:center;width:100%;height:42px;margin:0!important;font-size:38px!important;line-height:1}
 .s-me-o.s-me-3 button i .si{width:42px;height:42px;vertical-align:0;margin:0}
+/* v625: wide screens — centre the arena cards as a group (auto margins collapse to 0 when they overflow, so scrolling still works) */
+@media (min-width:560px){.ar-deck{padding-left:16px;padding-right:16px}.ar-deck>.ar-card:first-child{margin-inline-start:auto}.ar-deck>.ar-card:last-child{margin-inline-end:auto}}
+/* v625: arena orbit — islands float on a tilted ring, front one big + named */
+.ar-orb{position:relative;height:320px;margin:8px -16px 0;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.ar-ring{position:absolute;left:50%;top:58%;width:min(330px,76%);height:132px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed rgba(255,255,255,.13);box-shadow:inset 0 0 40px rgba(200,16,46,.16)}
+.ar-isl{position:absolute;left:50%;top:58%;width:180px;height:180px;margin:-120px 0 0 -90px;padding:0;border:0;background:none;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}
+.ar-isl img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 16px 18px rgba(0,0,0,.6));animation:arIsl 4s ease-in-out infinite}
+.ar-isl:nth-child(odd) img{animation-delay:-1.3s}.ar-isl:nth-child(3n) img{animation-delay:-2.6s}
+.ar-glow{position:absolute;inset:20% 14% 8%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.32;filter:blur(18px);z-index:-1;pointer-events:none}
+.ar-isl.soon img{filter:grayscale(.75) drop-shadow(0 16px 18px rgba(0,0,0,.6))}
+.ar-isl.soon .ar-glow{display:none}
+.ar-isl em{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-style:normal;font-size:13px;font-weight:800;color:#F5F5F7;background:rgba(28,28,30,.85);border:1px solid rgba(255,255,255,.14);padding:2px 12px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.ar-isl:active img{transform:scale(.94)}
+.ar-onm{display:flex;flex-direction:column;align-items:center;gap:6px;margin:-6px 0 8px;text-align:center;min-height:70px}
+.ar-onm>b{font-size:30px;font-weight:800;line-height:1.15;color:#F5F5F7}
+.ar-onm .ar-pill{position:static;transform:none}
+@media (prefers-reduced-motion:reduce){.ar-isl img{animation:none}}
+.ar-pill[hidden]{display:none!important}
+.ar-isl:not(.front) em{display:none}

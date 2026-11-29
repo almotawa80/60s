@@ -865,12 +865,38 @@ async function arHome(){
   if (AR.gen === g && S.tab === 'ar') { arDraw(); /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
-function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-deck')) return;
+function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
   try { const h = await rpc('arena_home', { p_token: S.token }); if (AR.gen !== g || S.tab !== 'ar') return; AR.h = h;
     const top = document.getElementById('ar-now'); if (top) { top.hidden = !h.now; top.querySelector('b').textContent = h.now || 0; }
     document.querySelectorAll('.ar-pill[data-s]').forEach(el => { const x = (h.subjects || []).find(y => y.s === el.dataset.s), n = x && x.now || 0; el.hidden = !n; el.querySelector('b').textContent = n; });
   } catch(e){}
   arNow(g); }, 8000); }
+/* v625 (Khalid ❤ preview): arena subjects float on an orbit like planets; tap an island to play, drag to spin. Subjects not open yet are dim with «قريباً». */
+function arOrbHtml(subs){
+  const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
+  return '<div class="ar-orb" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-play' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im ? '<img src="img/ar/' + im + '.webp" alt="" draggable="false">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+    '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
+}
+ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
+function arOrb(){
+  const o = document.getElementById('ar-orb'); if (!o) return;
+  const els = [].slice.call(o.querySelectorAll('.ar-isl')), n = els.length, nm = document.getElementById('ar-onm'), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ang = 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
+  const place = () => { const RX = Math.min(150, o.offsetWidth * .34), RY = 64; let best = -2, bi = 0;
+    els.forEach((e, i) => { const a = ang + i * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = .38 + .67 * d;
+      e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.3 + .7 * d).toFixed(2); e.style.filter = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')'; if (y > best) { best = y; bi = i; } });
+    if (fi !== bi) { fi = bi; const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
+      nm.querySelector(':scope > b').textContent = f.dataset.n; pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
+  const tick = t => { if (!o.isConnected) return; const dt = Math.min(50, t - last); last = t;
+    if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!red && (idle += dt) > 1500) ang += .00016 * dt; }
+    place(); requestAnimationFrame(tick); };
+  o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
+  o.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) moved = true; ang = drag.a - dx / 140; const dt = e.timeStamp - drag.pt; if (dt > 0) vel = -(e.clientX - drag.px) / 140 / dt; drag.px = e.clientX; drag.pt = e.timeStamp; });
+  const up = () => { drag = null; idle = 0; }; o.addEventListener('pointerup', up); o.addEventListener('pointercancel', up); o.addEventListener('pointerleave', up);
+  o.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  place(); requestAnimationFrame(tick);
+}
 function arDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;
@@ -881,12 +907,8 @@ function arDraw(){
       '<div class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></div>' +
       '<div class="ar-mrow"><span><b>' + l.into + '</b> / ' + l.need + ' نقطة</span><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></div></div>' +
     '<div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div>' +
-    (subs.length ? '<div class="ar-deck" id="ar-deck">' + subs.map((x, i) => { const d = arSubj(x.s, i);
-        const im = AR_IMG[x.s]; return '<button class="ar-card' + (im ? ' ar-im' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-play" data-s="' + esc(x.s) + '">' + (im ? '<img class="ar-pic" src="img/ar/' + im + '.webp" alt="" draggable="false">' : arArt(d)) + '<span class="ar-pill" data-s="' + esc(x.s) + '"' + (x.now ? '' : ' hidden') + '><i></i><b>' + (x.now || 0) + '</b> يلعبون الحين</span><span class="ar-cn">' + esc(d.n) + '</span><span class="ar-cta">العب ' + ic('play') + '</span></button>'; }).join('') + '</div>' +
-      (subs.length > 1 ? '<div class="ar-dots" id="ar-dots">' + subs.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>' : '')
-      : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
-  const dk = document.getElementById('ar-deck');
-  if (dk) dk.addEventListener('scroll', () => { const w = dk.firstElementChild.offsetWidth + 12, i = Math.round(Math.abs(dk.scrollLeft) / w); document.querySelectorAll('#ar-dots i').forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
+    (subs.length ? arOrbHtml(subs) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
+  arOrb();
 }
 ACTS['ar-play'] = async t => {
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
