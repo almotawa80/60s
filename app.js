@@ -935,11 +935,11 @@ ACTS['ar-play'] = async t => {
     $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (im ? '<img class="ar-fisl" src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<p class="ar-fsub">' + esc(arSubj(s).n) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع خصم آلي</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
   AR.now = false;
   try {
-    /* the search takes 10 to 25 seconds, like a real queue; the round is only created once it ends, so cancelling costs nothing */
-    let live = null, seeking = false, noSeek = false, lastSeek = -9999; const wait = 30000, t0 = performance.now(), msgs = ['قريب من مستواك', 'نطابق المستوى…', 'ندوّر بين اللاعبين…', 'قربنا…'];
+    /* v647 (Khalid): the search takes 5 seconds, then starts by itself (live opponent, else a real student's recorded round, else a bot); the round is only created once it ends, so cancelling costs nothing */
+    let live = null, seeking = false, noSeek = false, lastSeek = -9999; const wait = 5000, t0 = performance.now(), msgs = ['قريب من مستواك', 'نطابق المستوى…', 'ندوّر بين اللاعبين…', 'قربنا…'];
     await new Promise(z => { const iv = setInterval(() => { const el = performance.now() - t0, n = document.getElementById('ar-fs'), fp = document.getElementById('ar-fp');
       if (AR.gen !== g || !n) { if (seeking) return; clearInterval(iv); return z(); }
-      n.textContent = Math.floor(el / 1000); if (el >= 3000) { const fb = document.getElementById('ar-fnow'); if (fb && fb.hidden) fb.hidden = false; } fp.innerHTML = msgs[Math.min(msgs.length - 1, Math.floor(el / wait * msgs.length))];
+      n.textContent = Math.floor(el / 1000); fp.innerHTML = msgs[Math.min(msgs.length - 1, Math.floor(el / wait * msgs.length))];
       /* ask the server every 1.5s: is someone else searching this subject right now? */
       if (!seeking && !live && !noSeek && el - lastSeek >= 1500 && el < wait && !AR.now) { seeking = true; lastSeek = el;
         rpc('arena_seek', { p_token: S.token, p_subject: s }).then(x => { if (x && x.round) live = x; }, () => { noSeek = true; }).then(() => { seeking = false; }); }
