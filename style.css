@@ -5699,3 +5699,9 @@ html body:not(.wide) .sh.pvx .ar .ar-go>span{display:none!important}
 html body .ar .ar-go img{width:min(38vw,150px)!important}
 /* v696 (Khalid «احمر قاني نفس الثيم»): arena home top card = deep crimson wine glass with red edge, like the question card */
 html body .ar-me.ar-me3{background:linear-gradient(180deg,#5A0F1E,#33070F)!important;border:1.5px solid rgba(255,69,90,.5)!important;box-shadow:0 0 18px rgba(200,16,46,.25)!important}
+/* v697 (Khalid «جزيرة القرآن مافيها حركة»): the stars' animation was killed by `.isl-g img{animation:none!important}`; make it win, and make the glows + sparkles stronger */
+.ar-isl.front .isl-g img.fx-qst{animation:qst 2.2s ease-in-out infinite!important;transform-origin:50% 60%}
+.ar-isl.front .isl-g .fx-qbk,.ar-isl.front .isl-g .fx-qlt{animation:nurG2 2.4s ease-in-out infinite!important;background:radial-gradient(closest-side,rgba(255,244,190,.95),rgba(255,200,70,.4) 55%,transparent)!important}
+.ar-isl.front .isl-g .fx-qbk{animation-delay:-1.2s!important}
+@keyframes nurG2{0%,100%{opacity:.1;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-qst,.ar-isl.front .isl-g .fx-qbk,.ar-isl.front .isl-g .fx-qlt{animation:none!important}}
