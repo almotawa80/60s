@@ -1108,7 +1108,7 @@ function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && A
 function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
   $app.innerHTML = '<div class="ar-vs2"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
-    '<div class="mid"><div class="ar-pens vs-pens" style="--h:26px"><div class="pn op" style="--f:.6"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="pn me" style="--f:.6"><i class="h"></i><i class="b"></i><i class="t"></i></div></div><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
+    '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"><div class="xp op"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="xp me"><i class="h"></i><i class="b"></i><i class="t"></i></div></div></div>' +
     '<div class="side b"><small>درجة ' + o.lvl + '</small><b>' + esc(o.name || '') + '</b>' + arAv(o.avatar, o.name, '', o.av) + '</div>' +
     '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + esc(arSubj(r.subject).n) + ' · ' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
@@ -1118,8 +1118,9 @@ function arVs(g){
 }
 function arScore(){ const r = AR.r, m = r.me.filter(Boolean).length, o = r.op.filter(Boolean).length; return { m, o, pct: 50 + (m - o) * (40 / r.nq) }; }
 function arCrown(s){ return s.m > s.o ? 25 : s.o > s.m ? 75 : 50; }
-function arPens(s){ const n = (AR.r && AR.r.nq) || 1; return '<div class="ar-pens"><div class="pn op" id="ar-po" style="--f:' + (s.o / n).toFixed(3) + '"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="pn me" id="ar-pm" style="--f:' + (s.m / n).toFixed(3) + '"><i class="h"></i><i class="b"></i><i class="t"></i></div></div>'; }
-function arTug(){ const s = arScore(), n = (AR.r && AR.r.nq) || 1, pm = document.getElementById('ar-pm'), po = document.getElementById('ar-po'); if (!pm || !po) return; pm.style.setProperty('--f', (s.m / n).toFixed(3)); po.style.setProperty('--f', (s.o / n).toFixed(3));
+function arPW(s){ const n = (AR.r && AR.r.nq) || 1; return Math.max(0, Math.min(1, .5 + (s.m - s.o) / (2 * n))); }
+function arPens(s){ const w = arPW(s); return '<div class="ar-pens"><div class="pn op" id="ar-po" style="--w:' + (1 - w).toFixed(3) + '"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="pn me" id="ar-pm" style="--w:' + w.toFixed(3) + '"><i class="h"></i><i class="b"></i><i class="t"></i></div></div>'; }
+function arTug(){ const s = arScore(), w = arPW(s), pm = document.getElementById('ar-pm'), po = document.getElementById('ar-po'); if (!pm || !po) return; const win = w > .5 ? pm : w < .5 ? po : null, lose = w > .5 ? po : w < .5 ? pm : null; pm.style.setProperty('--w', w.toFixed(3)); po.style.setProperty('--w', (1 - w).toFixed(3)); if (lose) { lose.classList.remove('snap'); void lose.offsetWidth; lose.classList.add('snap'); }
   const cr = document.getElementById('ar-crown'); if (cr) cr.style.right = arCrown(s) + '%';
   document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; }
 /* v631: face-off bar = gold (you) vs red (opponent), score pills under the pictures, a crown over whoever leads */

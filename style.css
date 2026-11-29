@@ -5765,14 +5765,23 @@ html body .ar-tgm{padding-top:28px!important}
 .ar-pens .op .t{background-image:url(img/ar/pn-r-t.webp)}.ar-pens .op .b{background-image:url(img/ar/pn-r-b.webp)}.ar-pens .op .h{background-image:url(img/ar/pn-r-h.webp)}
 .ar-pens .me .t{background-image:url(img/ar/pn-g-t.webp)}.ar-pens .me .b{background-image:url(img/ar/pn-g-b.webp)}.ar-pens .me .h{background-image:url(img/ar/pn-g-h.webp)}
 @media (prefers-reduced-motion:reduce){.ar-pens .pn{transition:none}}
-/* v713 (Khalid): face-off screen — no crossed-pencils badge; the two pencils come from the sides and meet in the middle, the 3-2-1 sits in the gap */
-html body .ar-vs2 .mid{display:flex;align-items:center;justify-content:center;width:100%}
-html body .ar-vs2 .mid::before{display:none!important}
-html body .ar-vs2 .vs-pens{width:100%}
-html body .ar-vs2 .vs-pens .pn{transition:none}
-html body .ar-vs2 .vs-pens .pn.op{animation:vsPl .55s .15s cubic-bezier(.2,1.1,.4,1) both}
-html body .ar-vs2 .vs-pens .pn.me{animation:vsPr .55s .15s cubic-bezier(.2,1.1,.4,1) both}
-@keyframes vsPl{from{transform:translateX(-120%)}}
-@keyframes vsPr{from{transform:translateX(120%)}}
-html body .ar-vs2 .sw{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important}
-@media (prefers-reduced-motion:reduce){html body .ar-vs2 .vs-pens .pn{animation:none!important}}
+/* v715 (Khalid): face-off — the circle stays; the red and gold pencils fly in from the two top corners of the screen and settle in the circle as an X, then 3-2-1 */
+.ar-vs2 .sw{overflow:visible}
+.ar-vs2 .xp{--h:15px;position:absolute;left:50%;top:50%;display:flex;height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-2.9);filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));z-index:3}
+.ar-vs2 .xp i{display:block;height:100%}
+.ar-vs2 .xp .t{width:calc(var(--h)*1.47);background-size:100% 100%}
+.ar-vs2 .xp .h{width:calc(var(--h)*1.08);background-size:100% 100%}
+.ar-vs2 .xp .b{width:calc(var(--h)*3.3);background-size:100% 100%}
+.ar-vs2 .xp.op .t{background-image:url(img/ar/pn-r-t.webp)}.ar-vs2 .xp.op .b{background-image:url(img/ar/pn-r-b.webp)}.ar-vs2 .xp.op .h{background-image:url(img/ar/pn-r-h.webp)}
+.ar-vs2 .xp.me .t{background-image:url(img/ar/pn-g-t.webp)}.ar-vs2 .xp.me .b{background-image:url(img/ar/pn-g-b.webp)}.ar-vs2 .xp.me .h{background-image:url(img/ar/pn-g-h.webp)}
+.ar-vs2 .xp.op{transform:rotate(45deg);animation:xpL .7s .35s cubic-bezier(.2,1.15,.35,1) both}
+.ar-vs2 .xp.me{transform:rotate(-45deg);animation:xpR .7s .5s cubic-bezier(.2,1.15,.35,1) both}
+@keyframes xpL{from{opacity:0;transform:translate(-190px,-330px) rotate(10deg) scale(1.7)}25%{opacity:1}to{opacity:1;transform:rotate(45deg)}}
+@keyframes xpR{from{opacity:0;transform:translate(190px,-330px) rotate(-10deg) scale(1.7)}25%{opacity:1}to{opacity:1;transform:rotate(-45deg)}}
+.ar-vs2 .sw:has(.cd) .xp{display:none}
+@media (prefers-reduced-motion:reduce){.ar-vs2 .xp{animation:none!important;opacity:1}}
+/* v716 (Khalid): tug pencils start long and equal; whoever scores grows and the other pencil shortens ("breaks"); a tie keeps them equal */
+.ar-pens .pn{width:calc(var(--mn) + (100% - 6px - 2*var(--mn))*var(--w,.5))}
+.ar-pens .pn.snap{animation:pnSnap .4s ease-out}
+@keyframes pnSnap{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px) rotate(-1.5deg)}50%{transform:translateX(3px) rotate(1.5deg)}75%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.ar-pens .pn.snap{animation:none}}
