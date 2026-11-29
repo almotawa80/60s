@@ -304,6 +304,8 @@ async function loadHome(){ try { arPre(); } catch(e){}
   { const a = profs(), i = a.findIndex(p => p.token === S.token), me = { token: S.token, name: S.home.student.name, cls: S.home.class.name, code: (i >= 0 && a[i].code) || LS.get('mc_code') };
     if (i >= 0) a[i] = me; else a.unshift(me); profSave(a); }
   renderHome(); bgCheck();
+  /* v665: a silent update reload (new version) keeps the tab the student was on, e.g. the arena */
+  { let st = null; try { st = sessionStorage.getItem('mc_stab'); sessionStorage.removeItem('mc_stab'); } catch(e){} if (st && st !== 'home' && !S.home.in_progress_attempt && !S.demo) { S.noAuto = true; setTimeout(() => ACTS['s-tab']({ dataset: { t: st } }), 0); } }
   { const noA = S.noAuto; S.noAuto = false; const ip = S.home.in_progress_attempt, k = ip && JSON.stringify(ip); if (k && S.autoRes !== k && !noA) { S.autoRes = k; const b = $app.querySelector('[data-act="s-start"][data-kind="official"]'); if (b) { S.resuming = true; ACTS['s-start'](b); } }
     else if (!k && !S.demo && !noA) { const pt = Number(LS.get('mc_prac') || 0); if (pt && Date.now() - pt < 10 * 60 * 1000 && S.autoRes !== 'p' + pt) { S.autoRes = 'p' + pt; const b = document.createElement('button'); b.dataset.kind = 'practice'; S.resuming = true; ACTS['s-start'](b); } } }
   rpc('student_prefs', { p_token: S.token }).then(p => {
@@ -7774,7 +7776,7 @@ if ('serviceWorker' in navigator) {
     if (!had) { had = true; return; }
     if (reloaded) return;
     if (document.getElementById('app').querySelector('.play, .qbox, .timer')) return;
-    reloaded = true; location.reload();
+    reloaded = true; try { if (!document.body.classList.contains('wide') && S.token && S.tab) sessionStorage.setItem('mc_stab', S.tab); } catch(e){} location.reload();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     const chk = () => reg.update().catch(() => {});
