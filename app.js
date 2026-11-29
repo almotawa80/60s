@@ -1688,7 +1688,7 @@ async function showResult(sm){
   const cc = sm ? sm.correct_count : 0, qn = (sm && sm.total) || 4, lose = cc <= 1, win = cc >= qn - 1, perfect = cc === qn;
   if (sm && sm.kind !== 'practice' && S.token) try { LS.set(resKey(S.token), JSON.stringify({ c: cc, n: qn })); const rk = 'mc_rtn_' + String(S.token).slice(0, 12); LS.set(rk, String((+LS.get(rk) || 0) + 1)); } catch(e){}
   setTimeout(() => { if (win) FX.win(perfect); else FX.meh(); }, 250);
-  const head = perfect ? 'مثالي! 🏆' : lose ? 'كل بطل يبدأ كذا 💪' : 'خلصت! 🎉';
+  const head = perfect ? 'مثالي!' : lose ? 'كل بطل يبدأ كذا' : 'خلصت!';
   const sub = perfect ? (qn === 3 ? '3 من 3' : '4 من 4') + '، لا يُهزم!' : win ? 'أداء ممتاز، استمر!' : lose ? 'تدرّب على أخطائك وارجع أقوى' : 'قريب من القمة، حاول بكرة';
   const stars = Array.from({ length: qn }, (_, i) => i).map(i => '<span class="star-s' + (i < cc ? ' on' : '') + '" style="animation-delay:' + (0.5 + i * 0.25) + 's">' + ic('star') + '</span>').join('');
   let rankRow = '';
@@ -1702,8 +1702,8 @@ async function showResult(sm){
   const toAr = n => String(n);
   const th = document.body.dataset.theme || 'mid';
   $app.innerHTML = '<div class="sh pvx">' +
-    '<div class="result ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="medal-wrap">' + (win ? '<div class="rays"></div>' : '') + '<div class="medal">' + ic(lose ? 'star' : 'trophy') + '</div></div>' +
-    '<h2 class="center res-h">' + head + '</h2><p class="center muted" style="margin-top:-8px">' + sub + (sm && sm.kind === 'practice' ? ' · تدريب' : sm && sm.kind === 'knockout' ? ' · مواجهة التصفيات' : '') + '</p>' +
+    '<div class="result ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="medal-wrap">' + (win ? '<div class="rays"></div>' : '') + '<img class="cr-rico" src="img/ar/rs-' + (win ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false"></div>' +
+    '<div class="ar-rbn cr-rbn"><h2 class="center res-h">' + head + '</h2></div><p class="center muted" style="margin-top:-8px">' + sub + (sm && sm.kind === 'practice' ? ' · تدريب' : sm && sm.kind === 'knockout' ? ' · مواجهة التصفيات' : '') + '</p>' +
     (sm && sm.kind === 'knockout' ? '<p class="center sub">تُحسم المواجهة بعدد الإجابات الصحيحة ثم السرعة، وتظهر النتيجة في الرئيسية عندما ينهي منافسك.</p>' : '') +
     (sm ? '<div class="rs-ok">جاوبت صح على <b>' + (sm.correct_count || 0) + ' من ' + qn + '</b></div>' : '') +
     '<div class="stars-row">' + stars + '</div>' +

@@ -5292,3 +5292,10 @@ html body[data-theme] .play.pv.pvx.ar-round.cr .ord-hint{color:#FFD66B!important
 .cr-fire{position:absolute;left:50%;top:-4px;margin-left:30px;width:46px;height:50px;background:url(img/ar/cr-fire.webp?v=1) center/contain no-repeat;display:grid;place-items:end center;pointer-events:none;z-index:3;filter:drop-shadow(0 0 10px rgba(255,140,0,.7))}
 .cr-fire b{font-size:16px;font-weight:900;color:#fff;text-shadow:0 1px 0 #8E0B21,0 0 4px #8E0B21;margin-bottom:6px}
 .cr-fire.go{animation:arRico .5s cubic-bezier(.3,1.6,.5,1)}
+/* v640: class result hero = ChatGPT trophy / medal + red ribbon title */
+.result .medal-wrap{position:relative;display:grid;place-items:center;min-height:0}
+.cr-rico{position:relative;height:120px;width:auto;filter:drop-shadow(0 0 22px rgba(245,183,43,.45));animation:arRico .6s cubic-bezier(.3,1.6,.5,1) both}
+.result.is-lose .cr-rico,.result:not(.is-win) .cr-rico{filter:drop-shadow(0 0 14px rgba(255,255,255,.15))}
+.cr-rbn{margin:-30px auto 6px!important}
+.cr-rbn .res-h{margin:0!important;font-size:22px!important;font-weight:800;color:#fff!important;text-shadow:0 2px 0 #6e0a14;line-height:1.2}
+.result.is-lose .cr-rbn .res-h{font-size:18px!important}
