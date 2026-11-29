@@ -5222,7 +5222,7 @@ function tSubjPage(){
            <div class="sj-ed">${l === NO_LESSON ? '' : '<button data-act="q4-ren">✏️ تغيير الاسم</button>'}<button class="dng" data-act="q4-dell">حذف الدرس</button></div>`}</div>`;
     return `<div class="sj-l${on ? ' on' : ''}${open ? ' open' : ''}"><div class="sj-lh"><button class="q4-ck${on ? ' added' : ''}" data-act="q4-tg" data-i="${i}" role="checkbox" aria-checked="${on}" aria-label="${esc(q4LN(cu.id, l))}">✓</button><button class="sj-lt" data-act="sj-open" data-i="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(q4LN(cu.id, l))}</b><small>${on ? '<i class="sj-on">يطلع لطلابك</i> · ' : ''}${nq(by[l].length)}${q4Mine(cu.id, l) ? ' · درسك' : ''}</small></span><span class="sj-ch">${open ? 'إخفاء' : 'الأسئلة'}</span></button></div>${inner}</div>`;
   };
-  view(`${SUBJ_EMOJI[s] || '📘'} ${esc(s)}`,
+  view(`${SUBJ_EMOJI_TXT[s] || '📘'} ${s}`,
     (x.cus.length > 1 ? `<div class="q4-chips sj-chips">${x.cus.map(c => `<button class="${c.id === cu.id ? 'on' : ''}" data-act="q4-gr" data-id="${c.id}">${esc(q4Gr(c))}</button>`).join('')}</div>` : '') +
     `<div class="sj-hero"><div class="sj-n"><em>${onL.length}</em> من ${les.length} ${les.length > 2 && les.length < 11 ? 'دروس' : 'درس'} تطلع لطلابك · ${nq(qn)}</div><div class="sj-bar"><i style="width:${les.length ? Math.round(onL.length / les.length * 100) : 0}%"></i></div>
       ${les.some(l => by[l].length) ? `<div class="sj-2"><button data-act="sj-allt">${onL.length < les.length ? 'تحديد الكل' : 'إلغاء تحديد الكل'}</button></div>` : ''}</div>
