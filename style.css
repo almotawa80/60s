@@ -5110,3 +5110,6 @@ html body:not(.wide) .sh.pvx .s-me-o.s-me-3>button{display:flex!important;flex-d
 .ar-pill[hidden]{display:none!important}
 .ar-isl:not(.front) em{display:none}
 #app>.spin,.sh>.spin{margin:0 auto;position:relative;top:60px}
+/* v630: 3D reaction icons */
+.ar-bub img.ar-emi,.ar-emo button img.ar-emi{width:100%;height:100%;display:block;object-fit:contain}
+.ar-emo button[data-k]{padding:5px;background:linear-gradient(180deg,rgba(245,245,247,.11),rgba(245,245,247,.05));border:1px solid rgba(226,18,47,.42)}
