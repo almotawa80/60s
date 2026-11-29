@@ -901,7 +901,7 @@ const AR_W = { b: ['صقر','فهد','نجم','بطل','ذيب','فارس','بر
 /* v630 (Khalid): 3D reaction icons from his ChatGPT set */
 const AR_EMI = { wow: 100, clap: 101, fire: 102, strong: 103, cry: 104, laugh: 105 };
 function arEm(k){ return AR_EMI[k] ? '<img class="ar-emi" src="img/ic/' + AR_EMI[k] + '.png" alt="" draggable="false" decoding="sync">' : '<svg viewBox="0 0 40 40" aria-hidden="true">' + AR_EM[k] + '</svg>'; }
-function arAv(av, name, cls, dr){ if (dr === 'bot') return '<span class="ar-av ar-bot' + (cls ? ' ' + cls : '') + '"><span class="avi"><img src="av/robot.webp" alt="" draggable="false"></span></span>';
+function arAv(av, name, cls, dr){ if (dr === 'bot') return '<span class="ar-av ar-bot' + (cls ? ' ' + cls : '') + '"><span class="avi"><img src="av/nokhatha.webp?v=1" alt="" draggable="false"></span></span>';
   if (/^[bg][1-4]$/.test(dr || '') && !AV_IMG[av]) av = 'p' + ((dr.charAt(0) === 'g' ? 6 : 0) + +dr.charAt(1));
   return '<span class="ar-av' + (cls ? ' ' + cls : '') + '">' + (av ? avI(av) : esc(String(name || '؟').trim().charAt(0))) + '</span>'; }
 /* «لقبك وشكلك»: the nickname is rolled from fixed word lists (never typed), the look is one of eight drawn characters */
@@ -1076,6 +1076,8 @@ ACTS['ar-play'] = async t => {
     if (AR.gen !== g) return;
     haptic();
     AR.r = Object.assign(got[0], { pos: 0, me: [], op: [], emoN: 3, q: got[0].question });
+    /* v725 (Khalid): the bot opponent is النوخذة with his own picture */
+    if (AR.r.opp && AR.r.opp.bot) { AR.r.opp.name = 'النوخذة'; AR.r.opp.av = 'bot'; AR.r.opp.avatar = null; }
     arPoll(AR.r);
     if (s === '*') { await arSpinTo(g, AR.r.subject); if (AR.gen !== g) return; }
     await arLock(g); if (AR.gen !== g) return;
