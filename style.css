@@ -4925,3 +4925,25 @@ html body.wide.dark .cl-empty::before{content:"📭";display:block;font-size:44p
 .cp1.picking .cp-swr .sw-main{position:relative}
 .cp1.picking .cp-swr .sw-main::before{content:"";position:absolute;left:18px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);box-sizing:border-box;z-index:2}
 .cp-swr.cps-on .sw-main::before{background:#C8102E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;border-color:#C8102E}
+/* v587: empty states with one big add row + action-sheet for adding students */
+.emp{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:calc(100dvh - 300px);padding:0 4px 40px}
+.emp-r{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:rgba(200,16,46,.16);color:#ff5a73;margin-bottom:6px}
+.emp-r svg{width:38px;height:38px}
+.emp b{font-size:20px;font-weight:800}
+.emp small{opacity:.7;font-size:14px;max-width:270px;line-height:1.6}
+.emp-add{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;background:#130b0e;border:1px solid rgba(200,16,46,.28);color:#ff7a8f;border-radius:18px;padding:17px;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.emp-add svg{width:22px;height:22px}
+body.wide:not(.dark) .emp-add{background:#fff;color:#C8102E}
+.modal-back.asx{background:rgba(0,0,0,.55)}
+.modal-back.asx .modal,body.wide .modal-back.asx .modal{background:transparent;border:0;box-shadow:none;padding:0 10px max(10px,env(safe-area-inset-bottom,0px));max-width:520px;overflow:visible;border-radius:0}
+body.wide .modal-back.asx .modal::before{display:none}
+.aw-as{gap:10px}
+.aw-as .aw-made{text-align:center;color:#8be0a4;font-weight:700}
+.aw-as .grp{background:#1a1013;border:1px solid rgba(200,16,46,.28);border-radius:20px;overflow:hidden}
+.aw-as .grp p{margin:0;padding:14px;text-align:center;color:#b7a9ad;font-size:14px;border-bottom:1px solid rgba(200,16,46,.28)}
+.aw-as .aopt{display:flex;align-items:center;gap:12px;width:100%;padding:16px 18px;background:none;border:0;border-bottom:1px solid rgba(200,16,46,.28);color:#ff7a8f;font:inherit;font-weight:800;font-size:16px;cursor:pointer;text-align:start}
+.aw-as .aopt:last-child{border-bottom:0}
+.aw-as .aopt svg{width:22px;height:22px;flex:none}
+.aw-as .aopt small{display:block;color:#b7a9ad;font-weight:500;font-size:12px}
+.aw-as .cancel{background:#1a1013;border:1px solid rgba(200,16,46,.28);border-radius:20px;padding:16px;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+a.emp-add{text-decoration:none}
