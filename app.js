@@ -1102,7 +1102,7 @@ ACTS['ar-prac'] = async t => {
 function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && AR.r.opp; if (!rad || !o) return Promise.resolve();
   rad.classList.add('found'); const el = document.createElement('span'); el.className = 'ar-blip lock'; el.innerHTML = arAv(o.avatar, o.name, '', o.av); rad.appendChild(el);
   const hh = document.getElementById('ar-fh'); if (hh) hh.innerHTML = 'لقينا خصمك: <b>' + esc(o.name || '') + '</b>';
-  ['ar-fp', 'ar-fpl', 'ar-fnow', 'ar-fcx'].forEach(k => { const x = document.getElementById(k); if (x) x.hidden = true; });
+  ['ar-fp', 'ar-fpl', 'ar-fnow', 'ar-fcx'].forEach(k => { const x = document.getElementById(k); if (x) { x.style.visibility = 'hidden'; x.style.pointerEvents = 'none'; } });
   return new Promise(res => setTimeout(res, AR.gen === g ? 1100 : 0)); }
 /* v631 (Khalid ✓ preview): face-off in the app theme: black, red, gold; crossed pencils, then 3-2-1 in the same circle */
 function arVs(g){
