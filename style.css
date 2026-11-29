@@ -5393,3 +5393,12 @@ html body:not(.wide) .sh.pvx .ar .ar-go>span{font-size:28px}
 .cpp-b1{display:flex;align-items:center;justify-content:space-between;gap:8px}.cpp-b1 b{font-size:15px}
 .cpp-bar .btn{width:100%}
 .cpp-bar .link{text-decoration:none;font-weight:700}
+/* v651 trial (Khalid): the globe island's globe really spins when the island is in front */
+.ar-isl .isl-g{position:absolute;inset:0;animation:arIsl 4s ease-in-out infinite;pointer-events:none}
+.ar-isl .isl-g img{position:absolute;inset:0;animation:none!important}
+.ar-isl .glb{position:absolute;left:51.7%;top:10.2%;width:35.1%;height:35.1%;border-radius:50%;overflow:hidden;transform:rotate(-20deg);background:#1E7FD6}
+.ar-isl .glb>i{position:absolute;top:0;left:0;height:100%;width:466%;background:url(img/ar/soc-map.webp?v=1) 0 0/50% 100% repeat-x;transform:translateX(-50%);animation:glbSpin 9s linear infinite;animation-play-state:paused}
+.ar-isl.front .glb>i{animation-play-state:running}
+.ar-isl .glb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,20,60,.55) 100%)}
+@keyframes glbSpin{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media (prefers-reduced-motion:reduce){.ar-isl .glb>i{animation:none}}
