@@ -5767,7 +5767,7 @@ html body .ar-tgm{padding-top:28px!important}
 @media (prefers-reduced-motion:reduce){.ar-pens .pn{transition:none}}
 /* v715 (Khalid): face-off — the circle stays; the red and gold pencils fly in from the two top corners of the screen and settle in the circle as an X, then 3-2-1 */
 .ar-vs2 .sw{overflow:visible}
-.ar-vs2 .xp{--h:15px;position:absolute;left:50%;top:50%;display:flex;height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-2.9);filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));z-index:3}
+.ar-vs2 .xp{--h:17px;direction:ltr;position:absolute;left:50%;top:50%;display:flex;height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-2.925);filter:drop-shadow(0 2px 4px rgba(0,0,0,.55));z-index:3}
 .ar-vs2 .xp i{display:block;height:100%}
 .ar-vs2 .xp .t{width:calc(var(--h)*1.47);background-size:100% 100%}
 .ar-vs2 .xp .h{width:calc(var(--h)*1.08);background-size:100% 100%}
