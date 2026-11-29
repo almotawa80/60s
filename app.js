@@ -977,6 +977,35 @@ function arOrbHtml(subs){
       return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-isl' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (ISL_FX[im] ? '<span class="isl-g isl-' + im + '">' + ISL_FX[im][0] + '<img src="img/ar/' + im + '2.webp?v=4" alt="" draggable="false" decoding="sync" data-k="' + im + '2">' + ISL_FX[im][1] + '</span>' : im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
+/* v723 (Khalid «تمام» preview https://claude.ai/artifact/1gV2MsCQKsunV3CarcR9vh): the public challenge is a trip over 9 Kuwait islands,
+   smallest to biggest, on the same orbit. One island is open; finishing its stations opens the next. Stations = arena levels
+   (no DB change): islands 1-3 = levels 1-10 (3 questions × 20s), 4-6 = 11-30 (4 × 15s), 7-9 = 31-60 (6 × 10s). Questions from all subjects. */
+const KW = [['قاروه', 1, 3, 420, 405], ['عوهة', 4, 6, 414, 420], ['أم المرادم', 7, 10, 386, 420], ['كبر', 11, 17, 420, 358], ['أم النمل', 18, 24, 420, 349], ['مسكان', 25, 30, 369, 420], ['وربة', 31, 40, 420, 242], ['فيلكا', 41, 50, 420, 384], ['بوبيان', 51, 60, 420, 323]];
+const KW_FX = [
+  '<span class="kp kp-tu1"><img src="img/ar/kw/turtle.webp?v=1" alt="" draggable="false"></span>',
+  '<span class="kp kp-pa2"><img src="img/ar/kw/i2.webp?v=1" alt="" draggable="false"></span><span class="kp kp-gu"><img src="img/ar/kw/gull.webp?v=1" alt="" draggable="false"></span>',
+  '<span class="kp kp-flag"><img src="img/ar/kw/i3.webp?v=1" alt="" draggable="false"></span>',
+  '<span class="kp kp-tu4"><img src="img/ar/kw/turtle.webp?v=1" alt="" draggable="false"></span>',
+  '<span class="kp kp-boat"><img src="img/ar/kw/i5.webp?v=1" alt="" draggable="false"></span>',
+  '<span class="kp kp-beam"></span>',
+  '<span class="kp kp-he"><img src="img/ar/kw/heron.webp?v=1" alt="" draggable="false"></span>',
+  '<span class="kp kp-pa8"><img src="img/ar/kw/i8.webp?v=1" alt="" draggable="false"></span>' + [[22, 8], [34, 4], [46, 12], [60, 30], [80, 40]].map((q, i) => '<i class="kp kp-tw" style="left:' + q[0] + '%;top:' + q[1] + '%;animation-delay:' + (-i * .45) + 's"></i>').join(''),
+  '<span class="kp kp-fl"><img src="img/ar/kw/flamingo.webp?v=1" alt="" draggable="false"></span>'];
+function kwCur(n){ for (let i = 0; i < KW.length; i++) if (n <= KW[i][2]) return i; return KW.length - 1; }
+function kwTier(i){ return i < 3 ? [3, 20] : i < 6 ? [4, 15] : [6, 10]; }
+function arKwHtml(){
+  const n = AR.h.lvl.n, cur = kwCur(n);
+  return '<div class="ar-orb kw" id="ar-orb"><div class="ar-ring"></div>' + KW.map((x, i) => { const st = i < cur || n > 60 ? 'd' : i === cur ? 'c' : 'l', w = x[3] >= x[4] ? 100 : Math.round(x[3] / x[4] * 100);
+      return '<button class="ar-isl kw-i' + (st === 'l' ? ' lk' : '') + '" data-act="ar-kw" data-i="' + i + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * (.86 + .03 * i)) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="kw' + i + '">' + KW_FX[i] + (st === 'l' ? '<em class="kw-lock">🔒</em>' : st === 'd' ? '<em class="kw-ok">✓</em>' : '') + '</span></button>'; }).join('') +
+    '</div><div class="ar-onm kw-nm" id="ar-onm"><b></b><small class="kw-inf"></small><span class="kw-st"></span><small class="kw-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
+}
+function arKwInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const n = AR.h.lvl.n, cur = kwCur(n), x = KW[i], t = kwTier(i), st = i < cur || n > 60 ? 'd' : i === cur ? 'c' : 'l';
+  nm.querySelector(':scope > b').textContent = x[0];
+  nm.querySelector('.kw-inf').textContent = t[0] + ' أسئلة · ' + t[1] + ' ثانية · من كل المواد';
+  nm.querySelector('.kw-st').innerHTML = st === 'c' ? Array.from({ length: x[2] - x[1] + 1 }, (_, k) => '<i class="' + (x[1] + k < n ? 'f' : x[1] + k === n ? 'n' : '') + '"></i>').join('') : '';
+  const left = x[2] - n + 1, nx = KW[i + 1];
+  nm.querySelector('.kw-hint').innerHTML = st === 'd' ? 'خلّصتها ✓' : st === 'l' ? '🔒 تنفتح بعد جزيرة <b>' + esc(KW[i - 1][0]) + '</b>' : nx ? 'باقي <b>' + left + '</b> ' + (left === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(nx[0]) + '</b> 🔓' : 'آخر جزيرة 🏁'; }
+ACTS['ar-kw'] = t => { const i = +t.dataset.i, cur = kwCur(AR.h.lvl.n); if (i > cur && AR.h.lvl.n <= 60) toast('خلّص جزيرة ' + KW[cur][0] + ' أول'); };
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
 ACTS['ar-isl'] = () => {};
@@ -985,14 +1014,15 @@ function arOrb(){
   /* v628: reuse the same decoded <img> nodes between renders so islands show at once */
   o.querySelectorAll('img[data-k]').forEach(im => { const k = im.dataset.k, old = AR.imgs && AR.imgs[k]; if (old && old.complete && old.naturalWidth) im.replaceWith(old); else { (AR.imgs = AR.imgs || {})[k] = im; } });
   const els = [].slice.call(o.querySelectorAll('.ar-isl')), n = els.length, nm = document.getElementById('ar-onm'), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const kw = o.classList.contains('kw'); if (kw) { const c = kwCur(AR.h.lvl.n); if (AR.kwC !== c) { AR.kwC = c; AR.ang = c * 2 * Math.PI / n; } }
   let ang = AR.ang || 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
   const place = () => { const RX = Math.min(150, o.offsetWidth * .34), RY = 64; let best = -2, bi = 0;
-    els.forEach((e, i) => { const a = ang + i * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = .38 + .67 * d;
+    els.forEach((e, i) => { const a = ang + (kw ? -i : i) * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = .38 + .67 * d; /* v723: Kuwait trip runs right to left */
       e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.3 + .7 * d).toFixed(2); e.style.filter = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')'; if (y > best) { best = y; bi = i; } });
-    if (fi !== bi) { fi = bi; const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
+    if (fi !== bi) { fi = bi; if (kw) { arKwInfo(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
       nm.querySelector(':scope > b').textContent = f.dataset.n; pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.ang = ang; const dt = Math.min(50, t - last); last = t;
-    if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!red && (idle += dt) > 1500) ang += .00016 * dt; }
+    if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !red && (idle += dt) > 1500) ang += .00016 * dt; }
     place(); requestAnimationFrame(tick); };
   o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
   o.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) moved = true; ang = drag.a + dx / 140; const dt = e.timeStamp - drag.pt; if (dt > 0) vel = (e.clientX - drag.px) / 140 / dt; drag.px = e.clientX; drag.pt = e.timeStamp; });
@@ -1013,15 +1043,16 @@ function arDraw(){
     /* v671 (Khalid «تمام»): name lives inside the level card, no second avatar, «موجودين» pill only when someone is here */
     '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<div class="ar-me ar-me2 ar-me3">' +
-      '<button class="ar-lvb" data-act="ar-lvs" aria-label="المراحل"><span class="r1"><b class="ar-nm">' + esc(h.nick || '') + '</b><b>درجة ' + l.n + '</b></span>' +
-      '<span class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></span>' +
-      '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span><small>' + ['🥉', '🥈', '🥇'][si] + ' ' + stg[si] + ' · ' + t.nq + ' أسئلة</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="المراحل">‹</button></div>' +
-    (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
+      '<button class="ar-lvb" data-act="ar-lvs" aria-label="الجزر"><span class="r1"><b class="ar-nm">' + esc(h.nick || '') + '</b><b>الجزيرة ' + (kwCur(l.n) + 1) + ' من 9</b></span>' +
+      '<span class="kw-trip">' + KW.map((x, i) => { const c = kwCur(l.n); return '<i class="' + (i < c || l.n > 60 ? 'd' : i === c ? 'c' : '') + '"' + (i === c && l.n <= 60 ? ' style="--p:' + Math.round((l.n - x[1] + Math.min(1, l.into / Math.max(1, l.need))) / (x[2] - x[1] + 1) * 100) + '%"' : '') + '></i>'; }).join('') + '</span>' +
+      '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="الجزر">‹</button></div>' +
+    (subs.length ? arKwHtml() + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }
 /* v662 (Khalid «تمام»): level card is one row; the three stages open in a sheet */
-ACTS['ar-lvs'] = () => { const l = AR.h.lvl, si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2, stg = ['مبتدئ', 'محترف', 'أسطورة'];
-  modal('<h3 class="sheet-t">المراحل</h3><div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div><p class="ar-lvn">كل جولة تعطيك نقاط، والنقاط ترفع درجتك. الدرجة ما تنزل أبداً.</p><button class="btn" data-act="close-modal">تمام</button>'); };
+/* v723: the chevron opens the 9 islands list */
+ACTS['ar-lvs'] = () => { const n = AR.h.lvl.n, c = kwCur(n);
+  modal('<h3 class="sheet-t">جزر الكويت</h3><div class="kw-list">' + KW.map((x, i) => { const t = kwTier(i), st = i < c || n > 60 ? 'd' : i === c ? 'c' : 'l'; return '<div class="' + st + '"><img src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt="" draggable="false"><b>' + esc(x[0]) + '</b><small>' + (st === 'd' ? 'خلّصتها ✓' : st === 'c' ? 'أنت هنا' : '🔒 ' + t[0] + ' أسئلة') + '</small></div>'; }).join('') + '</div><p class="ar-lvn">كل جولة تعطيك نقاط، والنقاط تقدّمك محطة محطة. تقدّمك ما يرجع أبداً.</p><button class="btn" data-act="close-modal">تمام</button>'); };
 ACTS['ar-play'] = async t => {
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
   const h = AR.h || {};

@@ -5795,3 +5795,60 @@ html body .ar-tgm{padding-top:28px!important}
 .s-cert{width:100%;margin-top:12px}
 html body.wide .nw-foot{max-width:calc(min(980px, 100vw) - 32px)} /* v721 (Khalid): «التالي» as wide as the cards on iPad */
 html body .nw-foot .btn.nw-go{min-height:62px;height:62px} /* v722 (Khalid «ارتفاع الزر»): same height with or without the back button */
+/* v723 Kuwait islands on the arena orbit */
+.ar-orb.kw .ar-isl{display:flex;align-items:center;justify-content:center}
+.ar-orb.kw .kw-g{position:relative;display:block;flex:none;max-width:none;animation:arIsl 4s ease-in-out infinite}
+.ar-orb.kw .ar-isl img{position:static;width:100%;height:auto;animation:none;filter:none}
+.ar-orb.kw .kw-g>img.kw-b{display:block;width:100%;height:100%;filter:drop-shadow(0 16px 18px rgba(0,0,0,.6))}
+.ar-orb.kw .ar-isl.lk .kw-g>img.kw-b{filter:grayscale(1) brightness(.55) drop-shadow(0 16px 18px rgba(0,0,0,.6))}
+.ar-orb.kw .ar-isl.lk .kp,.ar-orb.kw .ar-isl.lk .ar-glow{display:none}
+.kw-g em{position:absolute;font-style:normal;z-index:3;pointer-events:none}
+.kw-g .kw-lock{left:50%;top:52%;transform:translate(-50%,-50%);font-size:34px;filter:drop-shadow(0 2px 4px #000)}
+.kw-g .kw-ok{top:2%;right:8%;width:30px;height:30px;border-radius:50%;background:#34C759;color:#fff;font-weight:900;font-size:17px;display:grid;place-items:center;border:2px solid #000}
+.kw-g .kp{position:absolute;pointer-events:none;display:block}
+.kw-g .kp img{display:block;width:100%;height:auto}
+.ar-isl:not(.front) .kw-g .kp,.ar-isl:not(.front) .kw-g .kp img{animation-play-state:paused!important}
+.ar-isl:not(.front) .kw-g .kp-gu,.ar-isl:not(.front) .kw-g .kp-he,.ar-isl:not(.front) .kw-g .kp-beam,.ar-isl:not(.front) .kw-g .kp-tw{opacity:0}
+.kw-g .kp-tu1{width:17%;left:58%;top:58%;animation:kwWalk 9s ease-in-out infinite}
+@keyframes kwWalk{0%{transform:translateX(0) scaleX(1)}45%{transform:translateX(-110%) scaleX(1)}50%{transform:translateX(-110%) scaleX(-1)}95%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0) scaleX(1)}}
+.kw-g .kp-tu4{width:24%;left:34%;top:42%;animation:kwSwim 8s ease-in-out infinite}
+@keyframes kwSwim{0%{transform:translate(0,0) rotate(-6deg) scaleX(1)}25%{transform:translate(55%,10%) rotate(4deg) scaleX(1)}48%{transform:translate(95%,-6%) rotate(-4deg) scaleX(1)}52%{transform:translate(95%,-6%) rotate(4deg) scaleX(-1)}75%{transform:translate(40%,16%) rotate(-4deg) scaleX(-1)}98%{transform:translate(0,0) rotate(6deg) scaleX(-1)}100%{transform:translate(0,0) rotate(-6deg) scaleX(1)}}
+.kw-g .kp-gu{width:18%;left:20%;top:-14%;animation:kwCircle 7s linear infinite}
+.kw-g .kp-gu img{animation:kwFlap .5s ease-in-out infinite alternate}
+@keyframes kwCircle{0%{transform:translate(-60%,30%) scale(.8) scaleX(-1)}25%{transform:translate(0,0) scale(.9) scaleX(-1)}49%{transform:translate(60%,25%) scale(1) scaleX(-1)}51%{transform:translate(60%,25%) scale(1) scaleX(1)}75%{transform:translate(0,55%) scale(.85) scaleX(1)}99%{transform:translate(-60%,30%) scale(.8) scaleX(1)}100%{transform:translate(-60%,30%) scale(.8) scaleX(-1)}}
+@keyframes kwFlap{to{transform:scaleY(.82)}}
+.kw-g .kp-flag{inset:0;clip-path:inset(1% 14% 56% 33.5%);transform-origin:34% 22%;animation:kwWave 1.4s ease-in-out infinite alternate}
+@keyframes kwWave{0%{transform:skewY(-1.2deg) scale(1.03,1.02)}100%{transform:skewY(1.2deg) scale(1.06,1.04)}}
+.kw-g .kp-boat{inset:0;clip-path:inset(18% 4% 42% 58%);transform-origin:77% 56%;animation:kwRock 2.4s ease-in-out infinite alternate}
+@keyframes kwRock{0%{transform:rotate(-3deg) translateY(1px)}100%{transform:rotate(3deg) translateY(-2px)}}
+.kw-g .kp-beam{left:51%;top:16%;width:150%;height:26%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,214,120,.95),rgba(255,190,80,.35) 45%,transparent 75%);mix-blend-mode:screen;animation:kwBeam 3s ease-in-out infinite}
+@keyframes kwBeam{0%,100%{transform:translate(-50%,-50%) scaleX(1);opacity:.95}50%{transform:translate(-50%,-50%) scaleX(.12);opacity:.35}}
+.kw-g .kp-he{width:26%;left:40%;top:-22%;animation:kwHover 6s ease-in-out infinite}
+.kw-g .kp-he img{animation:kwFlap .7s ease-in-out infinite alternate}
+@keyframes kwHover{0%,100%{transform:translate(60%,10%) rotate(-4deg)}50%{transform:translate(-90%,-10%) rotate(3deg)}}
+.kw-g .kp-pa8{inset:0;clip-path:inset(0 27% 63% 44%);transform-origin:57% 34%;animation:kwSway 3.2s ease-in-out infinite alternate}
+.kw-g .kp-pa2{inset:0;clip-path:inset(0 42% 48% 0);transform-origin:20% 50%;animation:kwSway 3.6s ease-in-out infinite alternate}
+@keyframes kwSway{0%{transform:rotate(-2.5deg)}100%{transform:rotate(2.5deg)}}
+.kw-g .kp-tw{width:14px;height:14px;background:radial-gradient(circle,#fff 0 18%,rgba(255,225,140,.9) 30%,transparent 70%);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:kwTw 2.2s ease-in-out infinite}
+@keyframes kwTw{0%,100%{transform:scale(0) rotate(0)}50%{transform:scale(1.4) rotate(45deg)}}
+.kw-g .kp-fl{width:11%;left:50%;top:34%;animation:kwWade 12s ease-in-out infinite}
+@keyframes kwWade{0%,100%{transform:translateX(0) scaleX(1)}45%{transform:translateX(-160%) scaleX(1)}50%{transform:translateX(-160%) scaleX(-1)}95%{transform:translateX(0) scaleX(-1)}}
+.kw-g .kp{transition:opacity .4s}
+@media (prefers-reduced-motion:reduce){.kw-g,.kw-g .kp,.kw-g .kp img{animation:none!important}}
+.kw-nm{gap:4px}
+.kw-nm>b{color:#F5C542}
+.kw-nm .kw-inf{color:#C7C7CC;font-size:14px;font-weight:600}
+.kw-nm .kw-st{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;max-width:300px;min-height:0}
+.kw-nm .kw-st i{width:14px;height:14px;border-radius:50%;background:#2C2C2E;border:2px solid #F5C542}
+.kw-nm .kw-st i.f{background:#F5C542}.kw-nm .kw-st i.n{background:#C8102E;border-color:#fff;box-shadow:0 0 10px #C8102E}
+.kw-nm .kw-hint{color:#C7C7CC;font-size:14px}.kw-nm .kw-hint b{color:#F5C542}
+.kw-trip{display:flex;gap:3px;direction:rtl}
+.kw-trip i{flex:1;height:10px;border-radius:5px;background:#2C2C2E}
+.kw-trip i.d{background:#F5C542}
+.kw-trip i.c{background:linear-gradient(to left,#F5C542 var(--p,0%),#2C2C2E var(--p,0%))}
+.kw-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+.kw-list>div{display:flex;flex-direction:column;align-items:center;gap:2px;background:#1C1C1E;border-radius:14px;padding:8px 4px;text-align:center}
+.kw-list img{width:100%;max-width:90px;aspect-ratio:1;object-fit:contain}
+.kw-list b{font-size:14px}.kw-list small{font-size:12px;color:#C7C7CC}
+.kw-list .c{box-shadow:inset 0 0 0 2px #F5C542}.kw-list .c small{color:#F5C542}
+.kw-list .l img{filter:grayscale(1) brightness(.55)}
