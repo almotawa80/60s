@@ -707,6 +707,8 @@ function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; { cons
 /* ===== v275 الحلبة (public arena), phase 1: 60 levels on a stopwatch dial, duel vs a recorded round, tug of war =====
    Server: sql/arena.sql (arena_home / arena_start / arena_served / arena_answer). */
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
+/* v621 (Khalid 👍): 3D floating-island art per subject card (img/ar/*.webp from his ChatGPT renders) */
+const AR_IMG = { 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara' };
 const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD60A', '#8F6B00'], g: ['#30D158', '#1B8A3A'] };
 const AR_SUBJ = {
   'التربية الإسلامية': { n: 'إسلامية', c: 'g', b: ['moon', 'kaaba', 'dome'] },
@@ -875,7 +877,7 @@ function arDraw(){
       '<div class="ar-mrow"><span><b>' + l.into + '</b> / ' + l.need + ' نقطة</span><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></div></div>' +
     '<div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div>' +
     (subs.length ? '<div class="ar-deck" id="ar-deck">' + subs.map((x, i) => { const d = arSubj(x.s, i);
-        return '<button class="ar-card" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-play" data-s="' + esc(x.s) + '">' + arArt(d) + '<span class="ar-pill" data-s="' + esc(x.s) + '"' + (x.now ? '' : ' hidden') + '><i></i><b>' + (x.now || 0) + '</b> يلعبون الحين</span><span class="ar-cn">' + esc(d.n) + '</span><span class="ar-cta">العب ' + ic('play') + '</span></button>'; }).join('') + '</div>' +
+        const im = AR_IMG[x.s]; return '<button class="ar-card' + (im ? ' ar-im' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-play" data-s="' + esc(x.s) + '">' + (im ? '<img class="ar-pic" src="img/ar/' + im + '.webp" alt="" draggable="false">' : arArt(d)) + '<span class="ar-pill" data-s="' + esc(x.s) + '"' + (x.now ? '' : ' hidden') + '><i></i><b>' + (x.now || 0) + '</b> يلعبون الحين</span><span class="ar-cn">' + esc(d.n) + '</span><span class="ar-cta">العب ' + ic('play') + '</span></button>'; }).join('') + '</div>' +
       (subs.length > 1 ? '<div class="ar-dots" id="ar-dots">' + subs.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>' : '')
       : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   const dk = document.getElementById('ar-deck');
