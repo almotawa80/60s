@@ -940,13 +940,16 @@ function arDraw(){
   const gate = l.n < 11 ? 'بوابة 4 أسئلة عند مستوى 11' : l.n < 31 ? 'بوابة 6 أسئلة عند مستوى 31' : l.n < 60 ? 'القمة عند مستوى 60' : '⭐ ' + (l.stars || 0);
   sPage('ar', '<div class="ar">' +
     '<div class="ar-top"><div><b class="ar-nm">' + esc(h.nick || '') + '</b></div>' + '<span class="ar-on" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' + '</div>' +
-    '<div class="ar-me"><div class="ar-me1"><button class="ar-avb" data-act="ar-pf" aria-label="غيّر لقبك وشكلك">' + arAv(h.avatar, h.nick, '', h.av) + '</button><div><h2>درجة ' + l.n + '</h2><small>' + stg[si] + ' · ' + t.nq + ' أسئلة بالدقيقة</small></div></div>' +
-      '<div class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></div>' +
-      '<div class="ar-mrow"><span><b>' + l.into + '</b> / ' + l.need + ' نقطة</span><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></div></div>' +
-    '<div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div>' +
+    '<div class="ar-me ar-me2"><button class="ar-avb" data-act="ar-pf" aria-label="غيّر لقبك وشكلك">' + arAv(h.avatar, h.nick, '', h.av) + '</button>' +
+      '<button class="ar-lvb" data-act="ar-lvs" aria-label="المراحل"><span class="r1"><b>درجة ' + l.n + '</b><small>' + ['🥉', '🥈', '🥇'][si] + ' ' + stg[si] + ' · ' + t.nq + ' أسئلة</small></span>' +
+      '<span class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></span>' +
+      '<span class="r2">' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></button><span class="ar-chev" aria-hidden="true">‹</span></div>' +
     (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }
+/* v662 (Khalid «تمام»): level card is one row; the three stages open in a sheet */
+ACTS['ar-lvs'] = () => { const l = AR.h.lvl, si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2, stg = ['مبتدئ', 'محترف', 'أسطورة'];
+  modal('<h3 class="sheet-t">المراحل</h3><div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div><p class="ar-lvn">كل جولة تعطيك نقاط، والنقاط ترفع درجتك. الدرجة ما تنزل أبداً.</p><button class="btn" data-act="close-modal">تمام</button>'); };
 ACTS['ar-play'] = async t => {
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
   const h = AR.h || {};
