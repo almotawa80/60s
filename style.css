@@ -4973,3 +4973,9 @@ html body .cg-sw .sw-act button{justify-content:center;gap:3px!important;font-si
 html body .cg-sw .sw-act button i{width:34px!important;height:34px!important;background:#C8102E!important;box-shadow:none}
 html body .cg-sw .sw-act button i .ico{width:17px;height:17px}
 #nb-slot:empty{display:none}
+/* v602: every button in the top bar = 44px, same wine fill, white icon */
+html body .t-top .t-bell,html body .t-top .icon-btn,html body.wide .t-top .icon-btn,html body.wide.dark .t-top .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;background:#24141a;color:#fff;box-shadow:none}
+html body .t-top .t-bell .ico,html body .t-top .icon-btn .ico{width:22px;height:22px}
+html body .t-top .t-av .avatar,html body .t-top .t-av .t-av-img{width:44px;height:44px}
+html body .t-top .h-hist{background:#24141a;color:#fff}
+html body .t-top .h-hist svg{color:#ff7a8f}

@@ -2388,10 +2388,12 @@ async function noBankNote0(classes){
 }
 async function tHome(){
   const gaP = rpc('live_t_active').catch(() => null);
-  const [cl, cp] = await Promise.all([
+  const [cl, cp, fin] = await Promise.all([
     sb.from('classes').select('*').eq('archived', false).order('created_at'),
-    sb.from('competitions').select('*').eq('status', 'active').order('created_at', { ascending: false })
+    sb.from('competitions').select('*').eq('status', 'active').order('created_at', { ascending: false }),
+    sb.from('competitions').select('id', { count: 'exact', head: true }).eq('status', 'finished')
   ]);
+  const hasPast = !!(fin && (fin.count || 0) > 0);
   if (cl.error) throw cl.error;
   if (cp.error) throw cp.error;
   const classes = cl.data, compBy = {}; tPushAsk(classes.length);
@@ -2422,7 +2424,7 @@ async function tHome(){
   if (classes.length && !(NBC.k === nbKey && Date.now() - NBC.t < 600000)) noBankNote(classes).then(v => { const sl = document.getElementById('nb-slot'); if (sl) sl.innerHTML = v; });
   let lvNote = ''; try { const ga = classes.length ? await gaP : null; if (ga) { const gc = classes.find(x => x.id === ga.class_id); if (gc) lvNote = `<button class="lv-card" data-act="lv-resume" data-id="${ga.id}" data-c="${gc.id}"><span>🔴</span><div><b>لعبة شغالة في ${esc(gc.name)}</b><small>ارجع لها</small></div><i>‹</i></button>`; } } catch(e){}
   let stp = ''; try { stp = await stepsCard(classes, cp.data, res); } catch(e){}
-  view('الرئيسية', obCard + lvNote + stp + nbNote + html, 'home', `<a class="h-hist" href="#/t/comps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>السابقة</a>`);
+  view('الرئيسية', obCard + lvNote + stp + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>السابقة</a>` : '');
 }
 /* ---- v474 «خطواتك» (Khalid, after watching a new teacher get stuck): the home page says what is left until the first student plays ----
    classes ✓ → students ✓ → every class has a challenge (same grade joins the running one) → send the codes. Gone once any student has played. */
