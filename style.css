@@ -5336,3 +5336,27 @@ html body:not(.wide) .sh.pvx .sp-play.sp-play2::before,html body:not(.wide) .sh.
 .lbx-pd.p1{transform:translateY(-34px)}.lbx-pd.p2,.lbx-pd.p3{transform:none}
 html body .lbx-pd b{margin-top:14px}
 html body .lbx-pd.p1 b{margin-top:18px}
+/* v645: gold card look for «ملفي», level sheet, «تقريري» and teacher messages */
+body:not(.wide){--gc-bg:linear-gradient(180deg,#3B0A14,#1E0509);--gc-bd:rgba(232,177,58,.7);--gc-sh:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45)}
+html body:not(.wide) .s-prof-pg .sp-rows{background:var(--gc-bg)!important;border:1.5px solid var(--gc-bd)!important;box-shadow:var(--gc-sh)!important;border-radius:18px!important}
+html body:not(.wide) .s-prof-pg .sp-rows .r{border-color:rgba(232,177,58,.18)!important}
+html body:not(.wide) .s-prof-pg .sp-rows .r span{color:#C7A770!important}
+html body:not(.wide) .s-prof-pg .sp-rows .r b{color:#fff}
+.s-lvlm .lvl-sh{width:84px;height:91px;margin:0 auto 6px;display:grid;place-items:center;background:url(img/ar/cr-shield.webp?v=1) center/contain no-repeat;font-size:0;animation:arRico .5s cubic-bezier(.3,1.6,.5,1) both}
+.s-lvlm .lvl-sh b{font-size:34px;font-weight:900;color:#FFD66B;text-shadow:0 2px 0 #5a0a14;padding-bottom:6px}
+html body .s-lvlm .lvl-bar{background:#2a0a10!important;border:1.5px solid var(--gc-bd,#C9971F);height:14px;border-radius:99px;overflow:hidden}
+html body .s-lvlm .lvl-bar i{background:linear-gradient(180deg,#FFE07A,#F5B72B 60%,#C98A0B)!important;box-shadow:0 0 10px rgba(245,183,43,.6)}
+html body:not(.wide) .rp2-hero{background:var(--gc-bg)!important;border:1.5px solid var(--gc-bd)!important;box-shadow:var(--gc-sh)!important}
+html body:not(.wide) .rp2-nums>div{background:rgba(0,0,0,.28)!important;border:1px solid rgba(232,177,58,.35)!important}
+html body:not(.wide) .rp2-nums>div b{color:#FFD66B!important}
+html body .s-msgs .s-msg{background:var(--gc-bg,#2a0a10)!important;border:1.5px solid rgba(232,177,58,.35)!important;box-shadow:var(--gc-sh)!important;border-radius:16px!important}
+html body .s-msgs .s-msg.new{border-color:#F5B72B!important;box-shadow:0 0 14px rgba(245,183,43,.35),var(--gc-sh)!important}
+html body:not(.wide) .sh.pvx .s-prof-pg .sp-rows{background:var(--gc-bg)!important;border:1.5px solid var(--gc-bd)!important;box-shadow:var(--gc-sh)!important}
+html body:not(.wide) .sh.pvx .lbx .lbx-r,html body:not(.wide) .sh.pvx .lbx .lbx-r:not(.me){background:url(img/ar/lb-row.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+/* v645: answer review cards in the gold look, glossy ✓/✕ badges */
+html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-w,html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-ok,html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-all{background:var(--gc-bg)!important;border:1.5px solid var(--gc-bd)!important;box-shadow:var(--gc-sh)!important}
+html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-l>i{width:26px;height:26px;flex:none;font-size:0!important;background:url(img/ar/rd-no.webp?v=1) center/contain no-repeat!important;border:0!important;box-shadow:none!important}
+html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-l.ok>i{background-image:url(img/ar/rd-ok.webp?v=1)!important}
+html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-l{background:rgba(0,0,0,.3)!important}
+html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-h span{background:url(img/ar/cr-coin.webp?v=1) center/contain no-repeat!important;color:#7a3d00!important;min-width:28px;height:28px;display:inline-grid;place-items:center}
+html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-dr{background:linear-gradient(180deg,#4a0c18,#2a0610)!important;border:1.5px solid #F5B72B!important;color:#FFD66B!important;box-shadow:0 4px 0 #6e4a0a,0 0 14px rgba(245,183,43,.25)!important}
