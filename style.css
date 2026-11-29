@@ -5017,3 +5017,6 @@ html body:not(.wide) .sh.pvx .sp-play{box-shadow:0 10px 0 #7A0A1C,0 0 0 14px rgb
 /* v607: icons 26-39 */
 .si.s26{--m:url(img/ic/26.png)}.si.s27{--m:url(img/ic/27.png)}.si.s28{--m:url(img/ic/28.png)}.si.s29{--m:url(img/ic/29.png)}.si.s30{--m:url(img/ic/30.png)}.si.s31{--m:url(img/ic/31.png)}.si.s32{--m:url(img/ic/32.png)}.si.s33{--m:url(img/ic/33.png)}.si.s34{--m:url(img/ic/34.png)}.si.s35{--m:url(img/ic/35.png)}.si.s36{--m:url(img/ic/36.png)}.si.s37{--m:url(img/ic/37.png)}.si.s38{--m:url(img/ic/38.png)}.si.s39{--m:url(img/ic/39.png)}
 html body:not(.wide) .sh.pvx .sp-prac>span{margin-inline-end:10px;display:inline-block}
+/* v608: icons 40-57 */
+.si.s40{--m:url(img/ic/40.png)}.si.s41{--m:url(img/ic/41.png)}.si.s42{--m:url(img/ic/42.png)}.si.s43{--m:url(img/ic/43.png)}.si.s44{--m:url(img/ic/44.png)}.si.s45{--m:url(img/ic/45.png)}.si.s46{--m:url(img/ic/46.png)}.si.s47{--m:url(img/ic/47.png)}.si.s48{--m:url(img/ic/48.png)}.si.s49{--m:url(img/ic/49.png)}.si.s50{--m:url(img/ic/50.png)}.si.s51{--m:url(img/ic/51.png)}.si.s52{--m:url(img/ic/52.png)}.si.s53{--m:url(img/ic/53.png)}.si.s54{--m:url(img/ic/54.png)}.si.s55{--m:url(img/ic/55.png)}.si.s56{--m:url(img/ic/56.png)}.si.s57{--m:url(img/ic/57.png)}
+.set-ic.emo .si{width:30px;height:30px}
