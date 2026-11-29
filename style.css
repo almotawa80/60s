@@ -5697,3 +5697,5 @@ html body:not(.wide) .sh.pvx .ar .ar-go{margin:0 auto!important}
 /* v690 (Khalid «شيل كلمة العب»): the round play button is enough on the arena home */
 html body:not(.wide) .sh.pvx .ar .ar-go>span{display:none!important}
 html body .ar .ar-go img{width:min(38vw,150px)!important}
+/* v696 (Khalid «احمر قاني نفس الثيم»): arena home top card = deep crimson wine glass with red edge, like the question card */
+html body .ar-me.ar-me3{background:linear-gradient(180deg,#5A0F1E,#33070F)!important;border:1.5px solid rgba(255,69,90,.5)!important;box-shadow:0 0 18px rgba(200,16,46,.25)!important}
