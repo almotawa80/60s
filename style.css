@@ -5728,7 +5728,7 @@ html body.wide:not(.dark) .cp-qi::placeholder{color:var(--muted)}
 html body.wide:not(.dark) .cp-swr.cps-on .sw-main{background:linear-gradient(90deg,rgba(200,16,46,.16),rgba(200,16,46,.06)),#fff!important}
 /* v698: no status-bar inset reported (html.nosat, set in app.js) → fixed top gap on full-screen play/result screens */
 html.nosat body .play.pv.pvx,html.nosat body .sh.pvx.ar-res,html.nosat body .sh.pvx.s-tabpg{padding-top:54px!important}
-.ar-fsub:empty{display:none}
+.ar-find .ar-fsub{min-height:1.6em;line-height:1.6;transition:opacity .25s}.ar-find .ar-fsub:empty{opacity:0}
 /* v701 (Khalid «مو مضبوطة داخل الإشارة»): result ribbon text smaller and centred on the red face (it touched the folds) */
 html body .sh.ar-res .ar-rbn{padding:0 0 26px!important}
 html body .sh.ar-res .ar-rbn h1{font-size:17px!important;line-height:1.2;white-space:nowrap;max-width:66%;text-align:center;overflow:hidden;text-overflow:ellipsis}
