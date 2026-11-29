@@ -1260,7 +1260,7 @@ ACTS['s-push-tab'] = async t => {
   try { if (NP()) await NP().unregister(); else { const r = await navigator.serviceWorker.ready, sub = await r.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } } catch(e){}
   LS.set('mc_push', '0'); const i = t.querySelector('i'); if (i) i.textContent = '🔕'; const w = t.querySelector('.sw'); if (w) w.classList.remove('on'); toast('وقفت الإشعارات');
 };
-ACTS['s-sound-tab'] = t => { const on = FX.toggle(); t.querySelector('i').textContent = on ? '🔊' : '🔇'; toast(on ? 'الصوت مفعّل' : 'الصوت مكتوم'); };
+ACTS['s-sound-tab'] = t => { const on = FX.toggle(); t.querySelector('i').textContent = on ? '🔊' : '🔇'; const w = t.querySelector('.sw'); if (w) w.classList.toggle('on', on); };
 ACTS['s-badges'] = () => modal('<div class="bg2-mod">' + badgesHtml() + '<button class="btn soft" style="margin-top:14px" data-act="close-modal">إغلاق</button></div>');
 ACTS['s-rename'] = async () => {
   const v = await ask('اكتب اسمك الثلاثي', { input: S.home.student.name, ok: 'حفظ', danger: false }); if (v == null) return;
