@@ -5593,5 +5593,12 @@ button.ar-chev{background:none;border:0;padding:12px 4px;margin:-12px -4px;curso
 .ar-me3 .ar-lvb .r1 b:last-child{flex:none}
 .ar-me3 .ar-lvb .r2{display:flex;justify-content:space-between;gap:8px}
 .ar-me3 .ar-lvb .r2 small{font-size:12px;font-weight:700;color:#C7C7CC;white-space:nowrap}
-html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:276px;margin-top:-30px}
-html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-go{margin-top:-26px}
+/* v672 first screen: play first, code on demand */
+html body .sl .sl-solo.sl-solo2{min-height:84px;font-size:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2}
+.sl-solo2 small{font-size:14px;font-weight:700;opacity:.85}
+html body:not(.wide) .sh.sl .btn.sl-hc,html body .sl .sl-hc{min-height:56px;background:#2C2C2E!important;background-image:none!important;color:#F5F5F7!important;box-shadow:none!important;font-size:17px;font-weight:800;border:0}
+.sl-code[hidden],.sl-hc[hidden]{display:none!important}
+.sl2 .sl-code{gap:12px}
+/* v673: no top bar on most student tabs → content starts under the status bar */
+#app:not(:has(> .s-top)) > .sh.s-tabpg{padding-top:calc(env(safe-area-inset-top) + 18px)!important}
+html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
