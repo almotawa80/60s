@@ -5464,10 +5464,10 @@ html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bot
 .ar-isl .isl-g img.fx-watch{transform-origin:50% 55%}
 .ar-isl.front .isl-g img.fx-watch{animation:watchT 1s steps(1) infinite!important}
 @keyframes watchT{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-.ar-isl .isl-g img.fx-palm{transform-origin:45% 100%}.ar-isl .isl-g img.fx-palm2{transform-origin:55% 100%}
+.ar-isl .isl-g img.fx-palm{transform-origin:62% 92%}.ar-isl .isl-g img.fx-palm2{transform-origin:45% 95%}
 .ar-isl.front .isl-g img.fx-palm{animation:palmS 3s ease-in-out infinite!important}
 .ar-isl.front .isl-g img.fx-palm2{animation-delay:-1.3s!important}
-@keyframes palmS{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes palmS{0%,100%{transform:rotate(-6deg) scaleX(1.02)}50%{transform:rotate(5deg) scaleX(.97)}}
 .ar-isl.front .isl-g img.fx-dome{animation:domeG 2.4s ease-in-out infinite!important}
 @keyframes domeG{0%,100%{filter:none}50%{filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,214,90,.8))}}
 .ar-isl .isl-g .fx-tw{position:absolute;width:7%;aspect-ratio:1;opacity:0;background:radial-gradient(circle,#fff 0 12%,transparent 13%),linear-gradient(90deg,transparent 45%,#FFE9A8 45% 55%,transparent 55%),linear-gradient(0deg,transparent 45%,#FFE9A8 45% 55%,transparent 55%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
@@ -5475,3 +5475,21 @@ html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bot
 .ar-isl.front .isl-g .fx-tw:nth-of-type(2){animation-delay:.7s}.ar-isl.front .isl-g .fx-tw:nth-of-type(3){animation-delay:1.4s}
 @keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .flg b,.ar-isl.front .isl-g img.fx-brain,.ar-isl.front .isl-g img.fx-watch,.ar-isl.front .isl-g img.fx-palm,.ar-isl.front .isl-g img.fx-dome,.ar-isl.front .isl-g .fx-tw{animation:none!important}}
+
+/* v658 mushaf page turns (right page folds over the spine) */
+.ar-isl .isl-g .fx-book{position:absolute;perspective:220px}
+.ar-isl .isl-g .fx-book img{position:absolute;inset:0;width:100%;height:100%;transform-origin:4% 26%;backface-visibility:visible;opacity:0}
+.ar-isl.front .isl-g .fx-book img{animation:pageT 3.6s ease-in-out .6s infinite!important}
+@keyframes pageT{0%,8%{opacity:1;transform:rotate3d(.44,.9,0,0deg);filter:none}40%{opacity:1;transform:rotate3d(.44,.9,0,-90deg);filter:brightness(.85)}62%{opacity:1;transform:rotate3d(.44,.9,0,-172deg);filter:brightness(.95)}72%,100%{opacity:0;transform:rotate3d(.44,.9,0,-172deg)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .fx-book img{animation:none!important}}
+/* v658 Big Ben clock hands turn */
+.ar-isl .isl-g .fx-clk{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 45% 40%,#FFF4E8,#FCEBDA 70%,#F6E0CC)}
+.ar-isl .isl-g .fx-clk b{position:absolute;left:50%;bottom:50%;width:9%;margin-left:-4.5%;background:#2A2320;border-radius:2px;transform-origin:50% 100%}
+.ar-isl .isl-g .fx-clk b:first-child{height:46%;transform:rotate(0)}
+.ar-isl .isl-g .fx-clk b+b{height:32%;width:12%;margin-left:-6%;transform:rotate(90deg)}
+.ar-isl .isl-g .fx-clk::after{content:"";position:absolute;left:50%;top:50%;width:16%;height:16%;margin:-8% 0 0 -8%;border-radius:50%;background:#2A2320}
+.ar-isl.front .isl-g .fx-clk b:first-child{animation:clkM 4s linear infinite}
+.ar-isl.front .isl-g .fx-clk b+b{animation:clkH 48s linear infinite}
+@keyframes clkM{to{transform:rotate(360deg)}}
+@keyframes clkH{from{transform:rotate(90deg)}to{transform:rotate(450deg)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .fx-clk b{animation:none!important}}
