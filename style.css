@@ -5256,3 +5256,16 @@ html body .play.pv.pvx.ar-round .opts .opt.good::after{content:"";display:block!
 .ar-coins{position:absolute;left:50%;top:50%;width:130px;height:122px;margin:-61px 0 0 -65px;background:url(img/ar/rd-coin.webp?v=1) center/contain no-repeat;pointer-events:none;z-index:7;animation:arSpk 1.2s ease-out forwards}
 @media (prefers-reduced-motion:reduce){html body .play.pv.pvx.ar-round .opts .opt.good::after,.ar-coins{animation:none;opacity:0}}
 html body .play.pv.pvx.ar-round .opts .opt .opt-mk{z-index:4!important}
+/* v637: arena result hero */
+.ar-rhero{position:relative;display:flex;flex-direction:column;align-items:center;margin:6px auto 2px;width:100%;max-width:340px}
+.ar-conf{position:absolute;left:50%;top:-10px;width:300px;height:278px;margin-left:-150px;background:url(img/ar/rs-conf.webp?v=1) center/contain no-repeat;pointer-events:none;animation:arConf 1.4s ease-out both}
+@keyframes arConf{0%{opacity:0;transform:scale(.5) rotate(-20deg)}40%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+.ar-rico{position:relative;height:118px;width:auto;filter:drop-shadow(0 0 22px rgba(245,183,43,.45));animation:arRico .6s cubic-bezier(.3,1.6,.5,1) both}
+.ar-rhero.lose .ar-rico{filter:drop-shadow(0 0 16px rgba(255,255,255,.18))}
+@keyframes arRico{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+.ar-rst{position:relative;width:120px;margin-top:-10px;animation:arRico .6s .35s cubic-bezier(.3,1.6,.5,1) both}
+.ar-rbn{position:relative;width:260px;height:122px;margin-top:-30px;background:url(img/ar/rs-banner.webp?v=1) center/contain no-repeat;display:flex;align-items:center;justify-content:center;padding-bottom:26px;box-sizing:border-box}
+.ar-rbn h1{margin:0!important;font-size:26px!important;font-weight:800;color:#fff!important;text-shadow:0 2px 0 #6e0a14}
+.ar-rhero.lose .ar-rbn h1{font-size:20px!important}
+.ar-rst+.ar-rbn{margin-top:-20px}
+@media (prefers-reduced-motion:reduce){.ar-conf,.ar-rico,.ar-rst{animation:none}}
