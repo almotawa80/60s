@@ -992,11 +992,12 @@ function arDraw(){
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;
   const gate = l.n < 11 ? 'بوابة 4 أسئلة عند مستوى 11' : l.n < 31 ? 'بوابة 6 أسئلة عند مستوى 31' : l.n < 60 ? 'القمة عند مستوى 60' : '⭐ ' + (l.stars || 0);
   sPage('ar', '<div class="ar">' +
-    '<div class="ar-top"><div><b class="ar-nm">' + esc(h.nick || '') + '</b></div>' + '<span class="ar-on" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' + '</div>' +
-    '<div class="ar-me ar-me2"><button class="ar-avb" data-act="ar-pf" aria-label="غيّر لقبك وشكلك">' + arAv(h.avatar, h.nick, '', h.av) + '</button>' +
-      '<button class="ar-lvb" data-act="ar-lvs" aria-label="المراحل"><span class="r1"><b>درجة ' + l.n + '</b><small>' + ['🥉', '🥈', '🥇'][si] + ' ' + stg[si] + ' · ' + t.nq + ' أسئلة</small></span>' +
+    /* v671 (Khalid «تمام»): name lives inside the level card, no second avatar, «موجودين» pill only when someone is here */
+    '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
+    '<div class="ar-me ar-me2 ar-me3">' +
+      '<button class="ar-lvb" data-act="ar-lvs" aria-label="المراحل"><span class="r1"><b class="ar-nm">' + esc(h.nick || '') + '</b><b>درجة ' + l.n + '</b></span>' +
       '<span class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></span>' +
-      '<span class="r2">' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></button><button class="ar-chev" data-act="ar-lvs" aria-label="المراحل">‹</button></div>' +
+      '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span><small>' + ['🥉', '🥈', '🥇'][si] + ' ' + stg[si] + ' · ' + t.nq + ' أسئلة</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="المراحل">‹</button></div>' +
     (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }

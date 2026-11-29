@@ -5586,3 +5586,12 @@ html body .sl .sl-solo{min-height:62px;font-size:20px;font-weight:900}
 .so-back,.ar-chev{direction:ltr;unicode-bidi:isolate}
 button.ar-chev{background:none;border:0;padding:12px 4px;margin:-12px -4px;cursor:pointer;font-family:inherit}
 .so-back{display:grid;place-items:center;padding:0}.so-back svg{width:20px;height:20px;stroke:#F5F5F7;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+/* v671 arena home: name inside the level card, no second avatar, play button above the bar */
+.ar-on2{align-self:flex-end;width:max-content;margin:0 auto 8px 0}
+.ar-me3{padding:12px 16px}
+.ar-me3 .ar-lvb .r1 .ar-nm{color:#F5F5F7;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ar-me3 .ar-lvb .r1 b:last-child{flex:none}
+.ar-me3 .ar-lvb .r2{display:flex;justify-content:space-between;gap:8px}
+.ar-me3 .ar-lvb .r2 small{font-size:12px;font-weight:700;color:#C7C7CC;white-space:nowrap}
+html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:276px;margin-top:-30px}
+html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-go{margin-top:-26px}
