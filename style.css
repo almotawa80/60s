@@ -5690,3 +5690,9 @@ html body .qbox:has(.qa),html body .qbox:has(.qa) span{font-weight:500!important
 /* v693 (Khalid): wizard «التالي / رجوع» bar sits clear above the tab bar (bar = safe + 12px + ~66px) */
 html body .nw-foot{bottom:calc(env(safe-area-inset-bottom, 0px) + 90px)!important;padding-bottom:6px}
 html body .nw:has(.nw-foot){padding-bottom:140px}
+/* v690 (Khalid «قلل الفراغ»): no reserved row for the players pill — it floats above the name at the edge, so «العب» is right under the name */
+html body .ar-onm{position:relative;min-height:0!important;margin:-6px 0 0!important;gap:0}
+html body .ar-onm .ar-pill{position:absolute!important;top:-30px;inset-inline-end:16px;inset-inline-start:auto;z-index:2;white-space:nowrap}
+html body:not(.wide) .sh.pvx .ar .ar-go{margin:0 auto!important}
+/* v690 (Khalid «شيل كلمة العب»): the round play button is enough on the arena home */
+html body:not(.wide) .sh.pvx .ar .ar-go>span{display:none!important}
