@@ -5664,5 +5664,9 @@ html body:not(.wide) .sh.pvx .ar-rbtns{align-self:stretch;box-sizing:border-box}
 .so-g12 .so-t.on{background:none!important;border-color:transparent}.so-g12 .so-t.on .avi{border-radius:50%;box-shadow:0 0 0 3px #C8102E}
 .so-g12 .so-t:nth-child(7){margin-top:14px}.so-g12 .so-t:nth-child(8),.so-g12 .so-t:nth-child(9){margin-top:14px}
 .so-g12 .avi{width:84px!important;height:84px!important}
-/* v686: classes page bottom link «تحديد وحذف صفوف» (the ⋯ menu is gone) */
-.cl-selk{margin-top:14px;text-align:center;opacity:.85}
+/* v687 (Khalid): «☑️ تحديد» next to «＋ صف جديد»; select mode = the same rows with a tick circle (not squares) */
+.cl-toprow{display:flex;gap:10px;align-items:stretch;margin-bottom:14px}.cl-toprow .cp-newc{flex:1;margin:0}
+.btn.ghost.cl-selb{flex:none;width:auto;min-height:60px;padding:0 16px;font-size:16px;margin:0}
+.cg-r.cg-pick{font:inherit;color:var(--ink)}
+.cg-ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff}
+.cg-pick.picked .cg-ck{background:#C8102E;border-color:#C8102E}
