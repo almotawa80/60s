@@ -996,7 +996,7 @@ function arDraw(){
     '<div class="ar-me ar-me2"><button class="ar-avb" data-act="ar-pf" aria-label="غيّر لقبك وشكلك">' + arAv(h.avatar, h.nick, '', h.av) + '</button>' +
       '<button class="ar-lvb" data-act="ar-lvs" aria-label="المراحل"><span class="r1"><b>درجة ' + l.n + '</b><small>' + ['🥉', '🥈', '🥇'][si] + ' ' + stg[si] + ' · ' + t.nq + ' أسئلة</small></span>' +
       '<span class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></span>' +
-      '<span class="r2">' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></button><span class="ar-chev" aria-hidden="true">‹</span></div>' +
+      '<span class="r2">' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></button><button class="ar-chev" data-act="ar-lvs" aria-label="المراحل">‹</button></div>' +
     (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }
