@@ -5299,3 +5299,17 @@ html body[data-theme] .play.pv.pvx.ar-round.cr .ord-hint{color:#FFD66B!important
 .cr-rbn{margin:-30px auto 6px!important}
 .cr-rbn .res-h{margin:0!important;font-size:22px!important;font-weight:800;color:#fff!important;text-shadow:0 2px 0 #6e0a14;line-height:1.2}
 .result.is-lose .cr-rbn .res-h{font-size:18px!important}
+/* v641: class result parts — glossy stars, plaque with laurels + chest for points, shield rank, green up arrow */
+html body:not(.wide) .sh.pvx .result .stars-row{background:none;border:0;padding:0;gap:4px}
+html body:not(.wide) .sh.pvx .result .star-s{width:46px;height:44px;background:url(img/ar/cr-star0.webp?v=1) center/contain no-repeat;filter:none}
+html body:not(.wide) .sh.pvx .result .star-s.on{background-image:url(img/ar/cr-star.webp?v=1);filter:drop-shadow(0 0 8px rgba(245,183,43,.6))}
+html body:not(.wide) .sh.pvx .result .star-s .ico{display:none}
+html body:not(.wide) .sh.pvx .result .rs-st2{position:relative;min-width:0;width:300px!important;height:139px;box-sizing:border-box;background:url(img/ar/cr-plaque.webp?v=1) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:22px 70px 0!important;margin:30px auto 4px!important}
+html body:not(.wide) .sh.pvx .result .rs-st2::before,html body:not(.wide) .sh.pvx .result .rs-st2::after{display:none}
+html body:not(.wide) .sh.pvx .result .rs-st2 .big{font-size:48px!important}
+.cr-chest{position:absolute;top:-34px;left:50%;margin-left:-26px;width:52px;height:auto;filter:drop-shadow(0 0 10px rgba(245,183,43,.6))}
+.cr-rk{display:inline-grid;place-items:center;width:38px;height:41px;background:url(img/ar/cr-shield.webp?v=1) center/contain no-repeat;color:#FFD66B;font-weight:900;font-size:17px;vertical-align:middle;padding-bottom:3px;box-sizing:border-box}
+.cr-upi{width:18px;height:auto;vertical-align:-3px;margin-inline-end:4px}
+/* fix: «.sh .card{animation:none}» stopped the rank card's reveal, so it stayed invisible */
+html body .sh .result .rows.card.rs-st3{animation:rsIn .4s ease-out 2.6s forwards}
+html body:not(.wide) .sh.pvx .result .rs-st3 .r{align-items:center}

@@ -1694,8 +1694,8 @@ async function showResult(sm){
   let rankRow = '';
   if (sm && sm.kind === 'official' && sm.rank_after) {
     const d = sm.rank_before - sm.rank_after;
-    const delta = d > 0 ? '<span class="up">▲ صعدت ' + d + '</span>' : d < 0 ? '<span class="down">▼ نزلت ' + (-d) + '</span>' : '<span class="muted">بلا تغيير</span>';
-    rankRow = '<div class="r"><span>ترتيبي الجديد</span><b>' + sm.rank_after + ' ' + delta + '</b></div>';
+    const delta = d > 0 ? '<span class="up"><img class="cr-upi" src="img/ar/cr-up.webp?v=1" alt="">صعدت ' + d + '</span>' : d < 0 ? '<span class="down">▼ نزلت ' + (-d) + '</span>' : '<span class="muted">بلا تغيير</span>';
+    rankRow = '<div class="r"><span>ترتيبي الجديد</span><b><span class="cr-rk">' + sm.rank_after + '</span> ' + delta + '</b></div>';
     if (d > 0) S.upMsg = '⬆ صعدت ' + (d === 1 ? 'مركز' : d === 2 ? 'مركزين' : d + ' مراكز') + '!';
   }
  const L4 = (S.log || []).slice(-qn), answered = L4.length ? L4.filter(x => x.x != null).length : (sm ? sm.correct_count : 0);
@@ -1707,7 +1707,7 @@ async function showResult(sm){
     (sm && sm.kind === 'knockout' ? '<p class="center sub">تُحسم المواجهة بعدد الإجابات الصحيحة ثم السرعة، وتظهر النتيجة في الرئيسية عندما ينهي منافسك.</p>' : '') +
     (sm ? '<div class="rs-ok">جاوبت صح على <b>' + (sm.correct_count || 0) + ' من ' + qn + '</b></div>' : '') +
     '<div class="stars-row">' + stars + '</div>' +
-    '<div class="center rs-st2"><div class="big" id="bigpts">0</div><div class="muted">' + (sm && sm.kind === 'practice' ? 'نقاط تدريب · ما تنحسب' : 'نقاط هذه الجولة') + '</div></div>' +
+    '<div class="center rs-st2"><img class="cr-chest" src="img/ar/cr-chest.webp?v=1" alt="" draggable="false"><div class="big" id="bigpts">0</div><div class="muted">' + (sm && sm.kind === 'practice' ? 'نقاط تدريب · ما تنحسب' : 'نقاط هذه الجولة') + '</div></div>' +
     (rankRow ? '<div class="rows card rs-st3">' + rankRow + '</div>' : '') +
     (S.upMsg ? '<div class="s-up">' + S.upMsg + '</div>' : '') +
     (sm && sm.kind !== 'practice' && sm.total_points > 0 ? shBtn('pts', { n: toAr(sm.total_points), p: perfect }, '📤 تحدّى أصحابك') : '') +
