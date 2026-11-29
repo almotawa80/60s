@@ -5749,3 +5749,6 @@ html body:not(.wide) .dlg-a button:not(.pri):not(.dng){background:rgba(255,255,2
 html body:not(.wide) .dlg-in{background:rgba(0,0,0,.4)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff}
 html body:not(.wide) .dlg-b p,html body:not(.wide) .dlg-b{color:#E8D5D8}
 html body:not(.wide) .dlg-b b{color:#fff}
+/* v709 (Khalid): no emblem or stars on any arena result (win / draw / lose) — only the red ribbon, and the page sits higher */
+html body .ar-rhero .ar-rico,html body .ar-rhero .ar-rst{display:none!important}
+html body .sh.ar-res .ar-rhero .ar-rbn{margin-top:14px!important}
