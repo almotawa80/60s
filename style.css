@@ -5585,3 +5585,4 @@ html body .sl .sl-solo{min-height:62px;font-size:20px;font-weight:900}
 /* v668: ‹ › are bidi-mirrored in RTL; force LTR so back points right and «more» points left */
 .so-back,.ar-chev{direction:ltr;unicode-bidi:isolate}
 button.ar-chev{background:none;border:0;padding:12px 4px;margin:-12px -4px;cursor:pointer;font-family:inherit}
+.so-back{display:grid;place-items:center;padding:0}.so-back svg{width:20px;height:20px;stroke:#F5F5F7;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}

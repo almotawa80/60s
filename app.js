@@ -256,14 +256,14 @@ const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهرا�
 const SO = { st: 1, g: 'b', av: 'p1', d: '', nk: '' };
 const soRoll = () => { const l = SO_W[SO.g]; SO.nk = l[Math.floor(Math.random() * l.length)]; };
 function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
-  const dots = '<div class="so-dots">' + [1, 2, 3, 4].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">›</button>';
+  const dots = '<div class="so-dots">' + [1, 2, 3, 4].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
   let b = '';
   if (n === 1) b = '<h2>أنت ولد ولا بنت؟</h2><div class="so-g2">' + [['b', 'p1', 'ولد'], ['g', 'p7', 'بنت']].map(x => '<button class="so-t" data-act="so-g" data-v="' + x[0] + '">' + avI(x[1]) + '<b>' + x[2] + '</b></button>').join('') + '</div>';
   if (n === 2) b = '<h2>اختر شخصيتك</h2><div class="so-g3">' + (SO.g === 'g' ? ['p7','p8','p9','p10','p11','p12'] : ['p1','p2','p3','p4','p5','p6']).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><button class="btn" data-act="so-next">التالي</button>';
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div>';
   if (n === 4) b = '<h2>اختر اسمك</h2><div class="so-nk"><span class="so-nav">' + avI(SO.av) + '</span><b id="so-nk">' + esc(SO.nk) + ' <i>###</i></b></div><div class="so-nms">' + SO_W[SO.g].map(w => '<button class="so-nm' + (w === SO.nk ? ' on' : '') + '" data-act="so-nm" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div><p class="so-sub">الرقم يجي تلقائي. اسمك مع الرقم يطلع للكل في المراكز.</p><div id="so-err"></div><button class="btn so-go" data-act="so-go">يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
-function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">›</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
+function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
 ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: 'p1', d: '', nk: '' }); soStep(1); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
