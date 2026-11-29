@@ -5732,3 +5732,5 @@ html.nosat body .play.pv.pvx,html.nosat body .sh.pvx.ar-res,html.nosat body .sh.
 /* v701 (Khalid «مو مضبوطة داخل الإشارة»): result ribbon text smaller and centred on the red face (it touched the folds) */
 html body .sh.ar-res .ar-rbn{padding:0 0 26px!important}
 html body .sh.ar-res .ar-rbn h1{font-size:17px!important;line-height:1.2;white-space:nowrap;max-width:66%;text-align:center;overflow:hidden;text-overflow:ellipsis}
+/* v703 (Khalid «يكفي لون المربع»): arena answers show only green (right) / red (wrong) — no ✓/✗ badges, sparkles or red arcs */
+html body .play.pv.pvx.ar-round .opts .opt .opt-mk,html body .play.pv.pvx.ar-round .opts .opt.good::after,html body .play.pv.pvx.ar-round .opts .opt.bad::after{display:none!important;content:none!important;background:none!important}
