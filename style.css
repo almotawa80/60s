@@ -5793,3 +5793,4 @@ html body .ar-tgm{padding-top:28px!important}
 .cert-it .btn,.cert-mo>.btn{width:100%}
 .rs2-cert{width:100%;margin:10px 0 4px}
 .s-cert{width:100%;margin-top:12px}
+html body.wide .nw-foot{max-width:calc(min(980px, 100vw) - 32px)} /* v721 (Khalid): «التالي» as wide as the cards on iPad */
