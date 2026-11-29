@@ -4972,3 +4972,4 @@ html body .cg-sw .sw-act{padding:0 14px!important}
 html body .cg-sw .sw-act button{justify-content:center;gap:3px!important;font-size:11.5px}
 html body .cg-sw .sw-act button i{width:34px!important;height:34px!important;background:#C8102E!important;box-shadow:none}
 html body .cg-sw .sw-act button i .ico{width:17px;height:17px}
+#nb-slot:empty{display:none}
