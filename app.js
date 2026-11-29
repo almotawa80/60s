@@ -1320,7 +1320,7 @@ function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avT
     (tabs.length < 2 ? '' : '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>') +
     '<div id="av2-grid">' + avGrid() + '</div>' +
     '<button class="btn" data-act="s-avs"' + (first ? ' data-first="1"' : '') + '>' + (first ? 'يلا نلعب' : 'حفظ') + '</button>' +
-    (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : S.home.student.avatar ? '<button class="av2-skip" data-act="s-avs" data-v="">بدون شخصية</button>' : '') + '</div>'; }
+    (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : '') + '</div>'; } /* v719 (Khalid): «بدون شخصية» removed */
 ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avatar || ''; S.avTab = '';
   if (!S.daily && !S.demo) { try { S.daily = await rpc('student_daily', { p_token: S.token }); } catch(e){} }
   modal(avHtml(false)); };
