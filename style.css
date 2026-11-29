@@ -5664,3 +5664,5 @@ html body:not(.wide) .sh.pvx .ar-rbtns{align-self:stretch;box-sizing:border-box}
 .so-g12 .so-t.on{background:none!important;border-color:transparent}.so-g12 .so-t.on .avi{border-radius:50%;box-shadow:0 0 0 3px #C8102E}
 .so-g12 .so-t:nth-child(7){margin-top:14px}.so-g12 .so-t:nth-child(8),.so-g12 .so-t:nth-child(9){margin-top:14px}
 .so-g12 .avi{width:84px!important;height:84px!important}
+/* v686: classes page bottom link «تحديد وحذف صفوف» (the ⋯ menu is gone) */
+.cl-selk{margin-top:14px;text-align:center;opacity:.85}
