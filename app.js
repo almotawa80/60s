@@ -2873,9 +2873,40 @@ function emoSwap(root){
 }
 try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') emoSwap(m.target); else m.addedNodes.forEach(emoSwap); })); const go = () => { emoSwap(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); } catch(_){}
 
+/* v664 Quran: tokens [[S:A]] (whole ayah + its number), [[S:A:i]] (word i), [[S:A:i-j]] (words i..j) inside any question text are drawn
+   with the Madinah mushaf page fonts (QCF V1, Quran Foundation). quran.js holds QD["S:A"] = [page, firstGlyphHex, glyphsPerWord, mushafText].
+   Until the page font loads (or with no internet) the words show as Unicode text in the KFGQPC Hafs font (fonts/UthmanicHafs.woff2). */
+const QA_RE = /\[\[(\d{1,3}):(\d{1,3})(?::(\d{1,2})(?:-(\d{1,2}))?)?\]\]/g, QA_SKIP = 'textarea,input,script,style,[contenteditable]';
+const QF = {};
+function qaData(){ if (window.QD) return Promise.resolve(); if (!QF.js) QF.js = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'quran.js?v=1'; e.onload = ok; e.onerror = () => { QF.js = null; no(); }; document.head.appendChild(e); }); return QF.js; }
+function qaFont(pg){ if (!QF[pg]) { try { const f = new FontFace('qcf' + pg, 'url(https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p' + pg + '.woff2)'); QF[pg] = f.load().then(x => { document.fonts.add(x); return true; }, () => { QF[pg] = null; return false; }); } catch(_){ return Promise.resolve(false); } } return QF[pg]; }
+function qaGlyphs(d){ const out = []; let c = parseInt(d[1], 16); const lens = String(d[2]).split('!')[0]; const ex = String(d[2]).split('!')[1];
+  if (ex) { const a = ex.split('.').map(h => String.fromCodePoint(parseInt(h, 16))); let k = 0; for (const n of lens) { out.push(a.slice(k, k + +n).join('')); k += +n; } return out; }
+  for (const n of lens) { let w = ''; for (let i = 0; i < +n; i++) { w += String.fromCodePoint(c); c = c === 0xfbb1 ? 0xfbd3 : c + 1; } out.push(w); } return out; }
+const qaNum = n => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
+function qaSpan(m, s, a, i, j){ const d = window.QD && QD[s + ':' + a]; const e = document.createElement('span'); e.className = 'qa';
+  if (!d) { e.textContent = m; return e; }
+  const words = d[3].split(' '), g = qaGlyphs(d), whole = !i, from = whole ? 0 : +i - 1, to = whole ? words.length - 1 : (j ? +j : +i) - 1;
+  e.textContent = words.slice(from, to + 1).join(' ') + (whole ? ' ' + qaNum(a) : '');
+  e.dataset.g = g.slice(from, to + 1).join(' ') + (whole ? ' ' + g[g.length - 1] : ''); e.dataset.p = d[0];
+  qaFont(d[0]).then(ok => { if (ok && e.isConnected !== false) { e.textContent = e.dataset.g; e.style.fontFamily = 'qcf' + d[0] + ',hafs'; e.classList.add('qcf'); } });
+  return e; }
+function qaSwap(root){
+  if (!root || root.nodeType !== 1 && root.nodeType !== 3) return;
+  const nodes = []; if (root.nodeType === 3) nodes.push(root); else { if (!root.textContent || root.textContent.indexOf('[[') < 0) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) nodes.push(n); }
+  nodes.forEach(t => { const v = t.nodeValue; if (!v || v.indexOf('[[') < 0) return; const p = t.parentElement; if (!p || p.closest(QA_SKIP)) return;
+    if (!window.QD) { qaData().then(() => qaSwap(t.isConnected ? t : null)).catch(() => {}); return; }
+    const f = document.createDocumentFragment(); let last = 0; QA_RE.lastIndex = 0; let m;
+    while ((m = QA_RE.exec(v))) { if (m.index > last) f.appendChild(document.createTextNode(v.slice(last, m.index))); f.appendChild(qaSpan(m[0], m[1], m[2], m[3], m[4])); last = m.index + m[0].length; }
+    if (last < v.length) f.appendChild(document.createTextNode(v.slice(last)));
+    t.replaceWith(f);
+    const box = p.closest('.qbox'); if (box && !box.querySelector('.qa-src')) { const c = document.createElement('small'); c.className = 'qa-src'; c.textContent = 'Quran fonts provided by Quran Foundation'; box.appendChild(c); } });
+}
+try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') qaSwap(m.target); else m.addedNodes.forEach(qaSwap); })); const go = () => { qaSwap(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); } catch(_){}
+
 /* Kuwait subjects per stage (/mnt/project-files/curricula/kuwait-curricula.md) */
 const OB_SUBJ = { 'ابتدائي': ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'الحاسوب'],
-  'متوسط': ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'الحاسوب'],
+  'متوسط': ['التربية الإسلامية', 'القرآن الكريم', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'الحاسوب'],
   'ثانوي': ['التربية الإسلامية', 'القرآن الكريم', 'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'الكيمياء', 'الفيزياء', 'الأحياء', 'الجيولوجيا', 'المعلوماتية', 'الفرنسية', 'التاريخ', 'الجغرافيا', 'علم النفس', 'الفلسفة', 'الدستور'],
   'جامعة': ['التربية الإسلامية', 'اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الحاسوب'] };
 /* v411 (Khalid): only the subjects that have ready bank questions + «أخرى» */

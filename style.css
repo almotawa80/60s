@@ -5610,3 +5610,11 @@ html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-qst{animation:none}}
 /* v674 Quran icons 112-117: closed mushaf, mushaf on rehal, star badge, lantern, bookmark, wreath */
 .si.s112{--m:url(img/ic/112.png)}.si.s113{--m:url(img/ic/113.png)}.si.s114{--m:url(img/ic/114.png)}.si.s115{--m:url(img/ic/115.png)}.si.s116{--m:url(img/ic/116.png)}.si.s117{--m:url(img/ic/117.png)}
+
+
+/* v675 Quran text (mushaf fonts) */
+@font-face{font-family:hafs;src:url(fonts/UthmanicHafs.woff2) format('woff2');font-display:swap}
+.qa{font-family:hafs,serif;font-size:1.3em;line-height:2;font-weight:400;letter-spacing:0;word-spacing:.05em;direction:rtl;unicode-bidi:isolate}
+.qa.qcf{font-size:1.45em}
+.opt .qa{font-size:1.5em;line-height:1.6}.opt .qa.qcf{font-size:1.7em}
+.qa-src{display:block;margin-top:6px;font-size:.62rem;opacity:.55;font-weight:400}
