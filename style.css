@@ -5582,3 +5582,5 @@ html body .sl .sl-solo{min-height:62px;font-size:20px;font-weight:900}
 .so-nms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .so-nm{background:#1C1C1E;border:2px solid transparent;border-radius:14px;padding:10px 2px;color:#F5F5F7;font:800 15px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 .so-nm.on{border-color:#C8102E;background:rgba(200,16,46,.14)}
+/* v668: ‹ › are bidi-mirrored in RTL; force LTR so back points right and «more» points left */
+.so-back,.ar-chev{direction:ltr;unicode-bidi:isolate}
