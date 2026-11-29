@@ -5403,3 +5403,10 @@ html body:not(.wide) .sh.pvx .ar .ar-go>span{font-size:28px}
 @keyframes glbSpin{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.ar-isl .glb>i{animation:none}}
 .ar-cap{text-align:center;color:#C7C7CC;font-size:13px;font-weight:600;margin:8px 16px 0}.ar-cap b{color:#FFD60A}.ar-cap.lo{color:#FF9F0A}
+/* v653 arena rankings: area chips, ✓, my pinned row */
+.lb-area{display:flex;gap:6px;justify-content:center;margin:-4px 0 12px}
+.lb-area button{min-height:30px;padding:0 14px;border-radius:999px;border:0;background:#1C1C1E;color:#8E8E93;font:700 13px 'Cairo',system-ui,sans-serif;cursor:pointer}
+.lb-area button.on{background:#2C2C2E;color:#fff}
+.lba-ok{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#30D158;color:#000;font-style:normal;font-size:10px;font-weight:900;vertical-align:middle;margin-inline-start:2px}
+html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:5;background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:8px 8px 6px;border-top:0;box-shadow:0 -8px 20px rgba(0,0,0,.5)}
+.lba-next{text-align:center;color:#C7C7CC;font-size:13px;font-weight:600;margin:4px 0 0}.lba-next b{color:#FFD60A}

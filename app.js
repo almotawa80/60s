@@ -1140,20 +1140,22 @@ function lbStgHtml(d){ const rows = d.rows || [], me = d.me, md = ['🥇', '🥈
     (me ? '<div class="lbx-zero">' + (me.pts > 0 ? 'مركزك ' + me.rank + ' من ' + d.total : 'العب جولتك عشان يطلع مركزك بين ' + d.total) + '</div>' : ''); }
 function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls';
   return '<div class="lb-seg' + (lbStgOn() ? ' s3' : '') + '">' + [['cls', 'صفّي']].concat(lbStgOn() ? [['stg', 'المرحلة']] : [], [['ar', 'التحدي العام']]).map(x => '<button class="' + (LB.t === x[0] ? 'on' : '') + '" data-act="lb-t" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
-  (LB.t === 'ar' ? '<div class="lb-per">' + [['day', 'اليوم'], ['week', 'الأسبوع'], ['all', 'الكل']].map(x => '<button class="' + (LB.p === x[0] ? 'on' : '') + '" data-act="lb-p" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' : ''); }
+  (LB.t === 'ar' ? '<div class="lb-per">' + [['week', 'هالأسبوع'], ['month', 'هالشهر'], ['all', 'الكل']].map(x => '<button class="' + (LB.p === x[0] ? 'on' : '') + '" data-act="lb-p" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+    (LB.dist ? '<div class="lb-area">' + [['kw', 'الكويت'], ['mine', LB.dist]].map(x => '<button class="' + ((LB.a || 'kw') === x[0] ? 'on' : '') + '" data-act="lb-a" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' : '') : ''); }
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av', r.av) +
-    '<span class="lba-nm"><b>' + esc(r.name || '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
-  if (!rows.length) return '<div class="lbx-empty"><span>🚀</span><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
+    '<span class="lba-nm"><b>' + esc(r.name || '') + (r.ok ? ' <i class="lba-ok" title="طالب في صف">✓</i>' : '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
+  if (!rows.length) return '<div class="lbx-empty"><span>🚀</span><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
   const h = AR.h || {}, st = (S.home && S.home.student) || {};
   return '<div class="lbx-list">' + rows.map(r => row(r, r.me)).join('') + '</div>' +
-    (me && me.rank > 20 ? '<div class="lba-me">' + row({ rank: me.rank, pts: me.pts, name: fmtStu(st.name, 'first'), avatar: st.avatar, av: h.av }, true) + '</div>' : '') +
-    (!me ? '<div class="lbx-zero">ما لك مركز ' + { day: 'اليوم', week: 'هالأسبوع', all: '' }[LB.p] + ' للحين. تحدي واحد يدخلك القائمة!</div>' : ''); }
+    (me ? '<div class="lba-me">' + (me.rank > 20 ? row({ rank: me.rank, pts: me.pts, name: h.nick || fmtStu(st.name, 'first'), avatar: st.avatar, av: h.av, ok: !!(S.home && S.home.class) }, true) : '') +
+      '<p class="lba-next">' + (me.above ? 'باقي <b>' + nf(me.above.gap) + '</b> نقطة وتعدّي <b>' + esc(me.above.name || '') + '</b>' : 'أنت الأول! حافظ على مركزك') + '</p></div>' : '') +
+    (!me ? '<div class="lbx-zero">ما لك مركز ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين. تحدي واحد يدخلك القائمة!</div>' : ''); }
 async function lbPage(){ const tk = LB.t + LB.p + (LB.n = (LB.n || 0) + 1);
   sPage('lb', '<div class="s-pgc">' + lbTabs() + '<div id="lb-body"><div class="spin"></div></div></div>');
   const put = html => { const c = document.getElementById('lb-body'); if (c && S.tab === 'lb' && tk === LB.t + LB.p + LB.n) { c.innerHTML = html; return c; } };
   try {
-    if (LB.t === 'ar') { let d; try { d = await rpc('arena_rank', { p_token: S.token, p_period: LB.p }); } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } put(lbArHtml(d)); return; }
+    if (LB.t === 'ar') { let d; try { if (LB.p === 'day') LB.p = 'week'; d = await rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: LB.a || 'kw' }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } put(lbArHtml(d)); return; }
     if (LB.t === 'stg') { const d = await rpc('stage_rank', { p_token: S.token }); if (!d || !d.multi) { lbStgSet(false); LB.t = 'cls'; return lbPage(); } put(lbStgHtml(d)); return; }
     if (!S.demo) rpc('stage_rank', { p_token: S.token }).then(d => { if (lbStgSet(!!(d && d.multi)) && S.tab === 'lb') { const sg = document.querySelector('.s-pgc > .lb-seg'); if (sg) { const t = document.createElement('div'); t.innerHTML = lbTabs(); sg.replaceWith(t.firstChild); } } }).catch(() => {});
     const res = await rpc('class_leaderboard', { p_token: S.token });
@@ -1162,6 +1164,7 @@ async function lbPage(){ const tk = LB.t + LB.p + (LB.n = (LB.n || 0) + 1);
   } catch(e){ toast(errMsg(e)); }
 }
 ACTS['lb-t'] = t => { if (LB.t === t.dataset.v) return; LB.t = t.dataset.v; lbPage(); };
+ACTS['lb-a'] = t => { if ((LB.a || 'kw') === t.dataset.v) return; LB.a = t.dataset.v; lbPage(); };
 ACTS['lb-p'] = t => { if (LB.p === t.dataset.v) return; LB.p = t.dataset.v; lbPage(); };
 function pushOn(){ if (isApp()) return LS.get('mc_push') === '1'; return LS.get('mc_push') === '1' && !!window.Notification && Notification.permission === 'granted'; }
 ACTS['s-push-tab'] = async t => {
