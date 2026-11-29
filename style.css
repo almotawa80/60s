@@ -4979,3 +4979,9 @@ html body .t-top .t-bell .ico,html body .t-top .icon-btn .ico{width:22px;height:
 html body .t-top .t-av .avatar,html body .t-top .t-av .t-av-img{width:44px;height:44px}
 html body .t-top .h-hist{background:#24141a;color:#fff}
 html body .t-top .h-hist svg{color:#ff7a8f}
+/* v603: new-challenge steps and inputs in the wine palette */
+html body.wide.dark .nw-dots::before{background:rgba(200,16,46,.28)}
+html body.wide.dark .nw-dots i{background:#24141a!important;border-color:rgba(200,16,46,.35)}
+html body.wide.dark .nw-dots i::before{color:#fff}
+html body.wide.dark .nw-dots i::after{color:#b7a9ad}
+html body.wide.dark .nw-in{background:#130b0e;border:1px solid rgba(200,16,46,.28)}

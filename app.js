@@ -2705,8 +2705,7 @@ function nwRender(){
   const st = NW.step, dots = st < 4 ? `<div class="nw-dots">${[1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div>` : '';
   let b = '';
   if (st === 1) {
-    if (!NW.classes.length) b = `<h2 class="nw-q">اسم صفك؟</h2><form class="nw-col" data-form="nw-cls"><input class="nw-in" name="n" maxlength="40" placeholder="مثال: رابع أ" autocomplete="off" required>
-      ${(() => { const o = stOpts(STAGES); return o.length > 1 ? `<div class="nw-stg">${o.map((x, i) => `<label><input type="radio" name="st" value="${x[0]}" ${i ? '' : 'checked'}><span>${x[1]}</span></label>`).join('')}</div>` : `<input type="hidden" name="st" value="${o[0][0]}">`; })()}<button class="btn nw-go" type="submit">التالي</button></form>`;
+    if (!NW.classes.length) b = `<div class="emp"><div class="emp-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.1 3.7 1.5 4.1 3.9"/></svg></div><b>ما عندك صفوف بعد</b><small>أضف صفك أولاً، وبعدها ترجع تكمل التحدي.</small><button class="emp-add" data-act="nw-addcls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة صف</button></div>`;
     else b = nwMode() + `<h2 class="nw-q">لمين التحدي؟</h2>${!NW.board && NW.classes.length > 1 ? '<p class="nw-hint">اختر صف أو أكثر من نفس المرحلة</p>' : ''}${(gs => gs.map(g => (gs.length > 1 ? `<div class="cp-gh nw-gh"><b>${g.label}</b></div>` : '') + `<div class="nw-tiles">${g.items.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><span class="nw-e">👥</span><b>${esc(c.name)}</b><small>${busy ? 'عنده تحدي الحين' : STAGE_AR[c.stage] || ''}</small></button>`; }).join('')}</div>`).join(''))(clsGroups(NW.classes))}
       ${NW.multi || (!NW.board && NW.classes.length > 1) || NW.cls.length ? `<button class="btn nw-go" data-act="nw-next" ${NW.cls.length ? '' : 'disabled'}>${NW.cls.length > 1 ? 'التالي · ' + NW.cls.length + ' صفوف' : 'التالي'}</button>` : ''}`;
   }
@@ -3923,7 +3922,7 @@ ACTS['nc2-save'] = async t => {
   if ((T.settings || {}).lastStage !== NC.stage) saveSettings({ lastStage: NC.stage });
   learnStage(NC.stage);
   closeModals(); CL.open.add(data.id); CL.tab = 'classes';
-  CL.last = data.id; if (location.hash === '#/t/class/' + data.id) await tClasses(); else location.hash = '#/t/class/' + data.id;
+  if (NWRET.on) { NWRET.on = false; if (location.hash === '#/t/new') tNew(); else location.hash = '#/t/new'; } else { CL.last = data.id; if (location.hash === '#/t/class/' + data.id) await tClasses(); else location.hash = '#/t/class/' + data.id; }
 };
 ACTS['nc-name'] = t => { const f = t.closest('form'); const sec = (f.querySelector('.nc-secs .on') || {}).dataset; f.name.value = f.g.value ? f.g.value + (sec && sec.v ? ' / ' + sec.v : '') : f.name.value; };
 ACTS['nc-sec'] = t => { const on = t.classList.contains('on'); t.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on')); if (!on) t.classList.add('on'); const f = t.closest('form'); if (f.g.value) ACTS['nc-name'](f.g); else if (!on) f.name.value = (f.name.value.split('/')[0].trim() ? f.name.value.split('/')[0].trim() + ' / ' : '') + t.dataset.v; };
@@ -3943,7 +3942,7 @@ ACTS['t-save-class'] = async f => {
   try { for (let i = 0; i < rows.length; i += 150) { const r = await rpc('add_students', { p_class: data.id, p_rows: rows.slice(i, i + 150) }); added += r.added.length; } } catch(e){ toast(errMsg(e)); }
   if (m === 'link') { try { await rpc('set_self_join', { p_class: data.id, p_on: true }); } catch(e){} }
   closeModals(); CL.open.add(data.id); CL.flash = { cid: data.id, n: added, link: m === 'link' }; CL.tab = 'classes';
-  if (location.hash !== '#/t/classes') location.hash = '#/t/classes'; else await tClasses();
+  if (NWRET.on) { NWRET.on = false; if (location.hash === '#/t/new') tNew(); else location.hash = '#/t/new'; } else if (location.hash !== '#/t/classes') location.hash = '#/t/classes'; else await tClasses();
 };
 
 /* ---- multi-class upload ---- */
@@ -6056,6 +6055,9 @@ ACTS['aw-start'] = t => {
   AW.cid = t && t.dataset && t.dataset.cid || null; const made = t && t.dataset && t.dataset.made;
   asSheet('كيف تضيف الطلاب؟', [['aw-paste', AS_IC.pen, 'أضيفهم بنفسي'], ['aw-photo', AS_IC.cam, 'أصوّر الكشف'], ['aw-file', AS_IC.up, 'من ملف Excel']], made ? 'لاحقاً' : 'إلغاء', made ? `✓ تم إنشاء «${esc(made)}»` : '');
 };
+const NWRET = { on: false };
+window.addEventListener('hashchange', () => { if (location.hash.indexOf('#/t/new') !== 0) NWRET.on = false; });
+ACTS['nw-addcls'] = () => { NWRET.on = true; ACTS['c-addsheet'](); };
 ACTS['c-addsheet'] = () => asSheet('كيف تضيف الصفوف؟', [['t-add-class', AS_IC.pen, 'أضيف صفاً بنفسي'], ['c-photo', AS_IC.cam, 'أصوّر الكشف'], ['c-xl', AS_IC.up, 'من ملف Excel']]);
 ACTS['c-photo'] = () => { AW.cid = null; AW.pick = null; AW.detect = null; closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
 /* v163: the file pickers may not be on the page (class page), so make them when needed */
@@ -6235,7 +6237,7 @@ async function awSave(cid, btn){
     AW.codes = []; AW.savedTo = null;
     closeModals(); AW.pick = null; AW.detect = null; AW.cid = null;
     CL.open.add(cid); CL.flash = { cid, n: codes.length + mv.length, added: true }; CL.tab = 'classes';
-    if (location.hash !== '#/t/classes') location.hash = '#/t/classes'; else await tClasses();
+    if (NWRET.on) { NWRET.on = false; if (location.hash === '#/t/new') tNew(); else location.hash = '#/t/new'; } else if (location.hash !== '#/t/classes') location.hash = '#/t/classes'; else await tClasses();
     if (codes.length) snack(`تمت إضافة ${codes.length} طالباً`, async () => {
       const { error } = await sb.from('students').delete().eq('class_id', cid).in('code', codes);
       if (error) toast(errMsg(error)); CL.flash = null; await tClasses(); toast('تم التراجع');
