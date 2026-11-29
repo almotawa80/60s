@@ -14,7 +14,7 @@ const LS = {
 };
 const ERR = {
   no_questions: 'ما في أسئلة كافية بهالمادة الحين، جرّب مادة ثانية',
-  bad_nick: 'اللقب مو متاح، ارمِ النرد مرة ثانية', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'سوّيت حسابات كثيرة من هالجهاز اليوم. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
+  bad_nick: 'اختر اسم من القائمة', bad_grade: 'اختر صفك', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'سوّيت حسابات كثيرة من هالجهاز اليوم. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
   round_not_found: 'الجولة انتهت، ابدأ جولة جديدة',
   name_taken: 'هذا الاسم مسجّل من جهاز ثاني. إذا هو اسمك قول لمعلمك.',
   bad_name: 'اكتب اسمك الأول واسم العائلة بالعربي',
@@ -257,27 +257,30 @@ ACTS['s-login'] = async () => {
    Steps: boy/girl → character → district → first name from his list (v667: server adds a 3-digit number, «ماجد 482») → arena. Server: sql/solo_play.sql (solo_signup, solo_me). */
 const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','علي','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
 const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهراء', 'الأحمدي', 'مبارك الكبير'];
-const SO = { st: 1, g: 'b', av: 'p1', d: '', nk: '' };
+const SO = { st: 1, g: 'b', av: 'p1', d: '', nk: '', gr: 0 };
+const SO_GR = [[6, 'سادس'], [7, 'سابع'], [8, 'ثامن'], [9, 'تاسع']];
 const soRoll = () => { const l = SO_W[SO.g]; SO.nk = l[Math.floor(Math.random() * l.length)]; };
 function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
-  const dots = '<div class="so-dots">' + [1, 2, 3, 4].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
+  const dots = '<div class="so-dots">' + [1, 2, 3, 4, 5].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
   let b = '';
   if (n === 1) b = '<h2>أنت ولد ولا بنت؟</h2><div class="so-g2">' + [['b', 'p1', 'ولد'], ['g', 'p7', 'بنت']].map(x => '<button class="so-t" data-act="so-g" data-v="' + x[0] + '">' + avI(x[1]) + '<b>' + x[2] + '</b></button>').join('') + '</div>';
-  if (n === 2) b = '<h2>اختر شخصيتك</h2><div class="so-g3">' + (SO.g === 'g' ? ['p7','p8','p9','p10','p11','p12'] : ['p1','p2','p3','p4','p5','p6']).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><button class="btn" data-act="so-next">التالي</button>';
-  if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div>';
-  if (n === 4) b = '<h2>اختر اسمك</h2><div class="so-nk"><span class="so-nav">' + avI(SO.av) + '</span><b id="so-nk">' + esc(SO.nk) + ' <i>###</i></b></div><div class="so-nms">' + SO_W[SO.g].map(w => '<button class="so-nm' + (w === SO.nk ? ' on' : '') + '" data-act="so-nm" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div><p class="so-sub">الرقم يجي تلقائي. اسمك مع الرقم يطلع للكل في المراكز.</p><div id="so-err"></div><button class="btn so-go" data-act="so-go">يلا نلعب</button>';
+  if (n === 2) b = '<h2>أنت في أي صف؟</h2><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (SO.gr === x[0] ? ' on' : '') + '" data-act="so-gr" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
+  if (n === 3) b = '<h2>اختر شخصيتك</h2><div class="so-g3">' + (SO.g === 'g' ? ['p7','p8','p9','p10','p11','p12'] : ['p1','p2','p3','p4','p5','p6']).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><button class="btn" data-act="so-next">التالي</button>';
+  if (n === 4) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div>';
+  if (n === 5) b = '<h2>اختر اسمك</h2><div class="so-nk"><span class="so-nav">' + avI(SO.av) + '</span><b id="so-nk">' + esc(SO.nk) + ' <i>###</i></b></div><div class="so-nms">' + SO_W[SO.g].map(w => '<button class="so-nm' + (w === SO.nk ? ' on' : '') + '" data-act="so-nm" data-v="' + esc(w) + '">' + esc(w) + '</button>').join('') + '</div><p class="so-sub">الرقم يجي تلقائي. اسمك مع الرقم يطلع للكل في المراكز.</p><div id="so-err"></div><button class="btn so-go" data-act="so-go">يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
-ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: 'p1', d: '', nk: '' }); soStep(1); };
+ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: 'p1', d: '', nk: '', gr: 0 }); soStep(1); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
 ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'p7' : 'p1'; SO.nk = ''; soRoll(); } soStep(2); };
 ACTS['so-av'] = t => { SO.av = t.dataset.v; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); };
-ACTS['so-next'] = () => soStep(3);
-ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(4), 220); };
+ACTS['so-next'] = () => soStep(4);
+ACTS['so-gr'] = t => { SO.gr = +t.dataset.v; $app.querySelectorAll('.so-gr').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(3), 220); };
+ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(5), 220); };
 ACTS['so-nm'] = t => { SO.nk = t.dataset.v; $app.querySelectorAll('.so-nm').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('so-nk'); if (b) b.innerHTML = esc(SO.nk) + ' <i>###</i>'; };
 ACTS['so-go'] = async t => { if (t.disabled) return; t.disabled = true; const lbl = t.textContent; t.textContent = 'لحظة…';
-  try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d, p_nick: SO.nk, p_device: devId() });
+  try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d, p_nick: SO.nk, p_device: devId(), p_grade: SO.gr || null });
     if (r && r._err === 'not_kw') return soNotKw();
     if (r && r._err) throw new Error(r._err);
     profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1');
@@ -295,10 +298,13 @@ async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); 
   LB.t = 'ar'; arHome(); }
 function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvl || {};
   sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small></div>' +
-    '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>درجتك</span><b>' + (l.n || 1) + '</b></div><div><span>منطقتك</span><b>' + esc(m.district || '') + '</b></div></div>' +
+    '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>درجتك</span><b>' + (l.n || 1) + '</b></div><div><span>منطقتك</span><b>' + esc(m.district || '') + '</b></div><button class="so-grrow" data-act="so-grch"><span>صفّك</span><b>' + (m.grade ? (SO_GR.find(x => x[0] === m.grade) || [0, m.grade])[1] : 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p>' +
     '<div class="s-me-l">' + [['s-sound-tab', '🔊', 'الصوت', FX.on()], ['s-switch', '🔄', 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
     '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">🗑 حذف حسابي</button></div></div>'); }
+ACTS['so-grch'] = () => { const m = (S.home && S.home.me) || {};
+  modal('<h3 class="sheet-t">أنت في أي صف؟</h3><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (m.grade === x[0] ? ' on' : '') + '" data-act="so-grset" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>'); };
+ACTS['so-grset'] = async t => { const g = +t.dataset.v; try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals(); AR.h = null; soloMe(); toast('تم ✓'); } catch(e){ toast(errMsg(e)); } };
 /* after the first round: show the personal code once (it is the only way back to this account) */
 function soloCodeAfter(){ const m = S.home && S.home.me; if (!m || !LS.get('mc_solo_new_' + m.id)) return; LS.del('mc_solo_new_' + m.id);
   setTimeout(() => modal('<h3 class="sheet-t">أول جولة خلصت! هذا رمزك</h3><div class="so-code" dir="ltr">' + esc(m.code) + '</div><p class="so-sub">صوّره أو احفظه. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p><button class="btn" data-act="copy" data-v="' + esc(m.code) + '">انسخ الرمز</button><button class="btn ghost" data-act="close-modal">تم</button>'), 1800); }
