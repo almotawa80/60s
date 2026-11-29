@@ -700,9 +700,10 @@ function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); const tp
 const S_OUT = () => '<button class="avatar av-btn s-out" data-act="s-logout-ask" aria-label="خروج">' + ic('logout') + '</button>'; /* v542 (Khalid): logout = door icon top-left on every student screen; v556: inside fixed top bar .s-top (same place on every tab, content scrolls under it) */
 function sNav(cur){ const i = Math.max(0, S_TABS.indexOf(cur)), p = S.navPrev == null ? i : S.navPrev; S.navPrev = i;
   setTimeout(() => requestAnimationFrame(() => lensMove(document.querySelector('.s-nav'), i)), 20);
-  return '<div class="s-top">' + S_OUT() + (cur === 'home' ? '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>' : '') + '</div>' + '<nav class="s-nav"><span class="lens" style="--i:' + p + ';--n:5"></span>' + [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']].map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
+  const sv = S.home && S.home.student; /* v612 (Khalid 👍): header like the teacher: my character (→ «أنا») + bell; logout moved to «أنا» */
+  return '<div class="s-top"><button class="avatar av-btn s-meav" data-act="s-tab" data-t="me" aria-label="أنا">' + (sv && sv.avatar ? avI(sv.avatar) : esc(((sv && sv.name) || '?').trim()[0] || '?')) + '</button><button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button></div>' + '<nav class="s-nav"><span class="lens" style="--i:' + p + ';--n:5"></span>' + [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']].map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
 function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; { const cur = $app.querySelector(':scope > .sh'); if (cur && !cur.querySelector('.s-back')) S.pgSnap = cur.outerHTML; } S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
-  sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); }
+  sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); bellBadge(); }
 /* ===== v275 الحلبة (public arena), phase 1: 60 levels on a stopwatch dial, duel vs a recorded round, tug of war =====
    Server: sql/arena.sql (arena_home / arena_start / arena_served / arena_answer). */
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
@@ -1001,7 +1002,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
       '<div class="s-me-o s-me-3">' + [['s-rep-me', '📊', 'تقريري'], ['s-lvl', '⚡', 'مستواي'], ['s-profile', '🪪', 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i>' + o[2] + '</button>').join('') + '</div>' +
       '<div class="s-me-l">' + [['s-sound-tab', '🔊', 'الصوت', FX.on()], ['s-push-tab', '🔔', 'الإشعارات', pushOn()], ['s-switch', '🔄', 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
-      '<div class="s-me-x"><button class="btn s-del" data-act="s-del-me">🗑 حذف حسابي</button></div>' +
+      '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">🗑 حذف حسابي</button></div>' +
       '</div>'); }
   if (k === 'lb') { if (S.demo) return toast('المراكز تظهر في التحدي الفعلي'); return lbPage(); }
 };
@@ -1717,7 +1718,7 @@ const NAV_LN = {"home": '<img class="nav-ln nav-3d" src="img/ic/26.png" alt="" a
 /* v487 admin app: its own bottom bar while on #/t/admin… (Khalid 2026-11-27) */
 const admMode = () => location.hash.indexOf('#/t/admin') === 0;
 const ALN = p => `<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-const ADM_NAV = [['admin', 'الرئيسية', NAV_LN.home, 1], ['admin/acc', 'الحسابات', NAV_LN.classes, 1], ['admin/rep', 'البلاغات', ALN('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>'), 1], ['admin/bank', 'البنك', NAV_LN.questions, 1], ['admin/more', 'المزيد', ALN('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'), 1]];
+const ADM_NAV = [['admin', 'الرئيسية', NAV_LN.home, 1], ['admin/acc', 'الحسابات', NAV_LN.classes, 1], ['admin/rep', 'البلاغات', NAV_LN.home.replace('26.png', '50.png'), 1], ['admin/bank', 'البنك', NAV_LN.questions, 1], ['admin/more', 'المزيد', NAV_LN.home.replace('26.png', '28.png'), 1]];
 const curNav = () => admMode() ? ADM_NAV : NAV;
 const admNb = () => { const n = ((ADM.fb || []).length + (ADM.rep || []).length); return n ? `<em class="nb">${n > 9 ? '9+' : n}</em>` : ''; };
 /* v303 (Khalid): centre tab icon = golden stopwatch from the app icon (was the 4 answer squares) */
@@ -2088,7 +2089,7 @@ ACTS['adm-w'] = async t => {
 ACTS['adm-exit'] = async () => { try { await rpc('admin_act', { p_teacher: null }); } catch(e){} location.hash = '#/t/admin'; location.reload(); };
 ACTS['adm-enter'] = async t => { try { await rpc('admin_act', { p_teacher: t.dataset.id, p_write: false }); location.hash = '#/t/home'; location.reload(); } catch(e){ toast(errMsg(e)); } };
 ACTS['adm-tab'] = t => { ADM.tab = t.dataset.t; admRender(); };
-const admAgo = d => { if (!d) return '—'; const x = Math.floor((Date.now() - new Date(d)) / 864e5); return x <= 0 ? 'اليوم' : x === 1 ? 'أمس' : x < 30 ? `قبل ${x} يوم` : new Date(d).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' }); };
+const admAgo = d => { if (!d) return '—'; const day = t => { const z = new Date(t); z.setHours(0, 0, 0, 0); return z.getTime(); }; const x = Math.round((day(Date.now()) - day(d)) / 864e5); return x <= 0 ? 'اليوم' : x === 1 ? 'أمس' : x < 30 ? `قبل ${x} يوم` : new Date(d).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' }); };
 const nf = n => Number(n || 0).toLocaleString('en-US');
 async function tAdmin(p){
   if (!ADM.st.is) return tHome();
@@ -2096,7 +2097,7 @@ async function tAdmin(p){
   const act = sub === 'rate' || sub === 'met' ? 'admin/more' : sub ? 'admin/' + sub : 'admin';
   const V = (title, body, back) => view(title, body, act, '', back);
   if (sub === 'rep') { V('البلاغات', '<div id="ad-fb"></div><div id="ad-rep"></div><div id="ad-none"></div>'); await Promise.all([admFb(), admReports()]);
-    const n = document.getElementById('ad-none'); if (n && !(ADM.fb || []).length && !(ADM.rep || []).length) n.innerHTML = '<div class="ad-empty"><b>👌</b><p>ما فيه بلاغات</p></div>'; return; }
+    const n = document.getElementById('ad-none'); if (n && !(ADM.fb || []).length && !(ADM.rep || []).length) n.innerHTML = '<div class="ad-empty"><b>✅</b><p>ما فيه بلاغات</p></div>'; return; }
   if (sub === 'bank') return admBankPg(p[1], p[2] ? decodeURIComponent(p[2]) : null);
   if (sub === 'more') return V('المزيد', admMoreHtml());
   if (sub === 'rate') return admRate(p[1] === 's' ? 's' : 't');
@@ -2149,11 +2150,11 @@ function admRender(){
 function admAcc(){
   const d = ADM.d, today = new Date().toDateString(), q = (ADM.q || '').trim();
   const L = (d.list || []).filter(t => !admIsTest(t) && (!q || (t.name || '').indexOf(q) >= 0 || (t.email || '').indexOf(q) >= 0)).sort(ADM.tab === 'new' ? (a, b) => new Date(b.created_at) - new Date(a.created_at) : (a, b) => b.rounds - a.rounds || new Date(b.last_sign_in_at || 0) - new Date(a.last_sign_in_at || 0));
-  const rows = L.map(t => `<button class="ad-tr" data-act="adm-one" data-id="${t.id}"><span class="ad-av">${esc((t.name || '?')[0])}</span><span class="grow"><b>${esc(t.name || '')}${t.last_sign_in_at && new Date(t.last_sign_in_at).toDateString() === today ? '<i class="ad-dot"></i>' : ''}</b><small>${t.classes} صفوف · ${t.students} طالب · آخر دخول ${admAgo(t.last_sign_in_at)}</small></span><span class="ad-n"><b>${nf(t.rounds)}</b><small>جولة</small></span></button>`).join('') || '<p class="sub center">ما في نتائج</p>';
+  const rows = L.map(t => `<button class="ad-tr" data-act="adm-one" data-id="${t.id}"><span class="ad-av">${esc((t.name || '?')[0])}</span><span class="grow"><b>${esc(t.name || '')}</b><small>${t.classes} صفوف · ${t.students} طالب · آخر دخول ${admAgo(t.last_sign_in_at)}</small></span><span class="ad-n"><b>${nf(t.rounds)}</b><small>جولة</small></span></button>`).join('') || '<p class="sub center">ما في نتائج</p>';
   if (document.getElementById('ad-list')) { document.getElementById('ad-list').innerHTML = rows; return; }
   view('الحسابات', `<input class="input ad-q" id="ad-q" type="search" placeholder="🔍 ابحث باسم المعلم" value="${esc(q)}">
     <div class="ad-segs"><button data-act="adm-tab" data-t="act" class="${ADM.tab === 'act' ? 'on' : ''}">الأنشط</button><button data-act="adm-tab" data-t="new" class="${ADM.tab === 'new' ? 'on' : ''}">الجدد</button></div>
-    <div class="ad-rows" id="ad-list">${rows}</div><p class="sub center">النقطة الخضراء: دخل اليوم · الجولات آخر 7 أيام</p>`, 'admin/acc');
+    <div class="ad-rows" id="ad-list">${rows}</div><p class="sub center">الجولات آخر 7 أيام</p>`, 'admin/acc');
 }
 document.addEventListener('input', e => { if (e.target.id === 'ad-q') { ADM.q = e.target.value; admAcc(); } });
 function admMoreHtml(){
@@ -6494,7 +6495,7 @@ const SDEF = { scoring: 'speed', pts_auto: true, pts_e: 15, pts_m: 30, pts_h: 45
   q_src: 'all', norep: false, shuffle: false, show_ans: 'each', difficulty: 'normal', sec_style: 'letters', sec_n: 5, cname: 'slash', def_stage: '', def_gender: '',
   stu_name: 'tri_fam', stu_sort: 'no', remember: true, rename: false, prof_title: '', school: '', prof_subject: '', prof_stage: '', district: '', msg_auto: false };
 const SG = k => { const v = (T.settings || {})[k]; return v === undefined || v === null ? SDEF[k] : v; };
-const SET_EMO_TXT = { trophy: '🏆', users: '👥', moon: '🌙', sun: '☀️', gear: '⚙️', lock: '🛡️', help: '❓', chart: '📊', mail: '✉️', archive: '🗄️', download: '📥', upload: '📤', star: '⭐', send: '💬', info: 'ℹ️', refresh: '🔄', eye: '👁️', bell: '🔔', user: '👤', clock: '⏰', print: '🖨️', trash: '🗑️', edit: '✏️', image: '🖼️', camera: '📷', share: '🔗', sound: '🔊', mute: '🔇', layers: '📚', home: '🏠', month: '📅', play: '▶️', plus: '➕', check: '✅', flag: '🚩', search: '🔍', logout: '🚪', x: '✖️', circle: '⭕', checkc: '✅', print2: '🖨️' };
+const SET_EMO_TXT = { trophy: '🏆', users: '👥', moon: '🌙', sun: '☀️', gear: '⚙️', lock: '🛡️', help: '❓', chart: '📊', mail: '✉️', archive: '🗄️', download: '📥', upload: '📤', star: '⭐', send: '💬', info: 'ℹ️', refresh: '🔄', eye: '👁️', bell: '🔔', user: '👤', clock: '⏰', print: '🖨️', trash: '🗑️', edit: '✏️', image: '🖼️', camera: '📷', share: '🔗', sound: '🔊', mute: '🔇', layers: '📚', home: '🏠', month: '📅', play: '<i class="si s70"></i>', back: '<i class="si s31"></i>', plus: '➕', check: '✅', flag: '🚩', search: '🔍', logout: '🚪', x: '✖️', circle: '⭕', checkc: '✅', print2: '🖨️' };
 const SET_EMO = { trophy: '<i class="si s29"></i>', users: '<i class="si s24"></i>', moon: '<i class="si s52"></i>', sun: '☀️', gear: '<i class="si s28"></i>', lock: '<i class="si s33"></i>', help: '<i class="si s27"></i>', chart: '<i class="si s47"></i>', mail: '<i class="si s42"></i>', archive: '<i class="si s54"></i>', download: '<i class="si s55"></i>', upload: '<i class="si s46"></i>', star: '<i class="si s40"></i>', send: '<i class="si s57"></i>', info: '<i class="si s53"></i>', refresh: '🔄', eye: '👁️', bell: '<i class="si s36"></i>', user: '<i class="si s31"></i>', clock: '<i class="si s25"></i>', print: '🖨️', trash: '<i class="si s45"></i>', edit: '<i class="si s44"></i>', image: '🖼️', camera: '<i class="si s43"></i>', share: '<i class="si s46"></i>', sound: '🔊', mute: '🔇', layers: '<i class="si s24"></i>', home: '<i class="si s26"></i>', month: '📅', play: '▶️', plus: '➕', check: '<i class="si s41"></i>', flag: '<i class="si s50"></i>', search: '🔍', logout: '<i class="si s56"></i>', x: '✖️', circle: '⭕', checkc: '✅', print2: '🖨️' };
 const setIc = k => SET_EMO[k] ? `<span class="set-ic emo" aria-hidden="true">${SET_EMO[k]}</span>` : `<span class="set-ic" style="background:#8E8E93">${ic(k)}</span>`;
 const sRow = o => `<button class="set-row${o.dim ? ' dim' : ''}${o.cls ? ' ' + o.cls : ''}" data-act="${o.act}" ${o.attrs || ''}>${o.icon ? setIc(o.icon) : ''}<span class="grow${o.sub ? ' rl-txt' : ''}">${o.sub ? `<b>${o.label}</b><small>${o.sub}</small>` : o.label}</span>${o.val != null && o.val !== '' ? `<span class="set-val">${o.val}</span>` : ''}${o.noChev ? '' : `<span class="set-chev">${ic('back')}</span>`}</button>`;
