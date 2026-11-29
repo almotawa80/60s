@@ -378,18 +378,18 @@ function renderHome(){
 function renderHomeP(){
   const h = S.home, th = document.body.dataset.theme || 'mid', size = h.class.size || 0;
   const days = h.streak || 0, up = S.upMsg, sh = h.shield || {}; S.upMsg = null;
-  const pills = '<div class="sp-pills"><span class="sp-pill">مركزك ' + (h.rank || '-') + ' من ' + size + '</span>' + (days ? '<span class="sp-pill"' + (sh.shields ? ' title="الدرع يحمي سلسلتك يوم غياب"' : '') + '><span class="flame">🔥</span> ' + days + (days === 1 ? ' يوم' : days === 2 ? ' يومين' : ' أيام') + (sh.shields ? ' 🛡' + (sh.shields > 1 ? '×' + sh.shields : '') : '') + '</span>' : sh.shields ? '<span class="sp-pill">🛡' + (sh.shields > 1 ? ' ×' + sh.shields : '') + '</span>' : '') + '</div>'; /* v369: 2 pills max; level lives in «أنا» */
+  const pills = '<div class="sp-pills"><span class="sp-pill">مركزك ' + (h.rank || '-') + ' من ' + size + '</span>' + (days ? '<span class="sp-pill"' + (sh.shields ? ' title="الدرع يحمي سلسلتك يوم غياب"' : '') + '><span class="flame"><i class="si s32"></i></span> ' + days + (days === 1 ? ' يوم' : days === 2 ? ' يومين' : ' أيام') + (sh.shields ? ' <i class="si s33"></i>' + (sh.shields > 1 ? '×' + sh.shields : '') : '') + '</span>' : sh.shields ? '<span class="sp-pill"><i class="si s33"></i>' + (sh.shields > 1 ? ' ×' + sh.shields : '') + '</span>' : '') + '</div>'; /* v369: 2 pills max; level lives in «أنا» */
   if (sh.saved && !S.demo) { const k = 'mc_saved_' + (h.student.id || ''); if (LS.get(k) !== sh.saved) { LS.set(k, sh.saved); setTimeout(() => toast('🛡 درعك حمى سلسلتك!'), 600); } }
   let mid;
   /* v369 (Khalid): one card after playing = headline + countdown + ONE new-thing slot + practice */
   if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo">🎉</div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
     '<div class="sp-cd"><small>الجولة الجاية بعد</small><b id="cd">' + cdText() + '</b></div><div id="bx-act" class="sp-slot" hidden></div>' +
-    '<button class="sp-prac" data-act="s-start" data-kind="practice"><span>🎯</span>تدرّب بدون نقاط</button></div>';
+    '<button class="sp-prac" data-act="s-start" data-kind="practice"><span><i class="si s35"></i></span>تدرّب بدون نقاط</button></div>';
   else {
     /* v183: one line above «العب», rotating daily between what applies (rival / leader, prize, streak) */
     const ln = [];
     if (h.rank > 1 && h.gap != null) ln.push('<div class="sp-rival" id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى اللي فوقك 👀' : 'أنت متعادل مع اللي فوقك، جولة وحدة تكفي! 👀') + '</div>');
-    else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول 🏆 حافظ عليها</div>');
+    else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول <i class="si s29"></i> حافظ عليها</div>');
     const pz = pzLine((h.competition || {}).prizes, 'sp-prize'); if (pz) ln.push(pz);
     const di = Math.floor(Date.now() / 864e5);
     mid = (ln.length ? ln[di % ln.length] : '') + '<button class="sp-play" data-act="s-start" data-kind="official"><span>▶ العب<small>جولة اليوم · دقيقة</small></span></button>';
@@ -398,7 +398,7 @@ function renderHomeP(){
     '<div class="s-head s-head2">' + (h.student.avatar ? '<button class="s-hav" data-act="s-tab" data-t="me" aria-label="أنا">' + avI(h.student.avatar) + '</button>' : '') + '<div class="who"><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
     '</div>' +
     pills + '<div id="lv-slot"></div><div class="sp-mid">' + mid + '</div><div id="my-subj"></div>' +
-    (h.played_today ? '' : '<div class="sp-low"><button class="sp-prac" data-act="s-start" data-kind="practice"><span>🎯</span>تدرّب بدون نقاط</button></div>') +
+    (h.played_today ? '' : '<div class="sp-low"><button class="sp-prac" data-act="s-start" data-kind="practice"><span><i class="si s35"></i></span>تدرّب بدون نقاط</button></div>') +
     '</div>' + sNav('home'));
   startCountdown();
   if (!S.demo) { loadDaily(); subjLoad(); avFirst(); }
@@ -466,11 +466,11 @@ async function npSub(save){
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function pushBtn(){
   if (S.demo) return '';
-  if (isApp()) return NP() && LS.get('mc_push') !== '1' ? '<button class="sp-bell" data-act="s-push">🔔 فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>' : '';
+  if (isApp()) return NP() && LS.get('mc_push') !== '1' ? '<button class="sp-bell" data-act="s-push"><i class="si s36"></i> فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>' : '';
   if (!('serviceWorker' in navigator)) return '';
   if (LS.get('mc_push') === '1' && window.Notification && Notification.permission === 'granted') return '';
   if (!('PushManager' in window) && !isIOS()) return '';
-  return '<button class="sp-bell" data-act="s-push">🔔 فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>';
+  return '<button class="sp-bell" data-act="s-push"><i class="si s36"></i> فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>';
 }
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 const pushDone = () => { LS.set('mc_push', '1'); document.querySelectorAll('[data-act="s-push-tab"]').forEach(b => { b.disabled = false; const i = b.querySelector('i'); if (i) i.textContent = '🔔'; const w = b.querySelector('.sw'); if (w) w.classList.add('on'); }); closeModals(); document.querySelectorAll('.sp-bell').forEach(b => b.remove()); toast('تمام! يوصلك التذكير ورسائل معلمك 🔔'); };
@@ -570,7 +570,7 @@ async function subjLoad(){
   const rows = [{ p: { token: S.token }, x: h, me: true }].concat(hs.filter(Boolean));
   if (rows.length < 2) return;
   const row = o => { const x = o.x, t = (x.competition && x.competition.title) || x.class.name, sub = x.class.name + (x.rank ? ' · مركزك ' + x.rank + ' من ' + (x.class.size || '-') : '');
-    return '<div class="ms-r' + (o.me ? ' me' : '') + '"><div class="ms-t"><b>' + esc(t) + '</b><small>' + esc(sub) + '</small>' + (x.played_today ? '<em>' + resLbl(o.p.token) + '</em>' : '') + '</div>' +
+    return '<div class="ms-r' + (o.me ? ' me' : '') + '"><span class="ms-ic"><i class="si s25"></i></span><div class="ms-t"><b>' + esc(t) + '</b><small>' + esc(sub) + '</small>' + (x.played_today ? '<em>' + resLbl(o.p.token) + '</em>' : '') + '</div>' +
       (x.played_today ? '<span class="ms-ok">✓</span>' : o.me ? '<span class="ms-here">هنا</span>' : '<button class="ms-play" data-act="s-subj" data-t="' + esc(o.p.token) + '">العب</button>') + '</div>'; };
   el.innerHTML = S.subjHtml = '<div class="ms"><h3>موادي اليوم</h3>' + rows.map(row).join('') + '</div>'; S.subjTok = S.token;
 }
@@ -689,11 +689,7 @@ ACTS['bg2-try'] = () => { const bs = bgVals(); bgWin([[bs[0], 1], [bs[2], 1], [b
 const S_TABS = ['home', 'lb', 'ar', 'bd', 'me'];
 function lensMove(nav, i){ const l = nav && nav.querySelector('.lens'); if (!l) return; const cur = nav.dataset.cur != null ? nav.dataset.cur : String(l.style.getPropertyValue('--i')).trim(); nav.dataset.cur = String(i);
   if (cur !== String(i)) { l.classList.add('move'); nav.classList.remove('bump'); void nav.offsetWidth; nav.classList.add('bump'); clearTimeout(l._mv); l._mv = setTimeout(() => { l.classList.remove('move'); nav.classList.remove('bump'); }, 230); } l.style.setProperty('--i', i); }
-const S_LN = (() => { const f = d => '<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; return {
-  home: f('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
-  lb: f('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 14v4M8.5 20h7"/>'),
-  bd: f('<path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
-  me: f('<circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4.2-6 8-6s7 2 8 6"/>') }; })();
+const S_LN = { home: '<i class="si s26 nav-ln nav-3d" aria-hidden="true"></i>', lb: '<i class="si s29 nav-ln nav-3d" aria-hidden="true"></i>', bd: '<i class="si s30 nav-ln nav-3d" aria-hidden="true"></i>', me: '<i class="si s31 nav-ln nav-3d" aria-hidden="true"></i>' };
 /* v306: keep the student tab bar node on screen between pages (no icon flicker), like the teacher bar */
 function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); $app.innerHTML = html; const nw = $app.querySelector(':scope > .s-nav');
   if (!old || !nw) return; const ob = old.querySelectorAll('button'), nb = nw.querySelectorAll('button'); if (ob.length !== nb.length) return; let k = 0;
@@ -1715,7 +1711,7 @@ const LOGO_S = '<div class="logo" style="width:42px;height:42px" aria-hidden="tr
 const NAV = [['home', 'الرئيسية', 'home'], ['classes', 'الصفوف', 'layers'], ['new', 'تحدي', 'plus'], ['questions', 'الأسئلة', 'help'], ['settings', 'الإعدادات', 'gear']];
 const NAV_EMO = { home:'🏠', classes:'👥', questions:'❓', settings:'⚙️' };
 /* v211 (Khalid): line icons + «تحدي» = answer-squares logo (bigger, no label) + red count badges */
-const NAV_LN = {"home": '<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>', "classes": '<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>', "questions": '<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>', "settings": '<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'};
+const NAV_LN = {"home": '<i class="si s26 nav-ln nav-3d" aria-hidden="true"></i>', "classes": '<i class="si s24 nav-ln nav-3d" aria-hidden="true"></i>', "questions": '<i class="si s27 nav-ln nav-3d" aria-hidden="true"></i>', "settings": '<i class="si s28 nav-ln nav-3d" aria-hidden="true"></i>'};
 /* v487 admin app: its own bottom bar while on #/t/admin… (Khalid 2026-11-27) */
 const admMode = () => location.hash.indexOf('#/t/admin') === 0;
 const ALN = p => `<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -2631,7 +2627,9 @@ function pzSet(w, v){ if (w === 'nw') NW.prizes = v; else CC.prizes = v; closeMo
   const el = document.querySelector(`.pz-row[data-w="${w}"]`); if (el) el.outerHTML = pzRow(v, w); }
 ACTS['pz-save'] = f => { const v = [0, 1, 2].map(i => f['p' + i].value.replace(/\s+/g, ' ').trim()); pzSet(f.dataset.w, v.some(Boolean) ? v : null); };
 ACTS['pz-del'] = t => pzSet(t.dataset.w, null);
-const SUBJ_EMOJI = { 'الرياضيات': '📐', 'التربية الإسلامية': '🕌', 'اللغة العربية': '📖', 'العلوم': '🔬', 'اللغة الإنجليزية': '🔤', 'الاجتماعيات': '🗺️', 'الحاسوب': '💻', 'القرآن الكريم': '📗', 'الكيمياء': '⚗️', 'الفيزياء': '🧲', 'الأحياء': '🧬', 'الجيولوجيا': '🪨', 'المعلوماتية': '💻', 'الفرنسية': '🇫🇷', 'التاريخ': '🏛️', 'الجغرافيا': '🌍', 'علم النفس': '🧠', 'الفلسفة': '💭', 'الدستور': '⚖️' };
+const SUBJ_EMOJI_TXT = { 'الرياضيات': '📐', 'التربية الإسلامية': '🕌', 'اللغة العربية': '📖', 'العلوم': '🔬', 'اللغة الإنجليزية': '🔤', 'الاجتماعيات': '🗺️', 'الحاسوب': '💻', 'القرآن الكريم': '📗', 'الكيمياء': '⚗️', 'الفيزياء': '🧲', 'الأحياء': '🧬', 'الجيولوجيا': '🪨', 'المعلوماتية': '💻', 'الفرنسية': '🇫🇷', 'التاريخ': '🏛️', 'الجغرافيا': '🌍', 'علم النفس': '🧠', 'الفلسفة': '💭', 'الدستور': '⚖️' };
+const SUBJ_EMOJI = { 'الرياضيات': '<i class="si s1"></i>', 'التربية الإسلامية': '<i class="si s2"></i>', 'اللغة العربية': '<i class="si s3"></i>', 'العلوم': '<i class="si s4"></i>', 'اللغة الإنجليزية': '<i class="si s5"></i>', 'الاجتماعيات': '<i class="si s6"></i>', 'الحاسوب': '<i class="si s7"></i>', 'القرآن الكريم': '<i class="si s8"></i>', 'الكيمياء': '<i class="si s9"></i>', 'الفيزياء': '<i class="si s10"></i>', 'الأحياء': '<i class="si s11"></i>', 'الجيولوجيا': '<i class="si s12"></i>', 'المعلوماتية': '<i class="si s13"></i>', 'الفرنسية': '<i class="si s14"></i>', 'التاريخ': '<i class="si s15"></i>', 'الجغرافيا': '<i class="si s16"></i>', 'علم النفس': '<i class="si s17"></i>', 'الفلسفة': '<i class="si s18"></i>', 'الدستور': '<i class="si s19"></i>' };
+const SI = n => `<i class="si s${n}"></i>`;
 /* Kuwait subjects per stage (/mnt/project-files/curricula/kuwait-curricula.md) */
 const OB_SUBJ = { 'ابتدائي': ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'الحاسوب'],
   'متوسط': ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'الحاسوب'],
@@ -2775,7 +2773,7 @@ ACTS['nw-ph'] = t => { NW.phones = t.dataset.v === '1'; nwRender(); };
 ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 7; NW.cls = NW.skip1 ? NW.cls : []; NW.multi = false; { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
 ACTS['nw-multi'] = () => { NW.multi = true; NW.cls = []; nwRender(); };
 ACTS['nw-next'] = () => { if (NW.cls.length) { NW.step = 2; nwRender(); } };
-const NW_GEN = [['general', '🌍', 'ثقافة عامة'], ['quick', '⚡', 'سرعة بديهة'], ['memory', '🧠', 'ذاكرة']];
+const NW_GEN = [['general', SI(21), 'ثقافة عامة'], ['quick', SI(22), 'سرعة بديهة'], ['memory', SI(23), 'ذاكرة']];
 function nwName(k){ const o = NW_GEN.find(x => x[0] === k); if (o) return o[2]; const cu = CU.list.find(x => x.id === k); return cu ? String(cu.subject).replace(/^(اللغة|التربية) /, '') : ''; }
 ACTS['nw-subj'] = async t => { const k = t.dataset.k, sel = NW.sel || (NW.sel = []), add = !sel.includes(k); NW.sel = add ? sel.concat(k) : sel.filter(x => x !== k); nwRender();
   if (!add || NW_GEN.some(o => o[0] === k)) return; if (!QS.glob || !QS.pick) { try { await qsLoad(); } catch(e){ return; } nwRender(); }
@@ -5079,7 +5077,7 @@ function q3Home(){
   if (!mine.some(g => g.cu === T.qf.cu3)) T.qf.cu3 = mine.length ? mine[0].cu : '';
   const total = own + mine.reduce((a, g) => a + g.n, 0), days = Math.floor(total / QPD);
   const tiles = mine.map((g, i) => { const c = cuOf(g.cu); return `<button class="q4-mt${QS.new3 === g.cu + '|' + g.l ? ' new' : ''}" data-act="q4-les" data-i="${i}"><span class="e">${SUBJ_EMOJI[c.subject] || '📘'}</span><b>${g.l === NO_LESSON ? 'أسئلة بدون درس' : esc(g.l)}</b><small>${esc(q4Gr(c))} · ${g.n} سؤال</small></button>`; }).join('')
-    + (own ? `<button class="q4-mt self" data-act="q4-own"><span class="e">✍️</span><b>أسئلتي الخاصة</b><small>${own} سؤال</small></button>` : '');
+    + (own ? `<button class="q4-mt self" data-act="q4-own"><span class="e">${SI(20)}</span><b>أسئلتي الخاصة</b><small>${own} سؤال</small></button>` : '');
   QS.new3 = null;
   const subs = q4Subjects(), mySub = new Set(mine.map(g => cuOf(g.cu).subject));
   const bank = subs.sort((x, y) => mySub.has(y.s) - mySub.has(x.s)).map(x => `<button class="q4-st${mySub.has(x.s) ? ' mine' : ''}" data-act="q4-subj" data-s="${esc(x.s)}"><span class="e">${SUBJ_EMOJI[x.s] || '📘'}</span>${esc(x.s)}<small>${x.n} درس</small></button>`).join('');
@@ -5098,8 +5096,8 @@ function q3Home(){
   /* v561 (Khalid): a ticked subject from «مواد أخرى» must show on the main screen */
   { const onO = sqOther.filter(h => / on"/.test(h)); if (onO.length) { sqOther = sqOther.filter(h => !onO.includes(h)); sqMine = sqMine.filter(h => / on"/.test(h)).concat(onO, sqMine.filter(h => !/ on"/.test(h))); } }
   if (!sqMine.length) { sqMine = sqOther; sqOther = []; }
-  if (ownAll) sqMine.splice(own ? sqMine.filter(h => / on"/.test(h)).length : sqMine.length, 0, `<button class="q5-sb${own ? ' on' : ''}" data-act="q4-own"><span class="e">✍️</span><b>أسئلتي الخاصة</b><small>${own ? own + ' شغّالة' : ownAll + ' سؤال'}</small></button>`);
-  if (0) sq.splice(own ? Object.keys(st).length : sq.length, 0, `<button class="q5-sb${own ? ' on' : ''}" data-act="q4-own"><span class="e">✍️</span><b>أسئلتي الخاصة</b><small>${own ? own + ' شغّالة' : ownAll + ' سؤال'}</small></button>`);
+  if (ownAll) sqMine.splice(own ? sqMine.filter(h => / on"/.test(h)).length : sqMine.length, 0, `<button class="q5-sb${own ? ' on' : ''}" data-act="q4-own"><span class="e">${SI(20)}</span><b>أسئلتي الخاصة</b><small>${own ? own + ' شغّالة' : ownAll + ' سؤال'}</small></button>`);
+  if (0) sq.splice(own ? Object.keys(st).length : sq.length, 0, `<button class="q5-sb${own ? ' on' : ''}" data-act="q4-own"><span class="e">${SI(20)}</span><b>أسئلتي الخاصة</b><small>${own ? own + ' شغّالة' : ownAll + ' سؤال'}</small></button>`);
   QS.oth = sqOther; /* v434 (Khalid «الصفحة طويلة»): other subjects live in a sheet */
   const gen = NW_GEN.map(([k, e, n]) => { const c = qGenQs(k).length; return `<button class="q5-sb q5-gen${c ? '' : ' soon'}" data-act="q5-gen" data-t="${k}"><span class="e">${e}</span><b>${n}</b><small>${c ? c + ' سؤال' : 'قريباً'}</small></button>`; }).join('');
   return `<div class="q4">
@@ -6644,7 +6642,7 @@ function accForm(){
     </form>`;
 }
 function accCard(){
-  const tags = [String(SG('prof_stage') || '').split('|').filter(Boolean).join('، '), mySubjects().map(v => (SUBJ_EMOJI[v] || '📘') + ' ' + v).join('  '), [SG('school'), SG('district')].filter(Boolean).join(' · ')];
+  const tags = [String(SG('prof_stage') || '').split('|').filter(Boolean).join('، '), mySubjects().map(v => (SUBJ_EMOJI_TXT[v] || '📘') + ' ' + v).join('  '), [SG('school'), SG('district')].filter(Boolean).join(' · ')];
   const L = ['المرحلة', 'المواد', 'المدرسة'];
   return `<button class="ac-card" data-act="ac-open">${tags.map((v, i) => `<div class="ac-r"><span>${L[i]}</span><b>${v ? esc(v) : '<i>إضافة</i>'}</b></div>`).join('')}<div class="ac-ed">✏️ تعديل ملفي</div></button>`;
 }
@@ -6658,7 +6656,7 @@ function acVal(k){
   if (k === 's') return SG('school') || '';
   if (k === 'p') return SG('phone') || '';
   if (k === 'st') return String(SG('prof_stage') || '').split('|').filter(Boolean).join('، ');
-  if (k === 'sj') return mySubjects().map(v => SUBJ_EMOJI[v] || '📘').join(' ');
+  if (k === 'sj') return mySubjects().map(v => SUBJ_EMOJI_TXT[v] || '📘').join(' ');
   return SG('district') || '';
 }
 function acPanel(k){

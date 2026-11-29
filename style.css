@@ -4998,3 +4998,22 @@ html body.wide.dark .nw-dots i.done::before{color:#5fe39a}
 .q3-add{margin-top:0}
 .q3-cap{text-align:center;font-size:13px;font-weight:700;color:#C7C7CC;margin:8px 0 2px}
 .q3-cap.low{color:#E0A526}
+/* v607: 3D subject icons (png) */
+.si{display:inline-block;width:1em;height:1em;background:var(--m) center/contain no-repeat;vertical-align:-.12em}
+.si.s1{--m:url(img/ic/1.png)}.si.s2{--m:url(img/ic/2.png)}.si.s3{--m:url(img/ic/3.png)}.si.s4{--m:url(img/ic/4.png)}.si.s5{--m:url(img/ic/5.png)}.si.s6{--m:url(img/ic/6.png)}.si.s7{--m:url(img/ic/7.png)}.si.s8{--m:url(img/ic/8.png)}.si.s9{--m:url(img/ic/9.png)}.si.s10{--m:url(img/ic/10.png)}.si.s11{--m:url(img/ic/11.png)}.si.s12{--m:url(img/ic/12.png)}.si.s13{--m:url(img/ic/13.png)}.si.s14{--m:url(img/ic/14.png)}.si.s15{--m:url(img/ic/15.png)}.si.s16{--m:url(img/ic/16.png)}.si.s17{--m:url(img/ic/17.png)}.si.s18{--m:url(img/ic/18.png)}.si.s19{--m:url(img/ic/19.png)}.si.s20{--m:url(img/ic/20.png)}.si.s21{--m:url(img/ic/21.png)}.si.s22{--m:url(img/ic/22.png)}.si.s23{--m:url(img/ic/23.png)}.si.s24{--m:url(img/ic/24.png)}.si.s25{--m:url(img/ic/25.png)}
+.q5-sb .e{font-size:56px}.q5-g3 .q5-sb .e{font-size:44px}.q4-st .e,.q4-mt .e{font-size:32px}
+/* v607: 3D tab icons */
+html body .t-nav .nav-3d,html body .s-nav .nav-3d{width:30px;height:30px;opacity:.55;filter:saturate(.45);transition:transform .25s cubic-bezier(.3,1.4,.5,1),opacity .2s,filter .2s}
+html body .t-nav a.on .nav-3d,html body .s-nav button.on .nav-3d{opacity:1;filter:none}
+html body .t-nav a.hover .nav-3d,html body .s-nav button.hover .nav-3d{transform:scale(1.18);opacity:1;filter:none}
+/* v607: student cards wine borders, subject cards with icon, play button ring */
+html body:not(.wide) .sh.pvx:not(.ar-find):not(.ar-res) :is(.card,.comp,.rows.card,.bdg,.bg2,.bg2.on,.bg2-next,.goal,.wk-star,.sp-done,.sp-prize,.rv2-w,.rv2-all,.rv2-ok,.rv2-dr,.ms-r,.code-pill,.av-btn){border-color:rgba(200,16,46,.28)!important}
+html body:not(.wide) .sh.pvx .ms-r .ms-ic{width:44px;height:44px;font-size:44px;flex:none;display:grid;place-items:center}
+html body:not(.wide) .sh.pvx .ms-r .ms-ic .si{width:40px;height:40px}
+html body:not(.wide) .sh.pvx .ms-play{background:#C8102E;color:#fff;border:0;border-radius:14px;padding:9px 18px;font-weight:900;box-shadow:0 4px 0 #8E0B21}
+html body:not(.wide) .sh.pvx .sp-prac .si{width:26px;height:26px;vertical-align:-6px}
+html body:not(.wide) .sh.pvx .sp-pill .si{width:20px;height:20px;vertical-align:-4px}
+html body:not(.wide) .sh.pvx .sp-play{box-shadow:0 10px 0 #7A0A1C,0 0 0 14px rgba(200,16,46,.14),0 0 60px rgba(200,16,46,.4)!important}
+/* v607: icons 26-39 */
+.si.s26{--m:url(img/ic/26.png)}.si.s27{--m:url(img/ic/27.png)}.si.s28{--m:url(img/ic/28.png)}.si.s29{--m:url(img/ic/29.png)}.si.s30{--m:url(img/ic/30.png)}.si.s31{--m:url(img/ic/31.png)}.si.s32{--m:url(img/ic/32.png)}.si.s33{--m:url(img/ic/33.png)}.si.s34{--m:url(img/ic/34.png)}.si.s35{--m:url(img/ic/35.png)}.si.s36{--m:url(img/ic/36.png)}.si.s37{--m:url(img/ic/37.png)}.si.s38{--m:url(img/ic/38.png)}.si.s39{--m:url(img/ic/39.png)}
+html body:not(.wide) .sh.pvx .sp-prac>span{margin-inline-end:10px;display:inline-block}
