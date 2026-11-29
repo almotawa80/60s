@@ -4964,3 +4964,6 @@ html body .cg-sw .sw-act button i{width:42px!important;height:42px!important}
 html body .cg-sw .sw-main.cg-r{background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;border:0!important;border-radius:0!important;width:100%}
 .cg-sw .cg-r::after{display:block}
 .cg-sw:last-child .cg-r::after{display:none}
+/* v595: home "previous challenges" pill beside the bell */
+.h-hist{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;background:#1d1417;color:#ff7a8f;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.h-hist svg{width:18px;height:18px}
