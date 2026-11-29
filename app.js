@@ -3373,7 +3373,7 @@ const cgClosed = () => { try { return JSON.parse(LS.get('mc_cg_closed') || '[]')
 function clsRows(list){ const gs = clsGroups(list), cl = cgClosed();
   const row = c => { const st0 = CL.students[c.id] || [], comp = CL.comps[c.id], p = st0.filter(x => CST(x.id).today).length;
     const bn = (String(c.name).match(/[0-9٠-٩]+(?!.*[0-9٠-٩])/) || [String(c.name).trim().charAt(0)])[0];
-    return `<button class="cg-r" data-act="c-open" data-id="${c.id}" data-cid="${c.id}"><span class="cg-bd">${esc(bn)}</span><span class="cg-t"><b>${esc(c.name)}</b><small>${st0.length} طالب${comp ? ' · لعب اليوم ' + p : ''}</small></span><span class="set-chev">${ic('back')}</span></button>`; };
+    return `<div class="sw-row cg-sw"><div class="sw-act"><div class="sw-r"><button class="del" data-act="c-del" data-cid="${c.id}"><i>${ic('trash')}</i><span>حذف</span></button></div><div class="sw-l"></div></div><div class="sw-main cg-r" role="button" tabindex="0" data-act="c-open" data-id="${c.id}" data-cid="${c.id}"><span class="cg-bd">${esc(bn)}</span><span class="cg-t"><b>${esc(c.name)}</b><small>${st0.length} طالب${comp ? ' · لعب اليوم ' + p : ''}</small></span><span class="set-chev">${ic('back')}</span></div></div>`; };
   if (gs.length < 2) return `<div class="cg-l">${(gs[0] ? gs[0].items : []).map(row).join('')}</div>`;
   return gs.map(g => g.items.length === 1 ? `<div class="cg-l cg-solo">${row(g.items[0])}</div>` : `<details class="cg-g" data-g="${g.g}"${cl.indexOf(g.g) < 0 ? ' open' : ''}><summary data-act="cg-tog"><b>${g.label}</b><span class="cg-m"><i class="cg-ch">${ic('back')}</i><em>${g.items.reduce((n, c) => n + (CL.students[c.id] || []).length, 0)}</em>${ic('user')}</span></summary><div class="cg-l">${g.items.map(row).join('')}</div></details>`).join(''); }
 ACTS['cg-tog'] = t => { const d = t.parentElement; d.open = !d.open; LS.set('mc_cg_closed', JSON.stringify([...document.querySelectorAll('details.cg-g:not([open])')].map(x => +x.dataset.g))); };
@@ -3849,7 +3849,7 @@ ACTS['c-style'] = async t => {
 };
 ACTS['c-del'] = async t => {
   const c = ctx(t);
-  if (!await ask(`حذف «${c.name}» وكل طلبته ونتائجهم نهائياً؟`)) return;
+  if (!await ask(`حذف «${c.name}» وكل طلبته ونتائجهم نهائياً؟`)) { document.querySelectorAll('.sw-main.open').forEach(x => { x.classList.remove('open'); x.style.transform = ''; x.dataset.off = 0; }); return; }
   const { error } = await sb.from('classes').delete().eq('id', c.id);
   if (error) return toast(errMsg(error)); closeModals(); CL.open.delete(c.id); await tClasses();
 };

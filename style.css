@@ -4955,3 +4955,12 @@ a.emp-add{text-decoration:none}
 .emp{position:fixed;left:max(16px,calc(50vw - 224px));right:max(16px,calc(50vw - 224px));top:calc(50dvh - 190px);min-height:0;padding:0;justify-content:flex-start;z-index:1}
 .emp small{min-height:3.2em;display:block}
 .emp b{min-height:1.5em}
+/* v594: class rows swipe left to delete (with confirm) */
+.cg-sw{position:relative;border-radius:0!important}
+html body .cg-sw .sw-act{align-items:center!important;padding:0 10px!important;background:#120a0d!important}
+html body .cg-sw .sw-r{height:auto!important;align-self:center}
+html body .cg-sw .sw-act button{padding:0 4px!important;gap:4px!important}
+html body .cg-sw .sw-act button i{width:42px!important;height:42px!important}
+html body .cg-sw .sw-main.cg-r{background:linear-gradient(180deg,rgba(200,16,46,.10),rgba(200,16,46,.04)),#0e0809!important;border:0!important;border-radius:0!important;width:100%}
+.cg-sw .cg-r::after{display:block}
+.cg-sw:last-child .cg-r::after{display:none}
