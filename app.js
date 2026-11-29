@@ -347,7 +347,11 @@ async function delPending(){ let d = null; try { d = await rpc('student_delete_s
   $app.innerHTML = '<div class="sh pvx s-delp"><div class="s-delp-i">🗑️</div><h2>حسابك بينحذف</h2><p>' + (u ? 'ينحذف نهائياً يوم ' + esc(u) + '.' : 'ينحذف نهائياً بعد 14 يوم.') + '<br>تقدر تتراجع قبلها.</p>' +
     '<button class="btn" data-act="s-del-undo">تراجع عن الحذف</button><button class="btn ghost" data-act="s-logout">خروج</button></div>'; }
 ACTS['s-del-undo'] = async t => { t.disabled = true; try { await rpc('student_delete_cancel', { p_token: S.token }); toast('رجع حسابك 👍'); loadHome(); } catch(e){ t.disabled = false; toast(errMsg(e)); } };
-function arPre(){ if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {}; Object.values(AR_IMG).forEach(k => { if (AR.imgs[k]) return; const im = new Image(); im.alt = ''; im.draggable = false; im.dataset.k = k; im.src = 'img/ar/' + k + '.webp?v=2'; if (im.decode) im.decode().catch(() => {}); AR.imgs[k] = im; }); }
+function arPre(){ if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {};
+  /* v704 (Khalid: islands appear late): preload the SAME files the orbit renders (k2.webp?v=4 + their moving parts), so they come from memory at once */
+  const add = (k, src) => { if (AR.imgs[k]) return; const im = new Image(); im.alt = ''; im.draggable = false; im.dataset.k = k; im.src = src; if (im.decode) im.decode().catch(() => {}); AR.imgs[k] = im; };
+  Object.values(AR_IMG).forEach(k => { if (typeof ISL_FX !== 'undefined' && ISL_FX[k]) { add(k + '2', 'img/ar/' + k + '2.webp?v=4'); (ISL_FX[k][1].match(/src="[^"]+"/g) || []).forEach(m => { const u = m.slice(5, -1); if (!AR.imgs['u:' + u]) { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); AR.imgs['u:' + u] = im; } }); } else add(k, 'img/ar/' + k + '.webp?v=2'); }); }
+try { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => { try { arPre(); } catch (e) {} }, { timeout: 1500 }); else setTimeout(() => { try { arPre(); } catch (e) {} }, 600); } catch (e) {}
 async function loadHome(){ try { arPre(); } catch(e){}
   { const pr = profs().find(p => p.token === S.token); S.solo = !!(pr && pr.solo); if (S.solo) return soloLoad(); }
   stopTimer(); S.gen = (S.gen || 0) + 1; clearTimeout(S.nextT); S.cur = null;
