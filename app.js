@@ -991,6 +991,18 @@ ACTS['ar-prac'] = async t => {
   } catch(e){ if (AR.gen === g) { toast(errMsg(e)); arHome(); } }
   finally { AR.busy = false; }
 };
+/* v649 (Khalid): leaving the app mid-round. Arena: away more than 30s ends the round with no points (like «خروج»);
+   shorter and the clock keeps running. Practice just carries on. Class round: the clock never stops; if a question ran out
+   while away, say so on return. */
+{ let hid = 0, clsLeft = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hid = Date.now(); const n = document.querySelector('.play.cr #tnum'); clsLeft = n ? Number(n.textContent) || 0 : 0; return; }
+    if (!hid) return; const away = Date.now() - hid; hid = 0;
+    const r = AR.r, inAr = r && !r.done && !r.dead && !r.prac && document.querySelector('.ar-round:not(.cr)');
+    if (inAr && away > 30000) { AR.gen++; AR.tm = null; clearTimeout(AR.ot); r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: r.round }).catch(() => {}); arHome(); setTimeout(() => toast('طلعت من الجولة فانتهت، وما انحسبت'), 400); return; }
+    if (!inAr && clsLeft && away >= clsLeft * 1000 && document.querySelector('.play.cr #tnum')) setTimeout(() => toast('فاتك سؤال لأنك طلعت من التطبيق'), 300);
+    clsLeft = 0; });
+}
 /* v631: found → the opponent locks on the radar for a moment */
 function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && AR.r.opp; if (!rad || !o) return Promise.resolve();
   rad.classList.add('found'); const el = document.createElement('span'); el.className = 'ar-blip lock'; el.innerHTML = arAv(o.avatar, o.name, '', o.av); rad.appendChild(el);
@@ -4497,9 +4509,42 @@ function compsPanel(){
 function cpPast(){
   const by = {}, order = []; (CL.past || []).forEach(k => { if (!by[k.group_id]) { by[k.group_id] = []; order.push(k.group_id); } by[k.group_id].push(k); });
   if (!order.length) return '';
+  CP.sel = null;
   return `<div class="cp-past"><div class="qsubs">${order.map(gid => { const g = by[gid], c = g[0];
-    return `<div class="cpp-row"><a class="qsub" href="#/t/results/${c.class_id}/${c.id}"><span class="qsub-ic" style="--c:#8E8E93">${ic('trophy')}</span><span class="grow"><b>${esc(c.title)}</b><small>${esc(fmtDate(c.start_date))} ← ${esc(fmtDate(c.end_date))} · ${g.map(x => esc((CL.byId[x.class_id] || {}).name || '')).filter(Boolean).join('، ')}</small></span><i>‹</i></a><button class="cpp-del" data-act="cp-del-past" data-g="${esc(gid)}" aria-label="حذف نهائي">${ic('trash')}</button></div>`; }).join('')}</div></div>`;
+    return `<div class="cpp-row" data-g="${esc(gid)}"><span class="cpp-ck" aria-hidden="true"></span><a class="qsub" draggable="false" href="#/t/results/${c.class_id}/${c.id}"><span class="qsub-ic" style="--c:#8E8E93">${ic('trophy')}</span><span class="grow"><b>${esc(c.title)}</b><small>${esc(fmtDate(c.start_date))} ← ${esc(fmtDate(c.end_date))} · ${g.map(x => esc((CL.byId[x.class_id] || {}).name || '')).filter(Boolean).join('، ')}</small></span><i>‹</i></a><button class="cpp-del" data-act="cp-del-past" data-g="${esc(gid)}" aria-label="حذف نهائي">${ic('trash')}</button></div>`; }).join('')}</div></div>`;
 }
+/* v649 (Khalid): long-press a past challenge to start selecting; keep the finger down and slide over rows to toggle each one
+   (sliding back over a row unselects it); tap toggles while selecting. Bar: select all / clear all / delete. */
+const CP = { sel: null, drag: null, lp: null, until: 0 };
+function cpSelUi(){ const box = document.querySelector('.cp-past'); if (!box) return; const rows = [].slice.call(box.querySelectorAll('.cpp-row'));
+  box.classList.toggle('sel', !!CP.sel); rows.forEach(r => r.classList.toggle('on', !!CP.sel && CP.sel.has(r.dataset.g)));
+  let bar = box.querySelector('.cpp-bar'); if (!CP.sel) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.className = 'cpp-bar'; box.appendChild(bar); }
+  const n = CP.sel.size, all = n === rows.length;
+  bar.innerHTML = `<div class="cpp-b1"><button class="link" data-act="cpp-x">تم</button><b>${n ? 'تم تحديد ' + n : 'حدد التحديات'}</b><button class="link" data-act="cpp-all">${all ? 'إلغاء الكل' : 'تحديد الكل'}</button></div><button class="btn danger" data-act="cpp-del" ${n ? '' : 'disabled'}>${ic('trash')} حذف${n ? ' (' + n + ')' : ''}</button>`; }
+function cpToggle(r){ if (!r || !CP.sel) return; const g = r.dataset.g; CP.sel.has(g) ? CP.sel.delete(g) : CP.sel.add(g); FX.tick && FX.tick(false); cpSelUi(); }
+document.addEventListener('pointerdown', e => { const r = e.target.closest && e.target.closest('.cp-past .cpp-row'); if (!r || e.target.closest('.cpp-bar')) return;
+  clearTimeout(CP.lp && CP.lp.t); CP.lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { CP.lp = null; if (!r.isConnected) return;
+    if (!CP.sel) CP.sel = new Set(); CP.sel.add(r.dataset.g); CP.drag = { last: r }; CP.until = Date.now() + 800; haptic(); cpSelUi(); }, 430) }; });
+document.addEventListener('pointermove', e => {
+  if (CP.lp && Math.hypot(e.clientX - CP.lp.x, e.clientY - CP.lp.y) > 10) { clearTimeout(CP.lp.t); CP.lp = null; }
+  if (!CP.drag) return; const el = document.elementFromPoint(e.clientX, e.clientY), r = el && el.closest('.cp-past .cpp-row');
+  if (r && r !== CP.drag.last) { CP.drag.last = r; cpToggle(r); } });
+const cpUp = () => { if (CP.lp) { clearTimeout(CP.lp.t); CP.lp = null; } if (CP.drag) { CP.drag = null; CP.until = Date.now() + 400; } };
+document.addEventListener('pointerup', cpUp); document.addEventListener('pointercancel', cpUp);
+document.addEventListener('touchmove', e => { if (CP.drag) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.cp-past .cpp-row')) e.preventDefault(); });
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('.cp-past .cpp-row'); if (!r || e.target.closest('.cpp-bar')) return;
+  if (Date.now() < CP.until) { e.preventDefault(); e.stopPropagation(); return; }
+  if (CP.sel) { e.preventDefault(); e.stopPropagation(); cpToggle(r); } }, true);
+ACTS['cpp-x'] = () => { CP.sel = null; cpSelUi(); };
+ACTS['cpp-all'] = () => { const rows = [].slice.call(document.querySelectorAll('.cp-past .cpp-row')); if (!CP.sel) return; CP.sel = CP.sel.size === rows.length ? new Set() : new Set(rows.map(r => r.dataset.g)); cpSelUi(); };
+ACTS['cpp-del'] = async () => { const ids = CP.sel ? [...CP.sel] : []; if (!ids.length) return;
+  if (!await ask('تختفي من القائمة. نقاط الطلاب ومستوياتهم وتقاريرهم تبقى.', { title: ids.length === 1 ? 'حذف التحدي؟' : `حذف ${ids.length} تحديات؟`, danger: true, ok: 'حذف', cancel: 'لا' })) return;
+  const { error } = await sb.from('competitions').delete().in('group_id', ids).eq('status', 'finished'); if (error) return toast(errMsg(error));
+  NT.items = NT.items.filter(x => ids.indexOf(String(x.k).slice(2)) < 0 || String(x.k).indexOf('e:') !== 0);
+  Object.keys(PCACHE).forEach(h => { if (h.indexOf('#/t/results') === 0) delete PCACHE[h]; });
+  CP.sel = null; toast(ids.length === 1 ? 'انحذف التحدي' : `انحذفت ${ids.length} تحديات`); await tClasses(); };
 ACTS['cp-del-past'] = async t => {
   const gid = t.dataset.g, k = (CL.past || []).find(x => x.group_id === gid); if (!k) return;
   if (!await ask('يختفي من القائمة. نقاط الطلاب ومستوياتهم وتقاريرهم تبقى.', { title: `حذف «${k.title.split('·').pop().trim()}»؟`, danger: true, ok: 'حذف', cancel: 'لا' })) return;
