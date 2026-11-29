@@ -5360,3 +5360,23 @@ html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-l.ok>i{backgro
 html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-l{background:rgba(0,0,0,.3)!important}
 html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-h span{background:url(img/ar/cr-coin.webp?v=1) center/contain no-repeat!important;color:#7a3d00!important;min-width:28px;height:28px;display:inline-grid;place-items:center}
 html body:not(.wide) .sh.pvx:not(#z):not(#y):not(#x) .result .rv2-dr{background:linear-gradient(180deg,#4a0c18,#2a0610)!important;border:1.5px solid #F5B72B!important;color:#FFD66B!important;box-shadow:0 4px 0 #6e4a0a,0 0 14px rgba(245,183,43,.25)!important}
+/* v648 arena: one «العب» + spinning islands + day island ×2 + practice */
+html body:not(.wide) .sh.pvx .ar .ar-go{margin:6px auto 0}
+.ar .ar-go img{width:min(40vw,150px)}
+html body:not(.wide) .sh.pvx .ar .ar-go>span{font-size:28px}
+.ar-hint{text-align:center;color:#C7C7CC;font-size:13px;font-weight:600;margin:10px 16px 4px;line-height:1.6}.ar-hint b{color:#FFD60A}
+.ar-isl .x2,.ar-sisl .x2{position:absolute;top:18%;right:14%;font-style:normal;background:linear-gradient(#FFE27A,#E0A100);color:#3A2300;font-weight:900;font-size:17px;padding:2px 9px;border-radius:999px;box-shadow:0 3px 0 #8A5A00,0 0 14px rgba(255,214,10,.6);pointer-events:none}
+.ar-sorb{position:relative;width:100%;max-width:340px;height:150px;margin:4px auto 0}
+.ar-sisl{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;will-change:transform}
+.ar-sisl img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
+.ar-sisl .x2{top:4%;right:0;font-size:14px}
+.ar-sorb.done .ar-sisl:not(.win){opacity:.15!important;transition:opacity .4s}
+.ar-sisl.win img{animation:arWin .9s ease-out}
+@keyframes arWin{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1.08)}}
+.ar-sisl.win::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,10,.5),transparent);z-index:-1}
+.ar-fsub .x2{color:#FFD60A;font-weight:900}
+.ar-tg2.prac .pl:last-child,.ar-tg2.prac .ar-tgm{visibility:hidden}
+.ar-rows .x2{color:#FFD60A;font-weight:800}.ar-rows .x2 b{color:#FFD60A}
+.ar-pres .btn{width:100%}
+@media (prefers-reduced-motion:reduce){.ar-sisl.win img{animation:none}}
+.ar-isl em.x2{left:auto;bottom:auto;top:16%;right:12%;transform:none;border:0;padding:2px 10px;font-size:17px;color:#3A2300;background:linear-gradient(#FFE27A,#E0A100)}

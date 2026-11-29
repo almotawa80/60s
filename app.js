@@ -886,7 +886,7 @@ function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' |
 function arOrbHtml(subs){
   const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
   return '<div class="ar-orb" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
-      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-play' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+      const day = ok && AR.h && AR.h.day === s; return '<button class="ar-isl' + (ok ? '' : ' soon') + (day ? ' day' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-prac' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? (day ? '<em class="x2">×2</em>' : '') : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
@@ -923,7 +923,8 @@ function arDraw(){
       '<div class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></div>' +
       '<div class="ar-mrow"><span><b>' + l.into + '</b> / ' + l.need + ' نقطة</span><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></div></div>' +
     '<div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div>' +
-    (subs.length ? arOrbHtml(subs) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' +
+      '<p class="ar-hint">' + (h.day ? 'جزيرة اليوم <b>' + esc(arSubj(h.day).n) + '</b> نقاطها ×2<br>' : '') + 'اضغط أي جزيرة تتدرّب بدون خصم</p>' : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }
 ACTS['ar-play'] = async t => {
@@ -932,8 +933,8 @@ ACTS['ar-play'] = async t => {
   /* v631 (Khalid ✓ preview): radar shows other characters blinking, the subject island, a small seconds pill, same-size buttons */
   { const im = AR_IMG[s], pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
     const blips = pool.map((x, i) => { const a = Math.random() * 6.283, rr = 41 + Math.random() * 6; return '<span class="ar-blip" style="left:' + (50 + Math.cos(a) * rr).toFixed(1) + '%;top:' + (50 + Math.sin(a) * rr).toFixed(1) + '%;animation-delay:' + (i * .7).toFixed(1) + 's">' + avI(x) + '</span>'; }).join('');
-    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (im ? '<img class="ar-fisl" src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<p class="ar-fsub">' + esc(arSubj(s).n) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع خصم آلي</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
-  AR.now = false;
+    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' ? arSpinHtml() : im ? '<img class="ar-fisl" src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? 'الجزيرة تختار نفسها…' : esc(arSubj(s).n)) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع خصم آلي</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
+  AR.now = false; if (s === '*') arSpinRun();
   try {
     /* v647 (Khalid): the search takes 5 seconds, then starts by itself (live opponent, else a real student's recorded round, else a bot); the round is only created once it ends, so cancelling costs nothing */
     let live = null, seeking = false, noSeek = false, lastSeek = -9999; const wait = 5000, t0 = performance.now(), msgs = ['قريب من مستواك', 'نطابق المستوى…', 'ندوّر بين اللاعبين…', 'قربنا…'];
@@ -950,9 +951,43 @@ ACTS['ar-play'] = async t => {
     haptic();
     AR.r = Object.assign(got[0], { pos: 0, me: [], op: [], emoN: 3, q: got[0].question });
     arPoll(AR.r);
+    if (s === '*') { await arSpinTo(g, AR.r.subject); if (AR.gen !== g) return; }
     await arLock(g); if (AR.gen !== g) return;
     await arVs(g); if (AR.gen !== g) return;
     arQ();
+  } catch(e){ if (AR.gen === g) { toast(errMsg(e)); arHome(); } }
+  finally { AR.busy = false; }
+};
+/* v648 (Khalid «نفذ ونجرب»): one «العب» for everyone (one queue); while searching the islands spin, and once matched
+   they slow down and stop on the subject the server chose (day island weighted, ×2 points) */
+function arSpinList(){ const on = ((AR.h && AR.h.subjects) || []).map(x => x.s).filter(x => AR_SHOW.indexOf(x) >= 0 && AR_IMG[x]); return on.length ? on : AR_SHOW.filter(x => AR_IMG[x]); }
+function arSpinHtml(){ const l = arSpinList(); return '<div class="ar-sorb" id="ar-sorb">' + l.map(x => '<span class="ar-sisl" data-s="' + esc(x) + '"><img src="img/ar/' + AR_IMG[x] + '.webp?v=2" alt="" draggable="false">' + (AR.h && AR.h.day === x ? '<em class="x2">×2</em>' : '') + '</span>').join('') + '</div>'; }
+function arSpinRun(){ const o = document.getElementById('ar-sorb'); if (!o) return; const els = [].slice.call(o.children), n = els.length, SP = AR.sp = { ang: 0, v: .0045, to: null, fi: -1 };
+  let last = performance.now();
+  const place = () => { const RX = Math.min(118, o.offsetWidth * .36), RY = 30; let best = -2, bi = 0;
+    els.forEach((e, i) => { const a = SP.ang + i * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2;
+      e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + (.42 + .58 * d).toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.35 + .65 * d).toFixed(2); if (y > best) { best = y; bi = i; } });
+    if (SP.fi !== bi) { SP.fi = bi; FX.tick && SP.to && FX.tick(false); } };
+  const tick = t => { if (!o.isConnected || AR.sp !== SP) return; const dt = Math.min(50, t - last); last = t;
+    if (SP.to) { const u = Math.min(1, (t - SP.to.t0) / SP.to.T); SP.ang = SP.to.a0 + SP.to.D * (1 - Math.pow(1 - u, 3)); if (u >= 1) { place(); return SP.to.done(); } } else SP.ang += SP.v * dt;
+    place(); requestAnimationFrame(tick); };
+  place(); requestAnimationFrame(tick); }
+function arSpinTo(g, subj){ const SP = AR.sp, o = document.getElementById('ar-sorb'); if (!SP || !o) return Promise.resolve();
+  const els = [].slice.call(o.children), n = els.length, i = Math.max(0, els.findIndex(e => e.dataset.s === subj)), P = 2 * Math.PI;
+  let aT = -i * P / n; const min = SP.ang + P * 1.25; while (aT < min) aT += P;
+  const D = aT - SP.ang, T = Math.max(1400, Math.min(3200, 3 * D / SP.v));
+  return new Promise(res => { SP.to = { a0: SP.ang, D, T, t0: performance.now(), done: () => {
+    els[i].classList.add('win'); o.classList.add('done'); haptic();
+    const fs = document.getElementById('ar-fsub'); if (fs) fs.innerHTML = esc(arSubj(subj).n) + (AR.h && AR.h.day === subj ? ' <b class="x2">×2</b>' : '');
+    setTimeout(res, AR.gen === g ? 900 : 0); } }; });
+}
+/* v648: tap an island = practice that subject, no opponent, no points */
+ACTS['ar-prac'] = async t => {
+  if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
+  try { const r = await rpc('arena_start', { p_token: S.token, p_subject: 'prac:' + s }); if (AR.gen !== g) return;
+    r.opp = Object.assign({}, r.opp, { ans: [], emo: [] });
+    AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 0, q: r.question, prac: true, live: false });
+    haptic(); arQ();
   } catch(e){ if (AR.gen === g) { toast(errMsg(e)); arHome(); } }
   finally { AR.busy = false; }
 };
@@ -981,7 +1016,7 @@ function arTug(){ const s = arScore(), a = document.getElementById('ar-mine'); i
   document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; }
 /* v631: face-off bar = gold (you) vs red (opponent), score pills under the pictures, a crown over whoever leads */
 function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
-  return '<div class="ar-tug ar-tg2"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span></div>' +
+  return '<div class="ar-tug ar-tg2' + (r.prac ? ' prac' : '') + '"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span></div>' +
     '<div class="ar-tgm"><img class="ar-crown" id="ar-crown" src="img/ic/82.png" alt="" draggable="false" style="right:' + arCrown(s) + '%"><div class="ar-rope"><div class="mine" id="ar-mine" style="width:' + s.pct + '%"></div></div></div>' +
     '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(r.opp.name || '') + '<b id="ar-o">' + s.o + '</b></span></div></div>'; }
 function arQ(){
@@ -1042,17 +1077,21 @@ function arWait(){ const r = AR.r; r.waiting = true;
 function arResult(sm){
   const r = AR.r, g = ++AR.gen, b = sm.before, a = sm.after, SEG = 14, f0 = Math.round(b.into / b.need * SEG), f1 = sm.up ? SEG : Math.round(a.into / a.need * SEG);
   r.done = true;
+  if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
+      '<p class="ar-vsbot">تدريب ' + esc(arSubj(r.subject).n) + ' · بدون نقاط</p>' +
+      '<button class="btn" data-act="ar-prac" data-s="' + esc(r.subject) + '">تدرّب مرة ثانية</button><button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
+    FX.meh && FX.meh(); return; }
   const head = { win: 'فزت!', draw: 'تعادل!', lose: 'قربت، الجاية لك' }[sm.result], hk = { win: 'trophy', draw: 'draw', lose: 'medal' }[sm.result] || 'medal';
   /* v637: result hero from the ChatGPT sheet: confetti, trophy / medal / shields, red ribbon with the title, three stars for a perfect round */
   const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=1" alt="" draggable="false">' +
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">🤖 لعبت ضد خصم آلي</p>' : '') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' +
-    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div></div>' +
+    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + (sm.x2 ? '<div class="x2"><span>جزيرة اليوم</span><b>×2</b></div>' : '') + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    '<button class="btn" data-act="ar-play" data-s="' + esc(r.subject) + '">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
+    '<button class="btn" data-act="ar-play" data-s="*">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
