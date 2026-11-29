@@ -5623,7 +5623,7 @@ html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 .so-grn{font-size:40px;font-weight:900;line-height:1;color:#F5B72B}
 .so-rows .so-grrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid #2C2C2E;color:inherit;font:inherit;font-size:15px;padding:12px 0;cursor:pointer;text-align:right}
 .so-rows .so-grrow .set-chev{flex:none;display:grid}
-.so-rows .so-grrow .set-chev svg{width:16px;height:16px;stroke:#8E8E93;fill:none;stroke-width:2.4;transform:scaleX(-1)}
+.so-rows .so-grrow .set-chev svg{width:16px;height:16px;stroke:#8E8E93;fill:none;stroke-width:2.4}
 /* v678 admin «التحدي العام» bars */
 .ad-hb{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;padding:6px 0;font-size:14px}
 .ad-hb>span{color:var(--mute,#8E8E93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5632,3 +5632,15 @@ html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 .ad-hb small{grid-column:2/4;color:var(--mute,#8E8E93);font-size:12px;margin-top:-4px}
 /* v680 solo: 12 characters on the first step (gender from the character) */
 .so-g12{gap:8px}.so-g12 .so-t{padding:8px 4px;border-radius:18px}.so-g12 .avi{width:72px;height:72px}
+/* v682 (Khalid «نفس التحدي العام»): class round + result look like the arena: red card without gold ornament, plain dots, black result, big gold number */
+html body .play.pv.pvx.ar-round.cr .qbox,html body[data-theme] .play.pv.pvx.ar-round.cr .pv-panel .qbox{background:url(img/ar/rd-q.webp?v=1) center/100% 100% no-repeat!important;padding:24px 22px!important}
+html body[data-theme] .play.pv.pvx.cr .dots .dot{width:10px!important;height:10px!important;border-radius:50%!important;background:rgba(255,255,255,.25)!important}
+html body[data-theme] .play.pv.pvx.cr .dots .dot.done.ok{background:#30D158!important}
+html body[data-theme] .play.pv.pvx.cr .dots .dot.done.no{background:#FF453A!important;opacity:1!important}
+html body[data-theme] .play.pv.pvx.cr .dots .dot.cur{background:#fff!important;filter:none}
+.result.is-win::before,.result::before{display:none!important}
+html body:not(.wide) .sh.pvx .result .rs-st2{width:auto!important;height:auto!important;background:none!important;padding:0!important;margin:14px auto 6px!important}
+html body:not(.wide) .sh.pvx .result .rs-st2 .big{font-size:64px!important;color:#F5B72B!important;text-shadow:none!important}
+html body:not(.wide) .sh.pvx .result .rs-st2 .muted{background:none!important;color:#C7C7CC!important;box-shadow:none!important;border:0!important;padding:0!important}
+.cr-chest{display:none!important}
+html body:not(.wide) .sh .result::before,html body:not(.wide) .sh .result::after{display:none!important}
