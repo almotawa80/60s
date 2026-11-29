@@ -952,7 +952,7 @@ async function arHome(){
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
   try { AR.h = await rpc('arena_home', { p_token: S.token }); }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', '<div class="s-pgc col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-tab" data-t="ar">إعادة المحاولة</button></div>'); return; }
-  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } arNow(g); }
+  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
@@ -1005,6 +1005,28 @@ function arKwInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !
   nm.querySelector('.kw-st').innerHTML = st === 'c' ? Array.from({ length: x[2] - x[1] + 1 }, (_, k) => '<i class="' + (x[1] + k < n ? 'f' : x[1] + k === n ? 'n' : '') + '"></i>').join('') : '';
   const left = x[2] - n + 1, nx = KW[i + 1];
   nm.querySelector('.kw-hint').innerHTML = st === 'd' ? 'خلّصتها ✓' : st === 'l' ? '🔒 تنفتح بعد جزيرة <b>' + esc(KW[i - 1][0]) + '</b>' : nx ? 'باقي <b>' + left + '</b> ' + (left === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(nx[0]) + '</b> 🔓' : 'آخر جزيرة 🏁'; }
+/* v727 (Khalid «تمام» preview https://claude.ai/artifact/7YP8tpjvazrM8jgRQN6qoo): every island gives a heritage title (boys: pearl-diving crew, girls: pearl names);
+   the server name is «title number» (private.arena_title). The chevron opens «ألقابي»: current title, next one as a shadow, the rest locked. */
+const KT = {"b": [["قلاف", "يبني السفينة الخشبية بيده قبل الرحلة. بدونه ما فيه رحلة غوص أصلاً."], ["تباب", "أصغر واحد في السفينة، ولد يتعلم الشغل. يخدم البحارة ويتعلم منهم كل يوم."], ["رضيف", "مساعد البحارة الجديد. يعاون السيب والغيص لين يصير واحد منهم."], ["سيب", "يمسك حبل الغيص فوق السفينة. لما يهز الغيص الحبل، يسحبه بسرعة من قاع البحر."], ["غيص", "ينزل قاع البحر وهو كاتم نفسه، ويطلع المحار. يلبس «الفطام» على خشمه عشان ما يدخله الماي."], ["نهام", "صوته يرفع الهمة. يغني للبحارة وهم يسحبون الحبال ويرفعون الشراع."], ["سكوني", "يمسك «السكان» ويوجّه السفينة. عينه على البحر والريح طول الطريق."], ["مجدمي", "رئيس البحارة. يرتب الشغل بينهم وينقل أوامر النوخذة."], ["نوخذة", "قبطان السفينة وقائد الرحلة. يعرف البحر ومواقع «الهيرات» اللي فيها اللؤلؤ."]], "g": [["حصة", "من أسماء اللؤلؤ القديمة في الكويت. صار اسم بنات حلو من حب أهل الكويت للؤلؤ."], ["لولوة", "يعني لؤلؤة. البنات تسمّوا فيها لأن اللؤلؤ كان أغلى كنز في البحر."], ["موزة", "اسم لؤلؤ قديم، صار اسم بنات معروف في الكويت والخليج."], ["قماشة", "أهل الكويت يسمون اللؤلؤ «قماش». القماشة حبة لؤلؤ متوسطة يتعامل فيها التجار."], ["شيرين", "من أسماء درجات اللؤلؤ عند الطواويش، تجار اللؤلؤ في الكويت."], ["قولوة", "لؤلؤة طبيعية مدورة، تطلع من المحارة جاهزة بشكلها."], ["جيوان", "أعلى درجات اللمعة في اللؤلؤ. لمعتها صافية وكاملة."], ["حصباة", "الثانية بعد الدانة بالحجم والجودة. لؤلؤة كبيرة غالية."], ["دانة", "أكبر وأغلى لؤلؤة في البحر. اسمها بالفصحى «الفريدة»، والبحارة يغنون لها «آه يا الدانة»."]]};
+function ktG(){ const st = (S.home && S.home.student) || {}; return st.gender === 'f' ? 'g' : st.gender === 'm' ? 'b' : (AR.h && AR.h.av || 'b').charAt(0) === 'g' ? 'g' : 'b'; }
+function ktImg(g, i){ return 'img/ar/tt/' + g + (i + 1) + '.webp?v=1'; }
+function ktPage(){ const n = AR.h.lvl.n, c = kwCur(n), g = ktG(), L = KT[g], x = L[c], nx = L[c + 1], fin = n > 60, left = KW[c][2] - n + 1;
+  const p = Math.round((n - KW[c][1] + Math.min(1, AR.h.lvl.into / Math.max(1, AR.h.lvl.need))) / (KW[c][2] - KW[c][1] + 1) * 100);
+  return '<div class="tt" id="tt"><h3 class="sheet-t">ألقابي</h3>' +
+    '<div class="tt-hero"><img src="' + ktImg(g, c) + '" alt=""><div><small>لقبك الحين · ' + esc(KW[c][0]) + '</small><b>' + esc(x[0]) + '</b><p>' + esc(x[1]) + '</p></div></div>' +
+    (nx && !fin ? '<div class="tt-nx"><img src="' + ktImg(g, c + 1) + '" alt=""><div>اللقب الجاي: <b>' + esc(nx[0]) + '</b><span class="tt-bar"><i style="width:' + Math.max(4, Math.min(100, p)) + '%"></i></span></div><small>باقي ' + left + ' ' + (left === 1 ? 'محطة' : 'محطات') + '</small></div>' : '') +
+    '<div class="tt-gt">رحلة الألقاب</div><div class="tt-grid">' + L.map((y, i) => { const st = i < c || fin ? 'd' : i === c ? 'cur' : 'l';
+      return '<button class="tt-c ' + st + '" data-act="tt-one" data-i="' + i + '"><img src="' + ktImg(g, i) + '" alt="" draggable="false">' + (st === 'd' ? '<em>✓</em>' : st === 'l' ? '<em>🔒</em>' : '') + '<b>' + (i <= c + 1 ? esc(y[0]) : '؟') + '</b><small>' + (st === 'cur' ? 'أنت هنا' : esc(KW[i][0])) + '</small></button>'; }).join('') + '</div>' +
+    '<button class="btn" data-act="close-modal">تمام</button></div>'; }
+ACTS['tt-one'] = t => { const i = +t.dataset.i, n = AR.h.lvl.n, c = kwCur(n), g = ktG(), y = KT[g][i], lk = i > c && n <= 60, show = i <= c + 1;
+  const el = document.getElementById('tt'); if (!el) return;
+  el.innerHTML = '<div class="tt-one' + (lk ? ' l' : '') + '"><img src="' + ktImg(g, i) + '" alt=""><b>' + (show ? esc(y[0]) : 'لقب مقفول') + '</b><small>' + (lk ? '🔒 ينفتح في جزيرة ' + esc(KW[i][0]) : 'جزيرة ' + esc(KW[i][0])) + '</small><p>' + (lk ? (show ? 'خلّص جزيرتك الحين وتعرف قصته.' : 'كمّل رحلتك وتعرف منو.') : esc(y[1])) + '</p><button class="btn" data-act="tt-back">رجوع</button></div>'; };
+ACTS['tt-back'] = () => { const el = document.getElementById('tt'); if (el) el.outerHTML = ktPage(); };
+/* promotion: once per new island (first visit only remembers where the player is) */
+function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo) return; const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_kw_' + sid, c = kwCur(h.lvl.n), was = LS.get(k);
+  LS.set(k, String(c)); if (was === null || !(c > Number(was))) return;
+  const g = ktG(), y = KT[g][c]; haptic && haptic(); FX.confetti && FX.confetti(2500);
+  const f = g === 'g'; modal('<div class="tt-up"><h3>' + (f ? 'ترقّيتي' : 'ترقّيت') + ' 🎉</h3><img src="' + ktImg(g, c) + '" alt=""><b>' + (f ? 'صرتي ' : 'صرت ') + esc(y[0]) + '</b><small>وانفتحت جزيرة ' + esc(KW[c][0]) + '</small><p>' + esc(y[1]) + '</p><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); }
 ACTS['ar-kw'] = t => { const i = +t.dataset.i, cur = kwCur(AR.h.lvl.n); if (i > cur && AR.h.lvl.n <= 60) toast('خلّص جزيرة ' + KW[cur][0] + ' أول'); };
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
@@ -1043,23 +1065,22 @@ function arDraw(){
     /* v671 (Khalid «تمام»): name lives inside the level card, no second avatar, «موجودين» pill only when someone is here */
     '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<div class="ar-me ar-me2 ar-me3">' +
-      '<button class="ar-lvb" data-act="ar-lvs" aria-label="الجزر"><span class="r1"><b class="ar-nm">' + esc(h.nick || '') + '</b><b>الجزيرة ' + (kwCur(l.n) + 1) + ' من 9</b></span>' +
+      '<button class="ar-lvb" data-act="ar-lvs" aria-label="ألقابي"><span class="r1"><b class="ar-nm">' + esc(h.nick || '') + '</b><b>الجزيرة ' + (kwCur(l.n) + 1) + ' من 9</b></span>' +
       '<span class="kw-trip">' + KW.map((x, i) => { const c = kwCur(l.n); return '<i class="' + (i < c || l.n > 60 ? 'd' : i === c ? 'c' : '') + '"' + (i === c && l.n <= 60 ? ' style="--p:' + Math.round((l.n - x[1] + Math.min(1, l.into / Math.max(1, l.need))) / (x[2] - x[1] + 1) * 100) + '%"' : '') + '></i>'; }).join('') + '</span>' +
-      '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="الجزر">‹</button></div>' +
+      '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="ألقابي">‹</button></div>' +
     (subs.length ? arKwHtml() + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }
 /* v662 (Khalid «تمام»): level card is one row; the three stages open in a sheet */
-/* v723: the chevron opens the 9 islands list */
-ACTS['ar-lvs'] = () => { const n = AR.h.lvl.n, c = kwCur(n);
-  modal('<h3 class="sheet-t">جزر الكويت</h3><div class="kw-list">' + KW.map((x, i) => { const t = kwTier(i), st = i < c || n > 60 ? 'd' : i === c ? 'c' : 'l'; return '<div class="' + st + '"><img src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt="" draggable="false"><b>' + esc(x[0]) + '</b><small>' + (st === 'd' ? 'خلّصتها ✓' : st === 'c' ? 'أنت هنا' : '🔒 ' + t[0] + ' أسئلة') + '</small></div>'; }).join('') + '</div><p class="ar-lvn">كل جولة تعطيك نقاط، والنقاط تقدّمك محطة محطة. تقدّمك ما يرجع أبداً.</p><button class="btn" data-act="close-modal">تمام</button>'); };
+/* v727: the chevron opens «ألقابي» */
+ACTS['ar-lvs'] = () => { if (!AR.h) return; modal(ktPage()); };
 ACTS['ar-play'] = async t => {
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
   const h = AR.h || {};
   /* v631 (Khalid ✓ preview): radar shows other characters blinking, the subject island, a small seconds pill, same-size buttons */
   { const im = AR_IMG[s], pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
     const blips = pool.map((x, i) => { const a = Math.random() * 6.283, rr = 41 + Math.random() * 6; return '<span class="ar-blip" style="left:' + (50 + Math.cos(a) * rr).toFixed(1) + '%;top:' + (50 + Math.sin(a) * rr).toFixed(1) + '%;animation-delay:' + (i * .7).toFixed(1) + 's">' + avI(x) + '</span>'; }).join('');
-    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' ? arSpinHtml() : im ? '<img class="ar-fisl" src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n)) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
+    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' ? arSpinHtml() : im ? '<img class="ar-fisl" src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n)) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة الكبير</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
   AR.now = false; if (s === '*') arSpinRun();
   try {
     /* v647 (Khalid): the search takes 5 seconds, then starts by itself (live opponent, else a real student's recorded round, else a bot); the round is only created once it ends, so cancelling costs nothing */
@@ -1077,7 +1098,7 @@ ACTS['ar-play'] = async t => {
     haptic();
     AR.r = Object.assign(got[0], { pos: 0, me: [], op: [], emoN: 3, q: got[0].question });
     /* v725 (Khalid): the bot opponent is النوخذة with his own picture */
-    if (AR.r.opp && AR.r.opp.bot) { AR.r.opp.name = 'النوخذة'; AR.r.opp.av = 'bot'; AR.r.opp.avatar = null; }
+    if (AR.r.opp && AR.r.opp.bot) { AR.r.opp.name = 'النوخذة الكبير'; AR.r.opp.av = 'bot'; AR.r.opp.avatar = null; }
     arPoll(AR.r);
     if (s === '*') { await arSpinTo(g, AR.r.subject); if (AR.gen !== g) return; }
     await arLock(g); if (AR.gen !== g) return;
@@ -1229,7 +1250,7 @@ function arResult(sm){
   /* v637: result hero from the ChatGPT sheet: confetti, trophy / medal / shields, red ribbon with the title, three stars for a perfect round */
   const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=1" alt="" draggable="false">' +
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
-  $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">⛵ لعبت ضد النوخذة</p>' : '') +
+  $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">⛵ لعبت ضد النوخذة الكبير</p>' : '') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
