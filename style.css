@@ -5752,3 +5752,5 @@ html body:not(.wide) .dlg-b b{color:#fff}
 /* v709 (Khalid): no emblem or stars on any arena result (win / draw / lose) — only the red ribbon, and the page sits higher */
 html body .ar-rhero .ar-rico,html body .ar-rhero .ar-rst{display:none!important}
 html body .sh.ar-res .ar-rhero .ar-rbn{margin-top:14px!important}
+/* v711 (Khalid circled the crown): no crown over the tug bar */
+html body .ar-crown{display:none!important}
