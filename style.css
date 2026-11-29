@@ -5415,3 +5415,30 @@ html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bot
 .ar-isl.front .isl-g img.fx-moon{animation:moonSway 3.2s ease-in-out infinite!important}
 @keyframes moonSway{0%,100%{transform:rotate(-7deg);filter:drop-shadow(0 0 2px rgba(255,214,10,.4))}50%{transform:rotate(7deg);filter:drop-shadow(0 0 12px rgba(255,214,10,.95))}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-moon{animation:none!important}}
+/* v655 Arabic island: the letter bounces, the quill writes, while the island is in front */
+.ar-isl .isl-g img.fx-dad{position:absolute;left:32%;top:0;right:auto;bottom:auto;width:32%;height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
+.ar-isl .isl-g img.fx-quill{position:absolute;left:69.9%;top:19.7%;right:auto;bottom:auto;width:21.8%;height:auto;transform-origin:8% 96%}
+.ar-isl.front .isl-g img.fx-dad{animation:dadHop 1.6s cubic-bezier(.3,.7,.4,1) infinite!important}
+.ar-isl.front .isl-g img.fx-quill{animation:quillW 1.1s ease-in-out infinite!important}
+@keyframes dadHop{0%,100%{transform:translateY(0) scale(1)}12%{transform:translateY(0) scale(1.06,.94)}45%{transform:translateY(-14%) scale(.98,1.03)}80%{transform:translateY(0) scale(1)}}
+@keyframes quillW{0%,100%{transform:rotate(-5deg)}25%{transform:rotate(4deg) translateX(2%)}50%{transform:rotate(-3deg)}75%{transform:rotate(5deg) translateX(-2%)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-dad,.ar-isl.front .isl-g img.fx-quill{animation:none!important}}
+/* v655 math island: the signs float and turn while the island is in front */
+.ar-isl .isl-g img.fx-m{position:absolute;right:auto;bottom:auto;height:auto}
+.ar-isl .isl-g img.fx-plus{left:12%;top:9%;width:25%}
+.ar-isl .isl-g img.fx-times{left:41%;top:5%;width:21%}
+.ar-isl .isl-g img.fx-eq{left:66%;top:16%;width:19%}
+.ar-isl.front .isl-g img.fx-plus{animation:mFloat 2.4s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.fx-times{animation:mSpin 2.4s ease-in-out .3s infinite!important}
+.ar-isl.front .isl-g img.fx-eq{animation:mFloat 2.4s ease-in-out .6s infinite!important}
+@keyframes mFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14%) rotate(-8deg)}}
+@keyframes mSpin{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12%) rotate(90deg)}100%{transform:translateY(0) rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-m{animation:none!important}}
+/* v655 brain island: the bolt flashes, the bulb lights up, while the island is in front */
+.ar-isl .isl-g img.fx-bolt{position:absolute;left:46%;top:1%;right:auto;bottom:auto;width:11%;height:auto}
+.ar-isl .isl-g img.fx-bulb{position:absolute;left:68%;top:15%;right:auto;bottom:auto;width:14%;height:auto;filter:brightness(.8)}
+.ar-isl.front .isl-g img.fx-bolt{animation:boltF 1.8s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.fx-bulb{animation:bulbOn 1.8s ease-in-out .5s infinite!important}
+@keyframes boltF{0%,60%,100%{transform:scale(1) rotate(0);filter:none}65%{transform:scale(1.25) rotate(-8deg);filter:drop-shadow(0 0 10px #FFD60A) brightness(1.4)}72%{transform:scale(1) rotate(0);filter:none}78%{transform:scale(1.15) rotate(6deg);filter:drop-shadow(0 0 8px #FFD60A) brightness(1.3)}}
+@keyframes bulbOn{0%,100%{filter:brightness(.8);transform:scale(1)}50%{filter:brightness(1.25) drop-shadow(0 0 14px #FFE27A);transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-bolt,.ar-isl.front .isl-g img.fx-bulb{animation:none!important}}

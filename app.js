@@ -884,7 +884,10 @@ function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' |
   arNow(g); }, 8000); }
 /* v625 (Khalid ❤ preview): arena subjects float on an orbit like planets; tap an island to play, drag to spin. Subjects not open yet are dim with «قريباً». */
 /* v654 (Khalid «نسوي الكل»): islands with a moving part: [layers behind the island, layers in front]; they move while the island is in front */
-const ISL_FX = { soc: ['<i class="glb"><i></i></i>', ''], isl: ['', '<img class="fx-moon" src="img/ar/isl-moon.webp?v=1" alt="" draggable="false">'] };
+const ISL_FX = { soc: ['<i class="glb"><i></i></i>', ''], isl: ['', '<img class="fx-moon" src="img/ar/isl-moon.webp?v=1" alt="" draggable="false">'],
+  ara: ['', '<img class="fx-dad" src="img/ar/ara-dad.webp?v=1" alt="" draggable="false"><img class="fx-quill" src="img/ar/ara-quill.webp?v=1" alt="" draggable="false">'],
+  mth: ['', ['plus', 'times', 'eq'].map(k => '<img class="fx-m fx-' + k + '" src="img/ar/mth-' + k + '.webp?v=1" alt="" draggable="false">').join('')],
+  gen: ['', '<img class="fx-bolt" src="img/ar/gen-bolt.webp?v=1" alt="" draggable="false"><img class="fx-bulb" src="img/ar/gen-bulb.webp?v=1" alt="" draggable="false">'] };
 function arOrbHtml(subs){
   const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
   return '<div class="ar-orb" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
