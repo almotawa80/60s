@@ -1,0 +1,4 @@
+-- v736 (2026-11-30, APPLIED as migrations arena_mixed_rounds + arena_seek_mixed)
+-- Island rounds: subject '*' now means MIXED questions (one per open subject, round-robin), not one random subject.
+-- private.arena_pick_mix(levels, recent, nq, secs, grade); private.arena_pick(...6 args) dispatches '*' to it;
+-- arena_start / arena_seek: v_subj := p_subject (arena_spin no longer used), so '*' rounds match other '*' rounds.
