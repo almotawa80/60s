@@ -915,6 +915,8 @@ function arOrb(){
   if (AR.sy) { const y = AR.sy; requestAnimationFrame(() => window.scrollTo(0, y)); }
   if (!AR.syOn) { AR.syOn = 1; window.addEventListener('scroll', () => { if (S.tab === 'ar' && document.getElementById('ar-orb')) AR.sy = window.scrollY; }, { passive: true }); }
 }
+/* v652 (Khalid approved plan): rounds 1-10 a day = full points, 11-20 = half, after that just for fun */
+function arCapLine(n){ return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">' + (n < 10 ? 'باقي لك <b>' + (10 - n) + '</b> ' + (10 - n === 1 ? 'جولة' : 'جولات') + ' بنقاط كاملة اليوم' : n < 20 ? 'الجولات الجاية بنص النقاط · باقي <b>' + (20 - n) + '</b>' : 'خلصت نقاط اليوم، العب للمتعة وارجع بكرة') + '</p>'; }
 function arDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;
@@ -925,7 +927,7 @@ function arDraw(){
       '<div class="ar-mbar"><i style="width:' + Math.max(3, Math.min(100, Math.round(l.into / Math.max(1, l.need) * 100))) + '%"></i></div>' +
       '<div class="ar-mrow"><span><b>' + l.into + '</b> / ' + l.need + ' نقطة</span><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة لدرجة ' + (l.n + 1) : '⭐ ' + (l.stars || 0)) + '</span></div></div>' +
     '<div class="ar-stg">' + [['🥉', 'درجة 1 إلى 10', '3 أسئلة'], ['🥈', 'من درجة 11', '4 أسئلة'], ['🥇', 'من درجة 31', '6 أسئلة']].map((x, k) => '<div class="' + (k === si ? 'on' : k < si ? 'done' : '') + '"><span class="e">' + (k > si ? '🔒' : x[0]) + '</span><b>' + stg[k] + '</b><small>' + x[1] + '</small><small' + (k === si ? ' class="here">أنت هنا' : '>' + (k < si ? 'خلّصتها ✓' : x[2])) + '</small></div>').join('') + '</div>' +
-    (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs) + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>نلقى لك خصم والجزيرة تختار نفسها</small></span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb();
 }
 ACTS['ar-play'] = async t => {
@@ -1099,14 +1101,14 @@ function arResult(sm){
   const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=1" alt="" draggable="false">' +
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">🤖 لعبت ضد خصم آلي</p>' : '') +
-    '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' +
+    '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
     '<button class="btn" data-act="ar-play" data-s="*">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
-  if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; }
+  if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
 }
 ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;

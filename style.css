@@ -5402,3 +5402,4 @@ html body:not(.wide) .sh.pvx .ar .ar-go>span{font-size:28px}
 .ar-isl .glb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 30%),radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,20,60,.55) 100%)}
 @keyframes glbSpin{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.ar-isl .glb>i{animation:none}}
+.ar-cap{text-align:center;color:#C7C7CC;font-size:13px;font-weight:600;margin:8px 16px 0}.ar-cap b{color:#FFD60A}.ar-cap.lo{color:#FF9F0A}
