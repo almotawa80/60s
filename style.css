@@ -5923,3 +5923,10 @@ html body .ar-vs2 .xp.me .t{background-image:url(img/ar/or-g-t.webp)}html body .
 @keyframes btBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.ar-sea .bt,.ar-sea .wv{animation:none}.ar-sea .bt{transition:none}}
 html body .ar-sea .bt{width:62px;left:calc((1 - var(--w,.5)) * (100% - 62px))}
+/* v732 sea image from Khalid (caps + repeating waves) */
+html body .ar-sea::before{left:14px;right:14px;bottom:4px;height:24px;border-radius:0;box-shadow:none;background:url(img/ar/sea-m.webp) 0 0/auto 100% repeat-x;animation:seaMv 6s linear infinite}
+@keyframes seaMv{to{background-position:-44.6px 0}}
+html body .ar-sea .wv{left:0;right:0;bottom:4px;height:24px;opacity:1;animation:none;background:url(img/ar/sea-l.webp) left 0/auto 100% no-repeat,url(img/ar/sea-r.webp) right 0/auto 100% no-repeat}
+html body .ar-sea .fl{bottom:2px;height:34px;z-index:1}
+html body .ar-sea .bt{bottom:14px;z-index:2}
+@media (prefers-reduced-motion:reduce){html body .ar-sea::before{animation:none}}
