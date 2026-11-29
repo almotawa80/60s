@@ -5535,3 +5535,9 @@ body.dark .ko2-p.w .ko-r b,body.dark .ko2-ch small{color:#FFD60A}
 .ar-chev{color:#8E8E93;font-size:20px;flex:none}
 .modal .ar-stg{margin:6px 0 10px}.ar-lvn{font-size:13px;color:#C7C7CC;text-align:center;margin:0 0 12px;line-height:1.7}
 .ar-me2~.ar-orb{margin-top:-36px}
+/* v663 science: bubbles rise from the flask */
+.ar-isl .isl-g img.fx-bbl{position:absolute;left:19.5%;top:23%;right:auto;bottom:auto;width:9.5%;height:auto;opacity:0;transform:scale(.3)}
+.ar-isl.front .isl-g img.fx-bbl{animation:bblUp 3.6s ease-out infinite!important;animation-delay:var(--d)!important}
+.ar-isl:not(.front) .isl-g img.fx-bbl{opacity:1;transform:translate(var(--x),-160%) scale(.7)}
+@keyframes bblUp{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:1}50%{transform:translate(var(--x),-170%) scale(.8)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x) * -.5),-330%) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-bbl{animation:none!important;opacity:1;transform:translateY(-150%) scale(.8)}}
