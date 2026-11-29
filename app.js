@@ -338,7 +338,7 @@ function renderHome(){
   /* the main action (start / continue / face-off) comes first, details after */
   let head = '', main = '', rest = '';
   if (ph === 'none') {
-    head = '<div class="phase"><b>معلمك يجهّز التحدي ⏳</b></div>';
+    head = '<div class="phase"><b>معلمك يجهّز التحدي</b></div>';
     main = '<p class="muted s-wait">أول ما يبدأ يطلع لك هنا. لين ذاك الوقت جرّب التحدي العام.</p><button class="btn" data-act="s-tab" data-t="ar">جرّب التحدي العام</button>';
   } else if (ph === 'upcoming') {
     head = '<div class="phase"><b>يبدأ التحدي ' + esc(fmtDate(c.start_date)) + '</b></div>';
@@ -691,10 +691,12 @@ function lensMove(nav, i){ const l = nav && nav.querySelector('.lens'); if (!l) 
   if (cur !== String(i)) { l.classList.add('move'); nav.classList.remove('bump'); void nav.offsetWidth; nav.classList.add('bump'); clearTimeout(l._mv); l._mv = setTimeout(() => { l.classList.remove('move'); nav.classList.remove('bump'); }, 230); } l.style.setProperty('--i', i); }
 const S_LN = { home: '<img class="nav-ln nav-3d" src="img/ic/26.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', lb: '<img class="nav-ln nav-3d" src="img/ic/29.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', bd: '<img class="nav-ln nav-3d" src="img/ic/30.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', me: '<img class="nav-ln nav-3d" src="img/ic/31.png" alt="" aria-hidden="true" decoding="sync" draggable="false">' };
 /* v306: keep the student tab bar node on screen between pages (no icon flicker), like the teacher bar */
-function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); $app.innerHTML = html; const nw = $app.querySelector(':scope > .s-nav');
-  if (!old || !nw) return; const ob = old.querySelectorAll('button'), nb = nw.querySelectorAll('button'); if (ob.length !== nb.length) return; let k = 0;
-  nb.forEach((b, j) => { const on = b.classList.contains('on'); if (on) k = j; ob[j].classList.toggle('on', on); ob[j].classList.remove('hover'); if (on) ob[j].setAttribute('aria-current', 'page'); else ob[j].removeAttribute('aria-current'); });
-  nw.replaceWith(old); lensMove(old, k); }
+/* v612: the old tab bar never leaves the page while switching tabs (detaching it made iOS repaint the icons = blink) */
+function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); const tp = document.createElement('template'); tp.innerHTML = html; const nw = [...tp.content.children].find(e => e.classList.contains('s-nav'));
+  const ob = old ? old.querySelectorAll('button') : [], nb = nw ? nw.querySelectorAll('button') : [];
+  if (!old || !nw || ob.length !== nb.length) { $app.innerHTML = html; return; }
+  let k = 0; nb.forEach((b, j) => { const on = b.classList.contains('on'); if (on) k = j; ob[j].classList.toggle('on', on); ob[j].classList.remove('hover'); if (on) ob[j].setAttribute('aria-current', 'page'); else ob[j].removeAttribute('aria-current'); });
+  nw.remove(); [...$app.childNodes].forEach(n => { if (n !== old) n.remove(); }); $app.insertBefore(tp.content, old); lensMove(old, k); }
 const S_OUT = () => '<button class="avatar av-btn s-out" data-act="s-logout-ask" aria-label="خروج">' + ic('logout') + '</button>'; /* v542 (Khalid): logout = door icon top-left on every student screen; v556: inside fixed top bar .s-top (same place on every tab, content scrolls under it) */
 function sNav(cur){ const i = Math.max(0, S_TABS.indexOf(cur)), p = S.navPrev == null ? i : S.navPrev; S.navPrev = i;
   setTimeout(() => requestAnimationFrame(() => lensMove(document.querySelector('.s-nav'), i)), 20);
@@ -2631,7 +2633,7 @@ const SUBJ_EMOJI_TXT = { 'الرياضيات': '📐', 'التربية الإس�
 const SUBJ_EMOJI = { 'الرياضيات': '<i class="si s1"></i>', 'التربية الإسلامية': '<i class="si s2"></i>', 'اللغة العربية': '<i class="si s3"></i>', 'العلوم': '<i class="si s4"></i>', 'اللغة الإنجليزية': '<i class="si s5"></i>', 'الاجتماعيات': '<i class="si s6"></i>', 'الحاسوب': '<i class="si s7"></i>', 'القرآن الكريم': '<i class="si s8"></i>', 'الكيمياء': '<i class="si s9"></i>', 'الفيزياء': '<i class="si s10"></i>', 'الأحياء': '<i class="si s11"></i>', 'الجيولوجيا': '<i class="si s12"></i>', 'المعلوماتية': '<i class="si s13"></i>', 'الفرنسية': '<i class="si s14"></i>', 'التاريخ': '<i class="si s15"></i>', 'الجغرافيا': '<i class="si s16"></i>', 'علم النفس': '<i class="si s17"></i>', 'الفلسفة': '<i class="si s18"></i>', 'الدستور': '<i class="si s19"></i>' };
 const SI = n => `<i class="si s${n}"></i>`;
 /* v609 (Khalid): 3D icons replace UI emoji everywhere in the DOM (not in rounds, mini games, inputs, avatars or share texts) */
-const EMO_SI = {'🚨':48,'🥇':39,'🥈':38,'🥉':37,'⭐':40,'🌟':40,'🏆':29,'🔔':36,'🔥':32,'✉️':42,'✉':42,'📷':43,'✏️':44,'✏':44,'🗑️':45,'🗑':45,'🚩':50,'📤':46,'🔗':46,'⚠️':48,'⚠':48,'📊':47,'🎉':49,'🎯':35,'💪':58,'👋':59,'📋':60,'📲':61,'🔄':62,'👁️':63,'👁':63,'🛡️':33,'🛡':33,'🎁':34,'✅':41,'🚀':51,'👤':31,'👥':24,'⚙️':28,'❓':27,'ℹ️':53,'💬':57,'🗄️':54,'📥':55,'🚪':56,'⏱️':25,'⏱':25,'📅':27,'📝':44,'✍️':20};
+const EMO_SI = {'🚨':48,'⚡':22,'📘':27,'🌍':21,'🧠':23,'🏠':26,'🏅':30,'🎖':30,'🌙':52,'🔁':62,'📞':61,'⏰':25,'🥇':39,'🥈':38,'🥉':37,'⭐':40,'🌟':40,'🏆':29,'🔔':36,'🔥':32,'✉️':42,'✉':42,'📷':43,'✏️':44,'✏':44,'🗑️':45,'🗑':45,'🚩':50,'📤':46,'🔗':46,'⚠️':48,'⚠':48,'📊':47,'🎉':49,'🎯':35,'💪':58,'👋':59,'📋':60,'📲':61,'🔄':62,'👁️':63,'👁':63,'🛡️':33,'🛡':33,'🎁':34,'✅':41,'🚀':51,'👤':31,'👥':24,'⚙️':28,'❓':27,'ℹ️':53,'💬':57,'🗄️':54,'📥':55,'🚪':56,'⏱️':25,'⏱':25,'📅':27,'📝':44,'✍️':20};
 const EMO_RE = new RegExp('(' + Object.keys(EMO_SI).sort((a, b) => b.length - a.length).map(k => k.replace(/[\u{FE0F}]/gu, '\\uFE0F')).join('|') + ')', 'gu');
 const EMO_SKIP = 'option,select,.play,.qbox,[class^="mg"],[class*=" mg-"],input,textarea,[contenteditable],script,style,.no-si,.avatar,.av-btn,.s-me-av,.lbx-av,.av2,.ar-av,.ob-av,title';
 function emoSwap(root){
