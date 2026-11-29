@@ -5,6 +5,7 @@ const { STUDENT, STUDENT2, CLASS, watchErrors, clearPopups, playRound } = requir
 test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف النتيجة والتبويبات', async ({ page }) => {
   const w = watchErrors(page);
   await page.goto('/index.html#/s');
+  await page.locator('[data-act="sl-code"]').click(); // v673: code boxes open from «عندي رمز من معلمي»
   await expect(page.locator('#code')).toBeVisible();
   await page.locator('#code').fill(STUDENT.code);
   await expect(page.locator('.s-nav')).toBeVisible();
@@ -73,6 +74,7 @@ test('رابط الصف: يطلع أسماء الطلاب', async ({ page }) => 
 test('رمز غلط: رسالة خطأ واضحة بدون ما ينهار التطبيق', async ({ page }) => {
   const w = watchErrors(page);
   await page.goto('/index.html#/s');
+  await page.locator('[data-act="sl-code"]').click();
   await page.locator('#code').fill('ZZZZ99');
   await expect(page.locator('#lerr')).not.toBeEmpty();
   await expect(page.locator('#code')).toBeVisible();
