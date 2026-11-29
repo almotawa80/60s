@@ -5451,3 +5451,27 @@ html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bot
 @keyframes bubPop{0%,100%{transform:scale(1) translateY(0)}12%{transform:scale(1.14) translateY(-4%)}22%{transform:scale(.96) translateY(0)}30%{transform:scale(1.04)}40%{transform:scale(1)}}
 @keyframes atomSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-bub,.ar-isl.front .isl-g img.fx-atom{animation:none!important}}
+
+/* v657 more island motion: Kuwait flag waves, brain pulses + stopwatch ticks, mosque dome glows + palms sway + twinkles */
+.ar-isl .isl-g img.fx-pt{position:absolute;right:auto;bottom:auto;height:auto}
+.ar-isl .isl-g .flg{position:absolute;display:flex;direction:ltr}
+.ar-isl .isl-g .flg b{flex:0 0 calc(5% + 1px);height:100%;background:url(img/ar/soc-flag.webp?v=1) no-repeat;background-size:2000% 100%;background-position:calc(var(--i) * 100% / 19) 0;margin-right:-1px}
+.ar-isl.front .isl-g .flg b{animation:flgW 1.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.09s)}
+@keyframes flgW{0%,100%{transform:translateY(calc(var(--i) * -.3%))}50%{transform:translateY(calc(var(--i) * .3%))}}
+.ar-isl .isl-g img.fx-brain{transform-origin:50% 80%}
+.ar-isl.front .isl-g img.fx-brain{animation:brainP 1.6s ease-in-out infinite!important}
+@keyframes brainP{0%,100%{transform:scale(1);filter:none}15%{transform:scale(1.05);filter:brightness(1.12)}30%{transform:scale(1)}45%{transform:scale(1.03);filter:brightness(1.06)}60%{transform:scale(1)}}
+.ar-isl .isl-g img.fx-watch{transform-origin:50% 55%}
+.ar-isl.front .isl-g img.fx-watch{animation:watchT 1s steps(1) infinite!important}
+@keyframes watchT{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.ar-isl .isl-g img.fx-palm{transform-origin:45% 100%}.ar-isl .isl-g img.fx-palm2{transform-origin:55% 100%}
+.ar-isl.front .isl-g img.fx-palm{animation:palmS 3s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.fx-palm2{animation-delay:-1.3s!important}
+@keyframes palmS{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.ar-isl.front .isl-g img.fx-dome{animation:domeG 2.4s ease-in-out infinite!important}
+@keyframes domeG{0%,100%{filter:none}50%{filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,214,90,.8))}}
+.ar-isl .isl-g .fx-tw{position:absolute;width:7%;aspect-ratio:1;opacity:0;background:radial-gradient(circle,#fff 0 12%,transparent 13%),linear-gradient(90deg,transparent 45%,#FFE9A8 45% 55%,transparent 55%),linear-gradient(0deg,transparent 45%,#FFE9A8 45% 55%,transparent 55%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+.ar-isl.front .isl-g .fx-tw{animation:twk 2.2s ease-in-out infinite}
+.ar-isl.front .isl-g .fx-tw:nth-of-type(2){animation-delay:.7s}.ar-isl.front .isl-g .fx-tw:nth-of-type(3){animation-delay:1.4s}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .flg b,.ar-isl.front .isl-g img.fx-brain,.ar-isl.front .isl-g img.fx-watch,.ar-isl.front .isl-g img.fx-palm,.ar-isl.front .isl-g img.fx-dome,.ar-isl.front .isl-g .fx-tw{animation:none!important}}
