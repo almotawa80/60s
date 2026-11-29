@@ -5116,13 +5116,13 @@ function q3Home(){
   QS.oth = sqOther; /* v434 (Khalid «الصفحة طويلة»): other subjects live in a sheet */
   const gen = NW_GEN.map(([k, e, n]) => { const c = qGenQs(k).length; return `<button class="q5-sb q5-gen${c ? '' : ' soon'}" data-act="q5-gen" data-t="${k}"><span class="e">${e}</span><b>${n}</b><small>${c ? c + ' سؤال' : 'قريباً'}</small></button>`; }).join('');
   return `<div class="q4">
-    ${total ? '' : `<div class="q4-start"><b>👋 أول خطوة</b>اختر المادة، ثم علّم ✓ الدروس اللي تبي طلابك ينسألون منها</div>`}
+    ${total ? '' : `<div class="emp q3-emp"><div class="emp-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><b>ما عندك أسئلة بعد</b><small>اختر مادتك تحت وعلّم ✓ الدروس، أو أضف أسئلتك.</small><button class="emp-add" data-act="q3-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف سؤال</button></div>`}
     ${total ? `<button class="emp-add q3-add" data-act="q3-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف سؤال</button><div class="q3-cap${days >= 7 ? '' : ' low'}">أسئلتك تكفي ${daysAr(days)}${days >= 7 ? '' : ' · الأفضل أسبوع'}</div>` : ''}
     <div class="q5-lbl q5-lr"><span>موادي</span></div>
     <div class="q5-sq${sqMine.length === 1 ? ' one' : ''}">${sqMine.join('')}</div>
-    <button class="q5-orow" data-act="q5-oth"><span class="grow">مواد أخرى${sqOther.length ? ' (' + sqOther.length + ')' : ''}</span><span class="q4-chev">‹</span></button>
+    <details class="q5-od"><summary class="q5-orow"><span class="grow">مواد أخرى${sqOther.length ? ' (' + sqOther.length + ')' : ''}</span><span class="q4-chev">‹</span></summary>${sqOther.length ? `<div class="q5-sq">${sqOther.join('')}</div>` : ''}<button class="q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button></details>
     <div class="q5-lbl">أسئلة منوّعة</div><div class="q5-sq q5-g3">${gen}</div>
-    ${total ? '' : '<button class="q5-addl" data-act="q3-add">✍️ أو اكتب سؤالك بنفسك</button>'}</div>`;
+    </div>`;
 }
 ACTS['q5-oth'] = () => modal(`<div class="aw-sheet q5-osh"><h3>مواد أخرى</h3>${(QS.oth || []).length ? `<div class="q5-sq">${QS.oth.join('')}</div>` : ''}<button class="q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button></div>`);
 const q4Gr = c => c.grade ? (c.stage === 'university' ? 'سنة ' + c.grade : (GRADES[c.grade - 1] || c.grade)).replace(/^ال/, '') : (STAGE_AR[c.stage] || '');
@@ -5500,9 +5500,14 @@ ACTS['q4-rm'] = async () => { const L = QS.les4; if (!L) return;
   if (await qPickSet(L.ids, false)) { closeModals(); renderQuestions(); toast('انشال الدرس'); } };
 /* add one question, like the preview: question, right answer, wrong ones filled in */
 /* v381 (UX review): ONE add-question form everywhere. From the home page we first ask where it goes (subject, lesson). */
-ACTS['q3-add'] = () => { QS.genT = null; QS.qHome = true; q3Where(null); };
+ACTS['q3-addgo'] = () => { QS.genT = null; QS.qHome = true; q3Where(null); };
+/* v610 (Khalid): «أضف سؤال» opens the same action sheet as «إضافة صف»; photo / Excel pick the subject and lesson first */
+ACTS['q3-add'] = () => asSheet('كيف تضيف الأسئلة؟', [['q3-add-w', AS_IC.pen, 'أكتب السؤال بنفسي'], ['q3-add-i', AS_IC.cam, 'أصوّر ورقة أسئلة'], ['q3-add-x', AS_IC.up, 'من ملف Excel']]);
+ACTS['q3-add-w'] = () => { QS.via = null; closeModals(); ACTS['q3-addgo'](); };
+ACTS['q3-add-i'] = () => { QS.via = 'img'; closeModals(); ACTS['q3-addgo'](); };
+ACTS['q3-add-x'] = () => { QS.via = 'xl'; closeModals(); ACTS['q3-addgo'](); };
 ACTS['q3-ws'] = t => q3Where(t.dataset.s);
-ACTS['q3-wl'] = t => { const l = (QS.les3 || [])[+t.dataset.i]; if (l == null) return; QS.led = l; q4QForm(''); };
+ACTS['q3-wl'] = t => { const l = (QS.les3 || [])[+t.dataset.i]; if (l == null) return; QS.led = l; const v = QS.via; QS.via = null; if (v === 'img') { q4File('q4ximg', 'image/*', 'q4-img'); return document.getElementById('q4ximg').click(); } if (v === 'xl') { q4File('q4xxl', '.xlsx,.xls,.csv', 'q4-xl'); return document.getElementById('q4xxl').click(); } q4QForm(''); };
 ACTS['q3-wcu'] = t => { QS.subjCu = t.dataset.id; q3Where(QS.subj3); };
 function q3Where(s){
   const subs = q4Subjects(), myS = new Set(mySubjects());
@@ -5512,7 +5517,7 @@ function q3Where(s){
   const x = subs.find(y => y.s === s); if (!x) return; x.cus.sort((a, b) => (a.grade || 0) - (b.grade || 0));
   const cu = x.cus.find(c => c.id === QS.subjCu) || x.cus[0]; QS.subjCu = cu.id; QS.subj3 = s;
   const by = q4By(cu.id), les = Object.keys(by).sort((a, b) => (a === NO_LESSON) - (b === NO_LESSON)); QS.les3 = les;
-  q4Open(`<div class="q4-sh"><div class="q4-shh"><button class="q4-x" data-act="${subs.length > 1 ? 'q3-add' : 'close-modal'}" aria-label="رجوع">→</button><h3>${SUBJ_EMOJI[s] || '📘'} لأي درس؟</h3></div>
+  q4Open(`<div class="q4-sh"><div class="q4-shh"><button class="q4-x" data-act="${subs.length > 1 ? 'q3-addgo' : 'close-modal'}" aria-label="رجوع">→</button><h3>${SUBJ_EMOJI[s] || '📘'} لأي درس؟</h3></div>
     ${x.cus.length > 1 ? `<div class="q4-chips">${x.cus.map(c => `<button class="${c.id === cu.id ? 'on' : ''}" data-act="q3-wcu" data-id="${c.id}">${esc(q4Gr(c))}</button>`).join('')}</div>` : ''}
     <div class="q4-rows">${les.map((l, i) => `<button class="q4-rt q3-wr" data-act="q3-wl" data-i="${i}"><span class="grow"><b>${esc(q4LN(cu.id, l))}</b></span><span class="q4-chev">‹</span></button>`).join('')}<button class="q4-rnew" data-act="q4-newl">＋ درس جديد</button></div></div>`);
 }

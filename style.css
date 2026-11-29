@@ -5023,3 +5023,9 @@ html body:not(.wide) .sh.pvx .sp-prac>span{margin-inline-end:10px;display:inline
 /* v609: icons 58-63 + inline emoji swap */
 .si.s58{--m:url(img/ic/58.png)}.si.s59{--m:url(img/ic/59.png)}.si.s60{--m:url(img/ic/60.png)}.si.s61{--m:url(img/ic/61.png)}.si.s62{--m:url(img/ic/62.png)}.si.s63{--m:url(img/ic/63.png)}
 .si.si-in{width:1.25em;height:1.25em;vertical-align:-.28em;margin:0 .06em}
+/* v610: questions page empty state sits in flow above the subjects */
+.emp.q3-emp{margin-top:8px!important;margin-bottom:10px}
+.q3-add{margin-bottom:0}
+/* v610: action sheet on iPad/wide: no glass panel behind the two groups */
+html body .modal-back.asx .modal,html body.wide .modal-back.asx .modal,html body.wide.dark .modal-back.asx .modal{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important}
+html body .modal-back.asx .modal::before,html body .modal-back.asx .modal::after{display:none!important}
