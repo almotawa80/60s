@@ -5705,3 +5705,24 @@ html body .ar-me.ar-me3{background:linear-gradient(180deg,#5A0F1E,#33070F)!impor
 .ar-isl.front .isl-g .fx-qbk{animation-delay:-1.2s!important}
 @keyframes nurG2{0%,100%{opacity:.1;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-qst,.ar-isl.front .isl-g .fx-qbk,.ar-isl.front .isl-g .fx-qlt{animation:none!important}}
+
+/* v698 light mode (teacher only): the dark-only rules above hard-code near-black backgrounds; here they become white cards on light grey, same red */
+html body.wide:not(.dark){--tbrd:rgba(60,40,30,.10);--tglow:transparent}
+html body.wide:not(.dark) .t-bell,html body.wide:not(.dark) .t-top .icon-btn{background:rgba(120,100,90,.12)!important;color:var(--primary)!important;box-shadow:none!important}
+html body.wide:not(.dark) .h-nb{background:#fff;border:0;color:var(--ink);box-shadow:0 1px 2px rgba(40,20,10,.05),0 4px 14px rgba(40,20,10,.04)}
+html body.wide:not(.dark) .h-nb small,html body.wide:not(.dark) .h-nb i{color:var(--muted)}
+html body.wide:not(.dark) .cg-g .cg-l,html body.wide:not(.dark) .cg-l:not(.cg-g .cg-l),html body.wide:not(.dark) .cg-sw .sw-main.cg-r,html body.wide:not(.dark) .cg-g,html body.wide:not(.dark) .cg-r.sw-main{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(40,20,10,.05),0 4px 14px rgba(40,20,10,.04)!important}
+html body.wide:not(.dark) .cg-r::after{background:rgba(60,40,30,.10)}
+html body.wide:not(.dark) .cg-r em{color:#1FA971;background:rgba(31,169,113,.12)}
+html body.wide:not(.dark) .sw-act{background:transparent!important}
+html body.wide:not(.dark) .cl-toprow .btn.ghost.cl-selb{color:var(--primary)!important;background:rgba(200,16,46,.09)!important;border-color:rgba(200,16,46,.35)!important}
+html body.wide:not(.dark) .cg-bd{background:rgba(200,16,46,.10);color:var(--primary)}
+html body.wide:not(.dark) .q3-cap{color:var(--muted)}
+html body.wide:not(.dark) .q3-cap.low{color:#B26B00}
+html body.wide:not(.dark) .q5-sb small{color:#4A403C}
+html body.wide:not(.dark) .ch-idle{color:var(--ink);background:rgba(245,183,43,.16);border-color:rgba(201,138,11,.45)}
+html body.wide:not(.dark) .cp-swr .sw-main,html body.wide:not(.dark) .cp-swr .sw-main.cp-row{background:#fff!important;border:0!important;box-shadow:0 1px 2px rgba(40,20,10,.05),0 4px 14px rgba(40,20,10,.04)!important;color:var(--ink)}
+html body.wide:not(.dark) .cp-swr .sw-main.cp-row b,html body.wide:not(.dark) .cp-swr .sw-main.cp-row b{color:var(--ink)!important}
+html body.wide:not(.dark) .cp-qi{background:#fff;color:var(--ink);border-color:var(--line)}
+html body.wide:not(.dark) .cp-qi::placeholder{color:var(--muted)}
+html body.wide:not(.dark) .cp-swr.cps-on .sw-main{background:linear-gradient(90deg,rgba(200,16,46,.16),rgba(200,16,46,.06)),#fff!important}

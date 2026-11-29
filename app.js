@@ -1995,14 +1995,16 @@ function pcLoad(uid){ try { const o = JSON.parse(LS.get('mc_pc') || '{}'); if (o
 /* appearance: light / dark / auto */
 const MQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
 function applyMode(){
-  const dark = true; /* v269: one dark look for everyone */
+  /* v698: students and game screens stay dark; the teacher chooses فاتح / داكن / تلقائي (default داكن) */
+  const wide = document.body.classList.contains('wide'), m = LS.get('mc_mode') || 'dark';
+  const dark = !wide || m === 'dark' || (m === 'auto' && !!(MQ && MQ.matches));
   document.body.classList.toggle('dark', dark);
   applyLook();
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = dark && document.body.classList.contains('wide') ? '#161112' : '#C8102E';
 }
 if (MQ && MQ.addEventListener) MQ.addEventListener('change', applyMode);
 const MODE_AR = { light: 'فاتح', dark: 'داكن', auto: 'تلقائي' };
-function modeSeg(){ const m = LS.get('mc_mode') || 'auto'; return `<div class="tabs mode-seg">${['light', 'dark', 'auto'].map(k => `<button type="button" class="${m === k ? 'on' : ''}" data-act="set-mode" data-v="${k}">${ic(k === 'light' ? 'sun' : k === 'dark' ? 'moon' : 'gear')} ${MODE_AR[k]}</button>`).join('')}</div>`; }
+function modeSeg(){ const m = LS.get('mc_mode') || 'dark'; return `<div class="tabs mode-seg">${['light', 'dark', 'auto'].map(k => `<button type="button" class="${m === k ? 'on' : ''}" data-act="set-mode" data-v="${k}">${ic(k === 'light' ? 'sun' : k === 'dark' ? 'moon' : 'gear')} ${MODE_AR[k]}</button>`).join('')}</div>`; }
 ACTS['set-mode'] = t => { LS.set('mc_mode', t.dataset.v); applyMode(); t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const v = document.getElementById('mode-val'); if (v) v.textContent = MODE_AR[t.dataset.v]; };
 /* iOS-style push navigation: sub pages slide in, back slides out, swipe back from anywhere */
 const NS = { stack: [], cur: null, keepY: null, swipe: false };
@@ -7282,6 +7284,7 @@ const FONTS = [['s', 'صغير', .92], ['m', 'وسط', 1], ['l', 'كبير', 1.1
 function tAppear(){
   const fs = LS.get('mc_fs') || 'm', vib = !!navigator.vibrate;
   view('المظهر',
+    sGrp('الوضع', [`<div class="ap-fs">${modeSeg()}<p class="sub" style="margin-top:8px">الطلاب وشاشات اللعب تبقى داكنة. «تلقائي» يتبع إعداد جهازك.</p></div>`]) +
     sGrp('حجم الخط', [`<div class="ap-fs"><div class="ap-demo" id="ap-demo" style="font-size:${Math.round(16 * (FONTS.find(f => f[0] === fs) || FONTS[1])[2])}px">كذا بيبان الكلام في التطبيق.</div><div class="ap-sq">${FONTS.map(f => `<button type="button" class="${fs === f[0] ? 'on' : ''}" data-act="ap-fs" data-v="${f[0]}"><b style="font-size:${Math.round(22 * f[2] * f[2])}px">أ</b><span>${f[1]}</span></button>`).join('')}</div></div>`]) +
     sGrp('', [swRow({ act: 'ap-ls', k: 'mc_tsnd', on: LS.get('mc_tsnd') === '1', label: 'الأصوات', sub: 'صوت خفيف عند الضغط' })].concat(vib ? [swRow({ act: 'ap-ls', k: 'mc_vib', on: LS.get('mc_vib') === '1', label: 'الاهتزاز', sub: 'اهتزاز خفيف عند الضغط' })] : []), 'تنحفظ على هذا الجهاز بس.'),
     'settings', '', '#/t/settings');
