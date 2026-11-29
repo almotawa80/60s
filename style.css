@@ -5734,3 +5734,7 @@ html body .sh.ar-res .ar-rbn{padding:0 0 26px!important}
 html body .sh.ar-res .ar-rbn h1{font-size:17px!important;line-height:1.2;white-space:nowrap;max-width:66%;text-align:center;overflow:hidden;text-overflow:ellipsis}
 /* v703 (Khalid «يكفي لون المربع»): arena answers show only green (right) / red (wrong) — no ✓/✗ badges, sparkles or red arcs */
 html body .play.pv.pvx.ar-round .opts .opt .opt-mk,html body .play.pv.pvx.ar-round .opts .opt.good::after,html body .play.pv.pvx.ar-round .opts .opt.bad::after{display:none!important;content:none!important;background:none!important}
+/* v705 (Khalid): draw result has no shield emblem, the ribbon sits higher, and the whole result page moves up a bit */
+html body .ar-rhero.draw .ar-rico{display:none!important}
+html body .sh.pvx.ar-res:not(.ar-pres){padding-top:max(8px,calc(env(safe-area-inset-top) - 22px))!important}
+html body .sh.ar-res .ar-rhero.draw .ar-rbn{margin-top:6px!important}
