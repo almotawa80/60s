@@ -5614,7 +5614,7 @@ html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 
 /* v675 Quran text (mushaf fonts) */
 @font-face{font-family:hafs;src:url(fonts/UthmanicHafs.woff2) format('woff2');font-display:swap}
-.qa{font-family:hafs,serif;font-size:1.3em;line-height:2;font-weight:400;-webkit-text-stroke:.035em currentColor;paint-order:stroke fill;letter-spacing:0;word-spacing:.05em;direction:rtl;unicode-bidi:isolate}
+.qa{font-family:hafs,serif;font-size:1.3em;line-height:2;font-weight:400;letter-spacing:0;word-spacing:.05em;direction:rtl;unicode-bidi:isolate}
 .qa.qcf{font-size:1.45em}
 .opt .qa{font-size:1.5em;line-height:1.6}.opt .qa.qcf{font-size:1.7em}
 .qa-src{display:block;margin-top:6px;font-size:.62rem;opacity:.55;font-weight:400}
@@ -5685,3 +5685,5 @@ html body .ar-clk.hurry .ar-swc b{visibility:visible;animation:arTk 1s ease-out 
 html body .ar-clk::after{content:"";position:absolute;left:44px;right:0;top:50%;height:12px;margin-top:-6px;border-radius:9px;background:rgba(255,255,255,.14)}
 html body .ar-clk #tfg{display:block!important;position:absolute;left:44px;top:50%;height:12px;margin-top:-6px;border-radius:9px;z-index:1;width:calc((100% - 44px)*var(--p,1))!important;transition:none}
 @media (prefers-reduced-motion:reduce){html body .ar-clk.hurry .ar-swc b{animation:none}}
+/* v690 Quran questions: question text light like the mushaf text */
+html body .qbox:has(.qa),html body .qbox:has(.qa) span{font-weight:500!important}
