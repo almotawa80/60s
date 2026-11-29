@@ -613,10 +613,10 @@ ACTS['s-ko-retry'] = () => loadKo();
 function bracketHtml(b, me){
   if (!b || !b.size) return '<p class="muted center ko-none">لا توجد تصفيات: تحتاج طالبين على الأقل لديهم نقاط.</p>';
   const p = (x, w, m) => { if (!x || !x.id) return '<div class="ko-p tbd">بانتظار الفائز</div>';
-    return '<div class="ko-p' + (w === x.id ? ' win' : w ? ' out' : '') + (x.id === me ? ' me' : '') + '"><span class="ko-s">' + (x.seed || '') + '</span><span class="ko-n">' + esc(x.name || '') + '</span>' + (x.done ? '<b>' + x.score + '/4</b>' : (m && m.w ? '<small>غاب</small>' : '')) + '</div>'; };
+    return '<div class="ko-p' + (w === x.id ? ' win' : w ? ' out' : '') + (x.id === me ? ' me' : '') + '"><span class="ko-s">' + (x.seed || '') + '</span><span class="ko-n">' + esc(x.name || '') + '</span>' + (x.done ? '<b>' + x.score + '/4</b>' : (m && m.w ? (w === x.id ? '<small>تأهل بالترتيب</small>' : '<small>غاب</small>') : '')) + '</div>'; };
   return '<div class="ko-br">' + b.rounds.map(r => '<div class="ko-col"><div class="ko-h">' + esc(r.label) + '<small>' + esc(fmtDate(r.day)) + (r.day === b.today ? ' · اليوم' : '') + '</small></div>' +
     r.matches.map(m => '<div class="ko-m">' + p(m.a, m.w, m) + p(m.b, m.w, m) + '</div>').join('') + '</div>').join('') + '</div>' +
-    '<p class="ko-rule">في كل مواجهة: الأكثر إجابات صحيحة يتأهل، وعند التعادل الأسرع، ومن لا يلعب يخسر.</p>';
+    (b.rounds.length > 2 ? '<p class="ko-rule">← اسحب يسار تشوف باقي الأدوار</p>' : '') + '<p class="ko-rule">في كل مواجهة: الأكثر إجابات صحيحة يتأهل، وعند التعادل الأسرع، ومن لا يلعب يخسر. وإذا ما لعب الاثنين يتأهل الأعلى ترتيباً.</p>';
 }
 function honorHtml(b){
   if (!b) return '';
