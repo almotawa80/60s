@@ -5313,3 +5313,26 @@ html body:not(.wide) .sh.pvx .result .rs-st2 .big{font-size:48px!important}
 /* fix: «.sh .card{animation:none}» stopped the rank card's reveal, so it stayed invisible */
 html body .sh .result .rows.card.rs-st3{animation:rsIn .4s ease-out 2.6s forwards}
 html body:not(.wide) .sh.pvx .result .rs-st3 .r{align-items:center}
+/* v643: ChatGPT play button, podium, medals and gold-edged rows */
+html body:not(.wide) .sh.pvx .sp-play.sp-play2{width:auto!important;height:auto!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:0!important;animation:none}
+.sp-play2 img{width:min(56vw,210px);height:auto;animation:spBreath 2.4s ease-in-out infinite}
+.sp-play2:active img{transform:scale(.95)}
+@keyframes spBreath{50%{transform:scale(1.04)}}
+html body:not(.wide) .sh.pvx .sp-play2>span{font-size:34px;font-weight:900;color:#fff;line-height:1.1;display:flex;flex-direction:column;align-items:center}
+html body:not(.wide) .sh.pvx .sp-play2>span small{font-size:14px;font-weight:700;color:#C7C7CC;margin-top:2px}
+@media (prefers-reduced-motion:reduce){.sp-play2 img{animation:none}}
+.lbx-pod{position:relative;padding-bottom:86px!important;background:url(img/ar/lb-pod.webp?v=1) center bottom/min(100%,330px) auto no-repeat}
+.lbx-pd .lbx-step{display:none!important}
+.lbx-pd.p1{transform:translateY(-46px)}.lbx-pd.p2{transform:translateY(-18px)}.lbx-pd.p3{transform:translateY(-6px)}
+.lbx-crown{display:none}
+html body .lbx-md{width:34px!important;height:34px!important;bottom:-14px!important;border-radius:0!important;box-shadow:none!important;background:url(img/ar/lb-m1.webp?v=1) center/contain no-repeat!important;color:#7a3d00!important;font-weight:900;font-size:14px!important;padding-top:4px;box-sizing:border-box}
+html body .lbx-pd.p2 .lbx-md{background-image:url(img/ar/lb-m2.webp?v=1)!important;color:#444!important;padding-top:0}
+html body .lbx-pd.p3 .lbx-md{background-image:url(img/ar/lb-m3.webp?v=1)!important;color:#5a2a10!important;padding-top:0}
+html body .lbx-pd.p1 .lbx-md{width:40px!important;height:45px!important;bottom:-18px!important;padding-top:10px}
+html body .lbx .lbx-r{background:url(img/ar/lb-row.webp?v=1) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:12px 18px!important;min-height:52px}
+html body .lbx .lbx-r.me{filter:drop-shadow(0 0 10px rgba(245,183,43,.7))}
+html body:not(.wide) .sh.pvx .sp-play.sp-play2::before,html body:not(.wide) .sh.pvx .sp-play.sp-play2::after{display:none!important}
+.lbx-pod{padding-bottom:122px!important;align-items:end}
+.lbx-pd.p1{transform:translateY(-34px)}.lbx-pd.p2,.lbx-pd.p3{transform:none}
+html body .lbx-pd b{margin-top:14px}
+html body .lbx-pd.p1 b{margin-top:18px}
