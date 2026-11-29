@@ -1127,6 +1127,8 @@ function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
   return '<div class="ar-tug ar-tg2' + (r.prac ? ' prac' : '') + '"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span></div>' +
     '<div class="ar-tgm">' + arPens(s) + '</div>' +
     '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(r.opp.name || '') + '<b id="ar-o">' + s.o + '</b></span></div></div>'; }
+/* v714 (Khalid): shrink each answer's text until it fits inside the cream face of its tile (long answers used to overflow) */
+function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .opt').forEach(b => { const t = b.querySelector('.txt'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 19, n = 0; /* at most 3 lines; shrink the font down to 12px to get there */ while (t.scrollHeight > fs * 1.65 * 3 && fs > 12 && n++ < 10) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } }); } catch (e) {} }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
   const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game');
@@ -1134,7 +1136,7 @@ function arQ(){
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + r.secs + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div><div class="ar-qn">السؤال ' + (r.pos + 1) + ' من ' + r.nq + '</div>' +
     '<div class="pv-panel"><div class="qbox"><span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
     (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arEmoHtml() + '</div>';
-  AR.q0 = performance.now();
+  AR.q0 = performance.now(); requestAnimationFrame(() => fitOpts());
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
   MG.end = null; MG.tap = null;
   if (isGame) { S.locked = false; MG.end = ok => { if (AR.lock || AR.gen !== g || AR.r !== r) return; AR.lock = true; AR.tm = null; arSubmit(ok ? 0 : 1); }; mgStart({ question: q, arena: true }); }
@@ -1595,7 +1597,7 @@ function showQuestion(st){
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(q.body) + '</span><div class="pts-pop" id="pop"></div></div>' +
     (isOrd ? '<div class="ord-hint">اضغطها بالترتيب 1 ← ' + ['', '', '', '3', '4'][q.options.length] + '</div>' : '') +
     (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div></div>');
-  runTimer(st.seconds_left, st.secs);
+  runTimer(st.seconds_left, st.secs); requestAnimationFrame(() => fitOpts());
   if (isGame) mgStart(st);
 }
 /* ---- memory mini-games: question payload {kind:'game', g:'squares'|'seq'|'pairs'|'where'|'cups'|'diff'|'path'|'digits', lv} ----
