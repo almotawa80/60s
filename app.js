@@ -2319,7 +2319,7 @@ const nf = n => Number(n || 0).toLocaleString('en-US');
 async function tAdmin(p){
   if (!ADM.st.is) return tHome();
   p = p || []; const sub = p[0] || '';
-  const act = sub === 'rate' || sub === 'met' ? 'admin/more' : sub ? 'admin/' + sub : 'admin';
+  const act = sub === 'rate' || sub === 'met' || sub === 'arena' ? 'admin/more' : sub ? 'admin/' + sub : 'admin';
   const V = (title, body, back) => view(title, body, act, '', back);
   if (sub === 'rep') { V('البلاغات', '<div id="ad-fb"></div><div id="ad-rep"></div><div id="ad-none"></div>'); await Promise.all([admFb(), admReports()]);
     const n = document.getElementById('ad-none'); if (n && !(ADM.fb || []).length && !(ADM.rep || []).length) n.innerHTML = '<div class="ad-empty"><b>✅</b><p>ما فيه بلاغات</p></div>'; return; }
@@ -2327,6 +2327,7 @@ async function tAdmin(p){
   if (sub === 'more') return V('المزيد', admMoreHtml());
   if (sub === 'rate') return admRate(p[1] === 's' ? 's' : 't');
   if (sub === 'met') { V('القياس', '<div id="ad-met"></div>', '#/t/admin/more'); return admMetrics(); }
+  if (sub === 'arena') { V('التحدي العام', '<div class="spin"></div>', '#/t/admin/more'); return admArena(); }
   if (!ADM.d) { V(sub === 'acc' ? 'الحسابات' : 'لوحة المشرف', '<div class="spin"></div>'); try { ADM.d = await rpc('admin_overview'); } catch(e){ return V('لوحة المشرف', `<p class="sub center">${esc(errMsg(e))}</p>`); } }
   if (sub === 'acc') return admAcc();
   admRender();
@@ -2388,6 +2389,7 @@ function admMoreHtml(){
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/rate/t"', icon: 'star', label: 'تقييمات المعلمين', val: st('t') }),
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/rate/s"', icon: 'star', label: 'تقييمات الطلبة', val: st('s') })]) +
     sGrp('أدوات', [
+    sRow({ act: 'go', attrs: 'data-h="#/t/admin/arena"', icon: 'trophy', label: 'التحدي العام', sub: 'الحين · اليوم · الرجوع · الجزر' }),
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/met"', icon: 'chart', label: 'القياس', sub: 'الرجوع · السلسلة · الصناديق' }),
     sRow({ act: 'ob-demo', icon: 'play', label: 'جرّب جولة البداية' })]) +
     '';
@@ -2512,6 +2514,37 @@ async function admMetrics(){
   const el = document.getElementById('ad-met'); if (!el) return;
   el.innerHTML = `<div class="ad-k4">${rt(1)}${rt(7)}${rt(30)}${k2(m.streak && m.streak.avg != null ? m.streak.avg : 0, 'متوسط السلسلة 🔥', `أطول ${m.streak && m.streak.max || 0}`)}${k2(nf(m.boxes || 0), 'صندوق انفتح', 'آخر 7 أيام')}${(ADM.d ? k2(nf(ADM.d.live), 'تحدي شغّال') : '')}</div>`;
   function k2(n, l, e){ return `<div class="ad-k"><b>${n}</b><span>${l}</span>${e ? `<em>${e}</em>` : ''}</div>`; }
+}
+/* v678 (Khalid «كلها»): public challenge for the admin (rpc admin_arena, sql/admin_arena.sql) */
+async function admArena(){
+  let m; try { m = await rpc('admin_arena'); } catch(e){ return view('التحدي العام', `<p class="sub center">${esc(errMsg(e))}</p>`, 'admin/more', '', '#/t/admin/more'); }
+  if (location.hash !== '#/t/admin/arena') return;
+  const k = (n, l, e) => `<div class="ad-k"><b>${n}</b><span>${l}</span>${e ? `<em>${e}</em>` : ''}</div>`, pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const t = m.today || {}, d = m.drop || {}, r = m.ret || {}, al = m.alerts || {}, tot = m.total || {};
+  const bars = (o, lab) => { const e = Object.entries(o || {}).sort((x, y) => y[1] - x[1]), mx = Math.max(1, ...e.map(x => x[1]));
+    return e.length ? e.map(([key, n]) => `<div class="ad-hb"><span>${esc(lab ? lab(key) : key)}</span><i><u style="width:${Math.round(n / mx * 100)}%"></u></i><b>${n}</b></div>`).join('') : '<p class="sub center">ما فيه بيانات بعد</p>'; };
+  const GR = { 6: 'سادس', 7: 'سابع', 8: 'ثامن', 9: 'تاسع', '?': 'غير معروف' }, GN = { m: 'أولاد', f: 'بنات', '?': 'غير معروف' };
+  const sj = (m.subj || []).map(x => `<div class="ad-hb"><span>${esc((AR_SUBJ[x.s] || {}).n || x.s)}</span><i><u style="width:${x.q ? Math.round(x.ok / x.q * 100) : 0}%"></u></i><b>${pc(x.ok, x.q)}</b><small>${x.n} جولة</small></div>`).join('') || '<p class="sub center">ما فيه جولات آخر 7 أيام</p>';
+  const top = (m.top || []).map((x, i) => `<div class="ad-tr"><span class="ad-av">${i + 1}</span><span class="grow"><b>${esc(x.nick || '')}</b><small>${x.g ? 'الصف ' + x.g + ' · ' : ''}${x.solo ? 'بدون رمز' : 'طالب صف'} · ${x.n} جولة</small></span><b>${nf(x.pts)}</b></div>`).join('') || '<p class="sub center">ما فيه أحد هالأسبوع</p>';
+  view('التحدي العام', `
+    <div class="ad-h">الحين</div>
+    <div class="ad-k4">${k(nf((m.now || {}).here), 'موجودين باللعبة')}${k(nf((m.now || {}).playing), 'يلعبون جولة')}</div>
+    <div class="ad-h">اليوم</div>
+    <div class="ad-k4">${k(nf(t.new_solo), 'لاعب جديد بدون رمز')}${k(nf(t.players), 'لعبوا اليوم')}${k(nf(t.rounds), 'جولة اليوم', t.left ? `${t.left} طلعوا بنصها` : '')}${k(pc(t.live, t.rounds), 'ضد لاعب مباشر', `مسجّل ${pc(t.rec, t.rounds)} · آلي ${pc(t.bot, t.rounds)}`)}</div>
+    <div class="ad-h">جربوا وطلعوا</div>
+    <div class="ad-k4">${k(nf(d.never), 'سجّل وما لعب')}${k(nf(d.one), 'لعب جولة وحدة', 'وما رجع')}${k(nf(d.gone3), 'ما رجع من 3 أيام')}${k(nf(tot.players), 'لعبوا من البداية', `${nf(tot.rounds)} جولة · ${nf(tot.solo)} حساب بدون رمز`)}</div>
+    <div class="ad-h">الرجوع</div>
+    <div class="ad-k4">${k(pc(r.r1, r.b1), 'رجعوا ثاني يوم', `من ${nf(r.b1)} لاعب`)}${k(pc(r.r7, r.b7), 'رجعوا بعد أسبوع', `من ${nf(r.b7)} لاعب`)}</div>
+    <div class="ad-h">اللاعبين</div>
+    <div class="ad-card">${bars(m.grade, x => GR[x] || 'الصف ' + x)}</div>
+    <div class="ad-card">${bars(m.gender, x => GN[x] || x)}<div class="ad-hb"><span>بدون رمز</span><i><u style="width:${pc((m.kind || {}).solo, ((m.kind || {}).solo || 0) + ((m.kind || {}).cls || 0)).replace('—', '0')}"></u></i><b>${nf((m.kind || {}).solo)}</b></div><div class="ad-hb"><span>طلاب صفوف</span><i><u style="width:${pc((m.kind || {}).cls, ((m.kind || {}).solo || 0) + ((m.kind || {}).cls || 0)).replace('—', '0')}"></u></i><b>${nf((m.kind || {}).cls)}</b></div></div>
+    <div class="ad-card">${bars(m.district)}</div>
+    <div class="ad-h">الجزر · نسبة الصح آخر 7 أيام</div>
+    <div class="ad-card">${sj}</div>
+    <div class="ad-h">تنبيهات آخر 7 أيام</div>
+    <div class="ad-k4">${k(nf(al.not_kw), 'محاولة من برّا الكويت', `من ${nf(al.tries)} تسجيل`)}${k(nf(al.dev_limit), 'جهاز وصل الحد', '3 حسابات باليوم')}</div>
+    <div class="ad-h">أفضل 10 هالأسبوع</div>
+    <div class="ad-rows">${top}</div>`, 'admin/more', '', '#/t/admin/more');
 }
 /* v617 (Khalid 👍): teacher sheet = avatar + name + email + one status line, 3 numbers, non-zero extras only, main enter button + two small (message / delete) */
 ACTS['adm-one'] = t => {

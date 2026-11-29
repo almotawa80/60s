@@ -5624,3 +5624,9 @@ html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 .so-rows .so-grrow{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px solid #2C2C2E;color:inherit;font:inherit;font-size:15px;padding:12px 0;cursor:pointer;text-align:right}
 .so-rows .so-grrow .set-chev{flex:none;display:grid}
 .so-rows .so-grrow .set-chev svg{width:16px;height:16px;stroke:#8E8E93;fill:none;stroke-width:2.4;transform:scaleX(-1)}
+/* v678 admin «التحدي العام» bars */
+.ad-hb{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.ad-hb>span{color:var(--mute,#8E8E93);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-hb i{height:10px;border-radius:6px;background:var(--line,#2C2C2E);overflow:hidden}.ad-hb i u{display:block;height:100%;background:#C8102E;border-radius:6px}
+.ad-hb b{font-weight:800;min-width:34px;text-align:left}
+.ad-hb small{grid-column:2/4;color:var(--mute,#8E8E93);font-size:12px;margin-top:-4px}
