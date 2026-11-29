@@ -612,18 +612,28 @@ async function loadKo(){
 ACTS['s-ko-retry'] = () => loadKo();
 function bracketHtml(b, me){
   if (!b || !b.size) return '<p class="muted center ko-none">لا توجد تصفيات: تحتاج طالبين على الأقل لديهم نقاط.</p>';
-  const p = (x, w, m) => { if (!x || !x.id) return '<div class="ko-p tbd">بانتظار الفائز</div>';
-    return '<div class="ko-p' + (w === x.id ? ' win' : w ? ' out' : '') + (x.id === me ? ' me' : '') + '"><span class="ko-s">' + (x.seed || '') + '</span><span class="ko-n">' + esc(x.name || '') + '</span>' + (x.done ? '<b>' + x.score + '/4</b>' : (m && m.w ? (w === x.id ? '<small>تأهل بالترتيب</small>' : '<small>غاب</small>') : '')) + '</div>'; };
-  return '<div class="ko-br">' + b.rounds.map(r => '<div class="ko-col"><div class="ko-h">' + esc(r.label) + '<small>' + esc(fmtDate(r.day)) + (r.day === b.today ? ' · اليوم' : '') + '</small></div>' +
-    r.matches.map(m => '<div class="ko-m">' + p(m.a, m.w, m) + p(m.b, m.w, m) + '</div>').join('') + '</div>').join('') + '</div>' +
-    (b.rounds.length > 2 ? '<p class="ko-rule">← اسحب يسار تشوف باقي الأدوار</p>' : '') + '<p class="ko-rule">في كل مواجهة: الأكثر إجابات صحيحة يتأهل، وعند التعادل الأسرع، ومن لا يلعب يخسر. وإذا ما لعب الاثنين يتأهل الأعلى ترتيباً.</p>';
+  /* v660 (Khalid «احسن»): one round at a time behind tabs, matches stacked as cards, champion card on top */
+  const rs = b.rounds || [], mine = m => me && ((m.a && m.a.id === me) || (m.b && m.b.id === me));
+  let cur = rs.findIndex(r => r.day === b.today);
+  if (cur < 0) cur = b.champion ? rs.length - 1 : Math.max(0, rs.map(r => r.matches.some(m => m.a && m.a.id)).lastIndexOf(true));
+  const p = (x, m) => { if (!x || !x.id) return '<div class="ko2-p tbd"><span class="ko-s">؟</span><span class="ko-n">بانتظار الفائز</span></div>';
+    const w = m.w, win = w === x.id, r = x.done ? '<b>' + x.score + '<small>/4</small>' + (win ? ' ✓' : '') + '</b>' : w ? '<small>' + (win ? 'تأهل بالترتيب' : 'غاب') + '</small>' : '';
+    return '<div class="ko2-p' + (w ? (win ? ' w' : ' l') : '') + '"><span class="ko-s">' + (x.seed || '') + '</span><span class="ko-n">' + esc(x.name || '') + '</span><span class="ko-r">' + r + '</span></div>'; };
+  return '<div class="ko2">' + (b.champion ? '<div class="ko2-ch"><span>👑</span><div><b>' + esc(b.champion.name) + '</b><small>بطل التصفيات</small></div></div>' : '') +
+    '<div class="ko2-tabs" role="tablist">' + rs.map((r, i) => '<button type="button" role="tab" data-act="ko-tab" data-i="' + i + '" class="' + (i === cur ? 'on' : '') + '" aria-selected="' + (i === cur) + '">' + esc(r.label) + (r.day === b.today && r.matches.some(mine) ? '<i class="ko2-dot"></i>' : '') + '</button>').join('') + '</div>' +
+    rs.map((r, i) => '<div class="ko2-pane"' + (i === cur ? '' : ' hidden') + '><p class="ko2-day">' + esc(fmtDate(r.day)) + (r.day === b.today ? ' · اليوم' : '') + '</p>' +
+      r.matches.map(m => '<div class="ko2-m' + (mine(m) ? ' me' : '') + '">' + (mine(m) ? '<span class="ko2-tag">' + (r.day === b.today ? 'مواجهتك اليوم' : 'مواجهتك') + '</span>' : '') + p(m.a, m) + '<div class="ko2-vs"><i>ضد</i></div>' + p(m.b, m) + '</div>').join('') + '</div>').join('') +
+    '<p class="ko-rule">الأكثر صح يتأهل، وعند التعادل الأسرع. اللي ما يلعب يخسر، وإذا ما لعب الاثنين يتأهل الأعلى ترتيباً.</p></div>';
 }
+ACTS['ko-tab'] = t => { const w = t.closest('.ko2'); if (!w) return; const i = +t.dataset.i;
+  w.querySelectorAll('[data-act="ko-tab"]').forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-selected', k === i); });
+  w.querySelectorAll('.ko2-pane').forEach((x, k) => { x.hidden = k !== i; }); };
 function honorHtml(b){
   if (!b) return '';
   const pod = b.podium || [];
-  if (!b.champion && !pod.length) return '';
+  if (!pod.length) return '';
   return '<div class="honor"><div class="honor-h">🏅 لوحة الشرف</div>' +
-    (b.champion ? '<div class="honor-ch">👑<b>' + esc(b.champion.name) + '</b><span>بطل/ـة التصفيات</span></div>' : '') +
+    
     (pod.length ? '<div class="honor-l">' + pod.map((x, i) => '<div><span>' + ['🥇', '🥈', '🥉'][i] + '</span><b>' + esc(x.name) + '</b><small>' + x.pts + ' نقطة</small></div>').join('') + '</div><small class="honor-f">الأعلى نقاطاً في مرحلة جمع النقاط</small>' : '') + '</div>';
 }
 /* v154 badges with levels: student_home.badges = [{k, n}] (old format {k, on, n} still read) */
