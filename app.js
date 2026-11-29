@@ -689,7 +689,7 @@ ACTS['bg2-try'] = () => { const bs = bgVals(); bgWin([[bs[0], 1], [bs[2], 1], [b
 const S_TABS = ['home', 'lb', 'ar', 'bd', 'me'];
 function lensMove(nav, i){ const l = nav && nav.querySelector('.lens'); if (!l) return; const cur = nav.dataset.cur != null ? nav.dataset.cur : String(l.style.getPropertyValue('--i')).trim(); nav.dataset.cur = String(i);
   if (cur !== String(i)) { l.classList.add('move'); nav.classList.remove('bump'); void nav.offsetWidth; nav.classList.add('bump'); clearTimeout(l._mv); l._mv = setTimeout(() => { l.classList.remove('move'); nav.classList.remove('bump'); }, 230); } l.style.setProperty('--i', i); }
-const S_LN = { home: '<i class="si s26 nav-ln nav-3d" aria-hidden="true"></i>', lb: '<i class="si s29 nav-ln nav-3d" aria-hidden="true"></i>', bd: '<i class="si s30 nav-ln nav-3d" aria-hidden="true"></i>', me: '<i class="si s31 nav-ln nav-3d" aria-hidden="true"></i>' };
+const S_LN = { home: '<img class="nav-ln nav-3d" src="img/ic/26.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', lb: '<img class="nav-ln nav-3d" src="img/ic/29.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', bd: '<img class="nav-ln nav-3d" src="img/ic/30.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', me: '<img class="nav-ln nav-3d" src="img/ic/31.png" alt="" aria-hidden="true" decoding="sync" draggable="false">' };
 /* v306: keep the student tab bar node on screen between pages (no icon flicker), like the teacher bar */
 function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); $app.innerHTML = html; const nw = $app.querySelector(':scope > .s-nav');
   if (!old || !nw) return; const ob = old.querySelectorAll('button'), nb = nw.querySelectorAll('button'); if (ob.length !== nb.length) return; let k = 0;
@@ -1711,7 +1711,7 @@ const LOGO_S = '<div class="logo" style="width:42px;height:42px" aria-hidden="tr
 const NAV = [['home', 'الرئيسية', 'home'], ['classes', 'الصفوف', 'layers'], ['new', 'تحدي', 'plus'], ['questions', 'الأسئلة', 'help'], ['settings', 'الإعدادات', 'gear']];
 const NAV_EMO = { home:'🏠', classes:'👥', questions:'❓', settings:'⚙️' };
 /* v211 (Khalid): line icons + «تحدي» = answer-squares logo (bigger, no label) + red count badges */
-const NAV_LN = {"home": '<i class="si s26 nav-ln nav-3d" aria-hidden="true"></i>', "classes": '<i class="si s24 nav-ln nav-3d" aria-hidden="true"></i>', "questions": '<i class="si s27 nav-ln nav-3d" aria-hidden="true"></i>', "settings": '<i class="si s28 nav-ln nav-3d" aria-hidden="true"></i>'};
+const NAV_LN = {"home": '<img class="nav-ln nav-3d" src="img/ic/26.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', "classes": '<img class="nav-ln nav-3d" src="img/ic/24.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', "questions": '<img class="nav-ln nav-3d" src="img/ic/27.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', "settings": '<img class="nav-ln nav-3d" src="img/ic/28.png" alt="" aria-hidden="true" decoding="sync" draggable="false">'};
 /* v487 admin app: its own bottom bar while on #/t/admin… (Khalid 2026-11-27) */
 const admMode = () => location.hash.indexOf('#/t/admin') === 0;
 const ALN = p => `<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;

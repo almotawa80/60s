@@ -5029,3 +5029,10 @@ html body:not(.wide) .sh.pvx .sp-prac>span{margin-inline-end:10px;display:inline
 /* v610: action sheet on iPad/wide: no glass panel behind the two groups */
 html body .modal-back.asx .modal,html body.wide .modal-back.asx .modal,html body.wide.dark .modal-back.asx .modal{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important}
 html body .modal-back.asx .modal::before,html body .modal-back.asx .modal::after{display:none!important}
+/* v611: tab icons blinked while the lens moved (iOS drops filtered layers under backdrop-filter): no filter, no transition on the image, own layer */
+html body .t-nav .nav-3d,html body .s-nav .nav-3d,html body .t-nav a.on .nav-3d,html body .s-nav button.on .nav-3d,html body .t-nav a.hover .nav-3d,html body .s-nav button.hover .nav-3d{filter:none!important;transition:transform .25s cubic-bezier(.3,1.4,.5,1)!important;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform}
+html body .t-nav .nav-3d,html body .s-nav .nav-3d{opacity:.6}
+html body .t-nav a.on .nav-3d,html body .s-nav button.on .nav-3d,html body .t-nav a.hover .nav-3d,html body .s-nav button.hover .nav-3d{opacity:1}
+html body .t-nav a.hover .nav-3d,html body .s-nav button.hover .nav-3d{transform:translateZ(0) scale(1.18)}
+html body .s-nav:has(.lens.drag) button .nav-3d{filter:none!important}
+html body .t-nav img.nav-3d,html body .s-nav img.nav-3d{display:block;object-fit:contain;pointer-events:none;-webkit-user-drag:none;user-select:none}
