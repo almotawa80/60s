@@ -5743,3 +5743,9 @@ html body .so-rows{background:linear-gradient(180deg,#3B0A14,#1E0509)!important;
 html body .so-rows>div+div,html body .so-rows .so-grrow{border-color:rgba(232,177,58,.18)!important}
 html body .so-rows span{color:#C7A770}
 html body .so-cp{background:rgba(255,255,255,.12)!important}
+/* v708 (Khalid): student confirm dialogs (delete account, leave round…) = deep crimson wine glass like the rest, not grey */
+html body:not(.wide) .dlg{background:linear-gradient(180deg,#4a0c18,#26070f)!important;border:1.5px solid rgba(255,69,90,.45)!important;box-shadow:0 20px 50px rgba(0,0,0,.6),0 0 22px rgba(200,16,46,.2)!important;color:#fff!important}
+html body:not(.wide) .dlg-a button:not(.pri):not(.dng){background:rgba(255,255,255,.12)!important;color:#fff!important}
+html body:not(.wide) .dlg-in{background:rgba(0,0,0,.4)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff}
+html body:not(.wide) .dlg-b p,html body:not(.wide) .dlg-b{color:#E8D5D8}
+html body:not(.wide) .dlg-b b{color:#fff}
