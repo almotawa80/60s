@@ -5900,3 +5900,4 @@ html body .ar-me3 .ar-ttb img{width:100%;height:100%;object-fit:contain;filter:d
 html:has(body.ar-lock),body.ar-lock{overflow:hidden;overscroll-behavior:none}
 body.ar-lock{position:fixed;inset:0;width:100%}
 @media (max-height:720px){html body .ar .ar-go img{width:min(30vw,112px)!important}html body .kw-nm>b{font-size:26px}html body .ar .ar-cap{margin-top:0}}
+html body .ar-fisl.ar-fkw{width:min(56vw,220px);height:auto;margin:-6px auto 0}
