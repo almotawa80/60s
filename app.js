@@ -528,7 +528,7 @@ async function loadDaily(){ /* v349: paint the last result at once (no flash on 
   const tk = S.token; if (S.daily && S.dailyTok === tk) dailyPaint(S.daily);
   let d; try { d = await rpc('student_daily', { p_token: tk }); } catch(e){ return; }
   if (S.token !== tk) return;
-  S.daily = d; S.dailyTok = tk; if (d) lvlShow(d.xp);
+  S.daily = d; S.dailyTok = tk; if (d) lvlShow(d.xp); goalPaint(d);
   dailyPaint(d);
 }
 function dailyPaint(d){
@@ -549,7 +549,7 @@ function dailyPaint(d){
 }
 function goalPaint(d){ /* v369: class goal + week star live on «الترتيب» */
   const g = d && d.goal, el = document.getElementById('goal'); if (!el) return;
-  const sr = d.star, me = sr && sr.id === S.home.student.id;
+  const sr = d && d.star, me = sr && sr.id === S.home.student.id;
   if (g && g.size > 1 && el) {
     const pc = Math.min(100, Math.round(g.played / g.size * 100)), done = g.played >= g.need;
     el.innerHTML = '<div class="goal"><div class="goal-t"><b>' + (done ? '⭐ الصف أخذ نجمة اليوم' : '🎯 باقي ' + (g.need - g.played === 1 ? 'طالب واحد' : g.need - g.played === 2 ? 'طالبين' : (g.need - g.played) + ' طلاب') + ' ويأخذ الصف نجمة') + '</b><span>' + g.played + '/' + g.size + '</span></div>' +

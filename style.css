@@ -5067,3 +5067,6 @@ html body:not(.wide) .s-top .s-meav .avi,html body:not(.wide) .s-top .s-meav img
 .ad-sh2 .btn{margin-top:14px}
 .ad-2b{display:flex;gap:10px}.ad-2b .btn{flex:1;margin-top:10px!important}
 .ad-2b .ad-del2{color:#FF453A!important;border:1px solid rgba(255,69,58,.45)!important;background:transparent!important}
+/* v618: toast in the app theme (was navy) */
+html body #toast{background:rgba(28,20,23,.92)!important;color:#fff!important;border:1px solid rgba(226,18,47,.42);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+html body:not(.dark) .t-shell ~ #toast{background:rgba(28,20,23,.92)!important}
