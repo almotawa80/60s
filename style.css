@@ -5785,3 +5785,11 @@ html body .ar-tgm{padding-top:28px!important}
 .ar-pens .pn.snap{animation:pnSnap .4s ease-out}
 @keyframes pnSnap{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px) rotate(-1.5deg)}50%{transform:translateX(3px) rotate(1.5deg)}75%{transform:translateX(-2px)}}
 @media (prefers-reduced-motion:reduce){.ar-pens .pn.snap{animation:none}}
+/* v718 certificates */
+.cert-mo{max-height:82vh;overflow-y:auto}
+.cert-mo .cert-wait{padding:30px 0;text-align:center;opacity:.75}
+.cert-it{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
+.cert-it img{width:100%;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35);display:block}
+.cert-it .btn,.cert-mo>.btn{width:100%}
+.rs2-cert{width:100%;margin:10px 0 4px}
+.s-cert{width:100%;margin-top:12px}

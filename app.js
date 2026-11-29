@@ -426,7 +426,7 @@ function renderHome(){
     rest = statsHtml('ترتيبي في الصف');
   } else {
     head = '<div class="phase"><b>انتهى التحدي</b></div>';
-    rest = statsHtml('ترتيبي النهائي') + '<div id="ko" class="ko-wrap"></div>';
+    rest = statsHtml('ترتيبي النهائي') + (h.rank >= 1 && h.rank <= 3 && h.total_points > 0 && !S.demo ? '<button class="btn s-cert" data-act="s-cert">🏅 شهادتك: ' + CERT_R[h.rank - 1] + '</button>' : '') + '<div id="ko" class="ko-wrap"></div>';
   }
   const th = document.body.dataset.theme || 'mid';
   const steps = [['points', 'جمع النقاط'], ['knockout', 'التصفيات'], ['finished', 'النهاية']], si = steps.findIndex(x => x[0] === ph);
@@ -1306,7 +1306,7 @@ ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 /* v480 (Khalid: the picker was one long page of pictures): big preview on top + 3 small tabs, one screen, no scrolling */
 function avTabs(){ const dl = S.daily || {}, own = dl.stickers || [], pool = dl.pool || [], g = S.home && S.home.student && S.home.student.gender;
   const ppl = S_AVS.slice(0, 12), kids = g === 'f' ? ppl.slice(6) : g === 'm' ? ppl.slice(0, 6) : ppl; /* v514 (Khalid): a boys' class sees boys only, a girls' class girls only */
-  const t = [{ k: 'p', l: 'شخصيات', a: kids }, { k: 'a', l: 'حيوانات', a: g === 'f' ? AV_ANF : g === 'm' ? AV_ANM : AV_ANM.concat(AV_ANF) }];
+  const t = [{ k: 'p', l: 'شخصيات', a: kids }]; /* v718 (Khalid): animals tab removed; old animal avatars still render */
   if (false && pool.length) t.push({ k: 's', l: '🎁 ملصقاتي', a: pool.filter(x => own.indexOf(x) >= 0), n: own.length, of: pool.length }); /* v539 (Khalid): stickers tab hidden until the hero stickers are ready */
   return t; }
 function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>'; }
@@ -1317,7 +1317,7 @@ function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avT
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
   return '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>اختر شخصيتك</h3>') +
     '<div id="av2-big">' + avBig() + '</div>' +
-    '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>' +
+    (tabs.length < 2 ? '' : '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>') +
     '<div id="av2-grid">' + avGrid() + '</div>' +
     '<button class="btn" data-act="s-avs"' + (first ? ' data-first="1"' : '') + '>' + (first ? 'يلا نلعب' : 'حفظ') + '</button>' +
     (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : S.home.student.avatar ? '<button class="av2-skip" data-act="s-avs" data-v="">بدون شخصية</button>' : '') + '</div>'; }
@@ -1910,6 +1910,106 @@ async function shareCard(kind, a){
   modal('<div class="sh-mo center"><h3>📤 شارك إنجازك</h3><img class="sh-img" src="' + src + '" alt=""><p class="sub">اضغط على الصورة مطوّلاً واحفظها، أو أرسل الرابط</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text + '\n' + url) + '">💬 واتساب</a></div>');
 }
 ACTS['s-share'] = t => shareCard(t.dataset.k, { n: t.dataset.n, d: t.dataset.d, p: t.dataset.p === '1' });
+
+/* ======================================================
+   CERTIFICATES (v718, Khalid): top 3 of a finished class challenge get a landscape certificate (canvas → PNG),
+   beige like the answer card, wine side panel with the medal, small red 60s logo + link at the bottom.
+   o = { name, rank 1-3, title, cls, date (yyyy-mm-dd), teacher, f (girl) }
+   ====================================================== */
+const CERT_M = [['g', '#FFF1BF', '#D8A63C', '#8A6113', '#8A6113'], ['s', '#FFFFFF', '#B3BCC8', '#5F6875', '#353C46'], ['b', '#FFE2C2', '#D9955A', '#6E3D17', '#5A2E0E']];
+const CERT_R = ['المركز الأول', 'المركز الثاني', 'المركز الثالث'];
+const arD = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+let certFont = null;
+function certFontLoad(){
+  if (!certFont) certFont = (async () => { try { const ff = new FontFace('CertRuqaa', 'url(fonts/arefruqaa-arabic.woff2?v=1)', { weight: '700' }); await ff.load(); document.fonts.add(ff); } catch(e){} try { await document.fonts.load('800 20px Cairo', 'شهادة'); } catch(e){} })();
+  return certFont;
+}
+async function certDraw(o){
+  await certFontLoad();
+  const W = 1200, H = 848, S = 1.5, c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+  const x = c.getContext('2d'); x.scale(S, S);
+  const m = CERT_M[Math.min(2, Math.max(0, (o.rank || 1) - 1))], [mk, g1, g2, g3, num] = m;
+  const CA = (w, s) => w + ' ' + s + 'px Cairo, system-ui, sans-serif', RQ = s => '700 ' + s + 'px CertRuqaa, Cairo, serif';
+  const [medal, logo] = await Promise.all([shImg('img/cert/m-' + mk + '.webp?v=1'), shImg('img/cert/logo.webp?v=1')]);
+  /* paper */
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FFF8EC'); g.addColorStop(1, '#F4DFBC'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = .05; x.strokeStyle = '#5A0A14'; x.lineWidth = 1; for (let r = 9; r < 760; r += 9) { x.beginPath(); x.arc(435, 424, r, 0, 7); x.stroke(); } x.restore();
+  /* side panel (right) */
+  const PX = 870, PW = 330;
+  g = x.createRadialGradient(PX + PW / 2, 340, 10, PX + PW / 2, 340, 620); g.addColorStop(0, '#9B1229'); g.addColorStop(.6, '#6A0A1B'); g.addColorStop(1, '#3F0610');
+  x.fillStyle = g; x.fillRect(PX, 0, PW, H);
+  x.save(); x.beginPath(); x.rect(PX, 0, PW, H); x.clip(); x.globalAlpha = .16; x.strokeStyle = '#F0CF7A'; x.lineWidth = 1;
+  const p1 = new Path2D('M30 4l7.6 18.4L56 30l-18.4 7.6L30 56l-7.6-18.4L4 30l18.4-7.6z'), p2 = new Path2D('M30 12l12.7 5.3L48 30l-5.3 12.7L30 48l-12.7-5.3L12 30l5.3-12.7z');
+  for (let ty = 0; ty < H; ty += 60) for (let tx = PX; tx < W; tx += 60) { x.save(); x.translate(tx, ty); x.stroke(p1); x.stroke(p2); x.restore(); }
+  x.restore();
+  g = x.createLinearGradient(PX, 0, PX + 14, 0); g.addColorStop(0, g3); g.addColorStop(.4, g1); g.addColorStop(.6, g2); g.addColorStop(1, g3); x.fillStyle = g; x.fillRect(PX, 0, 14, H);
+  x.save(); x.globalAlpha = .75; x.strokeStyle = g2; x.lineWidth = 1.5; x.strokeRect(PX + 36, 22, PW - 58, H - 44); x.restore();
+  if (medal) { const mw = 250, mh = mw * medal.height / medal.width, mx = PX + 7 + (PW - 7) / 2 - mw / 2, my = (H - mh) / 2;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; x.shadowOffsetY = 14; x.drawImage(medal, mx, my, mw, mh); x.restore();
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = RQ(96);
+    const ny = my + mh * .6; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText(arD(o.rank), mx + mw / 2, ny + 1); x.fillStyle = num; x.fillText(arD(o.rank), mx + mw / 2, ny); }
+  /* main frame */
+  x.strokeStyle = g2; x.lineWidth = 1.5; x.strokeRect(22, 24, PX - 46, H - 48);
+  x.save(); x.globalAlpha = .5; x.lineWidth = 1; x.strokeRect(28, 30, PX - 58, H - 60); x.restore();
+  const cx = 435; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  const dia = (px, py, r, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(px, py - r); x.lineTo(px + r, py); x.lineTo(px, py + r); x.lineTo(px - r, py); x.closePath(); x.fill(); };
+  x.fillStyle = '#8E0B21'; x.font = CA(800, 20); x.fillText('شهادة', cx, 113); const ew = x.measureText('شهادة').width / 2 + 16; dia(cx - ew, 115, 4, g2); dia(cx + ew, 115, 4, g2);
+  x.fillStyle = '#8E0B21'; x.font = RQ(92); x.fillText('شكر وتقدير', cx, 200);
+  x.fillStyle = '#86656A'; x.font = CA(600, 20); x.fillText(o.f ? 'تُمنح هذه الشهادة للطالبة' : 'تُمنح هذه الشهادة للطالب', cx, 280);
+  let ns = 88; x.font = RQ(ns); while (ns > 48 && x.measureText(o.name).width > 690) { ns -= 4; x.font = RQ(ns); }
+  x.fillStyle = '#3D0710'; x.fillText(o.name, cx, 372);
+  x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 200, 445); x.lineTo(cx - 32, 445); x.moveTo(cx + 32, 445); x.lineTo(cx + 200, 445); x.stroke();
+  dia(cx, 445, 10, '#C8102E'); dia(cx - 18, 445, 6, g2); dia(cx + 18, 445, 6, g2);
+  /* message: mixed colours, laid out right to left by hand */
+  const seg = [[o.f ? 'لحصولها على ' : 'لحصوله على ', '#4A1A22', 600], [CERT_R[o.rank - 1], '#C8102E', 800], [' في تحدي الصف، تقديرًا ' + (o.f ? 'لتميّزها والتزامها.' : 'لتميّزه والتزامه.'), '#4A1A22', 600]];
+  x.textAlign = 'right'; let tw = 0; seg.forEach(s => { x.font = CA(s[2], 21); tw += x.measureText(s[0]).width; });
+  let sx = cx + tw / 2; seg.forEach(s => { x.font = CA(s[2], 21); x.fillStyle = s[1]; x.fillText(s[0], sx, 494); sx -= x.measureText(s[0]).width; });
+  x.textAlign = 'center'; x.fillStyle = '#4A1A22'; x.font = CA(600, 21); x.fillText(o.f ? 'واصلي تألقك، فالقمة تليق بك.' : 'واصل تألقك، فالقمة تليق بك.', cx, 533);
+  const chip = [o.title, o.cls].filter(Boolean).join('  |  ');
+  if (chip) { x.font = CA(700, 16); const cw = Math.min(640, x.measureText(chip).width + 40), ch = 38, cy = 592;
+    x.fillStyle = 'rgba(200,16,46,.07)'; x.strokeStyle = 'rgba(200,16,46,.2)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 19); else x.rect(cx - cw / 2, cy - ch / 2, cw, ch); x.fill(); x.stroke();
+    x.fillStyle = '#7A0D1F'; x.fillText(chip, cx, cy + 1, cw - 30); }
+  /* footer: teacher (right), date (left), logo + link (centre) */
+  const sig = (sx2, v, l) => { x.fillStyle = '#3D0710'; x.font = CA(800, 19); x.fillText(v, sx2, 733, 230); x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx2 - 105, 757); x.lineTo(sx2 + 105, 757); x.stroke(); x.fillStyle = '#86656A'; x.font = CA(600, 14); x.fillText(l, sx2, 776); };
+  sig(655, o.teacher || ' ', o.tf ? 'توقيع المعلمة' : 'توقيع المعلم');
+  sig(215, o.date ? arD(String(o.date).slice(0, 10).split('-').reverse().join(' / ')) : ' ', 'التاريخ');
+  if (logo) { const lw = 86, lh = lw * logo.height / logo.width; x.save(); x.globalAlpha = .85; x.drawImage(logo, cx - lw / 2, 790 - lh, lw, lh); x.restore(); }
+  x.save(); x.globalAlpha = .85; x.fillStyle = '#8E0B21'; x.font = CA(700, 14); x.direction = 'ltr'; x.fillText('beat60s.com', cx, 804); x.restore();
+  return c;
+}
+const certBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
+const certFileName = o => 'شهادة-' + String(o.name || '').replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '-') + '.png';
+async function certShare(list){
+  const files = []; for (const o of list) { const b = await certBlob(o.cv); if (b) files.push(new File([b], certFileName(o), { type: 'image/png' })); }
+  const text = list.length === 1 ? 'شهادة ' + CERT_R[list[0].rank - 1] + ' في «' + (list[0].title || 'اهزم الدقيقة') + '» 🏅' : 'شهادات أبطال «' + (list[0].title || 'التحدي') + '» 🏅';
+  if (files.length && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  list.forEach(o => { const a = document.createElement('a'); a.href = o.cv.toDataURL('image/png'); a.download = certFileName(o); document.body.appendChild(a); a.click(); a.remove(); });
+  toast('انحفظت الشهادة ✓');
+}
+let CERTS = [];
+async function certOpen(list, head){
+  modal('<div class="aw-sheet cert-mo"><h3>' + head + '</h3><div class="cert-wait">يجهّز الشهادات…</div></div>');
+  try { for (const o of list) o.cv = await certDraw(o); } catch(e){ closeModals(); return toast('تعذّر تجهيز الشهادة'); }
+  CERTS = list;
+  const el = document.querySelector('.cert-mo'); if (!el) return;
+  el.innerHTML = '<h3>' + head + '</h3>' + list.map((o, i) => '<div class="cert-it"><img src="' + o.cv.toDataURL('image/jpeg', .85) + '" alt="' + esc(CERT_R[o.rank - 1] + ': ' + o.name) + '"><button class="btn" data-act="cert-one" data-i="' + i + '">' + (list.length > 1 ? 'شارك شهادة ' + esc(o.name.split(/\s+/)[0]) : 'شاركها') + '</button></div>').join('') +
+    (list.length > 1 ? '<button class="btn ghost" data-act="cert-all">شارك الكل</button>' : '');
+}
+ACTS['cert-one'] = t => { const o = CERTS[+t.dataset.i]; if (o) certShare([o]); };
+ACTS['cert-all'] = () => { if (CERTS.length) certShare(CERTS); };
+/* teacher: results page of a finished challenge */
+ACTS['r-cert'] = () => {
+  const k = RS.k || {}, cl = (RS.classes || []).find(c => c.id === RS.id) || {}, rows = RS.rows.filter(r => r.pts > 0).sort((a, b) => b.pts - a.pts);
+  const out = []; let rk = 0, prev = null;
+  rows.forEach((r, i) => { if (r.pts !== prev) { rk = i + 1; prev = r.pts; } if (rk <= 3) out.push({ name: r.name, rank: rk, title: String(RS.title || '').split('·').pop().trim(), cls: RS.name, date: k.end_date, teacher: tName(), tf: SG('def_gender') === 'f', f: cl.gender === 'f' || r.gender === 'f' }); });
+  if (!out.length) return toast('ما فيه مراكز للحين');
+  certOpen(out, '🏅 شهادات المراكز الأولى');
+};
+/* student: final rank 1-3 on the finished challenge */
+ACTS['s-cert'] = () => {
+  const h = S.home || {}, c = h.competition || {}, t = (S.prefs && S.prefs.teacher) || {}, st = h.student || {}, cl = h.class || {};
+  certOpen([{ name: st.name || '', rank: h.rank, title: String(c.title || '').split('·').pop().trim(), cls: cl.name || '', date: c.end_date, teacher: [t.title, t.name].filter(Boolean).join(' '), f: st.gender === 'f' || cl.gender === 'f' }], '🏅 شهادتك');
+};
 function shBtn(kind, a, label){ a = a || {}; return '<button class="btn sh-btn" data-act="s-share" data-k="' + kind + '"' + (a.n != null ? ' data-n="' + esc(String(a.n)) + '"' : '') + (a.d ? ' data-d="' + esc(a.d) + '"' : '') + (a.p ? ' data-p="1"' : '') + '>' + (label || '📤 شارك إنجازك') + '</button>'; }
 /* landing page for people who open the shared link */
 function shLanding(n){
@@ -6641,7 +6741,7 @@ const RS = { sort: 'pts', q: '', rows: [], name: '' };
 async function tResults(classId, compId){
   if (!classId) return location.replace('#/t/comps');
   RS.comp = compId || null;
-  const [cq, kq] = await Promise.all([sb.from('classes').select('id,name').order('created_at'), compId
+  const [cq, kq] = await Promise.all([sb.from('classes').select('id,name,gender').order('created_at'), compId
     ? sb.from('competitions').select('id,group_id,class_id,title').eq('group_id', (await sb.from('competitions').select('group_id').eq('id', compId).maybeSingle()).data?.group_id || compId)
     : sb.from('competitions').select('id,group_id,class_id,title').eq('status', 'active')]);
   if (cq.error) throw cq.error;
@@ -6693,8 +6793,9 @@ function renderResults(){
   const hero = `<div class="rs2-hero"><div class="rs2-t">${esc(String(RS.title || '').split('·').pop().trim())}</div>
     <div class="rs2-s">${esc(RS.name)}${k.start_date ? ' · ' + esc(fmtDate(k.start_date)) + ' ← ' + esc(fmtDate(k.end_date)) : ''}${past ? ' · انتهى' : ''}</div>
     ${top ? `<div class="rs2-win">🏆 <b>${esc(top.name)}</b><span>${top.pts} نقطة</span></div>` : ''}${pzLine(k.prizes, 'rs2-pz')}</div>`;
+  const cert = past && top ? '<button class="btn rs2-cert" data-act="r-cert">🏅 شهادات المراكز الأولى</button>' : '';
   const nums = any ? `<div class="rs2-nums"><div><b>${n}</b><span>طالب</span></div><div><b>${past ? rows.filter(r => r.rounds).length : played}</b><span>${past ? 'شاركوا' : 'لعبوا اليوم'}</span></div><div><b>${tr ? Math.round(tc * 100 / (tr * 4)) + '%' : '—'}</b><span>إجابات صح</span></div></div>` : '';
-  const body = chips + hero + nums + ko +
+  const body = chips + hero + cert + nums + ko +
     (!n ? `<div class="rs-empty">${ic('users')}<div><b>لا يوجد طلبة في هذا الصف</b></div></div>` :
      !any ? `<div class="rs-empty">${ic('clock')}<div><b>ما لعب أحد للحين</b></div></div>` : '') +
     (n ? `<div class="rs2-list" id="r-list">${items}</div>` : '');
