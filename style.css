@@ -5053,3 +5053,5 @@ html body:not(.wide) .s-top .s-meav .avi,html body:not(.wide) .s-top .s-meav img
 .tm-sw .tm-p-r .grow{flex:1;text-align:start;font-size:16px;width:auto}
 .tm-sw .tm-p-r.on{font-weight:900}
 .tm-sw .tm-ok{font-style:normal;color:#30D158;font-weight:900;margin-inline-start:8px}
+/* v616: icons 88-93 */
+.si.s88{--m:url(img/ic/88.png)}.si.s89{--m:url(img/ic/89.png)}.si.s90{--m:url(img/ic/90.png)}.si.s91{--m:url(img/ic/91.png)}.si.s92{--m:url(img/ic/92.png)}.si.s93{--m:url(img/ic/93.png)}
