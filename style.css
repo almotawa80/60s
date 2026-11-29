@@ -5541,3 +5541,37 @@ body.dark .ko2-p.w .ko-r b,body.dark .ko2-ch small{color:#FFD60A}
 .ar-isl:not(.front) .isl-g img.fx-bbl{opacity:1;transform:translate(var(--x),-160%) scale(.7)}
 @keyframes bblUp{0%{opacity:0;transform:translate(0,0) scale(.3)}12%{opacity:1}50%{transform:translate(var(--x),-170%) scale(.8)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--x) * -.5),-330%) scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.fx-bbl{animation:none!important;opacity:1;transform:translateY(-150%) scale(.8)}}
+/* v666 «العب بدون رمز» */
+html body .sl.sl-red .sl1-go:not(#z){background:#2C2C2E!important;box-shadow:none!important;min-height:52px;font-size:18px!important;color:#F5F5F7!important}
+.sl-or{display:flex;align-items:center;gap:10px;color:#8E8E93;font-size:13px;margin:4px 0}.sl-or::before,.sl-or::after{content:"";flex:1;height:1px;background:#2a2a2a}
+html body .sl .sl-solo{min-height:62px;font-size:20px;font-weight:900}
+.so{min-height:100dvh;box-sizing:border-box;padding:max(54px,env(safe-area-inset-top)) 18px 28px;display:flex;flex-direction:column;gap:16px;position:relative}
+.so h2{font-size:26px;font-weight:900;text-align:center;margin:6px 0 0}
+.so-sub{color:#C7C7CC;font-size:14px;text-align:center;margin:0;line-height:1.7}
+.so-back{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:40px;height:40px;border-radius:50%;border:0;background:#1C1C1E;color:#F5F5F7;font-size:20px;cursor:pointer}
+.so-dots{display:flex;gap:6px;justify-content:center}.so-dots i{width:8px;height:8px;border-radius:50%;background:#333}.so-dots i.on{background:#C8102E;width:24px;border-radius:4px}
+.so-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto;margin-bottom:auto}
+.so-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.so-t{background:#1C1C1E;border:2px solid transparent;border-radius:22px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#F5F5F7;font:inherit;cursor:pointer}
+.so-t b{font-size:18px;font-weight:800}
+.so-t.on{border-color:#C8102E;background:rgba(200,16,46,.14)}
+.so-t .avi{width:92px;height:92px;display:block}.so-t .avi img{width:100%;height:100%;object-fit:contain}
+.so-av .avi{width:78px;height:78px}
+.so-d{min-height:68px;justify-content:center}.so-d b{font-size:16px}
+.so-nk{background:#1C1C1E;border-radius:22px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.so-nav .avi{width:110px;height:110px;display:block}.so-nav .avi img{width:100%;height:100%;object-fit:contain}
+.so-nk b{font-size:28px;font-weight:900}
+.so-nk b.roll{animation:soRoll .35s ease}
+@keyframes soRoll{0%{transform:scale(.7);opacity:.2}60%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+.so-dice{border:0;background:#2C2C2E;color:#F5F5F7;border-radius:999px;padding:8px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.so .btn{margin-top:auto}.so-g3+.btn{margin-top:auto}
+.so-kw{justify-content:center;text-align:center}.so-kwb{display:flex;flex-direction:column;align-items:center;gap:10px;margin:auto 0}.so-kwb span{font-size:56px}.so-kwb b{font-size:20px}
+.so-me .so-meh{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 10px}.so-meh b{font-size:22px;font-weight:900}.so-meh small{color:#C7C7CC}
+.so-rows{background:#1C1C1E;border-radius:18px;padding:4px 14px;margin-bottom:8px}
+.so-rows>div{display:flex;align-items:center;gap:10px;padding:12px 0;font-size:15px}.so-rows>div+div{border-top:1px solid #2C2C2E}
+.so-rows span{color:#C7C7CC;flex:1}.so-rows b{font-weight:800}
+.so-cp{border:0;background:#2C2C2E;color:#F5F5F7;border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.so-code{background:#000;border:2px dashed #F5B72B;border-radius:16px;padding:12px;text-align:center;font-size:32px;font-weight:900;letter-spacing:6px;color:#F5B72B;margin:6px 0 10px}
+.lb-solo-h{margin:4px 0 10px}
+.s-nav.s-nav3>button{flex:1}
+.s-nav.s-nav3 .lens{width:calc((100% - 12px) / 3)!important;right:calc(6px + (100% - 12px) / 3 * var(--i))!important}

@@ -14,7 +14,7 @@ const LS = {
 };
 const ERR = {
   no_questions: 'ما في أسئلة كافية بهالمادة الحين، جرّب مادة ثانية',
-  bad_nick: 'اللقب مو متاح، ارمِ النرد مرة ثانية', bad_avatar: 'اختر شكل من الموجود',
+  bad_nick: 'اللقب مو متاح، ارمِ النرد مرة ثانية', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'سوّيت حسابات كثيرة من هالجهاز اليوم. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
   round_not_found: 'الجولة انتهت، ابدأ جولة جديدة',
   name_taken: 'هذا الاسم مسجّل من جهاز ثاني. إذا هو اسمك قول لمعلمك.',
   bad_name: 'اكتب اسمك الأول واسم العائلة بالعربي',
@@ -209,7 +209,8 @@ function studentLogin(){
     '<div class="code-wrap"><div class="code-boxes">' + '<div class="code-box"></div>'.repeat(6) + '</div>' +
     '<input class="code-input" id="code" inputmode="latin" autocomplete="off" autocapitalize="characters" maxlength="20" aria-label="رمز الدخول"></div>' +
     '<div id="lerr"></div>' +
-    '<button class="btn sl1-go" data-act="s-login">دخول</button><p class="sl1-h">الرمز عند معلمك، أو في رسالة الواتساب</p></div>' +
+    '<button class="btn sl1-go" data-act="s-login">دخول</button><p class="sl1-h">الرمز عند معلمك، أو في رسالة الواتساب</p>' +
+    '<div class="sl-or"><span>أو</span></div><button class="btn sl-solo" data-act="solo-go">العب الحين بدون رمز</button></div>' +
     '<div class="center sl-t"><button class="sl1-t" data-act="go-teacher">🍎 أنا معلم؟ <b>ادخل من هنا</b></button></div></div></div>';
   const inp = document.getElementById('code');
   const paint = v => $app.querySelectorAll('.code-box').forEach((el, i) => { el.textContent = v[i] || ''; el.classList.toggle('on', i === Math.min(v.length, 5)); });
@@ -243,11 +244,60 @@ ACTS['s-login'] = async () => {
     if (info) { location.hash = '#/j/' + code; return; }
     const r = await rpc('student_login', { p_code: code });
     if (!document.getElementById('code')) return; // left the login screen meanwhile
-    profAdd({ token: r.token, name: r.student && r.student.name, cls: r.class && r.class.name, code });
+    profAdd({ token: r.token, name: r.student && r.student.name, cls: r.class && r.class.name, code, solo: !r.class });
     loadHome();
   } catch(e){ const b2 = document.getElementById('lerr'); if (b2) b2.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; }
   finally { S.logging = null; if (btn && document.contains(btn)) { btn.removeAttribute('aria-busy'); btn.textContent = lbl; } }
 };
+/* ===== v666 «العب بدون رمز» (Khalid «نفذ» 2026-11-29): a student with no class plays the arena only.
+   Steps: boy/girl → character → district → nickname (dice only, his word lists) → arena. Server: sql/solo_play.sql (solo_signup, solo_me). */
+const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','علي','سالم','مصعب'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','فطوم','فرح'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
+const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهراء', 'الأحمدي', 'مبارك الكبير'];
+const SO = { st: 1, g: 'b', av: 'p1', d: '', nk: '' };
+const soRoll = () => { const a = SO_W[SO.g], pick = l => l[Math.floor(Math.random() * l.length)]; let n; do { n = pick(a) + ' ' + pick(SO_W.x); } while (n === SO.nk); SO.nk = n; };
+function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
+  const dots = '<div class="so-dots">' + [1, 2, 3, 4].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">›</button>';
+  let b = '';
+  if (n === 1) b = '<h2>أنت ولد ولا بنت؟</h2><div class="so-g2">' + [['b', 'p1', 'ولد'], ['g', 'p7', 'بنت']].map(x => '<button class="so-t" data-act="so-g" data-v="' + x[0] + '">' + avI(x[1]) + '<b>' + x[2] + '</b></button>').join('') + '</div>';
+  if (n === 2) b = '<h2>اختر شخصيتك</h2><div class="so-g3">' + (SO.g === 'g' ? ['p7','p8','p9','p10','p11','p12'] : ['p1','p2','p3','p4','p5','p6']).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><button class="btn" data-act="so-next">التالي</button>';
+  if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div>';
+  if (n === 4) b = '<h2>هذا لقبك</h2><div class="so-nk"><span class="so-nav">' + avI(SO.av) + '</span><b id="so-nk">' + esc(SO.nk) + '</b><button class="so-dice" data-act="so-dice">🎲 غيّره</button></div><p class="so-sub">اللقب يطلع للكل في المراكز. اسمك الحقيقي ما يطلع.</p><div id="so-err"></div><button class="btn so-go" data-act="so-go">يلا نلعب</button>';
+  $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
+function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">›</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
+ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: 'p1', d: '', nk: '' }); soStep(1); };
+ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
+ACTS['so-back0'] = () => studentLogin();
+ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'p7' : 'p1'; SO.nk = ''; soRoll(); } soStep(2); };
+ACTS['so-av'] = t => { SO.av = t.dataset.v; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); };
+ACTS['so-next'] = () => soStep(3);
+ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(4), 220); };
+ACTS['so-dice'] = () => { soRoll(); const b = document.getElementById('so-nk'); if (b) { b.textContent = SO.nk; b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); } };
+ACTS['so-go'] = async t => { if (t.disabled) return; t.disabled = true; const lbl = t.textContent; t.textContent = 'لحظة…';
+  try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d, p_nick: SO.nk, p_device: devId() });
+    if (r && r._err === 'not_kw') return soNotKw();
+    if (r && r._err) throw new Error(r._err);
+    profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1');
+    loadHome();
+  } catch(e){ t.disabled = false; t.textContent = lbl; const b = document.getElementById('so-err'); if (b) b.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; } };
+async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); setTheme('mid');
+  if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>';
+  let r; try { r = await rpc('solo_me', { p_token: S.token }); }
+  catch(e){ if (String(e.message || '').includes('invalid_session')) { profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
+    if (String(e.message || '').includes('del_pending')) return delPending();
+    $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>'; return; }
+  if (r && !r.solo) { const a = profs(), p = a.find(x => x.token === S.token); if (p) { delete p.solo; profSave(a); } S.solo = false; return loadHome(); } /* joined a class meanwhile */
+  S.home = { solo: true, tok: S.token, me: r, student: { id: r.id, name: r.nick || r.name, avatar: r.avatar, gender: r.gender }, class: null, phase: 'none' };
+  { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].name = r.nick || r.name; a[i].code = r.code; profSave(a); } LS.set('mc_code', r.code); }
+  LB.t = 'ar'; arHome(); }
+function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvl || {};
+  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small></div>' +
+    '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>درجتك</span><b>' + (l.n || 1) + '</b></div><div><span>منطقتك</span><b>' + esc(m.district || '') + '</b></div></div>' +
+    '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p>' +
+    '<div class="s-me-l">' + [['s-sound-tab', '🔊', 'الصوت', FX.on()], ['s-switch', '🔄', 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+    '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">🗑 حذف حسابي</button></div></div>'); }
+/* after the first round: show the personal code once (it is the only way back to this account) */
+function soloCodeAfter(){ const m = S.home && S.home.me; if (!m || !LS.get('mc_solo_new_' + m.id)) return; LS.del('mc_solo_new_' + m.id);
+  setTimeout(() => modal('<h3 class="sheet-t">أول جولة خلصت! هذا رمزك</h3><div class="so-code" dir="ltr">' + esc(m.code) + '</div><p class="so-sub">صوّره أو احفظه. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p><button class="btn" data-act="copy" data-v="' + esc(m.code) + '">انسخ الرمز</button><button class="btn ghost" data-act="close-modal">تم</button>'), 1800); }
 /* several students on one device: «مين يلعب؟» */
 function profs(){ try { return JSON.parse(LS.get('mc_profiles') || '[]').filter(p => p && p.token); } catch(e){ return []; } }
 function profSave(a){ LS.set('mc_profiles', JSON.stringify(a.slice(0, 8))); }
@@ -289,6 +339,7 @@ async function delPending(){ let d = null; try { d = await rpc('student_delete_s
 ACTS['s-del-undo'] = async t => { t.disabled = true; try { await rpc('student_delete_cancel', { p_token: S.token }); toast('رجع حسابك 👍'); loadHome(); } catch(e){ t.disabled = false; toast(errMsg(e)); } };
 function arPre(){ if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {}; Object.values(AR_IMG).forEach(k => { if (AR.imgs[k]) return; const im = new Image(); im.alt = ''; im.draggable = false; im.dataset.k = k; im.src = 'img/ar/' + k + '.webp?v=2'; if (im.decode) im.decode().catch(() => {}); AR.imgs[k] = im; }); }
 async function loadHome(){ try { arPre(); } catch(e){}
+  { const pr = profs().find(p => p.token === S.token); S.solo = !!(pr && pr.solo); if (S.solo) return soloLoad(); }
   stopTimer(); S.gen = (S.gen || 0) + 1; clearTimeout(S.nextT); S.cur = null;
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="spin"></div>';
@@ -724,10 +775,10 @@ function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); const tp
   if (keepTop) nt.remove();
   [...$app.childNodes].forEach(n => { if (n !== old && !(keepTop && n === ot)) n.remove(); }); $app.insertBefore(tp.content, keepTop ? ot : old); lensMove(old, k); }
 const S_OUT = () => '<button class="avatar av-btn s-out" data-act="s-logout-ask" aria-label="خروج">' + ic('logout') + '</button>'; /* v542 (Khalid): logout = door icon top-left on every student screen; v556: inside fixed top bar .s-top (same place on every tab, content scrolls under it) */
-function sNav(cur){ const i = Math.max(0, S_TABS.indexOf(cur)), p = S.navPrev == null ? i : S.navPrev; S.navPrev = i;
+function sNav(cur){ const TB = S.solo ? ['lb', 'ar', 'me'] : S_TABS, i = Math.max(0, TB.indexOf(cur)), p = S.navPrev == null ? i : S.navPrev; S.navPrev = i;
   setTimeout(() => requestAnimationFrame(() => lensMove(document.querySelector('.s-nav'), i)), 20);
   const sv = S.home && S.home.student; /* v612 (Khalid 👍): header like the teacher: my character (→ «أنا») + bell; logout moved to «أنا» */
-  return '<div class="s-top"><button class="avatar av-btn s-meav" data-act="s-tab" data-t="me" aria-label="أنا">' + (sv && sv.avatar ? avI(sv.avatar) : esc(((sv && sv.name) || '?').trim()[0] || '?')) + '</button><button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button></div>' + '<nav class="s-nav"><span class="lens" style="--i:' + p + ';--n:5"></span>' + [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']].map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
+  return '<div class="s-top"><button class="avatar av-btn s-meav" data-act="s-tab" data-t="me" aria-label="أنا">' + (sv && sv.avatar ? avI(sv.avatar) : esc(((sv && sv.name) || '?').trim()[0] || '?')) + '</button>' + (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>' + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
 function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; { const cur = $app.querySelector(':scope > .sh'); if (cur && !cur.querySelector('.s-back')) S.pgSnap = cur.outerHTML; } S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
   sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); bellBadge(); }
 /* ===== v275 الحلبة (public arena), phase 1: 60 levels on a stopwatch dial, duel vs a recorded round, tug of war =====
@@ -1132,10 +1183,12 @@ function arResult(sm){
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
+  if (S.solo) soloCodeAfter();
 }
 ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
-  if (k === 'ar') return arHome();
+  if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
+  if (S.solo && k === 'me') return soloMe();
   if (k === 'home') return renderHome();
   if (k === 'bd') return sPage('bd', '<div class="s-pgc">' + badgesHtml() + '</div>');
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
@@ -1160,8 +1213,8 @@ function lbStgHtml(d){ const rows = d.rows || [], me = d.me, md = ['🥇', '🥈
   return '<div class="lbx-list">' + rows.map(r => row(r, r.me)).join('') + '</div>' +
     (me && me.rank > 10 && me.pts > 0 ? '<div class="lba-me">' + row({ rank: me.rank, pts: me.pts, name: fmtStu(st.name, 'first'), avatar: st.avatar, cls: cl.name }, true) + '</div>' : '') +
     (me ? '<div class="lbx-zero">' + (me.pts > 0 ? 'مركزك ' + me.rank + ' من ' + d.total : 'العب جولتك عشان يطلع مركزك بين ' + d.total) + '</div>' : ''); }
-function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls';
-  return '<div class="lb-seg' + (lbStgOn() ? ' s3' : '') + '">' + [['cls', 'صفّي']].concat(lbStgOn() ? [['stg', 'المرحلة']] : [], [['ar', 'التحدي العام']]).map(x => '<button class="' + (LB.t === x[0] ? 'on' : '') + '" data-act="lb-t" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls'; if (S.solo) LB.t = 'ar';
+  return (S.solo ? '<h3 class="lb-solo-h">المراكز</h3><div hidden>' : '') + '<div class="lb-seg' + (lbStgOn() ? ' s3' : '') + '">' + [['cls', 'صفّي']].concat(lbStgOn() ? [['stg', 'المرحلة']] : [], [['ar', 'التحدي العام']]).map(x => '<button class="' + (LB.t === x[0] ? 'on' : '') + '" data-act="lb-t" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + (S.solo ? '</div>' : '') +
   (LB.t === 'ar' ? '<div class="lb-per">' + [['week', 'هالأسبوع'], ['month', 'هالشهر'], ['all', 'الكل']].map(x => '<button class="' + (LB.p === x[0] ? 'on' : '') + '" data-act="lb-p" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
     (LB.dist ? '<div class="lb-area">' + [['kw', 'الكويت'], ['mine', LB.dist]].map(x => '<button class="' + ((LB.a || 'kw') === x[0] ? 'on' : '') + '" data-act="lb-a" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' : '') : ''); }
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
