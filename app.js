@@ -713,7 +713,7 @@ function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; { cons
    Server: sql/arena.sql (arena_home / arena_start / arena_served / arena_answer). */
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
 /* v621 (Khalid 👍): 3D floating-island art per subject card (img/ar/*.webp from his ChatGPT renders) */
-const AR_IMG = { 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara' };
+const AR_IMG = { 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc' };
 const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD60A', '#8F6B00'], g: ['#30D158', '#1B8A3A'] };
 const AR_SUBJ = {
   'التربية الإسلامية': { n: 'إسلامية', c: 'g', b: ['moon', 'kaaba', 'dome'] },
