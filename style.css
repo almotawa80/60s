@@ -5726,3 +5726,5 @@ html body.wide:not(.dark) .cp-swr .sw-main.cp-row b,html body.wide:not(.dark) .c
 html body.wide:not(.dark) .cp-qi{background:#fff;color:var(--ink);border-color:var(--line)}
 html body.wide:not(.dark) .cp-qi::placeholder{color:var(--muted)}
 html body.wide:not(.dark) .cp-swr.cps-on .sw-main{background:linear-gradient(90deg,rgba(200,16,46,.16),rgba(200,16,46,.06)),#fff!important}
+/* v698: no status-bar inset reported (html.nosat, set in app.js) → fixed top gap on full-screen play/result screens */
+html.nosat body .play.pv.pvx,html.nosat body .sh.pvx.ar-res,html.nosat body .sh.pvx.s-tabpg{padding-top:54px!important}
