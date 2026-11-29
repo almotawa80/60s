@@ -5109,3 +5109,4 @@ html body:not(.wide) .sh.pvx .s-me-o.s-me-3>button{display:flex!important;flex-d
 @media (prefers-reduced-motion:reduce){.ar-isl img{animation:none}}
 .ar-pill[hidden]{display:none!important}
 .ar-isl:not(.front) em{display:none}
+#app>.spin,.sh>.spin{margin:0 auto;position:relative;top:60px}

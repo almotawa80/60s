@@ -389,7 +389,7 @@ function renderHomeP(){
   else {
     /* v183: one line above «العب», rotating daily between what applies (rival / leader, prize, streak) */
     const ln = [];
-    if (h.rank > 1 && h.gap != null) ln.push('<div class="sp-rival" id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى اللي فوقك 👀' : 'أنت متعادل مع اللي فوقك، جولة وحدة تكفي! 👀') + '</div>');
+    if (h.rank > 1 && h.gap != null) ln.push('<div class="sp-rival" id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى ' + (S.rivalNm ? esc(S.rivalNm) : 'اللي فوقك') + ' 👀' : 'أنت متعادل مع اللي فوقك، جولة وحدة تكفي! 👀') + '</div>');
     else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول <i class="si s29"></i> حافظ عليها</div>');
     const pz = pzLine((h.competition || {}).prizes, 'sp-prize'); if (pz) ln.push(pz);
     const di = Math.floor(Date.now() / 864e5);
@@ -407,7 +407,7 @@ function renderHomeP(){
   if (!S.demo && S.token && (+LS.get('mc_rtn_' + String(S.token).slice(0, 12)) || 0) >= 3 && rtDue('s')) popQ(4, () => rateAsk('s'));
   if (!h.played_today && h.rank > 1 && h.gap > 0 && !S.demo) rpc('class_leaderboard', { p_token: S.token }).then(lb => {
     const rows = Array.isArray(lb) ? lb : (lb && lb.rows) || [], me = rows.find(r => r.is_me), above = me && rows.filter(r => r.rank < me.rank).sort((a, b) => b.rank - a.rank)[0];
-    const el = document.getElementById('rival'); if (el && above && above.name) el.innerHTML = 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى ' + esc(String(above.name).split(' ')[0]) + ' 👀';
+    const el = document.getElementById('rival'); if (el && above && above.name) { const nm = String(above.name).split(' ')[0]; if (nm !== S.rivalNm) { S.rivalNm = nm; el.innerHTML = 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى ' + esc(nm) + ' 👀'; } }
   }).catch(() => {});
 }
 /* v176 permanent level ⚡ (sql/student_level.sql): level n starts at 50·n(n−1)/2 XP */
@@ -526,15 +526,23 @@ function tPushAsk(has){ if (!has || admMode() || tPushOn() || !tPushCan() || LS.
     const why = await tPushSub(); if (why === '-') return; toast(why || 'تمام! توصلك الإشعارات على هذا الجهاز 🔔'); }); }
 /* v171 «صندوق بكرة» + «هدف الصف» (needs sql/box_goal.sql; silently absent before it) */
 async function loadDaily(){ /* v349: paint the last result at once (no flash on «صفّي»), then refresh */
-  const tk = S.token; if (S.daily && S.dailyTok === tk) dailyPaint(S.daily);
+  const tk = S.token, dk = 'mc_daily_' + String(tk).slice(0, 12), day = new Date().toDateString();
+  if (!(S.daily && S.dailyTok === tk)) { try { const c = JSON.parse(LS.get(dk) || 'null'); if (c && c.day === day) { S.daily = c.d; S.dailyTok = tk; } } catch(e){} }
+  if (S.daily && S.dailyTok === tk) dailyPaint(S.daily);
   let d; try { d = await rpc('student_daily', { p_token: tk }); } catch(e){ return; }
   if (S.token !== tk) return;
-  S.daily = d; S.dailyTok = tk; if (d) lvlShow(d.xp); goalPaint(d);
+  S.daily = d; S.dailyTok = tk; try { LS.set(dk, JSON.stringify({ day, d })); } catch(e){} if (d) lvlShow(d.xp); goalPaint(d);
   dailyPaint(d);
 }
+/* v629: paint into copies and touch the real nodes only when something changed (no flicker on repeat paints) */
 function dailyPaint(d){
   if (!d || !document.getElementById('bx-h')) return;
-  const bx = d.box || {}, emo = document.getElementById('bx-emo'), hd = document.getElementById('bx-h'), act = document.getElementById('bx-act');
+  const E = ['bx-emo', 'bx-h', 'bx-act'].map(i => document.getElementById(i)); if (E.some(x => !x)) return;
+  const C = E.map(x => x.cloneNode(true)); dailyPaint0(d, C[0], C[1], C[2]);
+  E.forEach((x, i) => { if (x.innerHTML !== C[i].innerHTML) x.innerHTML = C[i].innerHTML; if (x.hidden !== C[i].hidden) x.hidden = C[i].hidden; });
+}
+function dailyPaint0(d, emo, hd, act){
+  const bx = d.box || {};
   const cst = (S.home && S.home.class && S.home.class.stage) || '', big = document.body.dataset.stage === 's' || /second|uni|ثانو|جامع/.test(cst);
   const sr0 = d.star, me0 = sr0 && S.home && sr0.id === S.home.student.id;
   if (bx.ready && !big) {} else if (me0 && S.home && S.home.played_today) { emo.innerHTML = '<span class="bx">⭐</span>'; act.innerHTML = '<div class="lv-next"><b>أنت نجم الأسبوع! تحسّنت ' + sr0.up + ' نقطة</b><button class="sp-open soft" data-act="s-share" data-k="star">📤 شارك</button></div>'; act.hidden = false; return; }
@@ -860,10 +868,10 @@ function arDial(l){
 async function arHome(){
   S.tab = 'ar'; const g = ++AR.gen; clearTimeout(AR.ot); AR.tm = null;
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
-  if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
+  const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
   try { AR.h = await rpc('arena_home', { p_token: S.token }); }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', '<div class="s-pgc col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-tab" data-t="ar">إعادة المحاولة</button></div>'); return; }
-  if (AR.gen === g && S.tab === 'ar') { arDraw(); /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } arNow(g); }
+  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
@@ -1910,6 +1918,10 @@ function viewRaw(title, body, active, top, back){
   }
   const i0 = curNav().findIndex(n => n[0] === active), i = Math.max(0, i0);
   const nav0 = $app.querySelector(':scope > .t-nav'), nav = nav0 && nav0.dataset.k === (admMode() ? 'a' : 't') ? nav0 : null, oldTop = $app.querySelector(':scope > .t-top'), oldBody = $app.querySelector(':scope > .t-body');
+  /* v629: cached page then identical fresh page → don't rebuild (stops icons/pictures flashing) */
+  const vk = location.hash + '\u0001' + title + '\u0001' + body + '\u0001' + (top || '') + '\u0001' + (back || '') + '\u0001' + active, vl = viewRaw.last;
+  viewRaw.last = { k: vk, t: Date.now(), pc: !!viewRaw.fromCache };
+  if (nav && oldTop && oldBody && vl && vl.pc && vl.k === vk && Date.now() - vl.t < 8000) { viewRaw.last = vl; if (!viewRaw.fromCache) vl.pc = false; return; }
   if (nav && oldTop && oldBody) {
     // keep the tab bar on screen; swap only the header and the page
     const tmp = document.createElement('div'); tmp.innerHTML = shell(title, body, active, top, back);
@@ -2364,10 +2376,12 @@ async function teacherRoute(){
   if (!ADM.st) pcLoad(data.session.user.id);
   const navTab = page === 'class' ? 'classes' : page;
   let cached = PCACHE[location.hash];
+  viewRaw.fromCache = true;
   if (cached && !ADM.st) view(cached.title, cached.body, navTab, cached.top, cached.back);
+  viewRaw.fromCache = false;
   await admLoad(); admApply(data.session.user);
   if (ADM.st && ADM.st.act) { Object.keys(PCACHE).forEach(h => delete PCACHE[h]); LS.del('mc_pc'); cached = null; }
-  if (cached) view(cached.title, cached.body, navTab, cached.top, cached.back); else view('', '<div class="spin"></div>', navTab);
+  viewRaw.fromCache = !!cached; if (cached) view(cached.title, cached.body, navTab, cached.top, cached.back); else view('', '<div class="spin"></div>', navTab); viewRaw.fromCache = false;
   try {
     if (!T.name) {
       const r = await sb.from('teachers').select('display_name,avatar_url,settings').eq('id', T.user.id).maybeSingle();

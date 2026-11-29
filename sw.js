@@ -1,6 +1,6 @@
 // fast start: versioned files (?v=) and CDN libraries come from cache instantly;
 // pages are network-first with a short timeout, falling back to cache when slow or offline
-const CACHE = 'tahaddi-v628';
+const CACHE = 'tahaddi-v629';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
@@ -11,6 +11,15 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const cdn = u.hostname === 'cdn.jsdelivr.net';
   if (u.origin !== location.origin && !cdn) return;
+  // v629: images and fonts show from cache at once and refresh in the background (no late icons)
+  if (!cdn && (r.destination === 'image' || r.destination === 'font')) {
+    e.respondWith(caches.match(r).then(m => {
+      const net = fetch(r).then(res => put(r, res));
+      if (m) { e.waitUntil(net.catch(() => {})); return m; }
+      return net;
+    }));
+    return;
+  }
   if (cdn || u.searchParams.has('v')) {
     // cache-first; refresh CDN copies in the background
     e.respondWith(caches.match(r).then(m => {
@@ -24,7 +33,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(new Promise(resolve => {
     let done = false;
     const fallback = () => caches.match(r).then(m => m || caches.match('index.html'));
-    const t = setTimeout(() => fallback().then(m => { if (m && !done) { done = true; resolve(m); } }), 2500);
+    const t = setTimeout(() => fallback().then(m => { if (m && !done) { done = true; resolve(m); } }), 1200);
     fetch(r, { cache: 'no-cache' }).then(res => { put(r, res); clearTimeout(t); if (!done) { done = true; resolve(res); } })
       .catch(() => { clearTimeout(t); fallback().then(m => { if (!done) { done = true; resolve(m || Response.error()); } }); });
   }));
