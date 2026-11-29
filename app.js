@@ -6035,7 +6035,7 @@ function awFlag(r){
 }
 ACTS['aw-start'] = t => {
   AW.cid = t && t.dataset && t.dataset.cid || null; const made = t && t.dataset && t.dataset.made;
-  const o = (act, svg, ti, sub) => `<button class="aopt" data-act="${act}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><span>${ti}<small>${sub}</small></span></button>`;
+  const o = (act, svg, ti, sub) => `<button class="aopt" data-act="${act}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><span>${ti}</span></button>`;
   const el = modal(`<div class="aw-sheet aw-as">${made ? `<div class="aw-made">✓ تم إنشاء «${esc(made)}»</div>` : ''}<div class="grp"><p>كيف تضيف الطلاب؟</p>`
     + o('aw-paste', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', 'أضيفهم بنفسي', 'اكتب الأسماء أو الصقها من الواتساب')
     + o('aw-photo', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>', 'أصوّر الكشف', 'الأسرع: صورة وتطلع الأسماء')
