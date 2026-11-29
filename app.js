@@ -261,20 +261,18 @@ const SO = { st: 1, g: 'b', av: 'p1', d: '', nk: '', gr: 0 };
 const SO_GR = [[6, 'سادس'], [7, 'سابع'], [8, 'ثامن'], [9, 'تاسع']];
 const soRoll = () => { const l = SO_W[SO.g]; SO.nk = l[Math.floor(Math.random() * l.length)]; };
 function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
-  const dots = '<div class="so-dots">' + [1, 2, 3, 4].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
+  const dots = '<div class="so-dots">' + [1, 2, 3].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
   let b = '';
-  if (n === 1) b = '<h2>أنت ولد ولا بنت؟</h2><div class="so-g2">' + [['b', 'p1', 'ولد'], ['g', 'p7', 'بنت']].map(x => '<button class="so-t" data-act="so-g" data-v="' + x[0] + '">' + avI(x[1]) + '<b>' + x[2] + '</b></button>').join('') + '</div>';
   if (n === 2) b = '<h2>أنت في أي صف؟</h2><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (SO.gr === x[0] ? ' on' : '') + '" data-act="so-gr" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
-  if (n === 3) b = '<h2>اختر شخصيتك</h2><div class="so-g3">' + (SO.g === 'g' ? ['p7','p8','p9','p10','p11','p12'] : ['p1','p2','p3','p4','p5','p6']).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><button class="btn" data-act="so-next">التالي</button>';
-  if (n === 4) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
+  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + ['p1','p7','p2','p8','p3','p9','p4','p10','p5','p11','p6','p12'].map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div>';
+  if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
-ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: 'p1', d: '', nk: '', gr: 0 }); soStep(1); };
+ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
 ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'p7' : 'p1'; SO.nk = ''; soRoll(); } soStep(2); };
-ACTS['so-av'] = t => { SO.av = t.dataset.v; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); };
-ACTS['so-next'] = () => soStep(4);
+ACTS['so-av'] = t => { SO.av = t.dataset.v; SO.g = +SO.av.slice(1) > 6 ? 'g' : 'b'; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(2), 220); };
 ACTS['so-gr'] = t => { SO.gr = +t.dataset.v; $app.querySelectorAll('.so-gr').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(3), 220); };
 ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
 ACTS['so-nm'] = t => { SO.nk = t.dataset.v; $app.querySelectorAll('.so-nm').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('so-nk'); if (b) b.innerHTML = esc(SO.nk) + ' <i>###</i>'; };
@@ -904,14 +902,14 @@ function arRoll(g, not){ const pk = a => a[Math.floor(Math.random() * a.length)]
 function arPfHtml(){ const f = AR.pf;
   return '<h3>صورتك</h3>' + (f.fix ? '' : '<div class="ar-pfg">' + [['b', 'ولد'], ['g', 'بنت']].map(x => '<button class="' + (f.g === x[0] ? 'on' : '') + '" data-act="ar-pf-g" data-g="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>') +
     '<button class="ar-pfp" data-act="ar-pf-pic">' + arAv((AR.h || {}).avatar, f.nick, '', f.av) + '<span>غيّر صورتك</span></button>' +
-    '<button class="btn" data-act="ar-pf-save">حفظ</button><p class="ar-pfh">يطلع للخصم اسمك الأول والثاني.</p>'; }
+    '<button class="btn" data-act="ar-pf-save">حفظ</button><p class="ar-pfh">اسمك باللعب: <b dir="ltr">' + esc(f.nick) + '</b></p>'; }
 function arPfDraw(){ const el = document.getElementById('ar-pf'); if (el) el.innerHTML = arPfHtml(); }
 function arProfile(){ const h = AR.h || {}, st = (S.home && S.home.student) || {};
   const fix = st.gender === 'f' || st.gender === 'm', g = fix ? (st.gender === 'f' ? 'g' : 'b') : h.av ? h.av.charAt(0) : 'b', w = String(h.nick || '').split(' ');
-  AR.pf = { g, fix, av: h.av && h.av.charAt(0) === g ? h.av : g + '1', nick: h.av && AR_W[g].indexOf(w[0]) >= 0 && AR_W.x.indexOf(w[1]) >= 0 && w.length === 2 ? h.nick : arRoll(g) };
+  AR.pf = { g, fix, av: h.av && h.av.charAt(0) === g ? h.av : g + '1', nick: h.nick || '' };
   closeModals(); modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); }
 ACTS['ar-pf'] = () => { if (AR.h && !S.demo) arProfile(); };
-ACTS['ar-pf-g'] = t => { const f = AR.pf, g = t.dataset.g; if (!f || f.g === g) return; f.g = g; f.av = g + f.av.charAt(1); f.nick = arRoll(g); arPfDraw(); };
+ACTS['ar-pf-g'] = t => { const f = AR.pf, g = t.dataset.g; if (!f || f.g === g) return; f.g = g; f.av = g + f.av.charAt(1); arPfDraw(); };
 ACTS['ar-pf-av'] = t => { if (!AR.pf) return; AR.pf.av = t.dataset.v; arPfDraw(); };
 ACTS['ar-pf-roll'] = () => { const f = AR.pf; if (!f) return; f.nick = arRoll(f.g, f.nick); arPfDraw(); FX.tick && FX.tick(); };
 ACTS['ar-pf-save'] = async t => { const f = AR.pf; if (!f || t.disabled) return; t.disabled = true;

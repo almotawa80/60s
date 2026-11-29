@@ -5630,3 +5630,5 @@ html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 .ad-hb i{height:10px;border-radius:6px;background:var(--line,#2C2C2E);overflow:hidden}.ad-hb i u{display:block;height:100%;background:#C8102E;border-radius:6px}
 .ad-hb b{font-weight:800;min-width:34px;text-align:left}
 .ad-hb small{grid-column:2/4;color:var(--mute,#8E8E93);font-size:12px;margin-top:-4px}
+/* v680 solo: 12 characters on the first step (gender from the character) */
+.so-g12{gap:8px}.so-g12 .so-t{padding:8px 4px;border-radius:18px}.so-g12 .avi{width:72px;height:72px}
