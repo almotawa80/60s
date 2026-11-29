@@ -5070,3 +5070,10 @@ html body:not(.wide) .s-top .s-meav .avi,html body:not(.wide) .s-top .s-meav img
 /* v618: toast in the app theme (was navy) */
 html body #toast{background:rgba(28,20,23,.92)!important;color:#fff!important;border:1px solid rgba(226,18,47,.42);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 html body:not(.dark) .t-shell ~ #toast{background:rgba(28,20,23,.92)!important}
+/* v620 (Khalid): «أنا» row arrow points left (RTL forward); logout = full-width glass row, delete = small red text under it */
+html body .s-me-l .set-chev{transform:scaleX(-1)!important}
+html body .s-me-l .set-chev svg{transform:none!important}
+html body:not(.wide) .sh.pvx .s-me-x{flex-direction:column;align-items:stretch;gap:6px;margin:16px 0 6px}
+html body:not(.wide) .sh.pvx .s-me-x .s-me-out{width:100%;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+html body:not(.wide) .sh.pvx .s-me-x .s-me-out svg{width:20px;height:20px}
+html body:not(.wide) .sh.pvx .s-me-x .s-del{background:none!important;box-shadow:none!important;border:0!important;color:#FF453A!important;font-size:15px;font-weight:700;width:auto;align-self:center;padding:10px 16px}
