@@ -1716,6 +1716,9 @@ const NAV_EMO = { home:'🏠', classes:'👥', questions:'❓', settings:'⚙️
 /* v211 (Khalid): line icons + «تحدي» = answer-squares logo (bigger, no label) + red count badges */
 const NAV_LN = {"home": '<img class="nav-ln nav-3d" src="img/ic/26.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', "classes": '<img class="nav-ln nav-3d" src="img/ic/24.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', "questions": '<img class="nav-ln nav-3d" src="img/ic/27.png" alt="" aria-hidden="true" decoding="sync" draggable="false">', "settings": '<img class="nav-ln nav-3d" src="img/ic/28.png" alt="" aria-hidden="true" decoding="sync" draggable="false">'};
 /* v487 admin app: its own bottom bar while on #/t/admin… (Khalid 2026-11-27) */
+/* v613 (Khalid): teacher online ping every minute while the app is on screen (rpc teacher_ping, sql/teacher_online.sql) → green dot in admin «الحسابات» */
+const tPing = () => { try { if (T.user && !T.user.real && document.visibilityState === 'visible' && !/^#\/(s|c|j|p)\b/.test(location.hash)) sb.rpc('teacher_ping').then(() => {}, () => {}); } catch(e){} };
+setInterval(tPing, 60e3); document.addEventListener('visibilitychange', tPing); setTimeout(tPing, 4e3);
 const admMode = () => location.hash.indexOf('#/t/admin') === 0;
 const ALN = p => `<svg class="nav-ln" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const ADM_NAV = [['admin', 'الرئيسية', NAV_LN.home, 1], ['admin/acc', 'الحسابات', NAV_LN.classes, 1], ['admin/rep', 'البلاغات', NAV_LN.home.replace('26.png', '50.png'), 1], ['admin/bank', 'البنك', NAV_LN.questions, 1], ['admin/more', 'المزيد', NAV_LN.home.replace('26.png', '28.png'), 1]];
@@ -2150,11 +2153,11 @@ function admRender(){
 function admAcc(){
   const d = ADM.d, today = new Date().toDateString(), q = (ADM.q || '').trim();
   const L = (d.list || []).filter(t => !admIsTest(t) && (!q || (t.name || '').indexOf(q) >= 0 || (t.email || '').indexOf(q) >= 0)).sort(ADM.tab === 'new' ? (a, b) => new Date(b.created_at) - new Date(a.created_at) : (a, b) => b.rounds - a.rounds || new Date(b.last_sign_in_at || 0) - new Date(a.last_sign_in_at || 0));
-  const rows = L.map(t => `<button class="ad-tr" data-act="adm-one" data-id="${t.id}"><span class="ad-av">${esc((t.name || '?')[0])}</span><span class="grow"><b>${esc(t.name || '')}</b><small>${t.classes} صفوف · ${t.students} طالب · آخر دخول ${admAgo(t.last_sign_in_at)}</small></span><span class="ad-n"><b>${nf(t.rounds)}</b><small>جولة</small></span></button>`).join('') || '<p class="sub center">ما في نتائج</p>';
+  const rows = L.map(t => `<button class="ad-tr" data-act="adm-one" data-id="${t.id}"><span class="ad-av">${esc((t.name || '?')[0])}</span><span class="grow"><b>${esc(t.name || '')}${t.last_seen && Date.now() - new Date(t.last_seen) < 3 * 60e3 ? '<i class="ad-dot" title="متصل الحين"></i>' : ''}</b><small>${t.classes} صفوف · ${t.students} طالب · آخر دخول ${admAgo(t.last_sign_in_at)}</small></span><span class="ad-n"><b>${nf(t.rounds)}</b><small>جولة</small></span></button>`).join('') || '<p class="sub center">ما في نتائج</p>';
   if (document.getElementById('ad-list')) { document.getElementById('ad-list').innerHTML = rows; return; }
   view('الحسابات', `<input class="input ad-q" id="ad-q" type="search" placeholder="🔍 ابحث باسم المعلم" value="${esc(q)}">
     <div class="ad-segs"><button data-act="adm-tab" data-t="act" class="${ADM.tab === 'act' ? 'on' : ''}">الأنشط</button><button data-act="adm-tab" data-t="new" class="${ADM.tab === 'new' ? 'on' : ''}">الجدد</button></div>
-    <div class="ad-rows" id="ad-list">${rows}</div><p class="sub center">الجولات آخر 7 أيام</p>`, 'admin/acc');
+    <div class="ad-rows" id="ad-list">${rows}</div><p class="sub center">النقطة الخضراء: متصل الحين · الجولات آخر 7 أيام</p>`, 'admin/acc');
 }
 document.addEventListener('input', e => { if (e.target.id === 'ad-q') { ADM.q = e.target.value; admAcc(); } });
 function admMoreHtml(){
