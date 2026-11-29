@@ -5687,3 +5687,6 @@ html body .ar-clk #tfg{display:block!important;position:absolute;left:44px;top:5
 @media (prefers-reduced-motion:reduce){html body .ar-clk.hurry .ar-swc b{animation:none}}
 /* v690 Quran questions: question text light like the mushaf text */
 html body .qbox:has(.qa),html body .qbox:has(.qa) span{font-weight:500!important}
+/* v693 (Khalid): wizard «التالي / رجوع» bar sits clear above the tab bar (bar = safe + 12px + ~66px) */
+html body .nw-foot{bottom:calc(env(safe-area-inset-bottom, 0px) + 90px)!important;padding-bottom:6px}
+html body .nw:has(.nw-foot){padding-bottom:140px}
