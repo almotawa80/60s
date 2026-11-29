@@ -287,7 +287,8 @@ async function delPending(){ let d = null; try { d = await rpc('student_delete_s
   $app.innerHTML = '<div class="sh pvx s-delp"><div class="s-delp-i">🗑️</div><h2>حسابك بينحذف</h2><p>' + (u ? 'ينحذف نهائياً يوم ' + esc(u) + '.' : 'ينحذف نهائياً بعد 14 يوم.') + '<br>تقدر تتراجع قبلها.</p>' +
     '<button class="btn" data-act="s-del-undo">تراجع عن الحذف</button><button class="btn ghost" data-act="s-logout">خروج</button></div>'; }
 ACTS['s-del-undo'] = async t => { t.disabled = true; try { await rpc('student_delete_cancel', { p_token: S.token }); toast('رجع حسابك 👍'); loadHome(); } catch(e){ t.disabled = false; toast(errMsg(e)); } };
-async function loadHome(){
+function arPre(){ if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {}; Object.values(AR_IMG).forEach(k => { if (AR.imgs[k]) return; const im = new Image(); im.alt = ''; im.draggable = false; im.dataset.k = k; im.src = 'img/ar/' + k + '.webp?v=2'; if (im.decode) im.decode().catch(() => {}); AR.imgs[k] = im; }); }
+async function loadHome(){ try { arPre(); } catch(e){}
   stopTimer(); S.gen = (S.gen || 0) + 1; clearTimeout(S.nextT); S.cur = null;
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="spin"></div>';
@@ -875,12 +876,14 @@ function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' |
 function arOrbHtml(subs){
   const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
   return '<div class="ar-orb" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
-      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-play' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im ? '<img src="img/ar/' + im + '.webp" alt="" draggable="false">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-play' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 function arOrb(){
   const o = document.getElementById('ar-orb'); if (!o) return;
+  /* v628: reuse the same decoded <img> nodes between renders so islands show at once */
+  o.querySelectorAll('img[data-k]').forEach(im => { const k = im.dataset.k, old = AR.imgs && AR.imgs[k]; if (old && old.complete && old.naturalWidth) im.replaceWith(old); else { (AR.imgs = AR.imgs || {})[k] = im; } });
   const els = [].slice.call(o.querySelectorAll('.ar-isl')), n = els.length, nm = document.getElementById('ar-onm'), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let ang = AR.ang || 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
   const place = () => { const RX = Math.min(150, o.offsetWidth * .34), RY = 64; let best = -2, bi = 0;
