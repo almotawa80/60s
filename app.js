@@ -3380,7 +3380,7 @@ ACTS['cg-tog'] = t => { const d = t.parentElement; d.open = !d.open; LS.set('mc_
 function classesList(){
   const top = CL.sel ? '' : `<button class="btn cl-add" data-act="aw-start">${ic('plus')} إضافة طلبة</button><div class="cl-newc"><button class="link" data-act="t-add-class">＋ صف جديد</button></div><input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
   const arch = CL.archived && CL.archived.length && !CL.sel ? `<a class="cl-arch cl-arch-l" href="#/t/archive">${ic('layers')} الصفوف المؤرشفة (${CL.archived.length})<span class="grow"></span>${ic('back')}</a>` : '';
-  if (!CL.sel) return (CL.classes.length ? `<button class="btn cp-newc" data-act="t-add-class">＋ صف جديد</button>` + clsRows(CL.classes) : `<div class="emp"><div class="emp-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.1 3.7 1.5 4.1 3.9"/></svg></div><b>ما عندك صفوف بعد</b><small>أضف صفك الأول، وبعدها تضيف الطلاب بالطريقة اللي تناسبك.</small><button class="emp-add" data-act="t-add-class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة صف</button></div>`) + arch + `<input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
+  if (!CL.sel) return (CL.classes.length ? `<button class="btn cp-newc" data-act="c-addsheet">＋ صف جديد</button>` + clsRows(CL.classes) : `<div class="emp"><div class="emp-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.1 3.7 1.5 4.1 3.9"/></svg></div><b>ما عندك صفوف بعد</b><small>أضف صفك الأول، وبعدها تضيف الطلاب بالطريقة اللي تناسبك.</small><button class="emp-add" data-act="c-addsheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة صف</button></div>`) + arch + `<input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
   if (CL.sel.type === 'classes') return clsTiles(CL.classes, c => { const on = CL.sel.ids.has(c.id), st0 = CL.students[c.id] || [];
     return `<button class="cp-tile${on ? ' picked' : ''}" data-act="c-pick" data-id="${c.id}" aria-pressed="${on}"><span class="cp-ck">${on ? '✓' : ''}</span><b>${esc(c.name)}</b><small>${st0.length} طالب</small></button>`; }, ' cp-selm') + `<div style="height:120px"></div>`;
   if (!CL.classes.length) return top + `<div class="cl-empty">${ic('users')}<b>لا يوجد طلبة بعد</b><small>اضغط «إضافة طلبة» فوق، وصوّر كشف الأسماء أو الصقه، وخلال دقيقة يصير الصف جاهز.</small></div>` + arch;
@@ -6033,17 +6033,17 @@ function awFlag(r){
   r.warn = /[0-9٠-٩a-zA-Z]/.test(r.name) || r.name.split(' ').length < 2 || r.name.split(' ').length > 6;
   r.on = !w;
 }
+/* v591: one iOS-style action sheet for every "add" menu (title, rows, separate cancel) */
+function asSheet(title, rows, cancel, note){
+  const el = modal(`<div class="aw-sheet aw-as">${note ? `<div class="aw-made">${note}</div>` : ''}<div class="grp"><p>${title}</p>` + rows.map(r => `<button class="aopt" data-act="${r[0]}"${r[3] ? ` data-cid="${r[3]}"` : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${r[1]}</svg><span>${r[2]}</span></button>`).join('') + `</div><button class="cancel" data-act="close-modal">${cancel || 'إلغاء'}</button></div>`);
+  el.classList.add('asx'); return el;
+}
+const AS_IC = { pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>', up: '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>', link: '<path d="M12 16V4M7 9l5-5 5 5M5 14v6h14v-6"/>' };
 ACTS['aw-start'] = t => {
   AW.cid = t && t.dataset && t.dataset.cid || null; const made = t && t.dataset && t.dataset.made;
-  const o = (act, svg, ti, sub) => `<button class="aopt" data-act="${act}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><span>${ti}</span></button>`;
-  const el = modal(`<div class="aw-sheet aw-as">${made ? `<div class="aw-made">✓ تم إنشاء «${esc(made)}»</div>` : ''}<div class="grp"><p>كيف تضيف الطلاب؟</p>`
-    + o('aw-paste', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', 'أضيفهم بنفسي', 'اكتب الأسماء أو الصقها من الواتساب')
-    + o('aw-photo', '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>', 'أصوّر الكشف', 'الأسرع: صورة وتطلع الأسماء')
-    + o('aw-file', '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>', 'من ملف Excel', 'كشف المدرسة')
-    + o('aw-self', '<path d="M12 16V4M7 9l5-5 5 5M5 14v6h14v-6"/>', 'رابط تسجيل', 'أرسله بالواتساب ويسجّلون بأنفسهم')
-    + `</div><button class="cancel" data-act="close-modal">${made ? 'لاحقاً' : 'إلغاء'}</button></div>`);
-  el.classList.add('asx');
+  asSheet('كيف تضيف الطلاب؟', [['aw-paste', AS_IC.pen, 'أضيفهم بنفسي'], ['aw-photo', AS_IC.cam, 'أصوّر الكشف'], ['aw-file', AS_IC.up, 'من ملف Excel'], ['aw-self', AS_IC.link, 'رابط تسجيل']], made ? 'لاحقاً' : 'إلغاء', made ? `✓ تم إنشاء «${esc(made)}»` : '');
 };
+ACTS['c-addsheet'] = () => asSheet('كيف تضيف الصفوف؟', [['t-add-class', AS_IC.pen, 'أضيف صفاً بنفسي'], ['c-xl', AS_IC.up, 'من ملف Excel']]);
 /* v163: the file pickers may not be on the page (class page), so make them when needed */
 function awInput(id, accept, act){ let i = document.getElementById(id); if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = id; i.accept = accept; i.className = 'hide'; i.dataset.change = act; document.body.appendChild(i); } return i; }
 ACTS['aw-photo'] = () => { closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
