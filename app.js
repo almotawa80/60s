@@ -1632,16 +1632,12 @@ ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 /* v480 (Khalid: the picker was one long page of pictures): big preview on top + 3 small tabs, one screen, no scrolling */
 function avTabs(){ const g = S.home && S.home.student && S.home.student.gender, sx = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v758 (Khalid): one page «بحّارتي»: free sailors first, then the island titles; boys see boys, girls see girls */
   const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1;
-  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => ['s' + x + '1'].concat((v => /^s[bg][2-6]$/.test(v) && v[1] === x ? [v] : [])(S.home.student.avatar || ''))), w: sx.flatMap(x => x === 'b' ? AV_WB : AV_WG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
+  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => ['s' + x + '1'].concat((v => /^(s[bg][2-6]|t[bg][1-9])$/.test(v) && v[1] === x ? [v] : [])(S.home.student.avatar || ''))), w: sx.flatMap(x => x === 'b' ? AV_WB : AV_WG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
 function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>'; }
 function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
   const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>';
   return '<div class="s-avg s-avf">' + t.a.concat(t.w).map(tile).join('') + '</div>' + /* v825 (Khalid «البحارة ليش وايد»): one sailor + one character per world; other sailors only for whoever already wears one */
-    '<div class="av2-lb"><b>بالألقاب</b><span>' + got + ' من 9</span></div>' +
-    '<div class="s-avg s-avt2">' + t.t.map(a => { const n = +a.slice(2), lk = n > t.isl, nm = (KT[a[1]] && KT[a[1]][n - 1] || [''])[0];
-      const nx = lk && n === t.isl + 1; /* v759 (Khalid 👍): the next title shows faded, the rest are dark (surprise) */
-      return '<div class="av2-tt' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + '">' + (lk ? '<button class="lk" data-act="s-avlk" data-i="' + (n - 1) + '">' + avI(a) + '<em class="av2-lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></em></button>' : tile(a)) + '<small>' + esc(nm) + '</small></div>'; }).join('') + '</div>' +
-    '<p class="av2-note">كل جزيرة توصلها في «تحدّي الجزر» تفتح لك لقب جديد ⛵</p>'; }
+    ''; } /* v828 (Khalid): island titles removed from the picker (whoever wears one keeps it) */
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
   return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>شخصياتي</h3>') +
