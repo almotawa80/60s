@@ -7136,3 +7136,12 @@ html body .ps-ov .ps-card,html body .ps-ov.cur .ps-card{padding-left:150px}
 html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{left:6px;width:138px;height:auto;max-height:250px;object-fit:contain;object-position:bottom center}
 @media(max-width:380px){html body .ps-ov .ps-card,html body .ps-ov.cur .ps-card{padding-left:124px}html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{width:112px;max-height:210px}}
 html body .ps-rehi{display:block;margin:0 auto 30px;border:0;background:none;color:#9fc3cc;font:700 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
+/* v904 (Khalid «المضيف صغر»): the host stands big on top of the card (left), the text uses the whole card, the stamp lands bottom-left */
+html body .ps-ov .ps-scene{padding-top:200px}
+html body .ps-ov .ps-card,html body .ps-ov.cur .ps-card{padding:16px 16px 18px;min-height:0}
+html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{left:4px;bottom:calc(100% - 18px);height:230px;width:auto;max-width:62%;max-height:none;object-fit:contain;object-position:bottom left}
+html body .ps-ov .ps-isl{position:absolute;top:40px;right:4px;width:150px;z-index:0}
+html body .ps-ov .ps-card{z-index:1}
+html body .ps-ov .ps-stamp{top:auto;bottom:10px;right:auto;left:14px}
+@media(max-width:380px){html body .ps-ov .ps-scene{padding-top:170px}html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{height:195px}html body .ps-ov .ps-isl{width:125px;top:40px}}
+html body .ps-ov .ps-stamp{top:-140px;bottom:auto;left:auto;right:24px;z-index:2}@media(max-width:380px){html body .ps-ov .ps-stamp{top:-125px;right:12px}}
