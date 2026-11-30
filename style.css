@@ -7039,3 +7039,7 @@ html body .ar-vs2.vs4 .mid{height:150px}
 html body .ar-vs2.vs4 .mid::before{height:3px;opacity:.7;transform:rotate(-12deg)}
 html body .ar-vs2.vs4 .sw{width:84px;height:84px;background:#0B1729;border:0;box-shadow:0 0 0 3px #E3B23C,0 0 0 9px rgba(227,178,60,.15),0 0 26px rgba(227,178,60,.4);-webkit-backdrop-filter:none;backdrop-filter:none}
 html body .ar-vs2.vs4 .sw .cd{font-size:46px;font-weight:900}
+/* v895 (Khalid screenshots): moving bits (fountain, torch, palms) showed in colour on locked grey islands; grey + still them, hide the glows */
+html body .ar-isl.lk .wx-fr,html body .ar-isl.lk .wxp,html body .ar-isl.lk .wxs{filter:grayscale(1) brightness(.75)!important;animation-play-state:paused!important}
+html body .ar-isl.lk .fx-nur,html body .ar-isl.lk .fx-tw,html body .ar-isl.lk .wx-shine{display:none!important}
+html body .ar-isl.soon .wx-fr,html body .ar-isl.soon .wxp{filter:grayscale(.75)!important}
