@@ -6914,3 +6914,7 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .wx-fr{animation:none}}
 /* v862: iPad app teacher login — the area under .ta (WebView bottom / safe area) matches the screen gradient, no lighter band */
 html:has(.ta):not(#z),html:has(.ta) body:not(#a):not(#b):not(#c){background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) fixed #105762!important}
+/* v863 (Khalid): «تكمل بحسابك؟» / «العب من التطبيق» show as a centred window, not a bottom sheet */
+html body .modal-back:has([data-act="solo-cont"]),html body .modal-back:has(.modal>.so-store){align-items:center;padding:20px}
+html body .modal-back:has([data-act="solo-cont"]) .modal,html body .modal-back:has(.modal>.so-store) .modal{border-radius:28px!important;max-width:420px;padding:22px 20px 20px;margin:0}
+html body .modal-back:has([data-act="solo-cont"]) .modal::before,html body .modal-back:has(.modal>.so-store) .modal::before{display:none}
