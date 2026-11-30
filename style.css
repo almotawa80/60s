@@ -6007,3 +6007,32 @@ html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
 .ar-round .ar-qimg{display:block;max-width:100%;max-height:min(16dvh,140px);border-radius:14px;object-fit:contain;transition:filter .25s linear}
 .ar-round .ar-qimg.blur{filter:blur(18px)}
 .ar-round .qbox.has-img{overflow:hidden}
+/* Night Sea (Khalid + ChatGPT review 2026-11-30): navy-teal sea, ivory question, white answers, red only in small accents, gold for rewards */
+html:has(body:not(.wide)),html body:not(.wide)[data-theme]{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) fixed!important}
+html body:not(.wide)[data-theme]{--bg:#0B1729}
+html body:not(.wide) .sh.pvx:not(.ar-find):not(.ar-res):not(.cin)::before{background:radial-gradient(70vw 60vw at 85% 6%,rgba(57,199,207,.12),transparent 70%),radial-gradient(70vw 55vw at 80% 100%,rgba(227,178,60,.08),transparent 70%)!important}
+html body .sh.pvx.ar-find{background:radial-gradient(circle at 50% 36%,rgba(57,199,207,.16),transparent 55%),transparent!important}
+html body .sh.pvx.ar-find::after{background:repeating-conic-gradient(from 3deg at 50% 36%,rgba(40,67,89,.5) 0 6deg,transparent 6deg 14deg)!important}
+html body .ar-vs2{background:radial-gradient(90% 45% at 50% 18%,rgba(57,199,207,.16),transparent 70%),radial-gradient(90% 45% at 50% 84%,rgba(227,178,60,.14),transparent 70%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.03) 0 6deg,transparent 6deg 12deg),linear-gradient(180deg,#0B1729,#16354D 55%,#105762)!important}
+html body .play.pv.pvx.ar-round{background:repeating-conic-gradient(from 0deg at 50% 30%,rgba(40,67,89,.45) 0 6deg,transparent 6deg 12deg),linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%)!important}
+html body .play.pv.pvx.ar-round::after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;z-index:0;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 V70 H0Z' fill='%2339C7CF' opacity='.35'/%3E%3Cpath d='M0 45 Q50 28 100 45 T200 45 T300 45 T400 45 V70 H0Z' fill='%23105762'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+html body .play.pv.pvx.ar-round > *{position:relative;z-index:1}
+html body .play.pv.pvx.ar-round .ar-x{position:absolute}
+html body .play.pv.pvx.ar-round.ar-round .qbox,html body[data-theme] .play.pv.pvx.ar-round.ar-round .pv-panel .qbox{background:#FFF4DF!important;border:2px solid #D4AA50!important;border-radius:22px!important;box-shadow:0 6px 0 rgba(0,0,0,.28)!important;padding:22px 18px!important}
+html body .play.pv.pvx.ar-round.ar-round .qbox span{color:#14243A!important;font-weight:800!important}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt,html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n):not(.good):not(.bad):not(.picked){background:#F8FAFC!important;border:0!important;border-radius:18px!important;box-shadow:0 5px 0 #9DB0C4!important;position:relative;overflow:hidden!important;padding:10px 14px 10px 18px!important}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt .txt{color:#17283B!important}
+html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n)::before{content:""!important;display:block!important;position:absolute!important;inset:0 0 0 auto!important;width:5px!important;height:auto!important;border-radius:0!important;background:var(--sc)!important}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc0{--sc:#C8102E}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc1{--sc:#3285DB}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc2{--sc:#E3B23C}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc3{--sc:#299B69}
+html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n).good,html body .play.pv.pvx.ar-round.ar-round .opts .opt.good{background:#167A49!important;box-shadow:0 5px 0 #0D4F2F,0 0 22px rgba(22,122,73,.6)!important;border-radius:18px!important;filter:none}
+html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n).bad,html body .play.pv.pvx.ar-round.ar-round .opts .opt.bad{background:#C8102E!important;box-shadow:0 5px 0 #7A0A1C!important;border-radius:18px!important}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt:is(.good,.bad) .txt{color:#fff!important}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt:is(.good,.bad)::before{display:none!important}
+html body .play.pv.pvx.ar-round.ar-round .ar-qn{background:rgba(11,23,41,.6)!important;border:1.5px solid #E3B23C!important;color:#F4ECEE!important}
+html body .play.pv.pvx.ar-round.ar-round #tfg{background:#39C7CF!important;box-shadow:0 0 10px rgba(57,199,207,.6)!important}
+html body .play.pv.pvx.ar-round.ar-round .ar-clk{--trk:#30495D}
+.ar-hp button{background:#20394B;border-color:#38586B;color:#F4ECEE}
+html body .s-nav{background:rgba(11,23,41,.88)!important;border-color:rgba(255,255,255,.08)!important}
