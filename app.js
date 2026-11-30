@@ -931,7 +931,12 @@ function arEmoHtml(){ const r = AR.r, m = arMuted();
     : Object.keys(AR_EM).map(k => '<button data-act="ar-emo" data-k="' + k + '"' + (r.emoN > 0 ? '' : ' disabled') + ' aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') +
       '<button class="mute" data-act="ar-mute" aria-label="اقفل التفاعلات"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 10h22a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H19l-7 6v-6H9a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="none" stroke="#98989F" stroke-width="3" stroke-linejoin="round"/><path d="M7 34L33 6" stroke="#98989F" stroke-width="3.5" stroke-linecap="round"/></svg></button>') + '</div>'; }
 /* Khalid 2026-11-30: reactions moved from the round to the result: one tap, one face */
-ACTS['ar-remo'] = t => { const w = document.getElementById('ar-remo'), r = AR.r; if (!w || w.classList.contains('sent')) return; w.classList.add('sent'); t.classList.add('on'); w.querySelector('small').textContent = 'وصل لخصمك ✓'; haptic && haptic(); arBubble('ar-oav', t.dataset.k);
+/* the face flies from the button to the opponent's picture and pops there */
+function arFly(from, to, k){ const a = from.getBoundingClientRect(), el = document.getElementById(to); if (!el) return arBubble(to, k); const b = el.getBoundingClientRect(), f = document.createElement('span'); f.className = 'ar-fly'; f.innerHTML = arEm(k);
+  f.style.left = a.left + 'px'; f.style.top = a.top + 'px'; f.style.width = a.width + 'px'; f.style.height = a.height + 'px'; document.body.appendChild(f);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height * .25 - (a.top + a.height / 2);
+  f.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 60}px) scale(1.6)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1.8)` }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => { f.remove(); arBubble(to, k); }; }
+ACTS['ar-remo'] = t => { const w = document.getElementById('ar-remo'), r = AR.r; if (!w || w.classList.contains('sent')) return; w.classList.add('sent'); t.classList.add('on'); haptic && haptic(); arFly(t, 'ar-oav', t.dataset.k);
   if (r && r.round) rpc('arena_emote', { p_token: S.token, p_round: r.round, p_k: t.dataset.k, p_t: -1 }).catch(() => {}); };
 ACTS['ar-mute'] = () => { LS.set('mc_ar_mute', arMuted() ? '0' : '1'); const el = document.getElementById('ar-emo'); if (el && AR.r) el.outerHTML = arEmoHtml(); };
 ACTS['ar-emo'] = t => { const r = AR.r; if (!r || !(r.emoN > 0)) return; r.emoN--; arBubble('ar-mav', t.dataset.k);
@@ -1295,7 +1300,7 @@ function arResult(sm){
   const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=1" alt="" draggable="false">' +
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">⛵ لعبت ضد النوخذة الكبير</p>' : '') +
-    '<div class="ar-remo" id="ar-remo"><small>أرسل لخصمك</small><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>' +
+    '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>' +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
