@@ -6616,7 +6616,6 @@ html body:not(.wide) .sh.sl.sl-red{padding-top:calc(env(safe-area-inset-top,0px)
 html body .sl.sl-red .sl-hero img{-webkit-mask:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 88%,transparent 100%);mask-composite:intersect}
 /* v794: no white band under student screens in the installed app (dvh shorter than screen) */
 html:has(body:not(.wide)){background:#0B1729}
-html body:not(.wide) .sh.pvx{min-height:max(100vh,100dvh,100lvh)}
 /* v796: teacher login in Night Sea (always dark navy, red only on the main button) */
 html body .ta:not(#z){background:linear-gradient(180deg,#0B1729,#16354D 60%,#1B4A55)!important;color:#fff}
 html body .ta .card:not(#z){background:rgba(16,40,62,.9)!important;border:1px solid rgba(57,199,207,.28)!important;box-shadow:0 8px 30px rgba(0,0,0,.35)!important}
@@ -6640,3 +6639,11 @@ html body.wide:not(.dark):not(#a):not(#b) :is(.sub,.tm-pop button,.t-nav span,.t
 #appbar .ab-t small{font-size:12px;color:#C7D3DE}
 #appbar .ab-go{background:#C8102E;color:#fff;font-weight:800;font-size:14px;padding:6px 18px;border-radius:999px;text-decoration:none}
 #appbar .ab-x{background:none;border:0;color:#C7D3DE;font-size:16px;padding:4px 6px}
+/* v800: the page gradient is background-attachment:fixed, which iOS paints only for the first viewport and leaves the rest white → solid end colour underneath */
+html:has(body:not(.wide)),html body:not(.wide)[data-theme]{background-color:#105762!important}
+html:has(.play.pv.pvx),html:has(.play.pv.pvx) body{background-color:#000!important}
+/* own app bar takes 56px in the flow: full-height screens shrink by it */
+#appbar{height:56px;box-sizing:border-box}
+html.has-appbar body:not(#a):not(#b) .sh{min-height:calc(100dvh - 56px)!important}
+html.has-appbar body:not(#a):not(#b) .play.pv.pvx{height:calc(100dvh - 56px)!important}
+html.has-appbar body:not(#a):not(#b) .ta{min-height:calc(100dvh - 56px)!important}
