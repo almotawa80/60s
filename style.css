@@ -6922,3 +6922,5 @@ html body .modal-back:has([data-act="solo-cont"]) .modal::before,html body .moda
 html body:not(#a):not(#b) .ar-orb.wd~.ar-onm,html body:not(#a):not(#b) .ar-orb.wx~.ar-onm{margin-top:14px!important}
 /* v870: the teacher «حجم الخط» setting zooms the whole page (applyLook sets html zoom); the login screen must stay at 1 or it shrinks (logo jumps, band under it) */
 html:has(#app .ta){zoom:1!important}
+/* v871 (Khalid «وحد اماكن العناوين وحجم المدار»): Kuwait islands stand on the bottom of their box like every other orbit, so the name sits the same 14px under each front island (arFit places it) */
+html body .ar-orb.kw .ar-isl{align-items:flex-end}
