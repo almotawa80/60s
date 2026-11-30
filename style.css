@@ -756,24 +756,24 @@ body.quake #app{animation:quake .55s}
 .quick.q2{grid-template-columns:1fr 1fr}
 
 /* ===== student dark mode ===== */
-body.dark:not(.wide){--bg:#120A0A;--card:#1E1414;--ink:#F7EFEA;--muted:#B8A9A3;--line:rgba(255,255,255,.1);--soft:#2A1C1C;--edge:#0A0505;color-scheme:dark;background:#120A0A!important;color:var(--ink)}
+body.dark:not(.wide){--bg:#0B1729;--card:#13283C;--ink:#F5F5F7;--muted:#B8CCD4;--line:rgba(255,255,255,.1);--soft:#1E3A4F;--edge:#08131D;color-scheme:dark;background:#0B1729!important;color:var(--ink)}
 body.dark:not(.wide)[data-theme=kids]{background:linear-gradient(180deg,#2A0F12,#140909) fixed!important}
-body.dark:not(.wide) .card,body.dark:not(.wide) .comp,body.dark:not(.wide) .quick button,body.dark:not(.wide) .stat,body.dark:not(.wide) .code-box,body.dark:not(.wide) .icon-btn{background:#1E1414!important;border-color:var(--line)!important;color:var(--ink)}
-body.dark:not(.wide) .qbox{background:linear-gradient(180deg,#241818,#1A1111)!important;border-color:#3A2626!important;color:var(--ink)}
-body.dark:not(.wide) .timer{background:radial-gradient(circle at 50% 45%,#221616 0 52%,transparent 53%),conic-gradient(from 200deg,var(--gold-1),var(--gold-2),var(--gold-3),var(--gold-2),var(--gold-1))}
-body.dark:not(.wide)[data-theme=uni] .timer{background:#1E1414}
+body.dark:not(.wide) .card,body.dark:not(.wide) .comp,body.dark:not(.wide) .quick button,body.dark:not(.wide) .stat,body.dark:not(.wide) .code-box,body.dark:not(.wide) .icon-btn{background:#13283C!important;border-color:var(--line)!important;color:var(--ink)}
+body.dark:not(.wide) .qbox{background:linear-gradient(180deg,#1C3548,#142B40)!important;border-color:#2C4A60!important;color:var(--ink)}
+body.dark:not(.wide) .timer{background:radial-gradient(circle at 50% 45%,#152C40 0 52%,transparent 53%),conic-gradient(from 200deg,var(--gold-1),var(--gold-2),var(--gold-3),var(--gold-2),var(--gold-1))}
+body.dark:not(.wide)[data-theme=uni] .timer{background:#13283C}
 body.dark:not(.wide) .timer .num{color:#FFE48A}
-body.dark:not(.wide) .modal{background:#1E1414;color:var(--ink)}
-body.dark:not(.wide) .sheet-list,body.dark:not(.wide) .sheet-i{background:#2A1C1C;color:var(--ink)}
-body.dark:not(.wide) .sheet-sep{background:#1E1414}
+body.dark:not(.wide) .modal{background:#13283C;color:var(--ink)}
+body.dark:not(.wide) .sheet-list,body.dark:not(.wide) .sheet-i{background:#1E3A4F;color:var(--ink)}
+body.dark:not(.wide) .sheet-sep{background:#13283C}
 body.dark:not(.wide) .tabs{background:rgba(255,255,255,.08)}
-body.dark:not(.wide) .tabs button.on{background:#4A3434!important;color:#fff!important}
+body.dark:not(.wide) .tabs button.on{background:#2E5470!important;color:#fff!important}
 body.dark:not(.wide) .rows .r{border-color:var(--line)}
 body.dark:not(.wide) .lb .r.me{background:rgba(79,211,148,.15)}
-body.dark:not(.wide) .btn.soft,body.dark:not(.wide) .btn.ghost{background:#2A1C1C!important;color:var(--ink);border-color:var(--line)!important;box-shadow:0 5px 0 #0A0505!important}
+body.dark:not(.wide) .btn.soft,body.dark:not(.wide) .btn.ghost{background:#1E3A4F!important;color:var(--ink);border-color:var(--line)!important;box-shadow:0 5px 0 #08131D!important}
 body.dark:not(.wide) .hero h1{color:#FF8A95}
-body.dark:not(.wide) .paste-btn{background:#2A1C1C;box-shadow:0 3px 0 #0A0505}
-body.dark:not(.wide) .star-s{color:#3A2A2A}
+body.dark:not(.wide) .paste-btn{background:#1E3A4F;box-shadow:0 3px 0 #08131D}
+body.dark:not(.wide) .star-s{color:#2C4A60}
 
 /* answers stay blue on all themes incl. dark; keep result colours */
 [data-theme] .opt.good{background:linear-gradient(180deg,#4FD394,#1FA971 60%,#168A5B)!important;color:#fff!important;border-color:#1FA971!important}
@@ -791,7 +791,7 @@ body.dark:not(.wide) .star-s{color:#3A2A2A}
 [data-theme] .opt .letter{background:linear-gradient(180deg,#FFE48A,#F5B72B)!important;color:#5A2600!important;box-shadow:0 3px 0 #C98A12!important}
 [data-theme=uni] .opt,[data-theme=uni] .opt:nth-child(n){background:#fff!important;border:1.5px solid #E4DED8!important;box-shadow:none!important}
 [data-theme=uni] .opt .letter{background:#F1ECE7!important;color:var(--ink)!important;box-shadow:none!important}
-body.dark:not(.wide) .opt,body.dark:not(.wide) .opt:nth-child(n){background:linear-gradient(180deg,#2A1C1C,#1F1515)!important;border-color:#3A2626!important;color:var(--ink)!important;box-shadow:0 6px 0 #0A0505!important}
+body.dark:not(.wide) .opt,body.dark:not(.wide) .opt:nth-child(n){background:linear-gradient(180deg,#1E3A4F,#17304A)!important;border-color:#2C4A60!important;color:var(--ink)!important;box-shadow:0 6px 0 #08131D!important}
 [data-theme] .opt.good{background:linear-gradient(180deg,#4FD394,#1FA971 60%,#168A5B)!important;border-color:#168A5B!important;color:#fff!important;box-shadow:0 6px 0 #0E6A45!important}
 [data-theme] .opt.bad{background:linear-gradient(180deg,#FF6B6F,#E5484D 60%,#C22E33)!important;border-color:#C22E33!important;color:#fff!important;box-shadow:0 6px 0 #8F1D21!important}
 [data-theme=uni] .opt.good,[data-theme=uni] .opt.bad{box-shadow:none!important}
@@ -7149,3 +7149,8 @@ html body .ps-btn{background:none;width:44px;height:44px}html body .ps-btn img{w
 /* v906 (Khalid): «تكمل بحسابك؟» buttons were stuck together and the second one looked brown */
 html body .so-sub ~ .btn + .btn,html body .so-sub ~ .btn + .so-store{margin-top:12px}
 html body:not(.wide) .modal .so-sub ~ .btn.ghost.ghost{background:rgba(245,245,247,.12)!important;color:#F5F5F7!important;box-shadow:0 4px 0 rgba(0,0,0,.35)!important;border:0!important}
+/* v907 (Khalid): past challenges: proper chevron at the row end, selected row neutral (not purple), trash slot gone while selecting */
+html body .cp-past .cpp-row .qsub .grow{flex:1;min-width:0}
+html body .cp-past .cpp-chev{flex:none;margin-inline-start:auto;color:#8FA9B8}
+html body .cp-past.sel .cpp-del{display:none}
+html body .cp-past.sel .cpp-row.on{background:rgba(245,245,247,.08)}

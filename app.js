@@ -5392,7 +5392,7 @@ function cpPast(){
   if (!order.length) return '';
   CP.sel = null;
   return `<div class="cp-past"><div class="qsubs">${order.map(gid => { const g = by[gid], c = g[0];
-    return `<div class="cpp-row" data-g="${esc(gid)}"><span class="cpp-ck" aria-hidden="true"></span><a class="qsub" draggable="false" href="#/t/results/${c.class_id}/${c.id}"><span class="qsub-ic" style="--c:#8E8E93">${ic('trophy')}</span><span class="grow"><b>${esc(c.title)}</b><small>${esc(fmtDate(c.start_date))} ← ${esc(fmtDate(c.end_date))} · ${g.map(x => esc((CL.byId[x.class_id] || {}).name || '')).filter(Boolean).join('، ')}</small></span><i>‹</i></a><button class="cpp-del" data-act="cp-del-past" data-g="${esc(gid)}" aria-label="حذف نهائي">${ic('trash')}</button></div>`; }).join('')}</div></div>`;
+    return `<div class="cpp-row" data-g="${esc(gid)}"><span class="cpp-ck" aria-hidden="true"></span><a class="qsub" draggable="false" href="#/t/results/${c.class_id}/${c.id}"><span class="qsub-ic" style="--c:#8E8E93">${ic('trophy')}</span><span class="grow"><b>${esc(c.title)}</b><small>${esc(fmtDate(c.start_date))} ← ${esc(fmtDate(c.end_date))} · ${g.map(x => esc((CL.byId[x.class_id] || {}).name || '')).filter(Boolean).join('، ')}</small></span><span class="set-chev cpp-chev">${ic('back')}</span></a><button class="cpp-del" data-act="cp-del-past" data-g="${esc(gid)}" aria-label="حذف نهائي">${ic('trash')}</button></div>`; }).join('')}</div></div>`;
 }
 /* v649 (Khalid): long-press a past challenge to start selecting; keep the finger down and slide over rows to toggle each one
    (sliding back over a row unselects it); tap toggles while selecting. Bar: select all / clear all / delete. */
