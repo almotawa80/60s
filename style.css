@@ -6494,3 +6494,15 @@ html body.wide:not(.dark):not(#a):not(#b) .cp-swr.cps-on .sw-main::before,html b
 html body.wide:not(.dark):not(#a):not(#b) details.cg-g{background:transparent!important;box-shadow:none!important;border:0!important}
 html body.wide:not(.dark):not(#a):not(#b) details.cg-g>summary{background:transparent!important;box-shadow:none!important}
 html body.wide:not(.dark):not(#a):not(#b) details.cg-g>.cg-l{background:#fff!important;border-radius:16px;box-shadow:0 1px 2px rgba(11,23,41,.05),0 4px 14px rgba(11,23,41,.05)!important}
+/* v774: avatar menu in Night Sea glass with line icons */
+html body.wide.dark:not(#a):not(#b) .tm-pop{background:linear-gradient(180deg,rgba(22,53,77,.96),rgba(11,23,41,.96))!important;border:1px solid #3F6580!important;box-shadow:0 18px 44px rgba(0,0,0,.45)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+html body.wide.dark:not(#a):not(#b) .tm-pop button{color:#F4F7FA!important}
+html body.wide.dark:not(#a):not(#b) .tm-pop button:active{background:rgba(57,199,207,.14)!important}
+html body.wide.dark:not(#a):not(#b) .tm-p-r span .ico,html body.wide.dark:not(#a):not(#b) .tm-p-r span svg{width:22px;height:22px;color:#39C7CF!important;stroke:#39C7CF}
+html body.wide.dark:not(#a):not(#b) .tm-p-r.dng,html body.wide.dark:not(#a):not(#b) .tm-p-r.dng span .ico{color:#FF8A80!important;stroke:#FF8A80}
+html body.wide.dark:not(#a):not(#b) .tm-ok{color:#39C7CF!important}
+html body.wide:not(.dark):not(#a):not(#b) .tm-pop{background:#fff!important;border:1px solid #C5D6E2!important;box-shadow:0 18px 44px rgba(11,23,41,.18)!important}
+html body.wide:not(.dark):not(#a):not(#b) .tm-pop button{color:#0B1729!important}
+html body.wide:not(.dark):not(#a):not(#b) .tm-p-r span .ico,html body.wide:not(.dark):not(#a):not(#b) .tm-p-r span svg{width:22px;height:22px;color:#0E8A92!important;stroke:#0E8A92}
+html body.wide:not(.dark):not(#a):not(#b) .tm-p-r.dng,html body.wide:not(.dark):not(#a):not(#b) .tm-p-r.dng span .ico{color:#B3261E!important;stroke:#B3261E}
+html body.wide:not(.dark):not(#a):not(#b) .tm-ok{color:#0E8A92!important}
