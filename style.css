@@ -7265,3 +7265,8 @@ html body.wide .rl-e.rl-sl{display:grid;place-items:center;color:#39C7CF}
 html body.wide:not(.dark) .rl-e.rl-sl{color:#0E8A92}
 /* v916 (Khalid screenshot: «النقاط» showing through the title bar): once the page scrolls, the dark title bar gets a frosted navy background so content passes under it cleanly */
 html body.wide.dark.scrolled:not(#a):not(#b):not(#c):not(#d) #app:not(.pg-anim)>.t-top{background:rgba(11,23,41,.82)!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 .5px 0 rgba(255,255,255,.08)}
+/* v918 (Khalid): result screen: no «ضد» between the players; the host stands big, without a ring, right under the players, with his line under him */
+html body .ar-res2 .ar-vsx{visibility:hidden}
+html body .ar-res2 .ps-say{flex-direction:column;gap:4px;margin:-6px auto 4px}
+html body .ar-res2 .ps-say img{width:auto;height:170px;border-radius:0;background:none;box-shadow:none;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+html body .ar-res2 .ps-say span{border-radius:16px;padding:8px 16px;font-size:16px}
