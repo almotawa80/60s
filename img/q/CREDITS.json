@@ -1,0 +1,368 @@
+{
+ "p/einstein.webp": {
+  "file": "File:Albert Einstein Head cleaned.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Albert_Einstein_Head_cleaned.jpg",
+  "author": "Oren Jack Turner",
+  "license": "Public domain"
+ },
+ "p/newton.webp": {
+  "file": "File:Sir Isaac Newton by Sir Godfrey Kneller, Bt.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Sir_Isaac_Newton_by_Sir_Godfrey_Kneller,_Bt.jpg",
+  "author": "Godfrey Kneller",
+  "license": "Public domain"
+ },
+ "p/curie.webp": {
+  "file": "File:Marie Curie c. 1920s.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg",
+  "author": "Henri Manuel",
+  "license": "Public domain"
+ },
+ "p/tesla.webp": {
+  "file": "File:Portrait of Nikola Tesla sitting in a chair.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Portrait_of_Nikola_Tesla_sitting_in_a_chair.jpg",
+  "author": "The Nikola Tesla Museum",
+  "license": "CC BY-SA 4.0"
+ },
+ "p/edison.webp": {
+  "file": "File:Thomas Edison2.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Thomas_Edison2.jpg",
+  "author": "Louis Bachrach, Bachrach Studios, restored by Michel Vuijlsteke",
+  "license": "Public domain"
+ },
+ "p/darwin.webp": {
+  "file": "File:Charles Darwin 01.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Charles_Darwin_01.jpg",
+  "author": "Julia Margaret Cameron",
+  "license": "Public domain"
+ },
+ "p/galileo.webp": {
+  "file": "File:Justus Sustermans - Portrait of Galileo Galilei (Uffizi).jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Justus_Sustermans_-_Portrait_of_Galileo_Galilei_(Uffizi).jpg",
+  "author": "Justus Sustermans",
+  "license": "Public domain"
+ },
+ "p/pasteur.webp": {
+  "file": "File:Louis Pasteur, foto av Paul Nadar, Crisco edit.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Louis_Pasteur,_foto_av_Paul_Nadar,_Crisco_edit.jpg",
+  "author": "Paul Nadar",
+  "license": "Public domain"
+ },
+ "p/bell.webp": {
+  "file": "File:Alexander Graham Bell.jpeg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Alexander_Graham_Bell.jpeg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain"
+ },
+ "p/zewail.webp": {
+  "file": "File:Ahmed Zewail (2010).jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Ahmed_Zewail_(2010).jpg",
+  "author": "Simon Fraser University -  University Communications",
+  "license": "CC BY 2.0"
+ },
+ "p/armstrong.webp": {
+  "file": "File:Astronaut Neil A. Armstrong (1964).jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Astronaut_Neil_A._Armstrong_(1964).jpg",
+  "author": "NASA",
+  "license": "Public domain"
+ },
+ "p/gagarin.webp": {
+  "file": "File:Yuri Gagarin (1961) - Restoration.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Yuri_Gagarin_(1961)_-_Restoration.jpg",
+  "author": "Arto Jousi / /Suomen valokuvataiteen museo / Alma Media / Uuden Suomen kokoelma; Restored by Adam Cuerden",
+  "license": "Public domain"
+ },
+ "p/jobs.webp": {
+  "file": "File:Steve Jobs and Macintosh computer, January 1984, by Bernard Gotfryd - edited.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Steve_Jobs_and_Macintosh_computer,_January_1984,_by_Bernard_Gotfryd_-_edited.jpg",
+  "author": "Photo: Bernard Gotfryd - Edited from tif by Cart",
+  "license": "Public domain"
+ },
+ "p/gates.webp": {
+  "file": "File:Bill Gates - 2023 - P062021-967902 (cropped).jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Bill_Gates_-_2023_-_P062021-967902_(cropped).jpg",
+  "author": "European Commission - Photographer: Lukasz Kobus",
+  "license": "CC BY 4.0"
+ },
+ "p/gandhi.webp": {
+  "file": "File:Mahatma-Gandhi, studio, 1931.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Mahatma-Gandhi,_studio,_1931.jpg",
+  "author": "Elliott &amp; Fry",
+  "license": "Public domain"
+ },
+ "p/lincoln.webp": {
+  "file": "File:Abraham Lincoln head on shoulders photo portrait.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_head_on_shoulders_photo_portrait.jpg",
+  "author": "Alexander Gardner",
+  "license": "Public domain"
+ },
+ "p/napoleon.webp": {
+  "file": "File:Napoleon I of France by Andrea Appiani.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Napoleon_I_of_France_by_Andrea_Appiani.jpg",
+  "author": "Andrea Appiani",
+  "license": "Public domain"
+ },
+ "p/churchill.webp": {
+  "file": "File:Sir Winston Churchill - 19086236948.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Sir_Winston_Churchill_-_19086236948.jpg",
+  "author": "unknown/see page",
+  "license": "Public domain"
+ },
+ "p/mlk.webp": {
+  "file": "File:Martin Luther King press conference 01269u edit.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Martin_Luther_King_press_conference_01269u_edit.jpg",
+  "author": "Marion S. Trikosko",
+  "license": "Public domain"
+ },
+ "p/columbus.webp": {
+  "file": "File:Christopher Columbus.PNG",
+  "commons": "https://commons.wikimedia.org/wiki/File:Christopher_Columbus.PNG",
+  "author": "Sebastiano del Piombo",
+  "license": "Public domain"
+ },
+ "p/magellan.webp": {
+  "file": "File:Retrato de Hernando de Magallanes.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Retrato_de_Hernando_de_Magallanes.jpg",
+  "author": "Unknown artistUnknown artist",
+  "license": "Public domain"
+ },
+ "p/marcopolo.webp": {
+  "file": "File:Marco Polo Mosaic from Palazzo Tursi.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Marco_Polo_Mosaic_from_Palazzo_Tursi.jpg",
+  "author": "Salviati",
+  "license": "Public domain"
+ },
+ "p/shackleton.webp": {
+  "file": "File:Ernest Shackleton studio portrait.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Ernest_Shackleton_studio_portrait.jpg",
+  "author": "unattributed",
+  "license": "Public domain"
+ },
+ "p/mozart.webp": {
+  "file": "File:Wolfgang-amadeus-mozart 1.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Wolfgang-amadeus-mozart_1.jpg",
+  "author": "Barbara Krafft",
+  "license": "Public domain"
+ },
+ "p/beethoven.webp": {
+  "file": "File:Joseph Karl Stieler's Beethoven mit dem Manuskript der Missa solemnis.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Joseph_Karl_Stieler%27s_Beethoven_mit_dem_Manuskript_der_Missa_solemnis.jpg",
+  "author": "Joseph Karl Stieler",
+  "license": "Public domain"
+ },
+ "p/shakespeare.webp": {
+  "file": "File:Shakespeare.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Shakespeare.jpg",
+  "author": "Attributed to John Taylor",
+  "license": "Public domain"
+ },
+ "p/picasso.webp": {
+  "file": "File:Portrait de Picasso, 1908.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Portrait_de_Picasso,_1908.jpg",
+  "author": "AnonymousUnknown author",
+  "license": "Public domain"
+ },
+ "p/tolstoy.webp": {
+  "file": "File:Leo Tolstoy 1897, black and white, 37767u.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Leo_Tolstoy_1897,_black_and_white,_37767u.jpg",
+  "author": "F. W. Taylor",
+  "license": "Public domain"
+ },
+ "p/mahfouz.webp": {
+  "file": "File:Naguib Mahfouz HR.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Naguib_Mahfouz_HR.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain"
+ },
+ "p/abdulaziz.webp": {
+  "file": "File:King Abdulaziz ibn Abdul Rahman.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:King_Abdulaziz_ibn_Abdul_Rahman.jpg",
+  "author": "Robert Yarnall Richie",
+  "license": "Public domain"
+ },
+ "p/abdullahsalem.webp": {
+  "file": "File:Abdullah Al-Salim Al-Sabah.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Abdullah_Al-Salim_Al-Sabah.jpg",
+  "author": "الديوان الأميري",
+  "license": "Public domain"
+ },
+ "p/zayed.webp": {
+  "file": "File:Zayed bin Sultan Al Nahyan.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Zayed_bin_Sultan_Al_Nahyan.jpg",
+  "author": "Afrazwarsi",
+  "license": "CC BY-SA 3.0"
+ },
+ "p/nasser.webp": {
+  "file": "File:Gamal Abdel Nasser (c. 1960s).jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Gamal_Abdel_Nasser_(c._1960s).jpg",
+  "author": "The original uploader was Ahmed Mohamed at English Wikipedia.",
+  "license": "Public domain"
+ },
+ "p/mukhtar.webp": {
+  "file": "File:Omar Mukhtar 13.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Omar_Mukhtar_13.jpg",
+  "author": "Italian colonial administration of Libya [1]",
+  "license": "Public domain"
+ },
+ "p/tahahussein.webp": {
+  "file": "File:TahaHussein.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:TahaHussein.jpg",
+  "author": "Original uploader was Zerida at en.wikipedia\n\n(Original text: Zerida)",
+  "license": "Public domain"
+ },
+ "p/maradona.webp": {
+  "file": "File:Maradona 1986 vs italy.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Maradona_1986_vs_italy.jpg",
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain"
+ },
+ "p/messi.webp": {
+  "file": "File:Lionel Messi in 2018.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Lionel_Messi_in_2018.jpg",
+  "author": "Кирилл Венедиктов",
+  "license": "CC BY-SA 3.0"
+ },
+ "p/ali.webp": {
+  "file": "File:Muhammad Ali NYWTS.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Muhammad_Ali_NYWTS.jpg",
+  "author": "Ira Rosenberg",
+  "license": "Public domain"
+ },
+ "p/brucelee.webp": {
+  "file": "File:Bruce Lee 1973.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Bruce_Lee_1973.jpg",
+  "author": "National General Pictures",
+  "license": "Public domain"
+ },
+ "p/owens.webp": {
+  "file": "File:Jesse Owens 1936.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Jesse_Owens_1936.jpg",
+  "author": "Acme News Photos",
+  "license": "Public domain"
+ },
+ "b/apple.webp": {
+  "file": "File:Apple logo black.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg",
+  "author": "Original:  Rob Janoff",
+  "license": "Public domain"
+ },
+ "b/nike.webp": {
+  "file": "File:Logo NIKE.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+  "author": "Carolyn Davidson, Nike",
+  "license": "Public domain"
+ },
+ "b/adidas.webp": {
+  "file": "File:Adidas 2022 logo.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Adidas_2022_logo.svg",
+  "author": "Adidas",
+  "license": "Public domain"
+ },
+ "b/mercedes.webp": {
+  "file": "File:Mercedes-Benz Star 2022.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_Star_2022.svg",
+  "author": "Mercedes-Benz Group",
+  "license": "Public domain"
+ },
+ "b/audi.webp": {
+  "file": "File:Audi-Logo 2016.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Audi-Logo_2016.svg",
+  "author": "Strichpunkt / KMS Team",
+  "license": "Public domain"
+ },
+ "b/chevrolet.webp": {
+  "file": "File:Chevrolet bowtie 2023.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Chevrolet_bowtie_2023.svg",
+  "author": "Chevrolet",
+  "license": "Public domain"
+ },
+ "b/mcdonalds.webp": {
+  "file": "File:McDonald's Golden Arches.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Golden_Arches.svg",
+  "author": "McDonald's",
+  "license": "Public domain"
+ },
+ "b/instagram.webp": {
+  "file": "File:Instagram logo 2022.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Instagram_logo_2022.svg",
+  "author": "Instagram",
+  "license": "Public domain"
+ },
+ "b/whatsapp.webp": {
+  "file": "File:WhatsApp Logo green.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:WhatsApp_Logo_green.svg",
+  "author": "WhatsApp",
+  "license": "Public domain"
+ },
+ "b/facebook.webp": {
+  "file": "File:Facebook f logo (2019).svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Facebook_f_logo_(2019).svg",
+  "author": "Facebook, Inc.",
+  "license": "Public domain"
+ },
+ "b/youtube.webp": {
+  "file": "File:YouTube play button icon (2013–2017).svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:YouTube_play_button_icon_(2013%E2%80%932017).svg",
+  "author": "Youtube",
+  "license": "Public domain"
+ },
+ "b/google.webp": {
+  "file": "File:Google \"G\" logo.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Google_%22G%22_logo.svg",
+  "author": "Google LLC",
+  "license": "Public domain"
+ },
+ "b/chrome.webp": {
+  "file": "File:Google Chrome icon (February 2022).svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Google_Chrome_icon_(February_2022).svg",
+  "author": "Google",
+  "license": "Public domain"
+ },
+ "b/android.webp": {
+  "file": "File:Android robot.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Android_robot.svg",
+  "author": "Google Inc., employer for hire; designed by Irina Blok",
+  "license": "CC BY 3.0"
+ },
+ "b/olympic.webp": {
+  "file": "File:Olympic rings without rims.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Olympic_rings_without_rims.svg",
+  "author": "Original author: Pierre de Coubertin (1863-1937)",
+  "license": "Public domain"
+ },
+ "b/redcross.webp": {
+  "file": "File:Flag of the Red Cross.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Flag_of_the_Red_Cross.svg",
+  "author": "Louis Appia and Henri Dufour",
+  "license": "Public domain"
+ },
+ "b/netflix.webp": {
+  "file": "File:Netflix 2016 N logo.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Netflix_2016_N_logo.svg",
+  "author": "Netflix",
+  "license": "Public domain"
+ },
+ "b/telegram.webp": {
+  "file": "File:Telegram logo icon.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Telegram_logo_icon.svg",
+  "author": "Dhanjeerider",
+  "license": "Public domain"
+ },
+ "b/tiktok.webp": {
+  "file": "File:TikTok Logo.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:TikTok_Logo.svg",
+  "author": "ByteDance",
+  "license": "Public domain"
+ },
+ "b/tux.webp": {
+  "file": "File:Linux mascot tux.png",
+  "commons": "https://commons.wikimedia.org/wiki/File:Linux_mascot_tux.png",
+  "author": "OpenClipart-Vectors from Pixabay. Based on Tux design by Larry Ewing (lewing@isc.tamu.edu) and The GIMP.",
+  "license": "CC0"
+ },
+ "b/python.webp": {
+  "file": "File:Python-logo-notext.svg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Python-logo-notext.svg",
+  "author": "www.python.org",
+  "license": "Public domain"
+ }
+}
