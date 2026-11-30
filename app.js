@@ -1078,7 +1078,7 @@ ACTS['tt-one'] = t => { const i = +t.dataset.i, n = AR.h.lvl.n, c = kwCur(n), g 
   el.innerHTML = '<div class="tt-one' + (lk ? ' l' : '') + '"><img src="' + ktImg(g, i) + '" alt=""><b>' + (show ? esc(y[0]) : 'لقب مقفول') + '</b><small>' + (lk ? '🔒 ينفتح في جزيرة ' + esc(KW[i][0]) : 'جزيرة ' + esc(KW[i][0])) + '</small><p>' + (lk ? (show ? 'خلّص جزيرتك الحين وتعرف قصته.' : 'كمّل رحلتك وتعرف منو.') : esc(y[1])) + '</p><button class="btn" data-act="tt-back">رجوع</button></div>'; };
 ACTS['tt-back'] = () => { const el = document.getElementById('tt'); if (el) el.outerHTML = ktPage(); };
 /* promotion: once per new island (first visit only remembers where the player is) */
-function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo) return; const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_kw_' + sid, c = kwCur(h.lvl.n), was = LS.get(k);
+function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov')) return void setTimeout(ktPromo, 1500); /* v921 (Khalid): Kuwait promotion only inside the Kuwait world; from another world it waits until the player enters Kuwait */ const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_kw_' + sid, c = kwCur(h.lvl.n), was = LS.get(k);
   LS.set(k, String(c)); if (was === null || !(c > Number(was))) return;
   const g = ktG(), y = KT[g][c]; haptic && haptic(); FX.confetti && FX.confetti(2500);
   const f = g === 'g'; modal('<div class="tt-up"><h3>' + (f ? 'ترقّيتي' : 'ترقّيت') + ' 🎉</h3><img src="' + ktImg(g, c) + '" alt=""><b>' + (f ? 'صرتي ' : 'صرت ') + esc(y[0]) + '</b><small>وانفتحت جزيرة ' + esc(KW[c][0]) + '</small><p>' + esc(y[1]) + '</p><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); }
@@ -1374,7 +1374,7 @@ function arKwDraw(){
       '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="ألقابي">‹</button></div>' +
     (subs.length ? arKwHtml() + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); { const gi = document.querySelector('.ar-go img'); if (gi && !gi.complete) gi.addEventListener('load', arFit, { once: true }); }
-  psCheck('isl');
+  psCheck('isl'); setTimeout(ktPromo, 900);
 }
 /* v662 (Khalid «تمام»): level card is one row; the three stages open in a sheet */
 /* v727: the chevron opens «ألقابي» */
