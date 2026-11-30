@@ -6811,3 +6811,7 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta .link.forgot{margin:0 0 4px!import
 html body:not(#a):not(#b):not(#c):not(#d) .ta .btn[type=submit]{min-height:52px!important;font-size:21px!important}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .bio-ic{width:52px;height:52px;margin:10px auto 0}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .ta-stu{min-height:48px!important;margin-top:8px!important;font-size:16px!important}
+/* v838 (Khalid «الشعار لازق فوق»): logo starts below the status bar */
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg{width:44%!important;max-width:180px!important}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg-wm{width:60%!important;max-width:260px!important}
