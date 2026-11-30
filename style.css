@@ -6130,7 +6130,7 @@ html body .play.pv.pvx.ar-round .ar-emo button{width:34px!important;height:34px!
 /* Night Sea: result screen lower part */
 html body .sh.pvx.ar-res .ar-rows{background:rgba(16,40,62,.82);border:1px solid #2A4D66}
 html body .sh.pvx.ar-res .ar-lvb .segs i:not(.f){background:#30495D}
-html body .sh.pvx.ar-res .ar-rbtns{background:linear-gradient(rgba(11,23,41,0),#0E2438 30%)}
+html body .sh.pvx.ar-res .ar-rbtns{background:none!important;box-shadow:none!important}
 html body:not(.wide) .sh.pvx.ar-res .ar-rbtns .btn.ghost,html body:not(.wide) .sh.pvx.ar-res .ar-rbtns .btn.soft{background:#16354D!important;border:1px solid #2A4D66!important;color:#E6EEF5!important;box-shadow:0 4px 0 #0B1729!important}
 @media (max-height:760px){html body .play.pv.pvx.ar-round .ar-hp{margin:6px 0 0!important}html body .sh.pvx.ar-res .ar-rbtns{background:none}}
 @media (max-height:760px){
@@ -6605,3 +6605,6 @@ html body:not(.wide):not(#a):not(#b) .s-nav button.s-ar.on img.nav-sq{content:ur
 html body:not(.wide):not(#a):not(#b) .s-me-l i .ico{width:24px;height:24px;color:#39C7CF;stroke:#39C7CF}
 html body:not(.wide):not(#a):not(#b) .s-me-l em.sw.on{background:#39C7CF!important}
 html body:not(.wide):not(#a):not(#b) .s-me-x .s-del .ico{width:20px;height:20px;vertical-align:-4px;color:#FF8A80;stroke:#FF8A80}
+
+/* v781 gold island badge */
+html body:not(.wide) .kw-g .kw-ok{background:#E3B23C!important;color:#0B1729!important;border-color:#0B1729!important}

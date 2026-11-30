@@ -1619,9 +1619,11 @@ const FX = (() => {
   let ac = null;
   const reduce = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const on = () => LS.get('mc_sound') !== '0';
-  const ctx = () => { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (ac && ac.state === 'suspended') ac.resume(); return ac; };
-  document.addEventListener('touchstart', () => ctx(), { once: true, passive: true });
-  document.addEventListener('click', () => ctx(), { once: true });
+  const ctx = () => { if (ac && ac.state === 'closed') ac = null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (ac && ac.state !== 'running') { try { ac.resume(); } catch(e){} } return ac; };
+  document.addEventListener('touchstart', () => ctx(), { passive: true });
+  document.addEventListener('click', () => ctx());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctx(); });
+  addEventListener('pageshow', () => ctx());
   function tone(f, d, type, vol, at, slide){
     const c = ctx(); if (!c || !on()) return;
     const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain();
