@@ -6660,3 +6660,5 @@ html:has(body.ar-lock){height:100%;overflow:hidden}
 /* v804 (Khalid): student tab pages («أنا», «المراكز») don't scroll when the content fits — padding counted inside the screen height */
 html body:not(.wide) #app > .sh.s-tabpg{box-sizing:border-box!important;min-height:100dvh!important}
 html.has-appbar body:not(.wide):not(#a):not(#b) #app > .sh.s-tabpg{min-height:calc(100dvh - 56px)!important}
+/* v806 (Khalid): side islands were foggy — side fade only on the outer 3% instead of 12% */
+html body .ar-orb.kw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(180deg,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(180deg,#000 86%,transparent);mask-composite:intersect}
