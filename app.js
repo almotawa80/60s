@@ -994,13 +994,13 @@ async function arHome(){
   S.tab = 'ar'; const g = ++AR.gen; clearTimeout(AR.ot); AR.tm = null;
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
-  try { AR.h = await rpc('arena_home', { p_token: S.token }); }
+  try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', '<div class="s-pgc col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-tab" data-t="ar">إعادة المحاولة</button></div>'); return; }
   if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); setTimeout(champsPop, 1500); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
-  try { const h = await rpc('arena_home', { p_token: S.token }); if (AR.gen !== g || S.tab !== 'ar') return; AR.h = h;
+  try { const h = await rpc('arena_home', { p_token: S.token }).then(arH); if (AR.gen !== g || S.tab !== 'ar') return; AR.h = h;
     const top = document.getElementById('ar-now'); if (top) { top.hidden = !h.now; top.querySelector('b').textContent = h.now || 0; }
     document.querySelectorAll('.ar-pill[data-s]').forEach(el => { const x = (h.subjects || []).find(y => y.s === el.dataset.s), n = x && x.now || 0; el.hidden = !n; el.querySelector('b').textContent = n; });
   } catch(e){}
@@ -1035,6 +1035,9 @@ const KW_FX = [
   '<span class="kp kp-he"><img src="img/ar/kw/heron.webp?v=1" alt="" draggable="false"></span>',
   '<span class="kp kp-pa8"><img src="img/ar/kw/i8.webp?v=1" alt="" draggable="false"></span>' + [[22, 8], [34, 4], [46, 12], [60, 30], [80, 40]].map((q, i) => '<i class="kp kp-tw" style="left:' + q[0] + '%;top:' + q[1] + '%;animation-delay:' + (-i * .45) + 's"></i>').join(''),
   '<span class="kp kp-fl"><img src="img/ar/kw/flamingo.webp?v=1" alt="" draggable="false"></span>'];
+/* v923 (Khalid chose «بنقاط الكويت بس» 2026-12-01): Kuwait islands, titles and promotions follow points from Kuwait rounds only (arena_home.kpts = subject '*'); the overall level stays in h.lvlAll */
+function arLvl(p){ let n = 1, lo = 0, c = 100; for (;;) { c = 100 + 10 * (n - 1); if (n >= 60 || p < lo + c) break; lo += c; n++; } return { n, into: Math.min(Math.max(p - lo, 0), c), need: c, stars: n >= 60 ? Math.floor(Math.max(0, p - lo - c) / 1000) : 0 }; }
+function arH(h){ if (h && h.kpts != null && h.lvl) { h.lvlAll = h.lvl; h.lvl = arLvl(+h.kpts || 0); } return h; }
 function kwCur(n){ for (let i = 0; i < KW.length; i++) if (n <= KW[i][2]) return i; return KW.length - 1; }
 function kwTier(i){ return i < 3 ? [3, 20] : i < 6 ? [4, 15] : [6, 10]; }
 function arKwHtml(){
@@ -1254,7 +1257,7 @@ function arGradeAsk(){ modal('<div class="wd-gr"><h3>أنت في أي صف؟</h3
 ACTS['ar-grade'] = () => arGradeAsk();
 ACTS['ar-grset'] = async t => { const g = +t.dataset.v; t.disabled = true;
   try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals();
-    AR.h = await rpc('arena_home', { p_token: S.token }); AR.w = 'cur'; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); }
+    AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); AR.w = 'cur'; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); }
   catch(e){ t.disabled = false; toast(errMsg(e)); } };
 function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCurDraw(); const w = WD.find(x => x.k === AR.w); if (w && w.isl) { if (wdOpen(w)) return arWxDraw(w); AR.w = null; return arWdDraw(); } return arKwDraw(); }
 /* v898 (Khalid «موافق عليه», preview https://claude.ai/artifact/KZpM7SNEjD7hxfjb27DUrA): «جواز السفر» + the host as storyteller.
@@ -1609,7 +1612,7 @@ function arResult(sm){
     rvBtn(r) + /* v919 (Khalid «الأزرار توو مچ»): one red «جولة ثانية», a small row for تحدَّ ربعك / ستوري, and «رجوع» as plain text */ '<div class="ar-rbtns ar-rb2"><button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>' + (r.round ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
-  if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
+  if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if ((r.subject || AR.lastS || '*') === '*') { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
   if (S.solo) soloCodeAfter();
 }
@@ -1680,7 +1683,7 @@ ACTS['dr-code'] = () => { history.replaceState(null, '', '#/s'); studentLogin();
 ACTS['dr-go'] = async t => { const code = t.dataset.c; LS.set('mc_dare', code);
   if (!S.token) { history.replaceState(null, '', '#/s'); return (profs().length || soLast() || soWebIOS()) ? studentLogin() : ACTS['solo-new'](); }
   LS.del('mc_dare'); if (AR.busy) return; AR.busy = true; const g = ++AR.gen; t.disabled = true;
-  try { if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token });
+  try { if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH);
     const r = await rpc('arena_dare_start', { p_token: S.token, p_code: code }); if (AR.gen !== g) return;
     history.replaceState(null, '', '#/s'); S.tab = 'ar'; haptic();
     AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 3, q: r.question }); arPoll(AR.r);
@@ -1850,7 +1853,7 @@ function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avT
     (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : '') + '</div>'; } /* v719 (Khalid): «بدون شخصية» removed */
 ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avatar || ''; S.avTab = '';
   if (!S.daily && !S.demo) { try { S.daily = await rpc('student_daily', { p_token: S.token }); } catch(e){} }
-  if (!AR.h && !S.demo) { try { AR.h = await rpc('arena_home', { p_token: S.token }); } catch(e){} }
+  if (!AR.h && !S.demo) { try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); } catch(e){} }
   modal(avHtml(false)); };
 ACTS['s-avlk'] = t => { toast('توصل جزيرة ' + KW[+t.dataset.i][0] + ' وتنفتح لك 🔒'); haptic(); };
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
