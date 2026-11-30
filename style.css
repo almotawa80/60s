@@ -6655,5 +6655,5 @@ html body:not(#a):not(#b) .rt-stars button{color:#B8C4CF}
 html body:not(#a):not(#b) .rt-stars button.on{color:#E3B23C}
 html body:not(#a):not(#b) .modal-back.rt-mid .modal{border-bottom-color:rgba(57,199,207,.36)!important}
 /* v803: island home lock no longer pins the body (position:fixed + black-translucent left the viewport ~85pt short on iOS: bar floated up, strip under it). Scroll stays blocked by overflow:hidden */
-html body.ar-lock{position:static!important;inset:auto!important;width:auto!important;min-height:100lvh;touch-action:pan-x pinch-zoom}
+html body.ar-lock{position:static!important;inset:auto!important;width:auto!important;min-height:100lvh}
 html:has(body.ar-lock){height:100%;overflow:hidden}
