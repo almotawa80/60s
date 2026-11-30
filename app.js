@@ -1106,7 +1106,7 @@ function arCapLine(n){ return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">'
 /* v729 (Khalid): the island screen never scrolls; on short phones the islands shrink to fit */
 function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw|wd|sb)\b/.test(o.className)) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0);
   o.style.height = ''; AR.k = 1; const H = o.offsetHeight, nav = document.querySelector('.s-nav'), bot = nav ? nav.getBoundingClientRect().top - 8 : innerHeight, end = [].slice.call(o.parentElement.children).pop().getBoundingClientRect().bottom, over = end - bot;
-  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(o.classList.contains('sb') ? 1.15 : o.classList.contains('wd') ? 1.6 : 1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
+  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min((o.classList.contains('wd') ? 1.6 : (o.classList.contains('sb') ? 1.3 : 1.8) * Math.max(1, Math.min(2, innerWidth / 430))) /* v845: inner worlds grow on iPad like the worlds screen */, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
   if (!AR.fitOn) { AR.fitOn = 1; let tm = 0; const re = () => { clearTimeout(tm); tm = setTimeout(() => { if (!document.hidden && S.tab === 'ar' && document.body.classList.contains('ar-lock')) arFit(); }, 250); };
     /* returning to the home-screen web app, iOS reports a short viewport for a moment: refit after it settles (Khalid: islands shrank after switching apps) */
     addEventListener('resize', re); addEventListener('pageshow', re); document.addEventListener('visibilitychange', () => { if (!document.hidden) { re(); setTimeout(re, 600); } }); } }
@@ -1126,7 +1126,7 @@ function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
 const wdOpen = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0));
 /* v834: islands without their own art yet show the world's planet */
-const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania', 'colors', 'khatt', 'arch', 'craft', 'cartoon', 'seerah', 'caliphs', 'states', 'scholars', 'kuwait', 'ancient', 'voyages'];
+const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania', 'colors', 'khatt', 'arch', 'craft', 'cartoon', 'seerah', 'caliphs', 'states', 'scholars', 'kuwait', 'ancient', 'voyages', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 function wdSrc(s){ const m = /^(\w+):(\w+)$/.exec(s || ''); return m ? (WD_ART.indexOf(m[2]) >= 0 ? 'img/ar/w/c-' + m[2] + '.webp?v=1' : 'img/ar/w/' + m[1] + '.webp?v=1') : AR_IMG[s] ? 'img/ar/' + AR_IMG[s] + '.webp?v=2' : ''; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), first = list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map(s => { const ok = on.indexOf(s) >= 0, d = arSubj(s);
