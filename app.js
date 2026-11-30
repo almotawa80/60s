@@ -265,7 +265,7 @@ function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide
   const dots = '<div class="so-dots">' + [1, 2, 3].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
   let b = '';
   if (n === 2) b = '<h2>أنت في أي صف؟</h2><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (SO.gr === x[0] ? ' on' : '') + '" data-act="so-gr" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
-  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + AV_SB.concat(AV_SG).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div>';
+  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + ['sb1'].concat(AV_WB, ['sg1'], AV_WG).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div>';
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
@@ -1632,12 +1632,11 @@ ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 /* v480 (Khalid: the picker was one long page of pictures): big preview on top + 3 small tabs, one screen, no scrolling */
 function avTabs(){ const g = S.home && S.home.student && S.home.student.gender, sx = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v758 (Khalid): one page «بحّارتي»: free sailors first, then the island titles; boys see boys, girls see girls */
   const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1;
-  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => x === 'b' ? AV_SB : AV_SG), w: sx.flatMap(x => x === 'b' ? AV_WB : AV_WG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
+  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => ['s' + x + '1'].concat((v => /^s[bg][2-6]$/.test(v) && v[1] === x ? [v] : [])(S.home.student.avatar || ''))), w: sx.flatMap(x => x === 'b' ? AV_WB : AV_WG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
 function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>'; }
 function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
   const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>';
-  return '<div class="av2-lb"><b>البحّارة</b></div><div class="s-avg s-avf">' + t.a.map(tile).join('') + '</div>' +
-    '<div class="av2-lb"><b>من العوالم</b></div><div class="s-avg s-avf">' + t.w.map(tile).join('') + '</div>' +
+  return '<div class="s-avg s-avf">' + t.a.concat(t.w).map(tile).join('') + '</div>' + /* v825 (Khalid «البحارة ليش وايد»): one sailor + one character per world; other sailors only for whoever already wears one */
     '<div class="av2-lb"><b>بالألقاب</b><span>' + got + ' من 9</span></div>' +
     '<div class="s-avg s-avt2">' + t.t.map(a => { const n = +a.slice(2), lk = n > t.isl, nm = (KT[a[1]] && KT[a[1]][n - 1] || [''])[0];
       const nx = lk && n === t.isl + 1; /* v759 (Khalid 👍): the next title shows faded, the rest are dark (surprise) */
