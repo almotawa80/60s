@@ -7273,3 +7273,5 @@ html body .ar-res2 .ps-say span{border-radius:16px;padding:8px 16px;font-size:16
 /* v919: result buttons: one red, two small soft ones in a row, back as text */
 html body:not(.wide) .sh.pvx.ar-res .ar-rb2 .ar-shr .btn{min-height:44px!important;padding-block:6px!important;font-size:15px!important;flex:1 1 0!important;box-shadow:none!important;border:0!important;background:rgba(245,245,247,.1)!important}
 html body .ar-rb2 .ar-back{background:none;border:0;color:#B8CCD4;font:inherit;font-size:15px;font-weight:700;padding:8px;margin-top:2px;align-self:center;cursor:pointer}
+/* v922 (Khalid «الأزرار مو ثابتة»): result buttons stay pinned at the bottom while the result scrolls behind them */
+html body:not(#a):not(#b):not(#c) .sh.pvx.ar-res .ar-rbtns.ar-rb2{position:sticky!important;bottom:0;z-index:6;margin:auto -16px 0!important;padding:18px 16px max(10px,env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(16,87,98,0),#105762 18px)!important}
