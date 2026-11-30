@@ -6215,3 +6215,5 @@ html body:not(.wide):not(#a):not(#b):not(#c) .s-av-ed{background:#16354D!importa
 html body:not(.wide):not(#a):not(#b):not(#c) .ar-ring{box-shadow:0 0 0 2px rgba(57,199,207,.35)!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me-o button{background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;box-shadow:none!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me-st>span{background:rgba(255,255,255,.06)!important;border:1px solid #2A4D66!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .lbx-r:not(.me){background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;border-radius:18px!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .lbx-r.me{background:rgba(57,199,207,.12)!important;border:1.5px solid #E8B13A!important;border-radius:18px!important;filter:none!important}
