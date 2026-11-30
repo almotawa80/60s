@@ -6060,3 +6060,15 @@ html body .play.pv.pvx.ar-round.ar-round .opts .opt,html body[data-theme] .play.
 .ar-remo button:active{transform:scale(.88)}
 .ar-remo.sent button{opacity:.3;pointer-events:none}
 .ar-remo.sent button.on{opacity:1;border-color:#E3B23C;box-shadow:0 0 12px rgba(227,178,60,.5);transform:scale(1.1)}
+/* Khalid 2026-11-30: no stopwatch, a soft counter in Arabic digits beside the bar */
+html body .ar-round .ar-clk .ar-swc,html body .ar-round .ar-clk.hurry .ar-swc{background:none!important;width:40px!important}
+html body .ar-round .ar-clk .ar-swc b,html body .ar-round .ar-clk.hurry .ar-swc b{visibility:visible!important;padding:0!important;font-size:24px!important;font-weight:800!important;color:#E6EEF5!important;text-shadow:none!important;animation:none!important;transition:color .3s}
+html body .ar-round .ar-clk.hurry .ar-swc b{color:#F0AD38!important}
+html body .ar-round .ar-clk::after{background:#30495D!important}
+html body .ar-round .ar-clk::before,html body .ar-round .ar-clk .ar-rays{display:none!important}
+/* Khalid 2026-11-30: no stopwatch, a soft counter in Arabic digits beside the bar */
+html body .ar-round .ar-clk .ar-swc,html body .ar-round .ar-clk.hurry .ar-swc{background:none!important;width:40px!important}
+html body .ar-round .ar-clk .ar-swc b,html body .ar-round .ar-clk.hurry .ar-swc b{visibility:visible!important;padding:0!important;font-size:24px!important;font-weight:800!important;color:#E6EEF5!important;text-shadow:none!important;animation:none!important;transition:color .3s}
+html body .ar-round .ar-clk.hurry .ar-swc b{color:#F0AD38!important}
+html body .ar-round .ar-clk::after{background:#30495D!important}
+html body .ar-round .ar-clk::before,html body .ar-round .ar-clk .ar-rays{display:none!important}
