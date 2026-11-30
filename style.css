@@ -6772,3 +6772,6 @@ html body .mg:not(#a) .mg-k{font-size:26px!important;font-weight:800!important;l
 /* v826: worlds orbit not clipped by the page width on iPad */
 html body:not(#a) .ar-orb.wd,html body:not(#a) .ar-orb.sb,html body:not(#a) .sh:has(.ar-orb.wd),html body:not(#a) .sh:has(.ar-orb.sb),html body:not(#a) .sh:has(.ar-orb.kw){overflow:visible!important}
 .wd-tip{margin:14px 0 0;text-align:center;font-size:14px;color:rgba(230,238,245,.6)}
+/* v829: light rays spreading from behind the logo */
+#intro::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(160,235,245,.10) 0 5deg,transparent 5deg 12deg);-webkit-mask-image:radial-gradient(circle at 50% 42%,#000 0,rgba(0,0,0,.8) 25%,rgba(0,0,0,.35) 55%,transparent 85%);mask-image:radial-gradient(circle at 50% 42%,#000 0,rgba(0,0,0,.8) 25%,rgba(0,0,0,.35) 55%,transparent 85%);pointer-events:none}
+#intro>*{position:relative}
