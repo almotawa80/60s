@@ -6195,3 +6195,23 @@ html body .ar-find .ar-fpill{background:rgba(16,40,62,.85)!important}
 html body .ar-find .ar-fpill i,html body .ar-find .ar-fpill::before{background:#39C7CF!important}
 html body .ar-find .ar-rad2>i{border-color:rgba(57,199,207,.35)!important;box-shadow:none!important}
 html body .ar-find .ar-rad2 .sweep{background:conic-gradient(from 0deg,rgba(57,199,207,.35),transparent 18%)!important}
+/* Night Sea sweep (Khalid «راجع كل الخطوط والحواف الحمرا»): red stays only on the main action buttons (play, «العب الحين», «تحدَّ ربعك», «خروج»).
+   The :not(#a):not(#b):not(#c) prefix outranks the older red theme rules that used id-weighted selectors. */
+html body:not(.wide):not(#a):not(#b):not(#c) .s-nav{border-color:#2A4D66!important;background:rgba(14,36,56,.92)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .bg2,html body:not(.wide):not(#a):not(#b):not(#c) .bg2.on,html body:not(.wide):not(#a):not(#b):not(#c) .bg2.off,html body:not(.wide):not(#a):not(#b):not(#c) .bg2-next{background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .bg2.on{border-color:rgba(240,192,74,.55)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .bg2-md::before{background:rgba(57,199,207,.18)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-bell,html body:not(.wide):not(#a):not(#b):not(#c) .s-meav{border-color:#2A4D66!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .sp-prac,html body:not(.wide):not(#a):not(#b):not(#c) .sp-pill{background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .lb-seg button.on,html body:not(.wide):not(#a):not(#b):not(#c) [data-act="lb-t"].on{background:#16354D!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px #39C7CF!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .lb-seg u{background:#39C7CF!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me,html body:not(.wide):not(#a):not(#b):not(#c) .s-me button,html body:not(.wide):not(#a):not(#b):not(#c) .s-me span{border-color:#2A4D66!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me{background:rgba(16,40,62,.85)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me::before{display:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me button{background:rgba(255,255,255,.06)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me-out{border-color:#2A4D66!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .sw.on{background:#2BB3BC!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-av-ed{background:#16354D!important;border:1px solid #39C7CF}
+html body:not(.wide):not(#a):not(#b):not(#c) .ar-ring{box-shadow:0 0 0 2px rgba(57,199,207,.35)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me-o button{background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me-st>span{background:rgba(255,255,255,.06)!important;border:1px solid #2A4D66!important;box-shadow:none!important}
