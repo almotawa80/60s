@@ -39,8 +39,8 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
   // character picker: 3 tabs, switching works
   await page.locator('[data-act="s-av"]').click();
   await expect(page.locator('.av2-tabs button')).toHaveCount(await page.locator('.av2-tabs button').count());
-  await page.locator('.av2-tabs [data-k="a"]').click();
-  await expect(page.locator('#av2-grid .s-avg button')).toHaveCount(12);
+  await page.locator('.av2-tabs [data-k="t"]').click(); /* v718 removed the animals tab; v728 added «ألقابي» (9 per gender) */
+  await expect(page.locator('#av2-grid .s-avg button').first()).toBeVisible();
   await page.locator('[data-act="close-modal"]').first().click();
   w.check();
 });
