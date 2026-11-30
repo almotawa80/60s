@@ -204,7 +204,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero"><img src="img/logo-hero.webp" alt="60s" draggable="false"><h1>تحدي الستين</h1></div>' +
+    '<div class="hero sl-hero"><img src="img/logo-hero-sea.webp" alt="60s" draggable="false"><h1>تحدي الستين</h1></div>' +
     '<div class="pad col">' + profPicker() +
     /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -490,7 +490,9 @@ const AV_IMG = {}; Object.keys(AV_HERO).forEach(k => { AV_IMG[k] = AV_HERO[k]; }
 for (let i = 1; i <= 12; i++) AV_IMG['p' + i] = 'p' + i;
 for (let i = 1; i <= 9; i++) { AV_IMG['tb' + i] = '../img/ar/tt/bs' + i + (i < 3 ? '.webp?v=2#' : ''); AV_IMG['tg' + i] = '../img/ar/tt/gs' + i; } /* v758 (Khalid): titles = sailors in a navy circle with a gold ring */
 const AV_SB = [1,2,3,4,5,6].map(i => 'sb' + i), AV_SG = [1,2,3,4,5,6].map(i => 'sg' + i); AV_SB.concat(AV_SG).forEach(k => { AV_IMG[k] = k; }); /* v758 free sailors, open for everyone */
-function avI(v){ const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[st][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
+/* v759 (Khalid): old avatars (p1-12 people, animals) render as the new sailors; DB value untouched */
+const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV_OLD['p' + (i + 6)] = 'sg' + i; AV_OLD[AV_ANM[i - 1]] = 'sb' + i; AV_OLD[AV_ANF[i - 1]] = 'sg' + i; }
+function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[st][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
 function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
@@ -1325,13 +1327,14 @@ function arResult(sm){
 const DARE = {};
 function dareUrl(c){ return location.origin + location.pathname + '#/d/' + c; }
 function cvTxt(x, t, X, Y, w, size, col, maxW){ x.font = w + ' ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); x.fillStyle = col; x.fillText(t, X, Y, maxW); }
-function cvRing(x, im, cx, cy, r){ const g = x.createRadialGradient(cx, cy - r * .2, r * .1, cx, cy, r); g.addColorStop(0, '#e0303f'); g.addColorStop(1, '#7a0010');
+function cvRing(x, im, cx, cy, r){ const g = x.createRadialGradient(cx, cy - r * .2, r * .1, cx, cy, r); g.addColorStop(0, '#2F6285'); g.addColorStop(1, '#16354D');
   x.save(); x.shadowColor = 'rgba(245,183,43,.5)'; x.shadowBlur = 50; x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
   if (im) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const w = r * 1.85, h = w * im.height / im.width; x.drawImage(im, cx - w / 2, cy + r - h + 4, w, h); x.restore(); }
   x.lineWidth = r * .075; x.strokeStyle = '#F5B72B'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }
 function cvPill(x, t, cx, cy, size, bg, sh){ x.font = '900 ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const w = x.measureText(t).width + size * 2.4, h = size * 1.7;
   const rr = (yy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(cx - w / 2, yy - h / 2, w, h, h / 2); x.fill(); }; if (sh) rr(cy + size * .18, sh); rr(cy, bg); x.fillStyle = '#fff'; x.fillText(t, cx, cy + 2); }
-function cvBg(x, W, H, cy){ x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .75); g.addColorStop(0, '#6a0012'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function cvSea(x, W, H){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B1729'); g.addColorStop(.55, '#16354D'); g.addColorStop(1, '#105762'); x.fillStyle = g; x.fillRect(0, 0, W, H); } /* v766: Night Sea behind every shared image */
+function cvBg(x, W, H, cy){ cvSea(x, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .7); g.addColorStop(0, 'rgba(57,199,207,.16)'); g.addColorStop(1, 'rgba(57,199,207,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
 function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const y2 = c2.getContext('2d'); y2.drawImage(im, 0, 0, w, h);
   y2.globalCompositeOperation = 'destination-in'; y2.translate(w / 2, h / 2); y2.scale(1, h / w); const m = y2.createRadialGradient(0, 0, w * .33, 0, 0, w * .5); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); y2.fillStyle = m; y2.fillRect(-w / 2, -w / 2, w, w); x.drawImage(c2, cx - w / 2, y); x.restore(); }
 function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
@@ -1346,7 +1349,7 @@ async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 108
   cvTxt(x, a.result === 'win' ? 'فزت ' + a.me + ' من ' + a.nq + ' ⚡' : a.me + ' من ' + a.nq + ' صح ⚡', W / 2, 1300, 900, 104, '#F5B72B', W - 80);
   const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(m.dist ? ['📍 ' + m.dist] : []).concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
   x.font = '800 38px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const ws = chips.map(t => x.measureText(t).width + 60), tot = ws.reduce((p, q) => p + q, 0) + 16 * (chips.length - 1); let cx = W / 2 + tot / 2;
-  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#1C1C1E'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = '#3a3a3c'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
+  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#16354D'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = '#3F6580'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
   cvTxt(x, 'تقدر تغلبني؟', W / 2, 1640, 900, 76, '#fff');
   x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#C8102E', '#8E0B21');
   return c; }
@@ -1356,7 +1359,7 @@ async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = 
   cvLogo(x, lg, W / 2, 0, 320);
   cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 300, 900, 74, '#F5B72B', W - 80);
   cvRing(x, ch, W - 225, 515, 135);
-  x.fillStyle = '#1C1C1E'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
+  x.fillStyle = '#16354D'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
   const sg = x.createLinearGradient(0, 545, 0, 589); sg.addColorStop(0, '#36c3f0'); sg.addColorStop(1, '#0b6fb8'); x.fillStyle = sg; x.beginPath(); x.roundRect(370, 545, W - 740, 44, 22); x.fill();
   if (boom) x.drawImage(boom, W / 2 - 85, 410, 170, 170 * boom.height / boom.width);
   x.direction = 'ltr'; cvTxt(x, d.nick || m.nick, W - 225, 690, 800, 34, '#fff'); x.direction = 'rtl'; cvTxt(x, 'أنت', 225, 690, 800, 34, '#fff');
@@ -1421,7 +1424,7 @@ ACTS['ch-open'] = async t => { const c = CH[t.dataset.a === 'mine' ? 'mine' : 'k
     '<button class="btn ghost" data-act="close-modal">رجوع</button></div>'); };
 async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const [lg, ch] = await Promise.all([shImg('img/logo-hero.webp'), shImg(chImg(r))]);
-  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2a00'); g.addColorStop(.55, '#121212'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(30, 30, W - 60, H - 60);
+  cvSea(x, W, H); x.fillStyle = 'rgba(11,23,41,.55)'; x.fillRect(30, 30, W - 60, H - 60);
   x.lineWidth = 8; x.strokeStyle = '#F5B72B'; x.beginPath(); x.roundRect(30, 30, W - 60, H - 60, 50); x.stroke();
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   cvTxt(x, '👑', W / 2, 140, 400, 110, '#fff');
@@ -2117,24 +2120,24 @@ const SHK = {
   star: () => ['🌟', 'نجم الأسبوع في الصف', 'أعلى تحسّن هالأسبوع'],
   pts: (a) => [a.p ? '💯' : '🔥', 'حصلت على ' + a.n + ' نقطة', 'تقدر تفوز علي؟ 💪']
 };
-function shMe(){ const st = (S.home && S.home.student) || {}; const a = st.avatar || '', f = /^p\d/.test(a) ? a : AV_IMG[a]; return { n: String(st.name || '').trim().split(/\s+/)[0] || 'بطل', av: f ? '' : (a || '🙂'), img: f ? 'av/' + f + '.webp' : '' }; }
+function shMe(){ const st = (S.home && S.home.student) || {}; const a = AV_OLD[st.avatar] || st.avatar || '', f = /^p\d/.test(a) ? a : AV_IMG[a]; return { n: String(st.name || '').trim().split(/\s+/)[0] || 'بطل', av: f ? '' : (a || '🙂'), img: f ? 'av/' + f + '.webp' : '' }; }
 const shImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 function shLink(){ return location.origin + location.pathname + '#/w'; }
 async function shDraw(kind, a){
   const [icn, t1, t2] = SHK[kind](a || {}), me = shMe(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'system-ui', f = (w, s) => w + ' ' + s + 'px ' + F;
-  const g = x.createRadialGradient(W / 2, 0, 40, W / 2, 0, 1100); g.addColorStop(0, '#4a0914'); g.addColorStop(.6, '#000'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  cvSea(x, W, H);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  x.fillStyle = '#1C1C1E'; x.beginPath(); x.arc(W / 2, 260, 150, 0, 7); x.fill(); x.lineWidth = 12; x.strokeStyle = '#F5C542'; x.stroke();
+  x.fillStyle = '#16354D'; x.beginPath(); x.arc(W / 2, 260, 150, 0, 7); x.fill(); x.lineWidth = 12; x.strokeStyle = '#F5C542'; x.stroke();
   const im = await shImg(me.img);
   if (im) { x.save(); x.beginPath(); x.arc(W / 2, 260, 144, 0, 7); x.clip(); x.drawImage(im, W / 2 - 144, 116, 288, 288); x.restore(); } else { x.font = f(400, 170); x.fillText(me.av || '🙂', W / 2, 272); }
   x.fillStyle = '#fff'; x.font = f(800, 84); x.fillText(me.n, W / 2, 500);
   x.font = f(400, 230); x.fillText(icn, W / 2, 750);
   x.fillStyle = '#F5C542'; x.font = f(800, 66); x.fillText(t1, W / 2, 960, W - 120);
   if (t2) { x.fillStyle = '#C7C7CC'; x.font = f(500, 44); x.fillText(t2, W / 2, 1040, W - 120); }
-  x.fillStyle = '#2C2C2E'; x.fillRect(80, 1170, W - 160, 3);
+  x.fillStyle = '#3F6580'; x.fillRect(80, 1170, W - 160, 3);
   x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = f(800, 52); x.fillText('تحدي', W - 90, 1250); const w1 = x.measureText('تحدي ').width;
-  x.fillStyle = '#C8102E'; x.fillText('الستين', W - 90 - w1, 1250);
+  x.fillStyle = '#F5C542'; x.fillText('الستين', W - 90 - w1, 1250);
   x.textAlign = 'left'; x.fillStyle = '#C7C7CC'; x.font = f(500, 38); x.fillText(kind === 'pts' ? '👈 شارك الحين' : '👈 جرّبها مع صفك', 90, 1250);
   return { c, t1, me };
 }
@@ -2166,13 +2169,13 @@ async function certDraw(o){
   const x = c.getContext('2d'); x.scale(S, S);
   const m = CERT_M[Math.min(2, Math.max(0, (o.rank || 1) - 1))], [mk, g1, g2, g3, num] = m;
   const CA = (w, s) => w + ' ' + s + 'px Cairo, system-ui, sans-serif', RQ = s => '700 ' + s + 'px CertRuqaa, Cairo, serif';
-  const [medal, logo] = await Promise.all([shImg('img/cert/m-' + mk + '.webp?v=1'), shImg('img/cert/logo.webp?v=1')]);
+  const [medal, logo] = await Promise.all([shImg('img/cert/m-' + mk + '.webp?v=1'), shImg('img/cert/logo-navy.webp?v=1')]);
   /* paper */
   let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FFF8EC'); g.addColorStop(1, '#F4DFBC'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.save(); x.globalAlpha = .05; x.strokeStyle = '#5A0A14'; x.lineWidth = 1; for (let r = 9; r < 760; r += 9) { x.beginPath(); x.arc(435, 424, r, 0, 7); x.stroke(); } x.restore();
+  x.save(); x.globalAlpha = .05; x.strokeStyle = '#16354D'; x.lineWidth = 1; for (let r = 9; r < 760; r += 9) { x.beginPath(); x.arc(435, 424, r, 0, 7); x.stroke(); } x.restore();
   /* side panel (right) */
   const PX = 870, PW = 330;
-  g = x.createRadialGradient(PX + PW / 2, 340, 10, PX + PW / 2, 340, 620); g.addColorStop(0, '#9B1229'); g.addColorStop(.6, '#6A0A1B'); g.addColorStop(1, '#3F0610');
+  g = x.createRadialGradient(PX + PW / 2, 340, 10, PX + PW / 2, 340, 620); g.addColorStop(0, '#16354D'); g.addColorStop(.6, '#1B4560'); g.addColorStop(1, '#0E2033');
   x.fillStyle = g; x.fillRect(PX, 0, PW, H);
   x.save(); x.beginPath(); x.rect(PX, 0, PW, H); x.clip(); x.globalAlpha = .16; x.strokeStyle = '#F0CF7A'; x.lineWidth = 1;
   const p1 = new Path2D('M30 4l7.6 18.4L56 30l-18.4 7.6L30 56l-7.6-18.4L4 30l18.4-7.6z'), p2 = new Path2D('M30 12l12.7 5.3L48 30l-5.3 12.7L30 48l-12.7-5.3L12 30l5.3-12.7z');
@@ -2189,28 +2192,28 @@ async function certDraw(o){
   x.save(); x.globalAlpha = .5; x.lineWidth = 1; x.strokeRect(28, 30, PX - 58, H - 60); x.restore();
   const cx = 435; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   const dia = (px, py, r, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(px, py - r); x.lineTo(px + r, py); x.lineTo(px, py + r); x.lineTo(px - r, py); x.closePath(); x.fill(); };
-  x.fillStyle = '#8E0B21'; x.font = CA(800, 20); x.fillText('شهادة', cx, 113); const ew = x.measureText('شهادة').width / 2 + 16; dia(cx - ew, 115, 4, g2); dia(cx + ew, 115, 4, g2);
-  x.fillStyle = '#8E0B21'; x.font = RQ(92); x.fillText('شكر وتقدير', cx, 200);
-  x.fillStyle = '#86656A'; x.font = CA(600, 20); x.fillText(o.f ? 'تُمنح هذه الشهادة للطالبة' : 'تُمنح هذه الشهادة للطالب', cx, 280);
+  x.fillStyle = '#16354D'; x.font = CA(800, 20); x.fillText('شهادة', cx, 113); const ew = x.measureText('شهادة').width / 2 + 16; dia(cx - ew, 115, 4, g2); dia(cx + ew, 115, 4, g2);
+  x.fillStyle = '#16354D'; x.font = RQ(92); x.fillText('شكر وتقدير', cx, 200);
+  x.fillStyle = '#5A7387'; x.font = CA(600, 20); x.fillText(o.f ? 'تُمنح هذه الشهادة للطالبة' : 'تُمنح هذه الشهادة للطالب', cx, 280);
   let ns = 88; x.font = RQ(ns); while (ns > 48 && x.measureText(o.name).width > 690) { ns -= 4; x.font = RQ(ns); }
-  x.fillStyle = '#3D0710'; x.fillText(o.name, cx, 372);
+  x.fillStyle = '#0B1729'; x.fillText(o.name, cx, 372);
   x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 200, 445); x.lineTo(cx - 32, 445); x.moveTo(cx + 32, 445); x.lineTo(cx + 200, 445); x.stroke();
-  dia(cx, 445, 10, '#C8102E'); dia(cx - 18, 445, 6, g2); dia(cx + 18, 445, 6, g2);
+  dia(cx, 445, 10, '#16354D'); dia(cx - 18, 445, 6, g2); dia(cx + 18, 445, 6, g2);
   /* message: mixed colours, laid out right to left by hand */
-  const seg = [[o.f ? 'لحصولها على ' : 'لحصوله على ', '#4A1A22', 600], [CERT_R[o.rank - 1], '#C8102E', 800], [' في تحدي الصف، تقديرًا ' + (o.f ? 'لتميّزها والتزامها.' : 'لتميّزه والتزامه.'), '#4A1A22', 600]];
+  const seg = [[o.f ? 'لحصولها على ' : 'لحصوله على ', '#16354D', 600], [CERT_R[o.rank - 1], '#16354D', 800], [' في تحدي الصف، تقديرًا ' + (o.f ? 'لتميّزها والتزامها.' : 'لتميّزه والتزامه.'), '#16354D', 600]];
   x.textAlign = 'right'; let tw = 0; seg.forEach(s => { x.font = CA(s[2], 21); tw += x.measureText(s[0]).width; });
   let sx = cx + tw / 2; seg.forEach(s => { x.font = CA(s[2], 21); x.fillStyle = s[1]; x.fillText(s[0], sx, 494); sx -= x.measureText(s[0]).width; });
-  x.textAlign = 'center'; x.fillStyle = '#4A1A22'; x.font = CA(600, 21); x.fillText(o.f ? 'واصلي تألقك، فالقمة تليق بك.' : 'واصل تألقك، فالقمة تليق بك.', cx, 533);
+  x.textAlign = 'center'; x.fillStyle = '#16354D'; x.font = CA(600, 21); x.fillText(o.f ? 'واصلي تألقك، فالقمة تليق بك.' : 'واصل تألقك، فالقمة تليق بك.', cx, 533);
   const chip = [o.title, o.cls].filter(Boolean).join('  |  ');
   if (chip) { x.font = CA(700, 16); const cw = Math.min(640, x.measureText(chip).width + 40), ch = 38, cy = 592;
-    x.fillStyle = 'rgba(200,16,46,.07)'; x.strokeStyle = 'rgba(200,16,46,.2)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 19); else x.rect(cx - cw / 2, cy - ch / 2, cw, ch); x.fill(); x.stroke();
-    x.fillStyle = '#7A0D1F'; x.fillText(chip, cx, cy + 1, cw - 30); }
+    x.fillStyle = 'rgba(22,53,77,.08)'; x.strokeStyle = 'rgba(22,53,77,.25)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 19); else x.rect(cx - cw / 2, cy - ch / 2, cw, ch); x.fill(); x.stroke();
+    x.fillStyle = '#16354D'; x.fillText(chip, cx, cy + 1, cw - 30); }
   /* footer: teacher (right), date (left), logo + link (centre) */
-  const sig = (sx2, v, l) => { x.fillStyle = '#3D0710'; x.font = CA(800, 19); x.fillText(v, sx2, 733, 230); x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx2 - 105, 757); x.lineTo(sx2 + 105, 757); x.stroke(); x.fillStyle = '#86656A'; x.font = CA(600, 14); x.fillText(l, sx2, 776); };
+  const sig = (sx2, v, l) => { x.fillStyle = '#16354D'; x.font = CA(800, 19); x.fillText(v, sx2, 733, 230); x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx2 - 105, 757); x.lineTo(sx2 + 105, 757); x.stroke(); x.fillStyle = '#5A7387'; x.font = CA(600, 14); x.fillText(l, sx2, 776); };
   sig(655, o.teacher || ' ', o.tf ? 'توقيع المعلمة' : 'توقيع المعلم');
   sig(215, o.date ? arD(String(o.date).slice(0, 10).split('-').reverse().join(' / ')) : ' ', 'التاريخ');
   if (logo) { const lw = 86, lh = lw * logo.height / logo.width; x.save(); x.globalAlpha = .85; x.drawImage(logo, cx - lw / 2, 790 - lh, lw, lh); x.restore(); }
-  x.save(); x.globalAlpha = .85; x.fillStyle = '#8E0B21'; x.font = CA(700, 14); x.direction = 'ltr'; x.fillText('beat60s.com', cx, 804); x.restore();
+  x.save(); x.globalAlpha = .85; x.fillStyle = '#16354D'; x.font = CA(700, 14); x.direction = 'ltr'; x.fillText('beat60s.com', cx, 804); x.restore();
   return c;
 }
 const certBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
@@ -2325,10 +2328,11 @@ ACTS['nt-clear'] = () => { ntHide(NT.items.map(x => x.k)); ntSheet(); };
 ACTS['nt-go'] = t => { closeModals(); go(t.dataset.h); };
 const navIc = n => n[3] ? n[2] + (n[0] === 'admin/rep' ? admNb() : '') : n[0] === 'new' ? NAV_SQ : NAV_LN[n[0]] ? NAV_LN[n[0]] + nbHtml(n[0]) : ic(n[2]);
 
+const LS_TNEWLBL = () => true;
 function shell(title, body, active, top, back){
   return `<div class="t-top"><div class="brand">${back ? (back.indexOf('act:') === 0 ? `<button class="icon-btn back-btn" data-act="${back.slice(4)}" aria-label="رجوع">${ic('back')}</button>` : `<a class="icon-btn back-btn" href="${back}" aria-label="رجوع">${ic('back')}</a>`) : LOGO_S}<span class="t-title${String(title).length > 19 ? ' t-xl' : String(title).length > 13 ? ' t-lg' : ''}">${esc(title)}</span></div><div class="t-acts">${top || ''}<button class="t-bell" data-act="t-bell" aria-label="الإشعارات">${ic('bell')}<em class="t-bell-n"${NT.n ? '' : ' hidden'}>${NT.n > 9 ? '9+' : NT.n}</em></button><button class="t-av" data-act="t-menu" aria-label="حسابي">${avatarHtml('t-av-img')}<i class="av-dot"${profMiss().length ? '' : ' hidden'}></i></button></div></div>` +
     `<div class="t-body">${body}</div>` +
-    `<nav class="t-nav${admMode() ? ' adm-nav' : ''}" data-k="${admMode() ? 'a' : 't'}" aria-label="القائمة"><span class="lens" style="--i:${NAVI.prev}"></span>${curNav().map(n => `<a href="#/t/${n[0]}" class="${n[0] === active ? 'on' : ''}${n[0] === 'new' ? ' t-sq' : ''}"${n[0] === 'new' ? ' aria-label="تحدي جديد"' : ''}>${navIc(n)}${n[0] === 'new' ? '' : `<span>${n[1]}</span>`}</a>`).join('')}</nav>` + (setTimeout(nbPending, 0) && '');
+    `<nav class="t-nav${admMode() ? ' adm-nav' : ''}" data-k="${admMode() ? 'a' : 't'}" aria-label="القائمة"><span class="lens" style="--i:${NAVI.prev}"></span>${curNav().map(n => `<a href="#/t/${n[0]}" class="${n[0] === active ? 'on' : ''}${n[0] === 'new' ? ' t-sq' : ''}"${n[0] === 'new' ? ' aria-label="تحدي جديد"' : ''}>${navIc(n)}${n[0] === 'new' && !LS_TNEWLBL() ? '' : `<span>${n[1]}</span>`}</a>`).join('')}</nav>` + (setTimeout(nbPending, 0) && '');
 }
 const NAVI = { prev: 0 };
 const PCACHE = {}; // last rendered teacher page per hash, shown instantly while fresh data loads
@@ -2512,7 +2516,7 @@ function authFormHtml(){
 }
 function teacherAuth(){
   $app.innerHTML = `
-  <div class="ta"><div class="hero"><img class="ta-hero" src="img/logo-hero.webp" alt="" draggable="false"><h1>تحدي الستين</h1><p>منصة تحديات تعليمية للمدارس</p></div>
+  <div class="ta"><div class="hero"><img class="ta-hero" src="img/logo-hero-sea.webp" alt="" draggable="false"><img class="ta-wm" src="img/wordmark.webp" alt="تحدي الستين، منصة تحديات تعليمية للمدارس" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
@@ -3942,7 +3946,7 @@ async function chStar(ks){
 }
 /* v123: warn when the challenge has fewer than 4 questions in «أسئلتي», with a one-tap fix */
 async function chWarn(c){
-  let n = 0; try { n = await rpc('question_pool', { p_types: c.qtypes || ['curriculum', 'general', 'quick'], p_cu: c.curriculum_id || null, p_lessons: c.lessons && c.lessons.length ? c.lessons : null }); } catch(e){ return; }
+  let n = 0; try { n = await rpc('comp_pool', { p_comp: c.id }); } catch(e){ n = -1; } if (n < 0) try { n = await rpc('question_pool', { p_types: c.qtypes || ['curriculum', 'general', 'quick'], p_cu: c.curriculum_id || null, p_lessons: c.lessons && c.lessons.length ? c.lessons : null }); } catch(e){ return; }
   const el = document.getElementById('ch-warn'); if (!el) return; if (n >= 4) { el.innerHTML = ''; return; }
   const rm = document.querySelector('.ch-rem'); if (rm) rm.remove();
   el.innerHTML = `<div class="ch-warn"><b>⚠️ ما فيه أسئلة كافية</b><small>الطلاب ما يقدرون يلعبون حتى تضيف أسئلة</small><button class="btn" data-act="ch-fill">أضف الأسئلة الجاهزة</button></div>`;
@@ -4159,22 +4163,22 @@ async function pstDraw(c){
   try { await Promise.all([900, 800, 700].map(w => document.fonts.load(w + ' 40px Cairo'))); } catch(e){}
   let logo = null; try { logo = await pstImg('about-logo.webp'); } catch(e){}
   try { await loadJs(QRJS, 'qrcode'); } catch(e){}
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  cvSea(g, W, H);
   /* sun rays = same as the welcome page hero (24 rays: #D7102A 7deg / #140205 8deg, fading out from the logo) */
   const cx = W / 2, cy = 215, R = 1150, rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
-  rx.fillStyle = '#140205'; rx.fillRect(0, 0, W, H); rx.fillStyle = '#D7102A'; const d = Math.PI / 180;
+  rx.fillStyle = 'rgba(0,0,0,0)'; rx.fillRect(0, 0, W, H); rx.fillStyle = 'rgba(57,199,207,.2)'; const d = Math.PI / 180;
   for (let a = 0; a < 360; a += 15) { rx.beginPath(); rx.moveTo(cx, cy); rx.arc(cx, cy, R, (a - 90) * d, (a - 83) * d); rx.closePath(); rx.fill(); }
   const mk = rx.createRadialGradient(cx, cy, 0, cx, cy, 760); mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(.45, 'rgba(0,0,0,.55)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
   rx.globalCompositeOperation = 'destination-in'; rx.fillStyle = mk; rx.fillRect(0, 0, W, H);
-  g.globalAlpha = .9; g.drawImage(rc, 0, 0); g.globalAlpha = 1;
-  if (logo) { const lw = 420, lh = lw * logo.height / logo.width; g.drawImage(logo, cx - lw / 2, 40, lw, lh); }
+  g.drawImage(rc, 0, 0);
+  if (logo) cvLogo(g, logo, cx, 20, 520);
   g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const T = (s, y, sz, w, col, xx) => { g.font = w + ' ' + sz + 'px Cairo, sans-serif'; g.fillStyle = col; g.fillText(s, xx == null ? cx : xx, y); };
   T('تحدي الستين · ' + c.name, 388, 34, 800, '#F5C542');
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', 492, 88, 900, '#fff'); g.restore();
   T(x.sub, 556, 33, 700, '#E5E5EA');
   const rr = (X, Y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(X, Y, w, h, r) : g.rect(X, Y, w, h); };
-  const card = (y, h, n, t, s) => { rr(70, y, W - 140, h, 34); g.fillStyle = '#1C1C1E'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#2C2C2E'; g.stroke();
+  const card = (y, h, n, t, s) => { rr(70, y, W - 140, h, 34); g.fillStyle = 'rgba(16,40,62,.9)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#3F6580'; g.stroke();
     const ny = y + h / 2; g.beginPath(); g.arc(W - 70 - 30 - 33, ny, 33, 0, 7); g.fillStyle = '#F5C542'; g.fill();
     g.textAlign = 'center'; T(String(n), ny + 14, 38, 900, '#000', W - 70 - 30 - 33);
     g.textAlign = 'right'; T(t, ny - 4, 40, 900, '#fff', W - 70 - 30 - 66 - 26); T(s, ny + 40, 27, 700, '#C7C7CC', W - 70 - 30 - 66 - 26); g.textAlign = 'center'; };
@@ -4184,7 +4188,7 @@ async function pstDraw(c){
     for (let r = 0; r < m; r++) for (let k = 0; k < m; k++) if (q.isDark(r, k)) g.fillRect(X + 14 + k * cs, Y + 14 + r * cs, cs + .4, cs + .4); }
   card(836, 170, 2, x.s2, x.s2b);
   g.font = '900 58px Cairo, sans-serif'; g.direction = 'ltr'; const code = fmtCode(c.join_code || ''), cw = Math.max(240, g.measureText(code).width + 30 * 2 + (code.length - 1) * 6);
-  rr(100, 921 - 50 + 8, cw, 100, 22); g.fillStyle = '#8E0B21'; g.fill(); rr(100, 921 - 50, cw, 100, 22); g.fillStyle = '#C8102E'; g.fill();
+  rr(100, 921 - 50 + 8, cw, 100, 22); g.fillStyle = '#0A1E30'; g.fill(); rr(100, 921 - 50, cw, 100, 22); g.fillStyle = '#16354D'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#E3B23C'; g.stroke();
   g.letterSpacing = '6px'; T(code, 921 + 20, 58, 900, '#fff', 100 + cw / 2); g.letterSpacing = '0px'; g.direction = 'rtl';
   card(1024, 170, 3, x.s3, x.s3b);
   T(x.foot, 1262, 27, 700, '#AEAEB2');
@@ -4382,7 +4386,7 @@ function st1Html(c, s){
   const ord = st1Order(c), i = ord.findIndex(x => x.id === s.id), pv = ord[i - 1], nx = ord[i + 1], A = `data-id="${s.id}" data-cid="${c.id}"`;
   return `<div class="st1" data-cid="${c.id}" data-id="${s.id}"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
     <button class="btn cp-share" data-act="s-wa" data-id="${s.id}">أرسل له رمز الدخول</button>
-    <div class="st1-opts">${[['s-edit', '✏️', 'تعديل الاسم'], ['s-msg', '✉️', 'رسالة'], ['nm-fix', '🚨', 'أحد دخل باسمه؟'], ['t-regen', '🔄', 'رمز جديد'], ['t-del-student', '🗑️', 'حذف'], ['s-rep', '📊', 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
+    <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ['nm-fix', ic('user'), 'أحد دخل باسمه؟'], ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
     <div class="st1-nav"><button class="icon-btn" data-act="s-go" data-id="${pv ? pv.id : ''}" ${pv ? '' : 'disabled'} aria-label="السابق">→</button><small>${i + 1} من ${ord.length}</small><button class="icon-btn" data-act="s-go" data-id="${nx ? nx.id : ''}" ${nx ? '' : 'disabled'} aria-label="التالي">←</button></div></div>`;
 }
 ACTS['s-go'] = t => { const c = ctx(t), id = t.dataset.id, s = id && (CL.students[c.id] || []).find(x => x.id === id); const el = document.querySelector('.st1'); if (!s || !el) return; el.outerHTML = st1Html(c, s); };
@@ -7177,7 +7181,7 @@ const SDEF = { scoring: 'speed', pts_auto: true, pts_e: 15, pts_m: 30, pts_h: 45
 const SG = k => { const v = (T.settings || {})[k]; return v === undefined || v === null ? SDEF[k] : v; };
 const SET_EMO_TXT = { trophy: '🏆', users: '👥', moon: '🌙', sun: '☀️', gear: '⚙️', lock: '🛡️', help: '❓', chart: '📊', mail: '✉️', archive: '🗄️', download: '📥', upload: '📤', star: '⭐', send: '💬', info: 'ℹ️', refresh: '🔄', eye: '👁️', bell: '🔔', user: '👤', clock: '⏰', print: '🖨️', trash: '🗑️', edit: '✏️', image: '🖼️', camera: '📷', share: '🔗', sound: '🔊', mute: '🔇', layers: '📚', home: '🏠', month: '📅', play: '<i class="si s70"></i>', back: '<i class="si s31"></i>', plus: '➕', check: '✅', flag: '🚩', search: '🔍', logout: '🚪', x: '✖️', circle: '⭕', checkc: '✅', print2: '🖨️' };
 const SET_EMO = { trophy: '<i class="si s29"></i>', users: '<i class="si s24"></i>', moon: '<i class="si s52"></i>', sun: '☀️', gear: '<i class="si s28"></i>', lock: '<i class="si s33"></i>', help: '<i class="si s27"></i>', chart: '<i class="si s47"></i>', mail: '<i class="si s42"></i>', archive: '<i class="si s54"></i>', download: '<i class="si s55"></i>', upload: '<i class="si s46"></i>', star: '<i class="si s40"></i>', send: '<i class="si s57"></i>', info: '<i class="si s53"></i>', refresh: '🔄', eye: '👁️', bell: '<i class="si s36"></i>', user: '<i class="si s31"></i>', clock: '<i class="si s25"></i>', print: '🖨️', trash: '<i class="si s45"></i>', edit: '<i class="si s44"></i>', image: '🖼️', camera: '<i class="si s43"></i>', share: '<i class="si s46"></i>', sound: '🔊', mute: '🔇', layers: '<i class="si s24"></i>', home: '<i class="si s26"></i>', month: '📅', play: '▶️', plus: '➕', check: '<i class="si s41"></i>', flag: '<i class="si s50"></i>', search: '🔍', logout: '<i class="si s56"></i>', x: '✖️', circle: '⭕', checkc: '✅', print2: '🖨️' };
-const setIc = k => SET_EMO[k] ? `<span class="set-ic emo" aria-hidden="true">${SET_EMO[k]}</span>` : `<span class="set-ic" style="background:#8E8E93">${ic(k)}</span>`;
+const setIc = k => ICON[k] ? `<span class="set-ic ln" aria-hidden="true">${ic(k)}</span>` : SET_EMO[k] ? `<span class="set-ic emo" aria-hidden="true">${SET_EMO[k]}</span>` : `<span class="set-ic" style="background:#8E8E93">${ic(k)}</span>`;
 const sRow = o => `<button class="set-row${o.dim ? ' dim' : ''}${o.cls ? ' ' + o.cls : ''}" data-act="${o.act}" ${o.attrs || ''}>${o.icon ? setIc(o.icon) : ''}<span class="grow${o.sub ? ' rl-txt' : ''}">${o.sub ? `<b>${o.label}</b><small>${o.sub}</small>` : o.label}</span>${o.val != null && o.val !== '' ? `<span class="set-val">${o.val}</span>` : ''}${o.noChev ? '' : `<span class="set-chev">${ic('back')}</span>`}</button>`;
 const swRow = o => { const on = o.on != null ? o.on : !!SG(o.k); return `<button class="set-row" data-act="${o.act || 'sw-tog'}" data-k="${o.k}" ${o.re ? 'data-re="1"' : ''} ${o.attrs || ''} role="switch" aria-checked="${on}">${o.icon ? setIc(o.icon) : ''}<span class="grow${o.sub ? ' rl-txt' : ''}">${o.sub ? `<b>${o.label}</b><small>${o.sub}</small>` : o.label}</span><span class="ios-sw${on ? ' on' : ''}"><i></i></span></button>`; };
 const sGrp = (title, rows, foot) => `${title ? `<div class="set-h">${title}</div>` : ''}<div class="set-grp">${rows.filter(Boolean).join('')}</div>${foot ? `<div class="set-f">${foot}</div>` : ''}`;
@@ -7805,10 +7809,10 @@ ACTS['t-menu'] = t => {
   const el = document.createElement('div'); el.className = 'tm-pop-back';
   el.innerHTML = `<div class="tm-pop" role="menu" style="top:${Math.round(b.bottom + 10)}px;left:${Math.max(12, Math.round(b.left))}px">
     <button class="tm-p-h" role="menuitem" data-act="tm-go" data-a="${profMiss().length ? 'ac-open' : 'st-profile'}">${avatarHtml('big-av')}<span class="grow"><b>${esc(T.name)}</b><small>حسابي${profMiss().length ? ' · <u class="tm-miss">ملفك ناقص</u>' : ''}</small></span><i>‹</i></button>
-    ${ADM.st && ADM.st.is && !ADM.st.act ? `<div class="tm-sw"><button class="tm-p-r${admMode() ? '' : ' on'}" role="menuitem" data-act="tm-go" data-a="tm-to-t"><span>👤</span><span class="grow">حسابي (معلم)</span>${admMode() ? '' : '<i class="tm-ok">✓</i>'}</button><button class="tm-p-r${admMode() ? ' on' : ''}" role="menuitem" data-act="tm-go" data-a="tm-to-a"><span>🛡️</span><span class="grow">لوحة المشرف</span>${admMode() ? '<i class="tm-ok">✓</i>' : ''}</button></div>` : ''}
-    <button class="tm-p-r" role="menuitem" data-act="tm-go" data-a="tm-settings"><span>⚙️</span>الإعدادات</button>
-    <button class="tm-p-r" role="menuitem" data-act="tm-go" data-a="t-rep"><span>🚩</span>فيه مشكلة؟ بلّغنا</button>
-    <button class="tm-p-r dng" role="menuitem" data-act="tm-go" data-a="st-logout-ask"><span>🚪</span>تسجيل الخروج</button></div>`;
+    ${ADM.st && ADM.st.is && !ADM.st.act ? `<div class="tm-sw"><button class="tm-p-r${admMode() ? '' : ' on'}" role="menuitem" data-act="tm-go" data-a="tm-to-t"><span>${ic('user')}</span><span class="grow">حسابي (معلم)</span>${admMode() ? '' : '<i class="tm-ok">✓</i>'}</button><button class="tm-p-r${admMode() ? ' on' : ''}" role="menuitem" data-act="tm-go" data-a="tm-to-a"><span>${ic('check')}</span><span class="grow">لوحة المشرف</span>${admMode() ? '<i class="tm-ok">✓</i>' : ''}</button></div>` : ''}
+    <button class="tm-p-r" role="menuitem" data-act="tm-go" data-a="tm-settings"><span>${ic('gear')}</span>الإعدادات</button>
+    <button class="tm-p-r" role="menuitem" data-act="tm-go" data-a="t-rep"><span>${ic('flag')}</span>فيه مشكلة؟ بلّغنا</button>
+    <button class="tm-p-r dng" role="menuitem" data-act="tm-go" data-a="st-logout-ask"><span>${ic('logout')}</span>تسجيل الخروج</button></div>`;
   el.addEventListener('click', e => { if (e.target === el) tmClose(); });
   document.body.appendChild(el); haptic();
 };
