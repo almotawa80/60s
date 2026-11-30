@@ -7154,3 +7154,15 @@ html body .cp-past .cpp-row .qsub .grow{flex:1;min-width:0}
 html body .cp-past .cpp-chev{flex:none;margin-inline-start:auto;color:#8FA9B8}
 html body .cp-past.sel .cpp-del{display:none}
 html body .cp-past.sel .cpp-row.on{background:rgba(245,245,247,.08)}
+/* v908 (Khalid): class student list = one iOS-style card: no outlines around rows or the list, separators inset (from after the number to just before the left edge) */
+html body.wide:not(#a):not(#b):not(#c) .cp-list{border:0!important;box-shadow:none!important}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr,html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-main,html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-main.cp-row{border:0!important;box-shadow:none!important;outline:0}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-main.cp-row{background:rgba(16,40,62,.85)!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-swr .sw-main.cp-row{background:#fff!important}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr:not(:last-child) .sw-main::after,html body.wide:not(#a):not(#b):not(#c) .cp-list>.cp-row:not(:last-child)::after{content:"";position:absolute;bottom:0;right:62px;left:16px;height:1px;background:rgba(255,255,255,.1);pointer-events:none}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-swr:not(:last-child) .sw-main::after{background:#D5E3EC}
+html body.wide:not(#a):not(#b):not(#c) .cp-list>.cp-row{position:relative;border-bottom:0!important}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-main.cp-row{min-height:54px!important;padding:7px 14px!important}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr .cp-rk{width:32px!important;height:32px!important;min-width:32px!important;font-size:14.5px!important}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-main b{font-size:17px}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr:not(:last-child) .sw-main::after{right:56px}
