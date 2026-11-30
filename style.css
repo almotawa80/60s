@@ -7166,3 +7166,26 @@ html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-main.cp-row{min-height:54px!i
 html body.wide:not(#a):not(#b):not(#c) .cp-swr .cp-rk{width:32px!important;height:32px!important;min-width:32px!important;font-size:14.5px!important}
 html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-main b{font-size:17px}
 html body.wide:not(#a):not(#b):not(#c) .cp-swr:not(:last-child) .sw-main::after{right:56px}
+/* v909 (Khalid «نفس تصميم الصفوف»): classes, home challenges (list view) and past challenges share the iOS list look of the student list:
+   one card per list, no outlines, inset separators after the leading circle, shorter rows */
+html body.wide:not(#a):not(#b):not(#c) .cg-l,html body.wide:not(#a):not(#b):not(#c) .hcs.hv-list,html body.wide:not(#a):not(#b):not(#c) .cp-past .qsubs{background:rgba(16,40,62,.85)!important;border:0!important;box-shadow:none!important;border-radius:18px!important;overflow:hidden}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cg-l,html body.wide:not(.dark):not(#a):not(#b):not(#c) .hcs.hv-list,html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-past .qsubs{background:#fff!important}
+html body.wide:not(#a):not(#b):not(#c) .cg-l .cg-sw,html body.wide:not(#a):not(#b):not(#c) .cg-l .sw-main.cg-r,html body.wide:not(#a):not(#b):not(#c) .hv-list .hc,html body.wide:not(#a):not(#b):not(#c) .cp-past .cpp-row,html body.wide:not(#a):not(#b):not(#c) .cp-past .qsub{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html body.wide:not(#a):not(#b):not(#c) .cg-l .sw-main.cg-r{min-height:56px!important;padding:8px 14px!important}
+html body.wide:not(#a):not(#b):not(#c) .cg-bd{width:34px;height:34px;font-size:15px}
+html body.wide:not(#a):not(#b):not(#c) .cg-l .cg-sw:not(:last-child) .sw-main::after{content:"";position:absolute;bottom:0;right:62px;left:16px;height:1px;background:rgba(255,255,255,.1);pointer-events:none}
+html body.wide:not(#a):not(#b):not(#c) .hcs.hv-list{gap:0!important}
+html body.wide:not(#a):not(#b):not(#c) .hv-list .hc{position:relative;padding:8px 16px!important;min-height:56px}
+html body.wide:not(#a):not(#b):not(#c) .hv-list .hc-ring{width:40px;height:40px}html body.wide:not(#a):not(#b):not(#c) .hv-list .hc-ring>div{width:31px;height:31px}html body.wide:not(#a):not(#b):not(#c) .hv-list .hc-ring b{font-size:14px}html body.wide:not(#a):not(#b):not(#c) .hv-list .hc-ring small{font-size:8px}
+html body.wide:not(#a):not(#b):not(#c) .hv-list .hc:not(:last-child)::after{content:"";position:absolute;bottom:0;right:16px;left:68px;height:1px;background:rgba(255,255,255,.1)}
+html body.wide:not(#a):not(#b):not(#c) .cp-past .qsub{padding:8px 14px!important;min-height:56px}
+html body.wide:not(#a):not(#b):not(#c) .cp-past .qsub-ic{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:rgba(57,199,207,.14)!important;color:#7FD6DC}
+html body.wide:not(#a):not(#b):not(#c) .cp-past .cpp-row{position:relative}
+html body.wide:not(#a):not(#b):not(#c) .cp-past .cpp-row:not(:last-child)::after{content:"";position:absolute;bottom:0;right:62px;left:16px;height:1px;background:rgba(255,255,255,.1);pointer-events:none}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cg-l .cg-sw:not(:last-child) .sw-main::after,html body.wide:not(.dark):not(#a):not(#b):not(#c) .hv-list .hc:not(:last-child)::after,html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-past .cpp-row:not(:last-child)::after{background:#D5E3EC}
+html body.wide:not(#a):not(#b):not(#c) .cg-l .cg-sw:not(:last-child) .sw-main::after{z-index:3;background:rgba(255,255,255,.12)}
+html body.wide:not(#a):not(#b):not(#c) .hv-list .hc-ring small{display:none}
+html body.wide:not(#a):not(#b):not(#c) .hv-list .hc-ring b{font-size:15px}
+html body.wide:not(#a):not(#b):not(#c) .cg-l>.cg-sw{position:relative}
+html body.wide:not(#a):not(#b):not(#c) .cg-l>.cg-sw:not(:last-child)::after{content:"";position:absolute;bottom:0;right:62px;left:16px;height:1px;background:rgba(255,255,255,.12);z-index:4;pointer-events:none}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cg-l>.cg-sw:not(:last-child)::after{background:#D5E3EC}
