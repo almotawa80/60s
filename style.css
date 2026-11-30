@@ -7293,3 +7293,5 @@ html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z):not(:has(#mg)) .ar-hp{p
 html body .ar-scp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* v928 (Khalid): on the result screen the two players with their scores stay pinned at the top while the result scrolls under them */
 html body:not(#a):not(#b):not(#c):not(#d) .sh.pvx.ar-res > .ar-tug{position:sticky;top:0;z-index:6;align-self:center;width:100vw;max-width:none;box-sizing:border-box;margin:-20px 0 0;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 12px;background:linear-gradient(180deg,#0B1729 82%,rgba(11,23,41,0))}
+/* v929 (Khalid): my score box and the opponent's are always the same size */
+html body:not(#a):not(#b) .ar-tug .ar-scp{width:118px!important;min-width:118px!important;max-width:118px!important;box-sizing:border-box;text-align:center;justify-content:center}
