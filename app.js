@@ -1204,6 +1204,7 @@ function arQ(){
   MG.end = null; MG.tap = null;
   if (isGame) { S.locked = false; MG.end = ok => { if (AR.lock || AR.gen !== g || AR.r !== r) return; AR.lock = true; AR.tm = null; arSubmit(ok ? 0 : 1); }; mgStart({ question: q, arena: true }); }
   (r.opp.emo || []).forEach(e => { if (e.pos === r.pos) setTimeout(() => { if (AR.gen !== g || AR.r !== r || r.pos !== e.pos || arMuted()) return; arBubble('ar-oav', e.k); }, Math.max(700, (e.t || 1) * 1000)); });
+  const begin = () => { if (AR.gen !== g || AR.r !== r) return;
   rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
   const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
@@ -1214,10 +1215,25 @@ function arQ(){
   tick();
   /* the recorded opponent answers at the moment they really answered */
   const oa = (r.opp.ans || [])[r.pos]; if (oa) AR.ot = setTimeout(() => { if (AR.gen !== g || r.op[r.pos] !== undefined) return; r.op[r.pos] = !!oa.ok; arTug(); }, Math.max(800, oa.t * 1000));
+  };
+  if (!hpTip(begin)) begin();
 }
 /* v737 (Khalid «تمام خوش فكرة»): sea-heritage helps, one per round, each opens on an island (server arena_help) */
-const HP = [['fanar', 'الفنار', 'يشيل جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
-function arHpHtml(isGame){ const r = AR.r, isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1, a = HP.filter(x => x[3] <= isl && !(isGame && x[0] === 'fanar'));
+const HP = [['fanar', 'الفنار', 'شال جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
+const HP_D = { fanar: 'يشيل جوابين غلط، ويبقى لك جوابين بس تختار منهم', shiraa: 'يزيد وقت السؤال ٥ ثواني', seeb: 'يبدّل السؤال بسؤال ثاني', dana: 'إذا جاوبت صح تاخذ ١٠ نقاط زيادة', gargoor: 'فخ لخصمك: إذا جاوبت صح وهو بعد جاوب صح، تنقص منه نقطة' };
+/* v742 (Khalid): the lighthouse opens after 3 rounds, the rest by island */
+function hpOpen(){ const h = AR.h || {}, isl = h.lvl ? kwCur(h.lvl.n) + 1 : 1; return HP.filter(x => x[3] <= isl && (x[0] !== 'fanar' || (h.games || 0) >= 3)); }
+/* v742 (Khalid): a newly opened help is explained in a bubble above its button before the clock starts; ✕ or 6 s closes it and the round begins */
+function hpTip(begin){ const h = AR.h, r = AR.r; if (!h || S.demo || r.help) return false; const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_hp_' + sid, seen = (LS.get(k) || '').split(',').filter(Boolean);
+  const x = hpOpen().find(y => seen.indexOf(y[0]) < 0 && document.querySelector('#ar-hp [data-k="' + y[0] + '"]')); if (!x) return false;
+  LS.set(k, seen.concat(x[0]).join(',')); const btn = document.querySelector('#ar-hp [data-k="' + x[0] + '"]'), opts = $app.querySelector('.opts,.mg');
+  if (opts) opts.classList.add('hp-wait'); btn.classList.add('hp-glow');
+  const tip = document.createElement('div'); tip.className = 'hp-tip'; tip.innerHTML = '<button class="hp-tx" aria-label="إغلاق">' + ic('x') + '</button><b>' + (seen.length ? 'مساعدة جديدة: ' : '') + x[1] + '</b><p>' + HP_D[x[0]] + '</p><small>تقدر تستخدم مساعدة وحدة بكل جولة</small><i class="hp-bar"></i>';
+  document.body.appendChild(tip); const br = btn.getBoundingClientRect(), tw = Math.min(300, innerWidth - 24); tip.style.width = tw + 'px';
+  tip.style.left = Math.max(12, Math.min(innerWidth - tw - 12, br.left + br.width / 2 - tw / 2)) + 'px'; tip.style.bottom = (innerHeight - br.top + 12) + 'px'; tip.style.setProperty('--ax', (br.left + br.width / 2 - parseFloat(tip.style.left)) + 'px');
+  let done = false; const end = () => { if (done) return; done = true; tip.remove(); btn.classList.remove('hp-glow'); if (opts) opts.classList.remove('hp-wait'); begin(); };
+  tip.querySelector('.hp-tx').onclick = end; setTimeout(end, 6000); return true; }
+function arHpHtml(isGame){ const r = AR.r, a = hpOpen().filter(x => !(isGame && x[0] === 'fanar'));
   if (!a.length) return '';
   return '<div class="ar-hp" id="ar-hp">' + a.map(x => { const used = r.help && r.help.k === x[0], off = !!r.help;
     return '<button class="' + (used ? 'used' : '') + '" data-act="ar-hp" data-k="' + x[0] + '"' + (off ? ' disabled' : '') + ' aria-label="' + x[1] + ': ' + x[2] + '"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><small>' + x[1] + '</small></button>'; }).join('') + '</div>'; }
@@ -1284,7 +1300,7 @@ function arResult(sm){
     '<div class="ar-rbtns">' + (r.round ? '<div class="ar-shr"><button class="btn ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button>' + (sm.result === 'win' || sm.up ? '<button class="btn ghost ar-sto" data-act="ar-story">📸 ستوري</button>' : '') + '</div>' : '') + '<button class="btn' + (r.round ? ' ghost' : '') + '" data-act="ar-play" data-s="*">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
-  if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; }
+  if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
   if (S.solo) soloCodeAfter();
 }
