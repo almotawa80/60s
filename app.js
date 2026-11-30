@@ -1795,12 +1795,12 @@ const FX = (() => {
       fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
   function play(k, vol, at){ const c = ctx(); if (!c || !on() || !SFX[k]) return false;
-    const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = (vol == null ? 1 : vol) * .25; /* v809 (Khalid): effects were too loud */ s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = (vol == null ? 1 : vol) * .12; /* v878 (Khalid «صوت المؤثرات عالي»): halved again */ /* v809 (Khalid): effects were too loud */ s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
   function tone(f, d, type, vol, at, slide){
     const c = ctx(); if (!c || !on()) return;
     const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + d);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || .2) * .5, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime((vol || .2) * .25, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .05);
   }
   function noise(d, vol){
