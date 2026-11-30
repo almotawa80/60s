@@ -6832,3 +6832,9 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .code-box{border:0!important;bo
 html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .code-box.on{background:rgba(57,199,207,.25)!important}
 html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .sl1-go{background:rgba(57,199,207,.22)!important;border:0!important;box-shadow:none!important;color:#fff!important}
 html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .btn,html body:not(#a):not(#b):not(#c):not(#d) .sh.sl button{outline:0}
+/* v842 (Khalid «الشعار يصعد وينزل»): logo sits at the same fixed spot on student and teacher login; only the buttons under it change */
+html body:not(#a):not(#b):not(#c):not(#d) .ta{justify-content:flex-start!important}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays,html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .lg-rays{padding-top:calc(env(safe-area-inset-top,0px) + 34px)!important;margin:0!important}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg,html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .lg-rays img.lg{margin:0 auto!important}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg-wm,html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .lg-rays img.lg-wm{margin:-2px auto 0!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
