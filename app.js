@@ -199,7 +199,7 @@ ACTS['close-modal'] = () => closeModals();
 const S = { token: LS.get('mc_token') || (() => { try { return sessionStorage.getItem('mc_token'); } catch(e){ return null; } })(), home: null, cur: null, locked: false, timer: null };
 
 function studentLogin(){
-  stopTimer();
+  stopTimer(); document.body.classList.remove('ar-lock'); /* v836: leaving the islands screen (sign out) unlocks the page so the login doesn't sit shifted up */ requestAnimationFrame(() => window.scrollTo(0, 0));
   const th = ['kids', 'mid', 'uni'].includes(LS.get('mc_theme')) ? LS.get('mc_theme') : 'mid';
   setTheme(th);
   document.body.classList.remove('wide');
@@ -1068,11 +1068,11 @@ function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo) return; const si
   LS.set(k, String(c)); if (was === null || !(c > Number(was))) return;
   const g = ktG(), y = KT[g][c]; haptic && haptic(); FX.confetti && FX.confetti(2500);
   const f = g === 'g'; modal('<div class="tt-up"><h3>' + (f ? 'ترقّيتي' : 'ترقّيت') + ' 🎉</h3><img src="' + ktImg(g, c) + '" alt=""><b>' + (f ? 'صرتي ' : 'صرت ') + esc(y[0]) + '</b><small>وانفتحت جزيرة ' + esc(KW[c][0]) + '</small><p>' + esc(y[1]) + '</p><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); }
-ACTS['ar-kw'] = t => { const i = +t.dataset.i, cur = kwCur(AR.h.lvl.n); if (i > cur && AR.h.lvl.n <= 60) toast('خلّص جزيرة ' + KW[cur][0] + ' أول'); };
+ACTS['ar-kw'] = t => ACTS['ar-isl'](t); /* v836: Kuwait islands play by tap too */
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
 /* v831 (Khalid): no play button on island screens; tap a side island to turn it to the front, tap the front island to play */
-ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || performance.now() - (o.__mv || 0) < 250) return;
+ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.contains(t) || performance.now() - (o.__mv || 0) < 250) return;
   const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (!t.classList.contains('front')) { o.__to = i; return; }
   if (o.classList.contains('kw') && AR.h && AR.h.lvl.n <= 60 && i > kwCur(AR.h.lvl.n)) return toast('🔒 تنفتح بعد جزيرة ' + KW[i - 1][0]);
   const go = document.querySelector('.ar-go:not(.wd)'); if (go) ACTS['ar-play'](go); };
@@ -2661,6 +2661,7 @@ function authFormHtml(){
   </form>`;
 }
 function teacherAuth(){
+  document.body.classList.remove('ar-lock');
   $app.innerHTML = `
   <div class="ta"><div class="hero lg-rays"><img class="ta-hero lg" src="img/intro-a.webp?v=1" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
