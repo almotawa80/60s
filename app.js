@@ -1143,7 +1143,7 @@ function arWxCard(w, p){ const h = AR.h || {};
     '<span class="kw-trip">' + w.isl.map((x, i) => '<i class="' + (i < p.cur || p.done ? 'd' : i === p.cur ? 'c' : '') + '"' + (i === p.cur && !p.done ? ' style="--p:' + Math.round((p.inSt + p.frac) / WX_PER * 100) + '%"' : '') + '></i>').join('') + '</span>' +
     '<span class="r2"><span>' + (p.done ? 'خلّصت كل الجزر ✓' : 'باقي <b>' + p.left + '</b> نقطة للمحطة الجاية') + '</span><small>🏁</small></span></div></div>'; }
 /* v848 (Khalid, ChatGPT moving parts): islands inside the art and history worlds move like the curricula islands (only the front one animates) */
-const WXF_SZ = { colors: [250, 300], khatt: [236, 308], arch: [236, 337], craft: [243, 292], cartoon: [245, 307], seerah: [318, 380], caliphs: [314, 405], states: [305, 368], scholars: [316, 403], kuwait: [391, 383], ancient: [372, 378], voyages: [366, 394] };
+const WXF_SZ = { colors: [250, 300], khatt: [236, 308], arch: [236, 337], craft: [243, 292], cartoon: [245, 307], seerah: [318, 380], caliphs: [314, 405], states: [305, 368], scholars: [316, 403], kuwait: [391, 383], ancient: [372, 378], voyages: [366, 394], mercury: [388, 437], venus: [399, 418], earth: [393, 421], mars: [393, 419], jupiter: [382, 416], saturn: [470, 417], uranus: [374, 414], neptune: [381, 407] };
 const wxT = (x, y, d) => '<i class="fx-tw" style="left:' + x + '%;top:' + y + '%;animation-delay:' + (d || 0) + 's"></i>';
 const wxN = (x, y, w, h, d) => '<i class="fx-nur" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%;animation-delay:' + (d || 0) + 's"></i>';
 const wxP = (c, n, x, y, w, d) => '<img class="wxp wxp-' + c + '" src="img/ar/w/f-' + n + '.webp?v=1" alt="" draggable="false" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;animation-delay:' + (d || 0) + 's">';
@@ -1159,6 +1159,14 @@ const WXF = {
   scholars: wxN(10, 10, 20, 18) + wxT(50, 2) + wxT(70, 24, 1),
   kuwait: wxP('wave', 'wave', 8, 48, 22) + wxT(56, 70) + wxT(70, 6, 1),
   ancient: wxP('bird', 'bird', 0, 3, 16) + wxT(34, 10) + wxT(60, 4, 1),
+  mercury: wxN(46, 0, 40, 30) + wxT(30, 6) + wxT(88, 12, 1.2),
+  venus: wxP('cloud', 'cloud', 0, 4, 34) + wxP('cloud', 'cloud', 0, 30, 24, -3) + wxT(74, 2, .6),
+  earth: wxP('smoke', 'smoke', 12, -6, 22) + wxP('smoke', 'smoke', 12, -6, 22, -1.6) + wxN(62, 4, 22, 20),
+  mars: wxN(66, 30, 18, 16) + wxT(76, 6) + wxT(20, 30, 1),
+  jupiter: wxT(18, 14) + wxT(70, 8, .8) + wxT(48, 4, 1.5),
+  saturn: wxN(26, 4, 30, 28) + wxT(60, 12, 1),
+  uranus: wxP('bub', 'bubbles', 14, 8, 13) + wxP('bub', 'bubbles', 14, 8, 13, -1.3) + wxT(84, 12, .5),
+  neptune: wxP('comet', 'comet', 55, 0, 36) + wxT(10, 6) + wxT(40, 2, 1),
   voyages: wxP('wave', 'wave', 0, 44, 20) + wxT(72, 12) + wxT(26, 4, 1) + wxN(46, 56, 18, 14, .5)
 };
 function wxArt(s){ const m = /^(\w+):(\w+)$/.exec(s || ''), k = m && m[2], im = '<img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">';

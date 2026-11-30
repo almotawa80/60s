@@ -6866,3 +6866,12 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 .ar-isl.front .isl-g .wx-beam{animation:wxBeam 3s ease-in-out infinite}
 @keyframes wxBeam{0%,100%{opacity:.15;transform:rotate(-14deg)}50%{opacity:.85;transform:rotate(14deg)}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.wxp,.ar-isl.front .isl-g .wx-beam{animation:none!important}}
+/* v849 solar world */
+.ar-isl.front .isl-g img.wxp-cloud{animation:wxCloud 7s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.wxp-smoke{animation:wxSmoke 3.2s ease-out infinite!important}
+.ar-isl.front .isl-g img.wxp-bub{animation:wxBub 3s ease-in infinite!important}
+.ar-isl.front .isl-g img.wxp-comet{animation:wxComet 4s ease-in infinite!important}
+@keyframes wxCloud{0%{opacity:0;transform:translateX(-10%)}20%,80%{opacity:.9}100%{opacity:0;transform:translateX(130%)}}
+@keyframes wxSmoke{0%{opacity:0;transform:translateY(30%) scale(.5)}25%{opacity:.8}100%{opacity:0;transform:translateY(-60%) scale(1.2)}}
+@keyframes wxBub{0%{opacity:0;transform:translateY(40%) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translateY(-120%) scale(1)}}
+@keyframes wxComet{0%,55%{opacity:0;transform:translate(40%,-20%)}65%{opacity:1}100%{opacity:0;transform:translate(-60%,40%)}}
