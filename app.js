@@ -1256,7 +1256,7 @@ function arKwDraw(){
 ACTS['ar-lvs'] = () => { if (!AR.h) return; modal(ktPage()); };
 ACTS['ar-play'] = async t => {
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
-  if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
+  if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; AR.lastS = s; /* v875: «جولة ثانية» replays the same island */ stopTimer(); closeModals();
   const h = AR.h || {};
   /* v631 (Khalid ✓ preview): radar shows other characters blinking, the subject island, a small seconds pill, same-size buttons */
   { const im = wdSrc(s), pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
@@ -1476,7 +1476,7 @@ function arResult(sm){
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    '<div class="ar-rbtns">' + (r.round ? '<div class="ar-shr"><button class="btn ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button>' + (sm.result === 'win' || sm.up ? '<button class="btn ghost ar-sto" data-act="ar-story">📸 ستوري</button>' : '') + '</div>' : '') + '<button class="btn' + (r.round ? ' ghost' : '') + '" data-act="ar-play" data-s="*">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    '<div class="ar-rbtns">' + (r.round ? '<div class="ar-shr"><button class="btn ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button>' + (sm.result === 'win' || sm.up ? '<button class="btn ghost ar-sto" data-act="ar-story">📸 ستوري</button>' : '') + '</div>' : '') + '<button class="btn' + (r.round ? ' ghost' : '') + '" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
