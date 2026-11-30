@@ -2654,7 +2654,7 @@ function authFormHtml(){
 }
 function teacherAuth(){
   $app.innerHTML = `
-  <div class="ta"><div class="hero"><img class="ta-hero" src="img/logo-hero-sea.webp" alt="" draggable="false"><img class="ta-wm" src="img/wordmark.webp" alt="تحدي الستين، منصة تحديات تعليمية للمدارس" draggable="false"></div>
+  <div class="ta"><div class="hero"><img class="ta-hero" src="img/logo-hero-sea.webp" alt="" draggable="false"><img class="ta-wm" src="img/wordmark2.webp" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
