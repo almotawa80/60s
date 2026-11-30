@@ -2327,7 +2327,7 @@ ACTS['nt-clear'] = () => { ntHide(NT.items.map(x => x.k)); ntSheet(); };
 ACTS['nt-go'] = t => { closeModals(); go(t.dataset.h); };
 const navIc = n => n[3] ? n[2] + (n[0] === 'admin/rep' ? admNb() : '') : n[0] === 'new' ? NAV_SQ : NAV_LN[n[0]] ? NAV_LN[n[0]] + nbHtml(n[0]) : ic(n[2]);
 
-const LS_TNEWLBL = () => document.body && document.body.classList.contains('wide') && document.body.classList.contains('dark');
+const LS_TNEWLBL = () => true;
 function shell(title, body, active, top, back){
   return `<div class="t-top"><div class="brand">${back ? (back.indexOf('act:') === 0 ? `<button class="icon-btn back-btn" data-act="${back.slice(4)}" aria-label="رجوع">${ic('back')}</button>` : `<a class="icon-btn back-btn" href="${back}" aria-label="رجوع">${ic('back')}</a>`) : LOGO_S}<span class="t-title${String(title).length > 19 ? ' t-xl' : String(title).length > 13 ? ' t-lg' : ''}">${esc(title)}</span></div><div class="t-acts">${top || ''}<button class="t-bell" data-act="t-bell" aria-label="الإشعارات">${ic('bell')}<em class="t-bell-n"${NT.n ? '' : ' hidden'}>${NT.n > 9 ? '9+' : NT.n}</em></button><button class="t-av" data-act="t-menu" aria-label="حسابي">${avatarHtml('t-av-img')}<i class="av-dot"${profMiss().length ? '' : ' hidden'}></i></button></div></div>` +
     `<div class="t-body">${body}</div>` +

@@ -6490,3 +6490,7 @@ html body.wide:not(.dark):not(#a):not(#b) .sw-row{border-bottom:0!important}
 html body.wide:not(.dark):not(#a):not(#b) .cp-swr::after{background:#D5E3EC!important}
 html body.wide.dark:not(#a):not(#b) .cp-swr::after{background:rgba(63,101,128,.55)!important}
 html body.wide:not(.dark):not(#a):not(#b) .cp-swr.cps-on .sw-main::before,html body.wide.dark:not(#a):not(#b) .cp-swr.cps-on .sw-main::before{background-color:#0E8A92!important}
+/* v773: grade group header same as dark (plain title, no white card) */
+html body.wide:not(.dark):not(#a):not(#b) details.cg-g{background:transparent!important;box-shadow:none!important;border:0!important}
+html body.wide:not(.dark):not(#a):not(#b) details.cg-g>summary{background:transparent!important;box-shadow:none!important}
+html body.wide:not(.dark):not(#a):not(#b) details.cg-g>.cg-l{background:#fff!important;border-radius:16px;box-shadow:0 1px 2px rgba(11,23,41,.05),0 4px 14px rgba(11,23,41,.05)!important}
