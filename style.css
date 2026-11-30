@@ -6676,3 +6676,6 @@ html:has(.ta),html:has(.ta) body:not(#a):not(#b){background:#1B4A55!important}
 /* v812: teacher dark — colour under the fixed gradient = its end colour (was a dark navy strip under the tab bar on iOS) */
 html:has(body.wide.dark):not(:has(.ta)){background:#105762!important}
 html body.wide.dark:not(#a):not(#b):not(:has(.ta)){background-color:#105762!important}
+/* v812: teacher light — same rule (colour under the fixed gradient = its end colour) */
+html:has(body.wide:not(.dark)):not(:has(.ta)){background:#CFE3EA!important}
+html body.wide:not(.dark):not(#a):not(#b):not(:has(.ta)){background-color:#CFE3EA!important}
