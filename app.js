@@ -1052,6 +1052,17 @@ function arKwInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !
 /* v727 (Khalid «تمام» preview https://claude.ai/artifact/7YP8tpjvazrM8jgRQN6qoo): every island gives a heritage title (boys: pearl-diving crew, girls: pearl names);
    the server name is «title number» (private.arena_title). The chevron opens «ألقابي»: current title, next one as a shadow, the rest locked. */
 const KT = {"b": [["تباب", "أصغر واحد في السفينة، ولد يتعلم الشغل. يخدم البحارة ويتعلم منهم كل يوم."], ["قلاف", "يبني السفينة الخشبية بيده قبل الرحلة. بدونه ما فيه رحلة غوص أصلاً."], ["سيب", "يمسك حبل الغيص فوق السفينة. لما يهز الغيص الحبل، يسحبه بسرعة من قاع البحر."], ["غيص", "ينزل قاع البحر وهو كاتم نفسه، ويطلع المحار. يلبس «الفطام» على خشمه عشان ما يدخله الماي."], ["نهام", "صوته يرفع الهمة. يغني للبحارة وهم يسحبون الحبال ويرفعون الشراع."], ["سكوني", "يمسك «السكان» ويوجّه السفينة. عينه على البحر والريح طول الطريق."], ["مجدمي", "رئيس البحارة. يرتب الشغل بينهم وينقل أوامر النوخذة."], ["نوخذة", "قبطان السفينة وقائد الرحلة. يعرف البحر ومواقع «الهيرات» اللي فيها اللؤلؤ."], ["طواش", "تاجر اللؤلؤ. يتنقل بقاربه بين سفن الغوص، يفحص اللؤلؤ بالمكبّر والميزان ويشتريه من النواخذة. أعلى لقب في البحر."]], "g": [["محارة", "المحارة اللي يطلع منها اللؤلؤ. الغيص يفلقها على ظهر السفينة ويدور الكنز اللي فيها."], ["حصة", "من أسماء اللؤلؤ القديمة في الكويت. صار اسم بنات حلو من حب أهل الكويت للؤلؤ."], ["لولوة", "يعني لؤلؤة. البنات تسمّوا فيها لأن اللؤلؤ كان أغلى كنز في البحر."], ["موزة", "اسم لؤلؤ قديم، صار اسم بنات معروف في الكويت والخليج."], ["جمان", "اسم اللؤلؤ بالفصحى. حبات صافية تلمع، وصار اسم بنات معروف."], ["جوهرة", "لؤلؤة غالية مثل الجواهر. التجار يحفظونها في صرة حمرا."], ["جيون", "أعلى درجات اللمعة في اللؤلؤ. لمعتها صافية وكاملة، والطواش يدفع فيها أغلى سعر."], ["درة", "لؤلؤة كبيرة نادرة. ما تطلع إلا مرة في سنين، والكل يتمناها."], ["دانة", "أكبر وأغلى لؤلؤة في البحر. اسمها بالفصحى «الفريدة»، والبحارة يغنون لها «آه يا الدانة»."]]};
+/* v894 (Khalid «تمام»): each world has its own title ladder (boy/girl); Kuwait keeps KT. The face-off shows the title of the world being played */
+const WT = { cur: { b: ['مبتدئ', 'مجتهد', 'متفوّق', 'نابغة', 'عالِم', 'علّامة'], g: ['مبتدئة', 'مجتهدة', 'متفوّقة', 'نابغة', 'عالِمة', 'علّامة'] },
+  cont: { b: ['مسافر', 'رحّالة صغير', 'مستكشف', 'دليل', 'رحّالة', 'سفير العالم'], g: ['مسافرة', 'رحّالة صغيرة', 'مستكشفة', 'دليلة', 'رحّالة', 'سفيرة العالم'] },
+  sol: { b: ['راصد', 'فلكي صغير', 'ملّاح فضاء', 'رائد فضاء', 'قائد مركبة', 'حارس المجرّة'], g: ['راصدة', 'فلكية صغيرة', 'ملّاحة فضاء', 'رائدة فضاء', 'قائدة مركبة', 'حارسة المجرّة'] },
+  art: { b: ['هاوي', 'رسّام صغير', 'مزخرف', 'خطّاط', 'معماري', 'فنّان كبير'], g: ['هاوية', 'رسّامة صغيرة', 'مزخرفة', 'خطّاطة', 'معمارية', 'فنّانة كبيرة'] },
+  hist: { b: ['قارئ', 'راوي', 'باحث', 'مؤرّخ', 'حكيم', 'شيخ المؤرّخين'], g: ['قارئة', 'راوية', 'باحثة', 'مؤرّخة', 'حكيمة', 'أستاذة المؤرّخين'] } };
+const WT_NAME = { isl: 'الجزر', cur: 'المناهج', cont: 'القارات', sol: 'المجموعة الشمسية', art: 'الفنون', hist: 'التاريخ' };
+function wtTitle(k){ const g = ktG(), h = AR.h || {};
+  if (!WT[k]) { const n = h.lvl && h.lvl.n; return n ? KT[g][kwCur(n)][0] : ''; }
+  const w = (typeof WD !== 'undefined' && WD.find(x => x.k === k)) || null, n = w && w.isl ? w.isl.length : 6, pts = +((h.wpts || {})[k]) || 0;
+  const f = Math.min(1, Math.floor(pts / WX_ST) / (n * WX_PER)); return WT[k][g][Math.min(5, Math.floor(f * 6))]; }
 function ktG(){ const st = (S.home && S.home.student) || {}; return st.gender === 'f' ? 'g' : st.gender === 'm' ? 'b' : (AR.h && AR.h.av || 'b').charAt(0) === 'g' ? 'g' : 'b'; }
 function ktImg(g, i){ return 'img/ar/tt/' + g + (i + 1) + '.webp?v=' + (g === 'b' ? (i < 2 ? 3 : 2) : 1); } /* v759 تباب ↔ قلاف swapped (Khalid) */
 function ktPage(){ const n = AR.h.lvl.n, c = kwCur(n), g = ktG(), L = KT[g], x = L[c], nx = L[c + 1], fin = n > 60, left = KW[c][2] - n + 1;
@@ -1351,9 +1362,9 @@ function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && A
 /* v631 (Khalid ✓ preview): face-off in the app theme: black, red, gold; crossed pencils, then 3-2-1 in the same circle */
 function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
-  $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
+  $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
-    '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b><small>درجة ' + o.lvl + '</small></div>' /* v893 (Khalid «الأول احلى»): column layout, small gold countdown ring with room around it */ +
+    '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot ? '<small>مضيف ' + (WT_NAME[o.hk] || 'الجزر') + '</small>' : '') + '</div>' /* v893 (Khalid «الأول احلى»): column layout, small gold countdown ring with room around it */ +
     '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
