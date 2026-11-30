@@ -204,7 +204,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero lg-rays"><img class="lg" src="img/intro-a.webp?v=1" alt="60s" draggable="false"><img class="lg-wm" src="img/wordmark2.webp" alt="تحدي الستين" draggable="false"></div>' +
+    '<div class="hero sl-hero lg-rays"><img class="lg" src="img/intro-a.webp?v=1" decoding="sync" alt="60s" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
     '<div class="pad col">' + profPicker() +
     /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -1126,7 +1126,7 @@ function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
 const wdOpen = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0));
 /* v834: islands without their own art yet show the world's planet */
-const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania'];
+const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania', 'colors', 'khatt', 'arch', 'craft', 'cartoon'];
 function wdSrc(s){ const m = /^(\w+):(\w+)$/.exec(s || ''); return m ? (WD_ART.indexOf(m[2]) >= 0 ? 'img/ar/w/c-' + m[2] + '.webp?v=1' : 'img/ar/w/' + m[1] + '.webp?v=1') : AR_IMG[s] ? 'img/ar/' + AR_IMG[s] + '.webp?v=2' : ''; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), first = list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map(s => { const ok = on.indexOf(s) >= 0, d = arSubj(s);
@@ -2663,7 +2663,7 @@ function authFormHtml(){
 function teacherAuth(){
   document.body.classList.remove('ar-lock');
   $app.innerHTML = `
-  <div class="ta"><div class="hero lg-rays"><img class="ta-hero lg" src="img/intro-a.webp?v=1" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
+  <div class="ta"><div class="hero lg-rays"><img class="ta-hero lg" src="img/intro-a.webp?v=1" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
