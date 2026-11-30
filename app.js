@@ -204,7 +204,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero"><img src="img/logo-hero-sea.webp" alt="60s" draggable="false"><h1>تحدي الستين</h1></div>' +
+    '<div class="hero sl-hero lg-rays"><img class="lg" src="img/intro-a.webp?v=1" alt="60s" draggable="false"><img class="lg-wm" src="img/wordmark2.webp" alt="تحدي الستين" draggable="false"></div>' +
     '<div class="pad col">' + profPicker() +
     /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -2654,7 +2654,7 @@ function authFormHtml(){
 }
 function teacherAuth(){
   $app.innerHTML = `
-  <div class="ta"><div class="hero"><img class="ta-hero" src="img/logo-hero-sea.webp" alt="" draggable="false"><img class="ta-wm" src="img/wordmark2.webp" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
+  <div class="ta"><div class="hero lg-rays"><img class="ta-hero lg" src="img/intro-a.webp?v=1" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
