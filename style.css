@@ -6888,7 +6888,7 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 @keyframes wxBf{0%,100%{opacity:.95;transform:translate(0,0) scale(1,1)}25%{transform:translate(60%,-40%) scale(.7,1)}50%{opacity:.95;transform:translate(120%,0) scale(1,1)}75%{transform:translate(60%,40%) scale(.7,1)}}
 /* v854 iPad only (width >= 700px): the student first screen fills the whole page instead of a 480px column with dark side bars; login screens reach the bottom edge. Phones are untouched. */
 @media (min-width:700px){
-  html body:not(#a):not(#b) #app>.sh.sl{width:100vw;max-width:none;margin-left:calc(50% - 50vw);margin-right:0;padding-left:max(16px,calc(50vw - 224px));padding-right:max(16px,calc(50vw - 224px));box-sizing:border-box}
+  html body:not(#a):not(#b) #app>.sh.sl{width:100vw;max-width:none;margin-inline-start:calc(50% - 50vw);margin-inline-end:0;padding-left:max(16px,calc(50vw - 224px));padding-right:max(16px,calc(50vw - 224px));box-sizing:border-box}
   html body:not(#a):not(#b) #app>.sh.sl>.pad{padding-left:0;padding-right:0}
   html body:not(#a):not(#b) #app>.sh.sl .sl-hero{margin-left:0;margin-right:0}
   html body:not(#a):not(#b) .ta,html body:not(#a):not(#b) #app>.sh.sl{min-height:100lvh!important}
