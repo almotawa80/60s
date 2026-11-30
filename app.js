@@ -1887,7 +1887,7 @@ const MU = (() => {
     if (document.body.classList.contains('wide') || location.hash.indexOf('#/p/') === 0 || location.hash.indexOf('#/t') === 0) return null;
     const root = document.getElementById('app'); if (!root) return null;
     if (root.querySelector('.sl-red')) return null;
-    if (root.querySelector('.play.pv.pvx')) return 'round';
+    if (root.querySelector('.play.pv.pvx')) return null; /* v868 (Khalid): no music during a round, only the timer and effects */
     if (root.querySelector('.sh.pvx')) return 'calm';
     return null;
   }
