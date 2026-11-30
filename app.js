@@ -1587,21 +1587,22 @@ function dareAfterHome(){ const c = LS.get('mc_dare'); if (c && S.token) { LS.de
 const CH = {};
 const chMedal = k => ['🥇', '🥈', '🥉'][k - 1] || '';
 function chImg(r){ const f = r.avatar && AV_IMG[r.avatar]; return f ? 'av/' + f + '.webp' : ktImg(r.gender === 'f' ? 'g' : 'b', kwCur(r.lvl || 1)); }
+function chMon(d){ try { const a = new Date(d + 'T12:00:00'); return 'شهر ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][a.getMonth()] + ' ' + a.getFullYear(); } catch(e){ return ''; } }
 function chWeek(d){ try { const a = new Date(d + 'T12:00:00'), b = new Date(a.getTime() + 6 * 864e5), m = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + m[a.getMonth()]) + ' – ' + b.getDate() + ' ' + m[b.getMonth()]; } catch(e){ return ''; } }
 function chWhere(c){ return c.district ? 'منطقة ' + c.district : 'الكويت'; }
 async function champsGet(area){ const k = area || 'mine'; if (CH[k] && Date.now() - CH[k].at < 3e5) return CH[k].d; const d = await rpc('arena_champs', { p_token: S.token, p_area: k }); CH[k] = { d, at: Date.now() }; return d; }
-async function champsInto(tk){ let c; try { c = await champsGet(LB.a === 'mine' ? 'mine' : 'kw'); } catch(e){ return; }
-  const body = document.getElementById('lb-body'); if (!c || !c.rows || !c.rows.length || !body || S.tab !== 'lb' || LB.t !== 'ar' || LB.p !== 'week') return;
+async function champsInto(tk){ let c; try { c = await champsGet('month'); } catch(e){ return; }
+  const body = document.getElementById('lb-body'); if (!c || !c.rows || !c.rows.length || !body || S.tab !== 'lb' || LB.t !== 'ar') return;
   const order = [2, 1, 3].map(k => c.rows.find(r => r.rank === k)).filter(Boolean);
   const el = document.createElement('button'); el.className = 'ch-card'; el.dataset.act = 'ch-open'; el.dataset.a = c.area;
-  el.innerHTML = '<b class="ch-h">👑 أبطال الأسبوع الماضي · ' + esc(chWhere(c)) + '</b><span class="ch-pod">' + order.map(r => '<span class="ch-p r' + r.rank + (r.me ? ' me' : '') + '"><span class="ch-av"><img src="' + chImg(r) + '" alt="" draggable="false"></span><em>' + chMedal(r.rank) + '</em><bdi>' + esc(r.name) + '</bdi></span>').join('') + '</span>';
+  el.innerHTML = '<b class="ch-h">👑 أبطال الشهر الماضي · الكويت</b><span class="ch-pod">' + order.map(r => '<span class="ch-p r' + r.rank + (r.me ? ' me' : '') + '"><span class="ch-av"><img src="' + chImg(r) + '" alt="" draggable="false"></span><em>' + chMedal(r.rank) + '</em><bdi>' + esc(r.name) + '</bdi></span>').join('') + '</span>';
   body.prepend(el); }
-function chCertHtml(c, r){ return '<div class="ch-cert"><div class="ch-crown">👑</div><h3>' + (r.rank === 1 ? 'بطل ' : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ') + esc(chWhere(c)) + '</h3><p class="ch-wk">أسبوع ' + esc(chWeek(c.week)) + '</p>' +
+function chCertHtml(c, r){ return '<div class="ch-cert"><div class="ch-crown">👑</div><h3>' + (r.rank === 1 ? 'بطل ' : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ') + esc(chWhere(c)) + '</h3><p class="ch-wk">' + esc(chMon(c.week)) + '</p>' +
   '<span class="ch-av big"><img src="' + chImg(r) + '" alt="" draggable="false"></span><b class="ch-nm"><bdi>' + esc(r.name) + '</bdi></b><p class="ch-wk">' + chMedal(r.rank) + ' ' + r.pts + ' نقطة</p></div>'; }
-ACTS['ch-open'] = async t => { const c = CH[t.dataset.a === 'mine' ? 'mine' : 'kw']; if (!c) return; const d = c.d, me = d.rows.find(r => r.me);
+ACTS['ch-open'] = async t => { const c = CH.month; if (!c) return; const d = c.d, me = d.rows.find(r => r.me);
   modal('<div class="ch-mo">' + (me ? chCertHtml(d, me) + '<button class="btn" data-act="ch-share" data-a="' + esc(d.area) + '">📤 شارك الشهادة</button>' :
-    '<h3 class="sheet-t">👑 أبطال الأسبوع الماضي</h3><p class="ch-wk">' + esc(chWhere(d)) + ' · ' + esc(chWeek(d.week)) + '</p><div class="ch-list">' + d.rows.map(r => '<div class="ch-row"><em>' + chMedal(r.rank) + '</em><span class="ch-av sm"><img src="' + chImg(r) + '" alt="" draggable="false"></span><bdi>' + esc(r.name) + '</bdi><b>' + r.pts + '</b></div>').join('') + '</div><p class="ch-wk">كل أحد نعلن الأبطال الجدد. العب هالأسبوع وخلك منهم!</p>') +
+    '<h3 class="sheet-t">👑 أبطال الشهر الماضي</h3><p class="ch-wk">الكويت · ' + esc(chMon(d.week)) + '</p><div class="ch-list">' + d.rows.map(r => '<div class="ch-row"><em>' + chMedal(r.rank) + '</em><span class="ch-av sm"><img src="' + chImg(r) + '" alt="" draggable="false"></span><bdi>' + esc(r.name) + '</bdi><b>' + r.pts + '</b></div>').join('') + '</div><p class="ch-wk">أول كل شهر نعلن الأبطال الجدد. العب هالشهر وخلك منهم!</p>') +
     '<button class="btn ghost" data-act="close-modal">رجوع</button></div>'); };
 async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const [lg, ch] = await Promise.all([shImg('img/logo-hero.webp'), shImg(chImg(r))]);
@@ -1610,16 +1611,16 @@ async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.create
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   cvTxt(x, '👑', W / 2, 140, 400, 110, '#fff');
   cvTxt(x, r.rank === 1 ? 'بطل ' + chWhere(d) : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ' + chWhere(d), W / 2, 280, 900, 76, '#F5B72B', W - 140);
-  cvTxt(x, 'أسبوع ' + chWeek(d.week), W / 2, 370, 700, 42, '#C7C7CC');
+  cvTxt(x, chMon(d.week), W / 2, 370, 700, 42, '#C7C7CC');
   cvRing(x, ch, W / 2, 610, 190);
   x.direction = 'ltr'; cvTxt(x, r.name, W / 2, 880, 900, 80, '#fff'); x.direction = 'rtl';
   cvTxt(x, chMedal(r.rank) + ' ' + r.pts + ' نقطة', W / 2, 980, 800, 50, '#F5B72B');
   cvLogo(x, lg, W / 2, 1040, 330);
   return c; }
-ACTS['ch-share'] = async t => { const c = CH[t.dataset.a === 'mine' ? 'mine' : 'kw']; if (!c) return; const me = c.d.rows.find(r => r.me); if (!me) return;
-  try { const cv = await chCertCanvas(c.d, me); await arShareCanvas(cv, (me.rank === 1 ? 'صرت بطل ' : 'خذيت المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][me.rank] + ' في ') + chWhere(c.d) + ' هالأسبوع 👑\n' + location.origin + location.pathname, 'champion.png'); } catch(e){ toast(errMsg(e)); } };
+ACTS['ch-share'] = async t => { const c = CH.month; if (!c) return; const me = c.d.rows.find(r => r.me); if (!me) return;
+  try { const cv = await chCertCanvas(c.d, me); await arShareCanvas(cv, (me.rank === 1 ? 'صرت بطل ' : 'خذيت المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][me.rank] + ' في ') + 'الكويت الشهر الماضي 👑\n' + location.origin + location.pathname, 'champion.png'); } catch(e){ toast(errMsg(e)); } };
 /* once a week: if I am in last week's top 3 (my district, else Kuwait) the certificate pops up when the arena opens */
-async function champsPop(){ if (CH.pop || !S.token) return; CH.pop = 1; let d; try { d = await champsGet('mine'); } catch(e){ return; }
+async function champsPop(){ if (CH.pop || !S.token) return; CH.pop = 1; let d; try { d = await champsGet('month'); } catch(e){ return; }
   const me = d && d.rows && d.rows.find(r => r.me); if (!me) return; const k = 'mc_champ_' + d.week + '_' + d.area; if (LS.get(k)) return; LS.set(k, '1');
   if (S.tab !== 'ar' || document.querySelector('.modal')) return;
   modal('<div class="ch-mo">' + chCertHtml(d, me) + '<button class="btn" data-act="ch-share" data-a="' + esc(d.area) + '">📤 شارك الشهادة</button><button class="btn ghost" data-act="close-modal">رجوع</button></div>'); if (FX.win) FX.win(true); }
@@ -1639,7 +1640,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'lb') { if (S.demo) return toast('المراكز تظهر في التحدي الفعلي'); return lbPage(); }
 };
 /* v510 (Khalid): «المراكز» = my class | the public arena (today · this week · all time) */
-const LB = { t: 'cls', p: 'week' };
+const LB = { t: 'cls', p: 'day' }; /* v897 (Khalid «يس»): public ranks = اليوم · هالشهر, all of Kuwait, no districts */
 /* v535 (Khalid «نفذ»): «المرحلة» = one ranking across the classes that share the challenge; the tab shows only when the challenge has more than one class (rpc stage_rank, sql/stage_rank.sql) */
 const lbStgKey = () => 'mc_stg_' + String(S.token || '').slice(0, 12);
 const lbStgOn = () => LS.get(lbStgKey()) === '1';
@@ -1653,8 +1654,8 @@ function lbStgHtml(d){ const rows = d.rows || [], me = d.me, md = ['🥇', '🥈
     (me ? '<div class="lbx-zero">' + (me.pts > 0 ? 'مركزك ' + me.rank + ' من ' + d.total : 'العب جولتك عشان يطلع مركزك بين ' + d.total) + '</div>' : ''); }
 function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls'; if (S.solo) LB.t = 'ar';
   return (S.solo ? '<h3 class="lb-solo-h">المراكز</h3><div hidden>' : '') + '<div class="lb-seg' + (lbStgOn() ? ' s3' : '') + '">' + [['cls', 'صفّي']].concat(lbStgOn() ? [['stg', 'المرحلة']] : [], [['ar', 'التحدي العام']]).map(x => '<button class="' + (LB.t === x[0] ? 'on' : '') + '" data-act="lb-t" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' + (S.solo ? '</div>' : '') +
-  (LB.t === 'ar' ? '<div class="lb-per">' + [['week', 'هالأسبوع'], ['month', 'هالشهر'], ['all', 'الكل']].map(x => '<button class="' + (LB.p === x[0] ? 'on' : '') + '" data-act="lb-p" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
-    (LB.dist ? '<div class="lb-area">' + [['kw', 'الكويت'], ['mine', LB.dist]].map(x => '<button class="' + ((LB.a || 'kw') === x[0] ? 'on' : '') + '" data-act="lb-a" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' : '') : ''); }
+  (LB.t === 'ar' ? '<div class="lb-per">' + [['day', 'اليوم'], ['month', 'هالشهر']].map(x => '<button class="' + (LB.p === x[0] ? 'on' : '') + '" data-act="lb-p" data-v="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>' +
+    (false ? '<div class="lb-area">' + [['kw', 'الكويت'], ['mine', LB.dist]].map(x => '<button class="' + ((LB.a || 'kw') === x[0] ? 'on' : '') + '" data-act="lb-a" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' : '') : ''); }
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av', r.av) +
     '<span class="lba-nm"><b>' + esc(r.name || '') + (r.ok ? ' <i class="lba-ok" title="طالب في صف">✓</i>' : '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
@@ -1668,7 +1669,7 @@ async function lbPage(){ const tk = LB.t + LB.p + (LB.n = (LB.n || 0) + 1);
   sPage('lb', '<div class="s-pgc">' + lbTabs() + '<div id="lb-body"><div class="spin"></div></div></div>');
   const put = html => { const c = document.getElementById('lb-body'); if (c && S.tab === 'lb' && tk === LB.t + LB.p + LB.n) { c.innerHTML = html; return c; } };
   try {
-    if (LB.t === 'ar') { let d; try { if (LB.p === 'day') LB.p = 'week'; d = await rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: LB.a || 'kw' }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } put(lbArHtml(d)); if (LB.p === 'week') champsInto(tk); return; }
+    if (LB.t === 'ar') { let d; try { if (LB.p !== 'day' && LB.p !== 'month') LB.p = 'day'; d = await rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: 'kw' }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } put(lbArHtml(d)); if (LB.p === 'week') champsInto(tk); return; }
     if (LB.t === 'stg') { const d = await rpc('stage_rank', { p_token: S.token }); if (!d || !d.multi) { lbStgSet(false); LB.t = 'cls'; return lbPage(); } put(lbStgHtml(d)); return; }
     if (!S.demo) rpc('stage_rank', { p_token: S.token }).then(d => { if (lbStgSet(!!(d && d.multi)) && S.tab === 'lb') { const sg = document.querySelector('.s-pgc > .lb-seg'); if (sg) { const t = document.createElement('div'); t.innerHTML = lbTabs(); sg.replaceWith(t.firstChild); } } }).catch(() => {});
     const res = await rpc('class_leaderboard', { p_token: S.token });
