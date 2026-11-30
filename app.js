@@ -501,9 +501,10 @@ const AV_IMG = {}; Object.keys(AV_HERO).forEach(k => { AV_IMG[k] = AV_HERO[k]; }
 for (let i = 1; i <= 12; i++) AV_IMG['p' + i] = 'p' + i;
 for (let i = 1; i <= 9; i++) { AV_IMG['tb' + i] = '../img/ar/tt/bs' + i + (i < 3 ? '.webp?v=2#' : ''); AV_IMG['tg' + i] = '../img/ar/tt/gs' + i; } /* v758 (Khalid): titles = sailors in a navy circle with a gold ring */
 const AV_SB = [1,2,3,4,5,6].map(i => 'sb' + i), AV_SG = [1,2,3,4,5,6].map(i => 'sg' + i); AV_SB.concat(AV_SG).forEach(k => { AV_IMG[k] = k; }); /* v758 free sailors, open for everyone */
+const AV_WB = ['cb1','eb1','ab1','pb1','hb1'], AV_WG = ['cg1','eg1','ag1','pg1','hg1']; AV_WB.concat(AV_WG).forEach(k => { AV_IMG[k] = k; }); /* v824 (Khalid): one free character per world (student, explorer, astronaut, painter, history) */
 /* v759 (Khalid): old avatars (p1-12 people, animals) render as the new sailors; DB value untouched */
 const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV_OLD['p' + (i + 6)] = 'sg' + i; AV_OLD[AV_ANM[i - 1]] = 'sb' + i; AV_OLD[AV_ANF[i - 1]] = 'sg' + i; }
-function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[st][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
+function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
 function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
@@ -1631,11 +1632,12 @@ ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 /* v480 (Khalid: the picker was one long page of pictures): big preview on top + 3 small tabs, one screen, no scrolling */
 function avTabs(){ const g = S.home && S.home.student && S.home.student.gender, sx = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v758 (Khalid): one page «بحّارتي»: free sailors first, then the island titles; boys see boys, girls see girls */
   const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1;
-  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => x === 'b' ? AV_SB : AV_SG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
+  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => x === 'b' ? AV_SB : AV_SG), w: sx.flatMap(x => x === 'b' ? AV_WB : AV_WG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
 function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>'; }
 function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
   const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>';
-  return '<div class="s-avg s-avf">' + t.a.map(tile).join('') + '</div>' +
+  return '<div class="av2-lb"><b>البحّارة</b></div><div class="s-avg s-avf">' + t.a.map(tile).join('') + '</div>' +
+    '<div class="av2-lb"><b>من العوالم</b></div><div class="s-avg s-avf">' + t.w.map(tile).join('') + '</div>' +
     '<div class="av2-lb"><b>بالألقاب</b><span>' + got + ' من 9</span></div>' +
     '<div class="s-avg s-avt2">' + t.t.map(a => { const n = +a.slice(2), lk = n > t.isl, nm = (KT[a[1]] && KT[a[1]][n - 1] || [''])[0];
       const nx = lk && n === t.isl + 1; /* v759 (Khalid 👍): the next title shows faded, the rest are dark (surprise) */
@@ -1643,7 +1645,7 @@ function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
     '<p class="av2-note">كل جزيرة توصلها في «تحدّي الجزر» تفتح لك لقب جديد ⛵</p>'; }
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
-  return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>بحّارتي</h3>') +
+  return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>شخصياتي</h3>') +
     '<div id="av2-big">' + avBig() + '</div>' +
     (tabs.length < 2 ? '' : '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>') +
     '<div id="av2-grid">' + avGrid() + '</div>' +
