@@ -6668,3 +6668,5 @@ html body:not(.wide) #app > .sh.s-tabpg > .s-pgc{padding-top:12px;padding-bottom
 html body:not(.wide) #app > .sh.s-tabpg > .s-pgc > :last-child{margin-bottom:0!important}
 /* v808 (Khalid): islands not cut at the sides — no side mask, neighbours run out to the screen edge; soft fade only at the bottom */
 html body:not(#a) .ar-orb.kw{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}
+/* v810: teacher login — page colour under the screen matches the gradient's end (was dark navy strip at the bottom) */
+html:has(.ta),html:has(.ta) body:not(#a):not(#b){background:#1B4A55!important}
