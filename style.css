@@ -5600,7 +5600,7 @@ html body:not(.wide) .sh.sl .btn.sl-hc,html body .sl .sl-hc{min-height:56px;back
 .sl-code[hidden],.sl-hc[hidden]{display:none!important}
 .sl2 .sl-code{gap:12px}
 /* v673: no top bar on most student tabs → content starts under the status bar */
-#app:not(:has(> .s-top)) > .sh.s-tabpg{padding-top:calc(env(safe-area-inset-top) + 18px)!important}
+#app:not(:has(> .s-top)) > .sh.s-tabpg{padding-top:calc(env(safe-area-inset-top) + 2px)!important}
 html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 /* v674 Quran island */
 .ar-isl.front .isl-g img.fx-qst{animation:qst 2.6s ease-in-out infinite;transform-origin:50% 60%}
