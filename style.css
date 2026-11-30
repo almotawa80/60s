@@ -6647,3 +6647,10 @@ html:has(.play.pv.pvx),html:has(.play.pv.pvx) body{background-color:#000!importa
 html.has-appbar body:not(#a):not(#b) .sh{min-height:calc(100dvh - 56px)!important}
 html.has-appbar body:not(#a):not(#b) .play.pv.pvx{height:calc(100dvh - 56px)!important}
 html.has-appbar body:not(#a):not(#b) .ta{min-height:calc(100dvh - 56px)!important}
+/* v801: rating dialog follows Night Sea — red only on «إرسال», «لاحقاً» neutral teal, empty stars grey, gold when picked */
+html body:not(#a):not(#b) .rt-box .btn.ghost{background:transparent!important;color:#0E8A92!important;border:1.5px solid #0E8A92!important;box-shadow:none!important}
+html body.dark:not(#a):not(#b) .rt-box .btn.ghost,html body:not(.wide):not(#a):not(#b) .rt-box .btn.ghost{color:#39C7CF!important;border-color:#39C7CF!important}
+html body:not(#a):not(#b) .rt-box .btn[disabled]{background:#9AA8B5!important;color:#fff!important;box-shadow:none!important;opacity:1!important}
+html body:not(#a):not(#b) .rt-stars button{color:#B8C4CF}
+html body:not(#a):not(#b) .rt-stars button.on{color:#E3B23C}
+html body:not(#a):not(#b) .modal-back.rt-mid .modal{border-bottom-color:rgba(57,199,207,.36)!important}
