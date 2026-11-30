@@ -7275,3 +7275,6 @@ html body:not(.wide) .sh.pvx.ar-res .ar-rb2 .ar-shr .btn{min-height:44px!importa
 html body .ar-rb2 .ar-back{background:none;border:0;color:#B8CCD4;font:inherit;font-size:15px;font-weight:700;padding:8px;margin-top:2px;align-self:center;cursor:pointer}
 /* v922 (Khalid «الأزرار مو ثابتة»): result buttons stay pinned at the bottom while the result scrolls behind them */
 html body:not(#a):not(#b):not(#c) .sh.pvx.ar-res .ar-rbtns.ar-rb2{position:sticky!important;bottom:0;z-index:6;margin:auto -16px 0!important;padding:18px 16px max(10px,env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(16,87,98,0),#105762 18px)!important}
+/* v924 (Khalid «الأزرار للحين ترتفع»): sticky still let the buttons ride up at the end of the page — they are now fixed to the screen bottom, and the result leaves room for them */
+html body:not(#a):not(#b):not(#c):not(#d) .sh.pvx.ar-res .ar-rbtns.ar-rb2{position:fixed!important;left:0;right:0;bottom:0;margin:0 auto!important;max-width:560px;box-sizing:border-box}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.pvx.ar-res:has(.ar-rb2){padding-bottom:calc(210px + env(safe-area-inset-bottom))!important;justify-content:flex-start}
