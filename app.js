@@ -1146,37 +1146,39 @@ function arWxCard(w, p){ const h = AR.h || {};
 /* v848 (Khalid, ChatGPT moving parts): islands inside the art and history worlds move like the curricula islands (only the front one animates) */
 const WXF_SZ = { colors: [250, 300], khatt: [236, 308], arch: [236, 337], craft: [243, 292], cartoon: [245, 307], seerah: [318, 380], caliphs: [314, 405], states: [305, 368], scholars: [316, 403], kuwait: [391, 383], ancient: [372, 378], voyages: [366, 394], mercury: [388, 437], venus: [399, 418], earth: [393, 421], mars: [393, 419], jupiter: [382, 416], saturn: [470, 417], uranus: [374, 414], neptune: [381, 407], asia: [420, 389], africa: [420, 393], europe: [420, 389], americas: [420, 369], oceania: [420, 386] };
 const wxT = (x, y, d) => '<i class="fx-tw" style="left:' + x + '%;top:' + y + '%;animation-delay:' + (d || 0) + 's"></i>';
-const wxN = (x, y, w, h, d) => '<i class="fx-nur" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%;animation-delay:' + (d || 0) + 's"></i>';
-const wxP = (c, n, x, y, w, d) => '<img class="wxp wxp-' + c + '" src="img/ar/w/f-' + n + '.webp?v=1" alt="" draggable="false" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;animation-delay:' + (d || 0) + 's">';
+const wxN = (x, y, w, h, d, c) => '<i class="fx-nur" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%;animation-delay:' + (d || 0) + 's' + (c ? ';background:radial-gradient(closest-side,' + c + ',transparent)' : '') + '"></i>';
+const wxP = (c, n, x, y, w, d) => '<img class="wxp wxp-' + c + '" src="img/ar/w/f-' + n + '.webp?v=2" alt="" draggable="false" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;animation-delay:' + (d || 0) + 's">';
+const wxS = '<i class="wx-shine"></i>';
+/* v855 (Khalid: motion should be unique per island, no repeated birds/dust): each island has its own */
 const WXF = {
-  colors: wxP('drop', 'drops', 36, 0, 15) + wxP('drop', 'drops', 55, 6, 11, -1.1) + wxT(42, 6) + wxT(18, 26, .7) + wxT(70, 18, 1.4),
-  khatt: wxN(66, 6, 20, 22) + wxN(10, 48, 20, 22, 1) + wxP('dust', 'dust', 18, 22, 46) + wxT(40, 18, 1.2),
-  arch: wxP('bird', 'bird', 0, 4, 20) + wxT(78, 2) + wxT(56, 9, 1) + wxN(40, 14, 34, 22),
-  craft: wxP('dust', 'dust', 8, 14, 42) + wxT(62, 20) + wxT(24, 30, 1.1),
-  cartoon: '<i class="wx-beam"></i>' + wxT(38, 8) + wxT(60, 2, .8) + wxT(16, 14, 1.5) + wxN(70, 4, 20, 14),
-  seerah: wxP('moon', 'crescent', 44, 0, 12) + wxT(50, 4) + wxT(30, 20, 1),
-  caliphs: wxP('bird', 'bird', 0, 2, 18) + wxT(76, 2) + wxT(12, 14, 1.2),
-  states: wxP('jet', 'fountain', 34, 36, 22) + wxT(58, 2) + wxT(21, 8, .9) + wxT(78, 8, 1.6),
-  scholars: wxN(10, 10, 20, 18) + wxT(50, 2) + wxT(70, 24, 1),
-  kuwait: wxP('wave', 'wave', 8, 48, 22) + wxT(56, 70) + wxT(70, 6, 1),
-  ancient: wxP('bird', 'bird', 0, 3, 16) + wxT(34, 10) + wxT(60, 4, 1),
-  asia: wxP('petal', 'petals', 0, 14, 30) + wxP('petal', 'petals', 4, 14, 24, -2.2) + wxT(60, 30, .6) + wxP('bird', 'bird2', 0, 2, 16, -2),
-  africa: wxP('moon', 'sun2', 2, -2, 24) + wxP('bf', 'butterfly', 38, 36, 9) + wxT(60, 8, 1),
-  europe: wxP('spin', 'wmill', 41, 32, 26) + wxP('cloud', 'cloud2', 0, 2, 30, -1) + wxP('bf', 'butterfly', 20, 50, 8, -1.5),
-  americas: wxP('flame', 'torch', 6, -4, 10) + wxP('bird', 'toucan', 0, 6, 20) + wxP('bf', 'butterfly', 70, 44, 8, -1),
-  oceania: wxP('fish', 'fish', 24, 66, 11) + wxP('wave', 'splash', 14, 50, 18) + wxP('bird', 'bird2', 0, 4, 16, -3) + wxT(20, 14),
+  colors: wxP('drop', 'drops', 30, 8, 14) + wxP('drop', 'drops', 44, 14, 10, -1.2) + wxS + wxN(60, 18, 16, 12, .5, 'rgba(255,255,255,.7)'),
+  khatt: wxN(66, 6, 20, 22) + wxN(10, 48, 20, 22, 1) + wxP('dust', 'dust', 62, 20, 30),
+  arch: wxS + wxN(40, 14, 34, 22) + wxT(78, 2),
+  craft: wxP('steam', 'cloud2', 20, 18, 16) + wxP('steam', 'cloud2', 20, 18, 16, -2) + wxN(60, 8, 30, 20, .6, 'rgba(255,120,60,.45)'),
+  cartoon: '<i class="wx-beam"></i>' + wxP('spin', 'reel', 7, 30, 34) + wxT(38, 8) + wxT(60, 2, .8),
+  seerah: wxP('moon', 'crescent', 44, 0, 12) + wxN(40, 20, 30, 20, .4, 'rgba(120,255,160,.35)'),
+  caliphs: wxP('sway', 'flags', 6, 13, 62) + wxT(76, 2) + wxN(44, 50, 20, 18, .3, 'rgba(255,200,90,.4)'),
+  states: wxP('jet', 'fountain', 34, 36, 22) + wxS + wxT(58, 2, .5),
+  scholars: wxN(10, 10, 20, 18) + wxT(70, 24, 1) + wxN(30, 80, 30, 12, .3, 'rgba(255,225,150,.45)'),
+  kuwait: wxP('wave', 'wave', 8, 48, 22) + wxT(56, 70) + wxN(52, 66, 14, 12, .2, 'rgba(255,255,255,.6)'),
+  ancient: wxP('flame', 'torch', 36, -2, 9),
+  voyages: wxP('wave', 'wave', 0, 44, 20) + wxT(48, 54) + wxN(70, 6, 22, 18, .8, 'rgba(120,200,255,.45)'),
+  asia: wxP('petal', 'petals', 0, 12, 30) + wxP('petal', 'petals', 4, 12, 24, -2.2) + wxN(30, 16, 28, 16, .5, 'rgba(255,255,255,.35)'),
+  africa: wxP('moon', 'sun2', 2, -2, 24),
+  europe: wxP('spin', 'wmill', 41, 32, 26) + wxP('cloud', 'cloud2', 0, 2, 30, -1),
+  americas: wxP('flame', 'torch', 6, -4, 10) + wxP('bird', 'toucan', 0, 6, 20),
+  oceania: wxP('fish', 'fish', 24, 66, 11) + wxP('bub', 'bubbles', 26, 56, 8) + wxP('bub', 'bubbles', 26, 56, 8, -1.5) + wxP('wave', 'splash', 14, 52, 18),
   mercury: wxN(46, 0, 40, 30) + wxT(30, 6) + wxT(88, 12, 1.2),
-  venus: wxP('cloud', 'cloud', 0, 4, 34) + wxP('cloud', 'cloud', 0, 30, 24, -3) + wxT(74, 2, .6),
-  earth: wxP('smoke', 'smoke', 12, -6, 22) + wxP('smoke', 'smoke', 12, -6, 22, -1.6) + wxN(62, 4, 22, 20),
-  mars: wxN(66, 30, 18, 16) + wxT(76, 6) + wxT(20, 30, 1),
-  jupiter: wxT(18, 14) + wxT(70, 8, .8) + wxT(48, 4, 1.5),
+  venus: wxP('cloud', 'cloud', 0, 4, 34) + wxP('cloud', 'cloud', 0, 30, 24, -3) + wxN(10, 20, 40, 30, 1.1, 'rgba(255,255,255,.8)').replace('class="fx-nur"', 'class="fx-nur wx-flash"'),
+  earth: wxP('smoke', 'smoke', 12, -4, 22) + wxP('smoke', 'smoke', 12, -4, 22, -1.6) + wxN(62, 4, 22, 20),
+  mars: wxN(66, 30, 18, 16),
+  jupiter: wxN(40, 52, 30, 22, 0, 'rgba(255,90,40,.6)') + wxT(18, 14) + wxT(70, 8, .8),
   saturn: wxN(26, 4, 30, 28) + wxT(60, 12, 1),
-  uranus: wxP('bub', 'bubbles', 14, 8, 13) + wxP('bub', 'bubbles', 14, 8, 13, -1.3) + wxT(84, 12, .5),
-  neptune: wxP('comet', 'comet', 55, 0, 36) + wxT(10, 6) + wxT(40, 2, 1),
-  voyages: wxP('wave', 'wave', 0, 44, 20) + wxT(72, 12) + wxT(26, 4, 1) + wxN(46, 56, 18, 14, .5)
+  uranus: wxP('bub', 'bubbles', 14, 8, 13) + wxP('bub', 'bubbles', 14, 8, 13, -1.3) + wxN(70, 12, 26, 22, .4, 'rgba(120,180,255,.5)'),
+  neptune: wxP('comet', 'comet', 55, 0, 36) + wxN(2, 0, 56, 26, .3, 'rgba(160,120,255,.45)') + wxT(40, 2, 1)
 };
 function wxArt(s){ const m = /^(\w+):(\w+)$/.exec(s || ''), k = m && m[2], im = '<img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">';
-  return k && WXF[k] ? '<span class="isl-g wx-g" style="aspect-ratio:' + WXF_SZ[k][0] + '/' + WXF_SZ[k][1] + '">' + im + WXF[k] + '</span>' : im; }
+  return k && WXF[k] ? '<span class="isl-g wx-g" style="aspect-ratio:' + WXF_SZ[k][0] + '/' + WXF_SZ[k][1] + ';--isl:url(' + wdSrc(s) + ')">' + im + WXF[k] + '</span>' : im; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), p = wxProg(w), first = p ? list[p.cur] : list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + (p ? arWxCard(w, p) : '') + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map((s, i) => { const ok = on.indexOf(s) >= 0, d = arSubj(s), lk = ok && p && i > p.cur;
       return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + wxArt(s) + '' + (ok ? lk ? '<em class="kw-lock">🔒</em>' : '' : '<em>قريباً</em>') + '</button>'; }).join('') +

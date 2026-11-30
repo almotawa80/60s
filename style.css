@@ -6893,3 +6893,17 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
   html body:not(#a):not(#b) #app>.sh.sl .sl-hero{margin-left:0;margin-right:0}
   html body:not(#a):not(#b) .ta,html body:not(#a):not(#b) #app>.sh.sl{min-height:100lvh!important}
 }
+/* v855 unique island motion */
+.ar-isl.front .isl-g img.wxp-steam{animation:wxSmoke 3s ease-out infinite!important}
+.ar-isl.front .isl-g img.wxp-wind{animation:wxWind 5s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.wxp-heat{animation:wxHeat 3.2s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.wxp-sway{animation:wxSway 2.4s ease-in-out infinite!important;transform-origin:8% 100%}
+@keyframes wxWind{0%{opacity:0;transform:translateX(-20%)}30%,70%{opacity:.8}100%{opacity:0;transform:translateX(70%)}}
+@keyframes wxHeat{0%,100%{opacity:0;transform:scaleY(.8)}50%{opacity:.5;transform:scaleY(1.1)}}
+@keyframes wxSway{0%,100%{opacity:1;transform:skewX(0) scaleX(1)}50%{opacity:1;transform:skewX(-4deg) scaleX(1.03)}}
+.ar-isl .isl-g .wx-shine{position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-mask:var(--isl) center/100% 100% no-repeat;mask:var(--isl) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:130% 0;mix-blend-mode:screen}
+.ar-isl.front .isl-g .wx-shine{opacity:1;animation:wxShine 4.2s ease-in-out infinite}
+@keyframes wxShine{0%,25%{background-position:130% 0}70%,100%{background-position:-30% 0}}
+.ar-isl.front .isl-g .fx-nur.wx-flash{animation:wxFlash 4.5s steps(1) infinite}
+@keyframes wxFlash{0%,86%,92%,100%{opacity:0}88%,94%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.wxp,.ar-isl.front .isl-g .wx-shine{animation:none!important}}
