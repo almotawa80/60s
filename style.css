@@ -6912,3 +6912,5 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 .ar-isl.front .isl-g .wx-fr{opacity:1;animation:wxFr 1s steps(1,end) infinite}
 @keyframes wxFr{0%{background-position:0 0}16.6%{background-position:33.333% 0}33.3%{background-position:66.667% 0}50%{background-position:100% 0}66.6%{background-position:66.667% 0}83.3%{background-position:33.333% 0}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .wx-fr{animation:none}}
+/* v862: iPad app teacher login — the area under .ta (WebView bottom / safe area) matches the screen gradient, no lighter band */
+html:has(.ta):not(#z),html:has(.ta) body:not(#a):not(#b):not(#c){background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) fixed #105762!important}
