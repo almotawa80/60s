@@ -1149,6 +1149,8 @@ const wxT = (x, y, d) => '<i class="fx-tw" style="left:' + x + '%;top:' + y + '%
 const wxN = (x, y, w, h, d, c) => '<i class="fx-nur" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%;animation-delay:' + (d || 0) + 's' + (c ? ';background:radial-gradient(closest-side,' + c + ',transparent)' : '') + '"></i>';
 const wxP = (c, n, x, y, w, d) => '<img class="wxp wxp-' + c + '" src="img/ar/w/f-' + n + '.webp?v=2" alt="" draggable="false" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;animation-delay:' + (d || 0) + 's">';
 const wxS = '<i class="wx-shine"></i>';
+const WXFR = { flags: [223, 115], palm: [184, 148], torch: [107, 167], fountain: [149, 170], pennant: [141, 141] }; /* ChatGPT animation strips: 4 poses, played back and forth */
+const wxF = (n, x, y, w, d) => '<i class="wx-fr" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;aspect-ratio:' + WXFR[n][0] + '/' + WXFR[n][1] + ';background-image:url(img/ar/w/f-fr-' + n + '.webp?v=1);animation-delay:' + (d || 0) + 's"></i>';
 /* v855 (Khalid: motion should be unique per island, no repeated birds/dust): each island has its own */
 const WXF = {
   colors: wxP('drop', 'drops', 30, 8, 14) + wxP('drop', 'drops', 44, 14, 10, -1.2) + wxS + wxN(60, 18, 16, 12, .5, 'rgba(255,255,255,.7)'),
@@ -1156,12 +1158,12 @@ const WXF = {
   arch: wxS + wxN(40, 14, 34, 22) + wxT(78, 2),
   craft: wxP('steam', 'cloud2', 20, 18, 16) + wxP('steam', 'cloud2', 20, 18, 16, -2) + wxN(60, 8, 30, 20, .6, 'rgba(255,120,60,.45)'),
   cartoon: '<i class="wx-beam"></i>' + wxP('spin', 'reel', 7, 30, 34) + wxT(38, 8) + wxT(60, 2, .8),
-  seerah: wxP('moon', 'crescent', 44, 0, 12) + wxN(40, 20, 30, 20, .4, 'rgba(120,255,160,.35)'),
-  caliphs: wxP('sway', 'flags', 6, 13, 62) + wxT(76, 2) + wxN(44, 50, 20, 18, .3, 'rgba(255,200,90,.4)'),
-  states: wxP('jet', 'fountain', 34, 36, 22) + wxS + wxT(58, 2, .5),
+  seerah: wxP('moon', 'crescent', 44, 0, 12) + wxF('palm', 7, 20, 20) + wxF('palm', 66, 10, 22, -.4) + wxN(40, 20, 30, 20, .4, 'rgba(120,255,160,.35)'),
+  caliphs: wxT(76, 2) + wxN(44, 50, 20, 18, .3, 'rgba(255,200,90,.4)'),
+  states: wxF('fountain', 35, 38, 21) + wxS + wxT(58, 2, .5),
   scholars: wxN(10, 10, 20, 18) + wxT(70, 24, 1) + wxN(30, 80, 30, 12, .3, 'rgba(255,225,150,.45)'),
   kuwait: wxP('wave', 'wave', 8, 48, 22) + wxT(56, 70) + wxN(52, 66, 14, 12, .2, 'rgba(255,255,255,.6)'),
-  ancient: wxP('flame', 'torch', 36, -2, 9),
+  ancient: wxF('torch', 35, -4, 9) + wxF('palm', 2, 17, 17, -.2),
   voyages: wxP('wave', 'wave', 0, 44, 20) + wxT(48, 54) + wxN(70, 6, 22, 18, .8, 'rgba(120,200,255,.45)'),
   asia: wxP('petal', 'petals', 0, 12, 30) + wxP('petal', 'petals', 4, 12, 24, -2.2) + wxN(30, 16, 28, 16, .5, 'rgba(255,255,255,.35)'),
   africa: wxP('moon', 'sun2', 2, -2, 24),

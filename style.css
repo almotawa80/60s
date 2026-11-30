@@ -6907,3 +6907,8 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 .ar-isl.front .isl-g .fx-nur.wx-flash{animation:wxFlash 4.5s steps(1) infinite}
 @keyframes wxFlash{0%,86%,92%,100%{opacity:0}88%,94%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g img.wxp,.ar-isl.front .isl-g .wx-shine{animation:none!important}}
+/* v857 ChatGPT animation strips (4 poses, ping-pong) */
+.ar-isl .isl-g .wx-fr{position:absolute;opacity:0;background-repeat:no-repeat;background-size:400% 100%;background-position:0 0;pointer-events:none}
+.ar-isl.front .isl-g .wx-fr{opacity:1;animation:wxFr 1s steps(1,end) infinite}
+@keyframes wxFr{0%{background-position:0 0}16.6%{background-position:33.333% 0}33.3%{background-position:66.667% 0}50%{background-position:100% 0}66.6%{background-position:66.667% 0}83.3%{background-position:33.333% 0}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .wx-fr{animation:none}}
