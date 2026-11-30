@@ -6052,3 +6052,11 @@ html body .play.pv.pvx.ar-round.ar-round .opts .opt .txt{font-size:21px!importan
 /* Khalid 2026-11-30: no colour stripes on the answer cards */
 html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n)::before{display:none!important}
 html body .play.pv.pvx.ar-round.ar-round .opts .opt,html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n):not(.good):not(.bad):not(.picked){padding:10px 14px!important}
+.ar-remo{display:flex;flex-direction:column;align-items:center;gap:6px;margin:2px 0 4px}
+.ar-remo small{font-size:13px;color:#C7D3DE;font-weight:700}
+.ar-remo>div{display:flex;gap:8px}
+.ar-remo button{width:44px;height:44px;border-radius:50%;padding:6px;background:#13283D;border:1.5px solid #38586B;cursor:pointer}
+.ar-remo button svg,.ar-remo button img{width:100%;height:100%;display:block}
+.ar-remo button:active{transform:scale(.88)}
+.ar-remo.sent button{opacity:.3;pointer-events:none}
+.ar-remo.sent button.on{opacity:1;border-color:#E3B23C;box-shadow:0 0 12px rgba(227,178,60,.5);transform:scale(1.1)}
