@@ -1544,8 +1544,9 @@ function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
   return '<div class="s-avg s-avf">' + t.a.map(tile).join('') + '</div>' +
     '<div class="av2-lb"><b>بالألقاب</b><span>' + got + ' من 9</span></div>' +
     '<div class="s-avg s-avt2">' + t.t.map(a => { const n = +a.slice(2), lk = n > t.isl, nm = (KT[a[1]] && KT[a[1]][n - 1] || [''])[0];
-      return '<div class="av2-tt' + (lk ? ' lk' : '') + '">' + (lk ? '<button class="lk" data-act="s-avlk" data-i="' + (n - 1) + '">' + avI(a) + '<em>🔒</em></button>' : tile(a)) + '<small>' + esc(nm) + '</small></div>'; }).join('') + '</div>' +
-    '<p class="av2-note">🔒 كل جزيرة توصلها في «تحدّي الجزر» تفتح لك لقب جديد</p>'; }
+      const nx = lk && n === t.isl + 1; /* v759 (Khalid 👍): the next title shows faded, the rest are dark (surprise) */
+      return '<div class="av2-tt' + (lk ? ' lk' : '') + (nx ? ' nx' : '') + '">' + (lk ? '<button class="lk" data-act="s-avlk" data-i="' + (n - 1) + '">' + avI(a) + '<em class="av2-lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></em></button>' : tile(a)) + '<small>' + esc(nm) + '</small></div>'; }).join('') + '</div>' +
+    '<p class="av2-note">كل جزيرة توصلها في «تحدّي الجزر» تفتح لك لقب جديد ⛵</p>'; }
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
   return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>بحّارتي</h3>') +

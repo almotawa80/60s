@@ -6333,3 +6333,18 @@ html body .av2 .s-avt2 button.lk em{position:absolute;inset:0;display:grid;place
 .av2-lb b{color:#9FB3C8}.av2-lb span{color:#F0C04A;font-weight:800}
 .so-g12 .avi.avs{box-shadow:none}
 html body .av2-big:has(.avs){box-shadow:0 0 24px rgba(240,192,74,.35)}
+/* v759 (Khalid): solo signup steps in Night Sea: navy tiles, teal selection, no red */
+html body:not(.wide):not(#a):not(#b):not(#c) .so .so-t{background:rgba(16,40,62,.85);border:2px solid #2A4D66;color:#E6EEF5}
+html body:not(.wide):not(#a):not(#b):not(#c) .so .so-t.on{background:rgba(57,199,207,.16);border-color:#39C7CF;box-shadow:0 0 14px rgba(57,199,207,.35)}
+html body:not(.wide):not(#a):not(#b):not(#c) .so .so-g12 .so-t,html body:not(.wide):not(#a):not(#b):not(#c) .so .so-g12 .so-t.on{background:none;border-color:transparent;box-shadow:none}
+html body:not(.wide):not(#a):not(#b):not(#c) .so .so-g12 .so-t.on .avi{box-shadow:0 0 0 3px #39C7CF,0 0 16px #39C7CF}
+html body:not(.wide):not(#a):not(#b):not(#c) .so .so-dots i{background:#2A4D66}
+html body:not(.wide):not(#a):not(#b):not(#c) .so .so-dots i.on{background:#39C7CF}
+html body:not(.wide):not(#a):not(#b):not(#c) .so .so-back{background:rgba(16,40,62,.85);border:1px solid #2A4D66}
+/* v759 locked titles: dark until the island, next one faded; small gold lock badge at the bottom */
+html body .av2 .s-avt2 .av2-tt.lk button.lk .avi{filter:grayscale(1) brightness(.16) contrast(1.3)}
+html body .av2 .s-avt2 .av2-tt.lk.nx button.lk .avi{filter:grayscale(1) brightness(.55)}
+html body .av2 .s-avt2 button.lk em.av2-lock{inset:auto;left:50%;bottom:-6px;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;background:#10283E;box-shadow:0 0 0 2px #F0C04A,0 2px 6px #000a;display:grid;place-items:center}
+html body .av2 .s-avt2 button.lk em.av2-lock svg{width:18px;height:18px;fill:none;stroke:#F0C04A;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html body .av2 .s-avt2 .av2-tt.lk:not(.nx) button.lk{border-radius:50%;box-shadow:0 0 0 2px #2A4D66}
+html body .av2 .s-avt2 .av2-tt small{margin-top:12px}
