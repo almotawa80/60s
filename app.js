@@ -2014,10 +2014,10 @@ async function mgStart(st){
   } else {
     const moves = at([4, 6, 8, 10]), sp = at([380, 320, 260, 210]), slot = [0, 1, 2], ball = Math.floor(Math.random() * 3);
     box.innerHTML = '<div class="mg-cups">' + [0, 1, 2].map(i => '<button type="button" class="mg-cup' + (i === ball ? ' ball' : '') + '" data-act="mg-c" data-c="' + i + '" aria-label="كوب" style="--x:' + i + ';transition-duration:' + sp + 'ms"><b></b><i></i></button>').join('') + '</div>';
-    mgSay('تابع الكوب اللي تحته الكرة');
+    mgSay('تابع الكوب اللي تحته اللؤلؤة');
     await mgSleep(300); if (!live()) return; cell(ball).classList.add('up'); await mgSleep(900); if (!live()) return; cell(ball).classList.remove('up'); await mgSleep(380);
     for (let m = 0; m < moves; m++) { if (!live()) return; const [a, b] = mgPick(3, 2); [slot[a], slot[b]] = [slot[b], slot[a]]; cell(a).style.setProperty('--x', slot[a]); cell(b).style.setProperty('--x', slot[b]); await mgSleep(sp + 50); }
-    if (!live()) return; mgSay('وين الكرة؟');
+    if (!live()) return; mgSay('وين اللؤلؤة؟');
     MG.tap = i => { cell(ball).classList.add('up'); cell(i).classList.add(i === ball ? 'okc' : 'noc'); if (i !== ball) cell(i).classList.add('up'); mgEnd(i === ball); };
   }
 }
