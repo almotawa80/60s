@@ -6815,3 +6815,8 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta .ta-stu{min-height:48px!important;
 html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg{width:44%!important;max-width:180px!important}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg-wm{width:60%!important;max-width:260px!important}
+/* v840 (Khalid «فراغ كبير تحت، نزل الصفحة»): teacher login content centred on the screen */
+html body:not(#a):not(#b):not(#c):not(#d) .ta{display:flex!important;flex-direction:column;justify-content:center;min-height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg{width:48%!important;max-width:200px!important}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg-wm{width:64%!important;max-width:280px!important}
