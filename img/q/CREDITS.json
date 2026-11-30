@@ -364,5 +364,101 @@
   "commons": "https://commons.wikimedia.org/wiki/File:Python-logo-notext.svg",
   "author": "www.python.org",
   "license": "Public domain"
+ },
+ "p/kw-ahmadj.webp": {
+  "file": "File:Ahmad Al-Jaber Al-Sabah.png",
+  "commons": "https://commons.wikimedia.org/wiki/File:Ahmad_Al-Jaber_Al-Sabah.png",
+  "author": "الديوان الأميري",
+  "license": "Public domain"
+ },
+ "p/kw-ghanem.webp": {
+  "file": "File:Ghanem Al-Saleh.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Ghanem_Al-Saleh.jpg",
+  "author": "سباق المشاهدين",
+  "license": "CC BY 2.0"
+ },
+ "p/kw-nabeel.webp": {
+  "file": "File:Nabil Shoail.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Nabil_Shoail.jpg",
+  "author": "aw6aan",
+  "license": "CC BY 2.0"
+ },
+ "p/kw-sabahsalem.webp": {
+  "file": "File:Sheikh Sabah Al-Salem.png",
+  "commons": "https://commons.wikimedia.org/wiki/File:Sheikh_Sabah_Al-Salem.png",
+  "author": "Kuwaiti Archive, Amiri Diwan",
+  "license": "Public domain"
+ },
+ "p/kw-saadfaraj.webp": {
+  "file": "File:Saad Al-Faraj.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Saad_Al-Faraj.jpg",
+  "author": "Ali Ahmad",
+  "license": "CC BY 2.0"
+ },
+ "p/kw-mubarakgreat.webp": {
+  "file": "File:Jaber Al-Mubarak Al-Sabah.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Jaber_Al-Mubarak_Al-Sabah.jpg",
+  "author": "الديوان الأميري",
+  "license": "Public domain"
+ },
+ "p/kw-shabib.webp": {
+  "file": "File:Saqr al-Shabib.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Saqr_al-Shabib.jpg",
+  "author": "Al-Bayan magazine, 1 June 1969",
+  "license": "Public domain"
+ },
+ "p/kw-abdulhussain.webp": {
+  "file": "File:Abdulhussain Abdulredha 2008.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Abdulhussain_Abdulredha_2008.jpg",
+  "author": "Khalid Almasoud",
+  "license": "CC BY 2.0"
+ },
+ "p/kw-souad.webp": {
+  "file": "File:Souad Abdullah 2008 - 2.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Souad_Abdullah_2008_-_2.jpg",
+  "author": "Khalid Almasoud",
+  "license": "CC BY 2.0"
+ },
+ "p/kw-hayat.webp": {
+  "file": "File:HayatAl-Fahad-1.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:HayatAl-Fahad-1.jpg",
+  "author": "Crocodile2020",
+  "license": "CC BY-SA 4.0"
+ },
+ "p/kw-salim.webp": {
+  "file": "File:Salim Al-Mubarak Al-Sabah - Al-Alam, V 3, P 135.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Salim_Al-Mubarak_Al-Sabah_-_Al-Alam,_V_3,_P_135.jpg",
+  "author": "Khayr al-Din al-Zirikli",
+  "license": "Public domain"
+ },
+ "p/kw-faraj.webp": {
+  "file": "File:Khalid Al-Faraj.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Khalid_Al-Faraj.jpg",
+  "author": "sobranews.com",
+  "license": "Public domain"
+ },
+ "p/kw-abdullahsalem.webp": {
+  "file": "File:Abdullah mubarak alsabah.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Abdullah_mubarak_alsabah.jpg",
+  "author": "MrFNTK",
+  "license": "CC BY-SA 4.0"
+ },
+ "p/kw-yaqub.webp": {
+  "file": "File:Jassem Al-Kharafi.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Jassem_Al-Kharafi.jpg",
+  "author": "Psychotictp",
+  "license": "CC BY-SA 4.0"
+ },
+ "p/kw-rushaid.webp": {
+  "file": "File:Abdalazizalrashed.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:Abdalazizalrashed.jpg",
+  "author": "The original uploader was قدساوي at Arabic Wikipedia.",
+  "license": "Public domain"
+ },
+ "p/kw-jaber.webp": {
+  "file": "File:الشيخ جابر المبارك الصباح حاكم الكويت.jpg",
+  "commons": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%AC%D8%A7%D8%A8%D8%B1_%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%83_%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD_%D8%AD%D8%A7%D9%83%D9%85_%D8%A7%D9%84%D9%83%D9%88%D9%8A%D8%AA.jpg",
+  "author": "Hermann Burchardt",
+  "license": "CC BY-SA 4.0"
  }
 }
