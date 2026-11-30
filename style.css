@@ -7131,3 +7131,7 @@ html body .rv-c .no{color:#B3202E}
 html body .rv-c .ok{color:#1B8A3A}
 html body .rv-c .ex{color:#2A1E12;background:rgba(22,48,90,.07);border-radius:10px;padding:6px 10px;font-weight:700}
 html body .ps-ov.cur .ps-card{padding-left:150px}html body .ps-ov.cur .ps-host{height:215px;left:-16px}@media(max-width:380px){html body .ps-ov.cur .ps-card{padding-left:124px}html body .ps-ov.cur .ps-host{height:185px}}
+/* v901 (Khalid: host must never cover the text): host lives in a fixed-width column, the text never enters it */
+html body .ps-ov .ps-card,html body .ps-ov.cur .ps-card{padding-left:150px}
+html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{left:6px;width:138px;height:auto;max-height:250px;object-fit:contain;object-position:bottom center}
+@media(max-width:380px){html body .ps-ov .ps-card,html body .ps-ov.cur .ps-card{padding-left:124px}html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{width:112px;max-height:210px}}
