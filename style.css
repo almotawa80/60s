@@ -6608,3 +6608,7 @@ html body:not(.wide):not(#a):not(#b) .s-me-x .s-del .ico{width:20px;height:20px;
 
 /* v781 gold island badge */
 html body:not(.wide) .kw-g .kw-ok{background:#E3B23C!important;color:#0B1729!important;border-color:#0B1729!important}
+
+/* v790 student: paint the status-bar safe area navy so it can never show white */
+html body:not(.wide)::after{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0B1729;z-index:2147483000;pointer-events:none}
+html body:not(.wide):has(.play.pv.pvx)::after{background:#000}
