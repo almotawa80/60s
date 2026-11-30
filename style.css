@@ -7034,3 +7034,8 @@ html body .ar-vs2.vs3 .mid::before{display:none}
 html body .ar-vs2.vs3 .sw{width:128px;height:128px;background:radial-gradient(circle,rgba(227,178,60,.18),transparent 70%);border:3px solid rgba(227,178,60,.8);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html body .ar-vs2.vs3 .sw .cd{font-size:76px;font-weight:900}
 html body .ar-vs2.vs3 .cap{margin-top:22px}
+/* v893 face-off option 1 (Khalid «الأول احلى») */
+html body .ar-vs2.vs4 .mid{height:150px}
+html body .ar-vs2.vs4 .mid::before{height:3px;opacity:.7;transform:rotate(-12deg)}
+html body .ar-vs2.vs4 .sw{width:84px;height:84px;background:#0B1729;border:0;box-shadow:0 0 0 3px #E3B23C,0 0 0 9px rgba(227,178,60,.15),0 0 26px rgba(227,178,60,.4);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .ar-vs2.vs4 .sw .cd{font-size:46px;font-weight:900}
