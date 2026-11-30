@@ -1070,7 +1070,9 @@ function arCapLine(n){ return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">'
 function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('kw')) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0);
   o.style.height = ''; AR.k = 1; const H = o.offsetHeight, nav = document.querySelector('.s-nav'), bot = nav ? nav.getBoundingClientRect().top - 8 : innerHeight, end = [].slice.call(o.parentElement.children).pop().getBoundingClientRect().bottom, over = end - bot;
   if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
-  if (!AR.fitOn) { AR.fitOn = 1; addEventListener('resize', () => { if (S.tab === 'ar' && document.body.classList.contains('ar-lock')) arFit(); }); } }
+  if (!AR.fitOn) { AR.fitOn = 1; let tm = 0; const re = () => { clearTimeout(tm); tm = setTimeout(() => { if (!document.hidden && S.tab === 'ar' && document.body.classList.contains('ar-lock')) arFit(); }, 250); };
+    /* returning to the home-screen web app, iOS reports a short viewport for a moment: refit after it settles (Khalid: islands shrank after switching apps) */
+    addEventListener('resize', re); addEventListener('pageshow', re); document.addEventListener('visibilitychange', () => { if (!document.hidden) { re(); setTimeout(re, 600); } }); } }
 function arDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;
@@ -1209,6 +1211,7 @@ function arQ(){
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
     (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
+  { const x = $app.querySelector('.ar-round>.ar-x'), c = document.getElementById('timer'); if (x && c) c.appendChild(x); } /* ✕ sits at the far left of the timer row (Khalid) */
   AR.q0 = performance.now(); requestAnimationFrame(() => fitOpts());
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
   MG.end = null; MG.tap = null;
@@ -1239,8 +1242,9 @@ function hpTip(begin){ const h = AR.h, r = AR.r; if (!h || S.demo || r.help) ret
   LS.set(k, seen.concat(x[0]).join(',')); const btn = document.querySelector('#ar-hp [data-k="' + x[0] + '"]'), opts = $app.querySelector('.opts,.mg');
   if (opts) opts.classList.add('hp-wait'); btn.classList.add('hp-glow');
   const tip = document.createElement('div'); tip.className = 'hp-tip'; tip.innerHTML = '<button class="hp-tx" aria-label="إغلاق">' + ic('x') + '</button><b>' + (seen.length ? 'مساعدة جديدة: ' : '') + x[1] + '</b><p>' + HP_D[x[0]] + '</p><small>تقدر تستخدم مساعدة وحدة بكل جولة</small><i class="hp-bar"></i>';
-  document.body.appendChild(tip); const br = btn.getBoundingClientRect(), tw = Math.min(300, innerWidth - 24); tip.style.width = tw + 'px';
-  tip.style.left = Math.max(12, Math.min(innerWidth - tw - 12, br.left + br.width / 2 - tw / 2)) + 'px'; tip.style.bottom = (innerHeight - br.top + 12) + 'px'; tip.style.setProperty('--ax', (br.left + br.width / 2 - parseFloat(tip.style.left)) + 'px');
+  document.body.appendChild(tip); const tw = Math.min(300, innerWidth - 24); tip.style.width = tw + 'px';
+  const place = () => { if (!tip.isConnected) return; const br = btn.getBoundingClientRect(); tip.style.left = Math.max(12, Math.min(innerWidth - tw - 12, br.left + br.width / 2 - tw / 2)) + 'px'; tip.style.bottom = (innerHeight - br.top + 16) + 'px'; tip.style.setProperty('--ax', (br.left + br.width / 2 - parseFloat(tip.style.left)) + 'px'); };
+  place(); requestAnimationFrame(place); setTimeout(place, 250); setTimeout(place, 700); /* the round settles (fonts, fitOpts) after the tip is shown: keep it glued to its button */
   let done = false; const end = () => { if (done) return; done = true; tip.remove(); btn.classList.remove('hp-glow'); if (opts) opts.classList.remove('hp-wait'); begin(); };
   tip.querySelector('.hp-tx').onclick = end; setTimeout(end, 6000); return true; }
 function arHpHtml(isGame){ const r = AR.r, a = hpOpen().filter(x => !(isGame && x[0] === 'fanar'));

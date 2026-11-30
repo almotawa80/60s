@@ -6154,3 +6154,44 @@ html body .lb-area button{background:rgba(16,40,62,.85);color:#9FB3C8;border:1px
 html body .lb-area button.on{background:#16354D;color:#fff;border-color:#39C7CF}
 html body:not(.wide) .lba-me{background:rgba(14,36,56,.94)!important;border:1px solid #2A4D66}
 html body .ar-me.ar-me3{background:rgba(16,40,62,.88)!important;border:1px solid #2A4D66!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+/* Night Sea: student sheets/modals navy */
+html body:not(.wide) .modal{background:linear-gradient(180deg,rgba(22,53,77,.92),rgba(11,23,41,.95))!important;border-color:#2A4D66!important}
+html body:not(.wide) .modal .so-t{background:rgba(255,255,255,.06);border-color:#2A4D66}
+html body:not(.wide) .modal .so-t.on{background:rgba(57,199,207,.14);border-color:#39C7CF}
+html body:not(.wide) .modal .so-sub{margin-bottom:12px}
+/* Night Sea: first screen (studentLogin) on the sea background, navy cards */
+html body .sh.sl,html body:not(.wide) .sh.sl.sl-red{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%)!important}
+html body .sh.sl .sl1,html body .sh.sl .who-pick{background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+html body .sh.sl .who-pick .who-b{background:rgba(255,255,255,.06)!important;border-color:#2A4D66!important}
+html body:not(.wide) .sh.sl .btn.sl-hc,html body .sh.sl .sl-hc,html body .sh.sl .sl1-t{background:#16354D!important;border:1px solid #2A4D66!important;color:#E6EEF5!important}
+html body .sh.sl .sl-hero img{mix-blend-mode:lighten}
+/* ✕ at the far left of the timer row; exit dialog navy */
+html body .play.pv.pvx.ar-round .ar-clk{margin-left:42px!important}
+html body .play.pv.pvx.ar-round .ar-clk>.ar-x{position:absolute!important;left:-44px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:34px!important;height:34px!important;opacity:.8;z-index:3;background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important}
+html.nosat body .play.pv.pvx.ar-round .ar-clk>.ar-x{top:50%!important}
+html body:not(.wide) .dlg{background:linear-gradient(180deg,#16354D,#0E2438)!important;border:1px solid #2A4D66!important;box-shadow:0 20px 50px rgba(0,0,0,.6)!important}
+html body:not(.wide) .dlg-a button:not(.pri):not(.dng){background:rgba(255,255,255,.08)!important;border:1px solid #2A4D66!important}
+html body:not(.wide) .dlg-b p,html body:not(.wide) .dlg-b{color:#C9D6E3}
+/* help tip (Khalid): navy bubble right above its button, tail pointing at it */
+html body .hp-tip{overflow:visible;background:#16354D;color:#E6EEF5;border:1.5px solid #39C7CF;box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(57,199,207,.25);padding:14px 16px 18px}
+html body .hp-tip::before{content:"";position:absolute;bottom:-11px;left:calc(var(--ax) - 11px);border:11px solid transparent;border-bottom:0;border-top-color:#39C7CF}
+html body .hp-tip::after{bottom:-8px;left:calc(var(--ax) - 9px);border-width:9px 9px 0;border-top-color:#16354D;z-index:1}
+html body .hp-tip b{color:#F0C04A}
+html body .hp-tip small{color:#9FB3C8}
+html body .hp-tip .hp-tx{background:rgba(255,255,255,.1)}
+html body .hp-tip .hp-tx svg{color:#E6EEF5}
+html body .hp-tip .hp-bar{left:10px;right:10px;bottom:6px;height:3px;border-radius:3px}
+/* Khalid: more space between answers, helps a bit lower (tall phones; short phones keep the compact fit) */
+@media (min-height:761px){
+html body[data-theme] .play.pv.pvx.ar-round .opts.kc:not(.tf):not(.ord),html body[data-theme] .play.pv.pvx.ar-round .opts.kc,html body .play.pv.pvx.ar-round .opts{gap:14px!important}
+html body .ar-round.ar-round .ar-hp{margin:48px 0 10px!important}
+}
+/* Khalid: a lighter rectangle showed behind the opponent search on wide phones (fixed rays layer boxed by a transformed parent): rays off, one sea background edge to edge */
+html body .sh.pvx.ar-find::after{display:none!important}
+html body .sh.pvx.ar-find{background:transparent!important}
+/* Night Sea: no leftover red outlines (search pill/cancel, radar rings, logout) */
+html body .ar-find .ar-fpill,html body .ar-find .ar-fb.ar-fcx,html body .s-me-x .s-me-out{border-color:#2A4D66!important;box-shadow:none!important}
+html body .ar-find .ar-fpill{background:rgba(16,40,62,.85)!important}
+html body .ar-find .ar-fpill i,html body .ar-find .ar-fpill::before{background:#39C7CF!important}
+html body .ar-find .ar-rad2>i{border-color:rgba(57,199,207,.35)!important;box-shadow:none!important}
+html body .ar-find .ar-rad2 .sweep{background:conic-gradient(from 0deg,rgba(57,199,207,.35),transparent 18%)!important}
