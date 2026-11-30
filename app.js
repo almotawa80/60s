@@ -1142,9 +1142,30 @@ function arWxCard(w, p){ const h = AR.h || {};
     '<div class="ar-lvb"><span class="r1"><b class="ar-nm">' + esc(arMyName()) + '</b><b>الجزيرة ' + (p.cur + 1) + ' من ' + p.n + '</b></span>' +
     '<span class="kw-trip">' + w.isl.map((x, i) => '<i class="' + (i < p.cur || p.done ? 'd' : i === p.cur ? 'c' : '') + '"' + (i === p.cur && !p.done ? ' style="--p:' + Math.round((p.inSt + p.frac) / WX_PER * 100) + '%"' : '') + '></i>').join('') + '</span>' +
     '<span class="r2"><span>' + (p.done ? 'خلّصت كل الجزر ✓' : 'باقي <b>' + p.left + '</b> نقطة للمحطة الجاية') + '</span><small>🏁</small></span></div></div>'; }
+/* v848 (Khalid, ChatGPT moving parts): islands inside the art and history worlds move like the curricula islands (only the front one animates) */
+const WXF_SZ = { colors: [250, 300], khatt: [236, 308], arch: [236, 337], craft: [243, 292], cartoon: [245, 307], seerah: [318, 380], caliphs: [314, 405], states: [305, 368], scholars: [316, 403], kuwait: [391, 383], ancient: [372, 378], voyages: [366, 394] };
+const wxT = (x, y, d) => '<i class="fx-tw" style="left:' + x + '%;top:' + y + '%;animation-delay:' + (d || 0) + 's"></i>';
+const wxN = (x, y, w, h, d) => '<i class="fx-nur" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%;animation-delay:' + (d || 0) + 's"></i>';
+const wxP = (c, n, x, y, w, d) => '<img class="wxp wxp-' + c + '" src="img/ar/w/f-' + n + '.webp?v=1" alt="" draggable="false" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;animation-delay:' + (d || 0) + 's">';
+const WXF = {
+  colors: wxP('drop', 'drops', 36, 0, 15) + wxP('drop', 'drops', 55, 6, 11, -1.1) + wxT(42, 6) + wxT(18, 26, .7) + wxT(70, 18, 1.4),
+  khatt: wxN(66, 6, 20, 22) + wxN(10, 48, 20, 22, 1) + wxP('dust', 'dust', 18, 22, 46) + wxT(40, 18, 1.2),
+  arch: wxP('bird', 'bird', 0, 4, 20) + wxT(78, 2) + wxT(56, 9, 1) + wxN(40, 14, 34, 22),
+  craft: wxP('dust', 'dust', 8, 14, 42) + wxT(62, 20) + wxT(24, 30, 1.1),
+  cartoon: '<i class="wx-beam"></i>' + wxT(38, 8) + wxT(60, 2, .8) + wxT(16, 14, 1.5) + wxN(70, 4, 20, 14),
+  seerah: wxP('moon', 'crescent', 44, 0, 12) + wxT(50, 4) + wxT(30, 20, 1),
+  caliphs: wxP('bird', 'bird', 0, 2, 18) + wxT(76, 2) + wxT(12, 14, 1.2),
+  states: wxP('jet', 'fountain', 34, 36, 22) + wxT(58, 2) + wxT(21, 8, .9) + wxT(78, 8, 1.6),
+  scholars: wxN(10, 10, 20, 18) + wxT(50, 2) + wxT(70, 24, 1),
+  kuwait: wxP('wave', 'wave', 8, 48, 22) + wxT(56, 70) + wxT(70, 6, 1),
+  ancient: wxP('bird', 'bird', 0, 3, 16) + wxT(34, 10) + wxT(60, 4, 1),
+  voyages: wxP('wave', 'wave', 0, 44, 20) + wxT(72, 12) + wxT(26, 4, 1) + wxN(46, 56, 18, 14, .5)
+};
+function wxArt(s){ const m = /^(\w+):(\w+)$/.exec(s || ''), k = m && m[2], im = '<img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">';
+  return k && WXF[k] ? '<span class="isl-g wx-g" style="aspect-ratio:' + WXF_SZ[k][0] + '/' + WXF_SZ[k][1] + '">' + im + WXF[k] + '</span>' : im; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), p = wxProg(w), first = p ? list[p.cur] : list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + (p ? arWxCard(w, p) : '') + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map((s, i) => { const ok = on.indexOf(s) >= 0, d = arSubj(s), lk = ok && p && i > p.cur;
-      return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span><img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">' + (ok ? lk ? '<em class="kw-lock">🔒</em>' : '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + wxArt(s) + '' + (ok ? lk ? '<em class="kw-lock">🔒</em>' : '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><small class="wx-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' +
     '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(first) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + '</div>');
   arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
