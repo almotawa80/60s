@@ -6093,3 +6093,37 @@ html body .ar-round .ar-clk::before,html body .ar-round .ar-clk .ar-rays{display
 html body .ar-round .ar-hp{margin:32px 0 10px}
 @media (max-height:720px){html body .ar-round .ar-hp{margin:12px 0 6px}}
 html body .ar-round .ar-scp b{display:none!important} /* Khalid: dots only, no score number */
+/* v744: players row stays pinned at the top of every round; the rest is centred below it. Result screen never overflows above the status bar on tall phones */
+html body .play.pv.pvx.ar-round{justify-content:flex-start!important}
+html body .play.pv.pvx.ar-round>.ar-tug{flex:none}
+html body .play.pv.pvx.ar-round>.ar-tug+*{margin-top:clamp(12px,4dvh,44px)!important}
+html body .play.pv.pvx.ar-round>:last-child{margin-bottom:auto!important}
+.ar-res{justify-content:flex-start!important}
+.ar-res>:first-child{margin-top:auto}
+.ar-res>:last-child{margin-bottom:auto}
+html body .play.pv.pvx.ar-round .ar-tug{padding-inline-end:0!important}
+html body .play.pv.pvx.ar-round>.ar-x{top:92px!important;left:50%!important;transform:translateX(-50%);width:32px!important;height:32px!important}
+html.nosat body .play.pv.pvx.ar-round>.ar-x{top:132px!important}
+html body .sh.pvx.ar-res,html body .sh.pvx.ar-res:not(.ar-pres){padding-top:calc(env(safe-area-inset-top) + 14px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)!important}
+html.nosat body .sh.pvx.ar-res,html.nosat body .sh.pvx.ar-res:not(.ar-pres){padding-top:54px!important}
+html.nosat body .sh.pvx.ar-find,html.nosat body .ar-vs2{padding-top:54px!important}
+html body .sh.pvx.ar-find,html body .ar-vs2{justify-content:flex-start!important}
+html body .sh.pvx.ar-find>:first-child,html body .ar-vs2>:first-child{margin-top:auto!important}
+html body .sh.pvx.ar-find>:last-child,html body .ar-vs2>:last-child{margin-bottom:auto!important}
+/* v749: the +N already floats from the tapped answer (FX.correct), the centre pop duplicated it over the answers */
+html body .play.pv.pvx.ar-round .pts-pop{display:none!important}
+/* v749: short phones (SE / 667-740px tall): everything in the round fits without scrolling; result buttons no longer cover the score */
+@media (max-height:760px){
+html body .play.pv.pvx.ar-round{gap:6px!important}
+html body .play.pv.pvx.ar-round>.ar-tug+*{margin-top:4px!important}
+html body .play.pv.pvx.ar-round .ar-qn{margin-bottom:4px!important}
+html body .play.pv.pvx.ar-round .qbox,html body[data-theme] .play.pv.pvx.ar-round .pv-panel .qbox{padding:12px 14px!important}
+html body .play.pv.pvx.ar-round .qbox span{font-size:19px!important;line-height:1.45!important}
+html body[data-theme] .play.pv.pvx.ar-round .pv-panel .opts{margin-top:10px!important}
+html body[data-theme] .play.pv.pvx.ar-round .opts.kc{grid-auto-rows:minmax(58px,auto)!important;gap:8px!important}
+html body .play.pv.pvx.ar-round .opts .opt{min-height:58px!important;font-size:17px}
+html body .play.pv.pvx.ar-round .ar-hp{margin:0!important}
+html body .play.pv.pvx.ar-round .ar-emo{margin-top:4px!important}
+html body .play.pv.pvx.ar-round .ar-emo button{width:34px!important;height:34px!important}
+.ar-rbtns{position:static!important;background:none!important}
+}
