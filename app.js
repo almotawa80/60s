@@ -1768,10 +1768,10 @@ const FX = (() => {
   let ac = null;
   const reduce = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const on = () => LS.get('mc_sound') !== '0';
-  const ctx = () => { if (ac && ac.state === 'closed') ac = null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} } if (ac && ac.state !== 'running') { try { ac.resume(); } catch(e){} } return ac; };
+  const ctx = () => { if (ac && ac.state === 'closed') ac = null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (ac && ac.state === 'running') document.dispatchEvent(new Event('mc-audio-on')); }; } catch(e){} } if (ac && ac.state !== 'running' && !document.hidden) { try { ac.resume(); } catch(e){} } return ac; };
   document.addEventListener('touchstart', () => ctx(), { passive: true });
   document.addEventListener('click', () => ctx());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctx(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctx(); else if (ac && ac.state === 'running') { try { ac.suspend(); } catch(e){} } }); /* v861: suspend while away so iOS resumes cleanly; music restarts on 'running' */
   addEventListener('pageshow', () => ctx());
   /* v787 sound pack: pre-decoded mp3 effects, synth tones remain as fallback until they load */
   const SFX = {}, SV = (document.querySelector('script[src*="app.js"]') || {}).src, SVER = (SV && SV.split('?v=')[1]) || '1';
@@ -1896,7 +1896,7 @@ const MU = (() => {
     if (k && ac && ac.state === 'running') play(k); }
   let tm = 0; const sched = () => { clearTimeout(tm); tm = setTimeout(ev, 150); };
   const root = document.getElementById('app'); if (root) new MutationObserver(sched).observe(root, { childList: true });
-  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); } else setTimeout(ev, 400); });
+  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched);
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
   setInterval(ev, 4000);
   return { eval: ev, on, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
