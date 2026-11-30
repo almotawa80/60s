@@ -6875,3 +6875,14 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 @keyframes wxSmoke{0%{opacity:0;transform:translateY(30%) scale(.5)}25%{opacity:.8}100%{opacity:0;transform:translateY(-60%) scale(1.2)}}
 @keyframes wxBub{0%{opacity:0;transform:translateY(40%) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translateY(-120%) scale(1)}}
 @keyframes wxComet{0%,55%{opacity:0;transform:translate(40%,-20%)}65%{opacity:1}100%{opacity:0;transform:translate(-60%,40%)}}
+/* v853 continents world */
+.ar-isl.front .isl-g img.wxp-petal{animation:wxPetal 3.4s ease-in infinite!important}
+.ar-isl.front .isl-g img.wxp-spin{animation:wxSpin 5s linear infinite!important;opacity:.95!important}
+.ar-isl.front .isl-g img.wxp-flame{animation:wxFlame .9s ease-in-out infinite!important;transform-origin:50% 90%;opacity:.95}
+.ar-isl.front .isl-g img.wxp-fish{animation:wxFish 5s ease-in-out infinite!important}
+.ar-isl.front .isl-g img.wxp-bf{animation:wxBf 4s ease-in-out infinite!important}
+@keyframes wxPetal{0%{opacity:0;transform:translate(-10%,-10%) rotate(0)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(25%,110%) rotate(160deg)}}
+@keyframes wxSpin{to{transform:rotate(-360deg)}}
+@keyframes wxFlame{0%,100%{transform:scale(1,.92) rotate(-3deg)}50%{transform:scale(1.06,1.08) rotate(3deg)}}
+@keyframes wxFish{0%,100%{opacity:.95;transform:translateX(-30%)}50%{opacity:.95;transform:translateX(120%) scaleX(-1)}}
+@keyframes wxBf{0%,100%{opacity:.95;transform:translate(0,0) scale(1,1)}25%{transform:translate(60%,-40%) scale(.7,1)}50%{opacity:.95;transform:translate(120%,0) scale(1,1)}75%{transform:translate(60%,40%) scale(.7,1)}}
