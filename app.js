@@ -827,6 +827,8 @@ const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false
 const AR_IMG = { 'القرآن الكريم': 'qrn', 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc' };
 const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD60A', '#8F6B00'], g: ['#30D158', '#1B8A3A'] };
 const AR_SUBJ = {
+  'cont:asia': { n: 'آسيا', c: 'g', b: ['globe', 'pin', 'flag'] }, 'cont:africa': { n: 'أفريقيا', c: 'y', b: ['globe', 'pin', 'flag'] }, 'cont:europe': { n: 'أوروبا', c: 'b', b: ['globe', 'pin', 'flag'] },
+  'cont:americas': { n: 'الأمريكتين', c: 'r', b: ['globe', 'pin', 'flag'] }, 'cont:oceania': { n: 'أستراليا', c: 'g', b: ['globe', 'pin', 'flag'] },
   'القرآن الكريم': { n: 'قرآن', c: 'g', b: ['star', 'moon', 'star'] },
   'التربية الإسلامية': { n: 'إسلامية', c: 'g', b: ['moon', 'kaaba', 'dome'] },
   'الاجتماعيات': { n: 'اجتماعيات', c: 'b', b: ['globe', 'pin', 'flag'] },
@@ -1103,21 +1105,31 @@ function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw
 const WD = [
   { k: 'isl', n: 'جزر الكويت', d: 'ثقافة عامة وألعاب ذاكرة', mv: 'boat', c: '#39C7CF', open: 1 },
   { k: 'cur', n: 'المناهج', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
-  { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0 },
+  { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
   { k: 'sol', n: 'المجموعة الشمسية', d: 'كواكب وفضاء وعلوم', mv: 'rocket', c: '#FFB340', open: 0 }];
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || '<i></i>') + '</div>'; }
+/* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
+const wdOpen = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0));
+function wdSrc(s){ const m = /^(\w+):(\w+)$/.exec(s || ''); return m ? 'img/ar/w/c-' + m[2] + '.webp?v=1' : AR_IMG[s] ? 'img/ar/' + AR_IMG[s] + '.webp?v=2' : ''; }
+function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), first = list.find(x => on.indexOf(x) >= 0) || list[0];
+  sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map(s => { const ok = on.indexOf(s) >= 0, d = arSubj(s);
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span><img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">' + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+    '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' +
+    '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(first) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + '</div>');
+  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
 function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(x => x.s !== 'عامة' && x.s !== '*').reduce((a, x) => a + (x.now || 0), 0);
-  return k === 'cur' ? cur : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : 0; }
+  const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
+  return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (w.open ? '' : ' soon') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="img/ar/w/' + w.k + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span></span>' + (w.open ? '' : '<em>قريباً</em>') + '</button>').join('') +
+  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="img/ar/w/' + w.k + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span></span>' + (wdOpen(w) ? '' : '<em>قريباً</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
   nm.querySelector(':scope > b').textContent = w.n;
-  nm.querySelector('.wd-inf').textContent = w.d + (!w.open ? ' · قريباً' : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : '');
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = w.d + (!op ? ' · قريباً' : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : '');
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
-  const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !w.open); go.querySelector('span').textContent = w.open ? 'ادخل' : 'قريباً'; } }
+  const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : 'قريباً'; } }
 function arWdDraw(){ const h = AR.h;
   sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
@@ -1128,7 +1140,7 @@ function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_S
   sPage('ar', '<div class="ar ar-cur">' + wdTop('المناهج', chip) +
     (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
-function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!w.open) return toast('قريباً إن شاء الله');
+function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return toast('قريباً إن شاء الله');
   if (w.k === 'cur' && S.solo && !AR.h.grade) return arGradeAsk();
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
@@ -1144,7 +1156,7 @@ ACTS['ar-grset'] = async t => { const g = +t.dataset.v; t.disabled = true;
   try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals();
     AR.h = await rpc('arena_home', { p_token: S.token }); AR.w = 'cur'; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); }
   catch(e){ t.disabled = false; toast(errMsg(e)); } };
-function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCurDraw(); return arKwDraw(); }
+function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCurDraw(); const w = WD.find(x => x.k === AR.w); if (w && w.isl) { if (wdOpen(w)) return arWxDraw(w); AR.w = null; return arWdDraw(); } return arKwDraw(); }
 function arKwDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;
@@ -1168,9 +1180,9 @@ ACTS['ar-play'] = async t => {
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
   const h = AR.h || {};
   /* v631 (Khalid ✓ preview): radar shows other characters blinking, the subject island, a small seconds pill, same-size buttons */
-  { const im = AR_IMG[s], pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
+  { const im = wdSrc(s), pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
     const blips = pool.map((x, i) => { const a = Math.random() * 6.283, rr = 41 + Math.random() * 6; return '<span class="ar-blip" style="left:' + (50 + Math.cos(a) * rr).toFixed(1) + '%;top:' + (50 + Math.sin(a) * rr).toFixed(1) + '%;animation-delay:' + (i * .7).toFixed(1) + 's">' + avI(x) + '</span>'; }).join('');
-    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' ? '<img class="ar-fisl ar-fkw" src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' /* v730 (Khalid): the search screen shows your Kuwait island, not the old subject islands */ : im ? '<img class="ar-fisl" src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n)) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة الكبير</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
+    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' ? '<img class="ar-fisl ar-fkw" src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' /* v730 (Khalid): the search screen shows your Kuwait island, not the old subject islands */ : im ? '<img class="ar-fisl" src="' + im + '" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n)) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة الكبير</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
   AR.now = false;
   try {
     /* v647 (Khalid): the search takes 5 seconds, then starts by itself (live opponent, else a real student's recorded round, else a bot); the round is only created once it ends, so cancelling costs nothing */
@@ -1253,7 +1265,7 @@ function arVs(g){
   $app.innerHTML = '<div class="ar-vs2"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"><div class="xp op"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="xp me"><i class="h"></i><i class="b"></i><i class="t"></i></div></div></div>' +
     '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b><small>درجة ' + o.lvl + '</small></div>' /* v731 (Khalid): opponent name under his picture */ +
-    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
+    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
       n.innerHTML = '<span class="cd">' + c + '</span>'; FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
