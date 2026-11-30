@@ -5,3 +5,4 @@
 --   shiraa: arena_answer subtracts 5 s from the elapsed time at that position; answer entries carry 'h'.
 --   dana: arena_finish adds +10 if that answer was right; gargoor: if right and the opponent was right there, opponent score -1.
 -- v742: fanar also needs arena_players.games >= 3 (migration arena_help_fanar_after_3, applied 2026-11-30)
+-- arena_qjson now also returns image + reveal (payload->>'reveal') for image questions (migration arena_qjson_image_reveal, 2026-11-30)

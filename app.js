@@ -1197,7 +1197,7 @@ function arQ(){
   const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game');
   $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة">' + ic('x') + '</button>' + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + r.secs + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div><div class="ar-qn">السؤال ' + (r.pos + 1) + ' من ' + r.nq + '</div>' +
-    '<div class="pv-panel"><div class="qbox"><span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
+    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
     (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame) + arEmoHtml() + '</div>';
   AR.q0 = performance.now(); requestAnimationFrame(() => fitOpts());
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
@@ -1206,10 +1206,10 @@ function arQ(){
   (r.opp.emo || []).forEach(e => { if (e.pos === r.pos) setTimeout(() => { if (AR.gen !== g || AR.r !== r || r.pos !== e.pos || arMuted()) return; arBubble('ar-oav', e.k); }, Math.max(700, (e.t || 1) * 1000)); });
   const begin = () => { if (AR.gen !== g || AR.r !== r) return;
   rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
-  const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'); let shown = -1;
+  const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'), qi = document.querySelector('#ar-qimg.blur'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
     if (sec !== shown) { shown = sec; num.textContent = sec; if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } }
-    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); box.style.setProperty('--hc', `hsl(${h},78%,46%)`); fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important'); fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important'); }
+    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); box.style.setProperty('--hc', `hsl(${h},78%,46%)`); fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important'); fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important'); }
     if (left <= 0) { AR.tm = null; if (!AR.lock) { AR.lock = true; MG.end = null; MG.tap = null; arSubmit(null); } return; }
     requestAnimationFrame(tick); };
   tick();
@@ -1254,7 +1254,7 @@ ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_to
 ACTS['ar-quit'] = async () => { if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
 async function arSubmit(idx){
   const r = AR.r, g = AR.gen, pos = r.pos; AR.tm = null; MG.end = null; MG.tap = null;
-  const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; });
+  const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; }); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
   try {
     const res = await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx });
     if (AR.gen !== g) return;

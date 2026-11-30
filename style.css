@@ -6002,3 +6002,8 @@ html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
 .ar-hp button.hp-glow{border-color:#F5B72B;box-shadow:0 0 0 3px rgba(245,183,43,.35),0 0 18px rgba(245,183,43,.6);animation:hpGl 1s ease-in-out infinite alternate}
 @keyframes hpGl{to{transform:scale(1.08)}}
 .hp-wait{pointer-events:none;opacity:.6}
+/* image questions in the arena; payload reveal:'blur' starts blurred and clears with the clock */
+.ar-round .qbox.has-img{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ar-round .ar-qimg{display:block;max-width:100%;max-height:min(16dvh,140px);border-radius:14px;object-fit:contain;transition:filter .25s linear}
+.ar-round .ar-qimg.blur{filter:blur(18px)}
+.ar-round .qbox.has-img{overflow:hidden}
