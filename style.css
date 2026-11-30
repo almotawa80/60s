@@ -6666,3 +6666,5 @@ html body .ar-orb.kw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 3
 html body:not(.wide) #app > .sh.s-tabpg:has(~ .s-nav){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 html body:not(.wide) #app > .sh.s-tabpg > .s-pgc{padding-top:12px;padding-bottom:4px}
 html body:not(.wide) #app > .sh.s-tabpg > .s-pgc > :last-child{margin-bottom:0!important}
+/* v808 (Khalid): islands not cut at the sides — no side mask, neighbours run out to the screen edge; soft fade only at the bottom */
+html body:not(#a) .ar-orb.kw{overflow:visible!important;-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent)!important;mask-image:linear-gradient(180deg,#000 86%,transparent)!important;-webkit-mask-composite:source-over;mask-composite:add}
