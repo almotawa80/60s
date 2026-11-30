@@ -1903,14 +1903,23 @@ const MU = (() => {
   }
   /* v872 round music: generated marimba ostinato (A C E C B... ) over a low pad and a slow double heartbeat, scheduled 1.2s ahead */
   let syn = null;
+  const SYN = { cur: { n: [220, 329.6, 261.6, 329.6, 246.9], bpm: 56, t: 'sine', d: .35, c: 1600, g: .045, b: [55, 110] },
+    isl: { n: [293.7, 349.2, 329.6, 293.7, 261.6, 293.7], bpm: 54, t: 'sine', d: .4, c: 1500, g: .045, b: [73.4, 146.8], wave: 1 },
+    cont: { n: [220, 261.6, 293.7, 329.6, 392, 329.6, 293.7, 261.6], bpm: 58, t: 'sine', d: .3, c: 1700, g: .045, b: [55, 82.4] },
+    sol: { n: [440, 659.3, 587.3, 523.3], bpm: 44, bell: 1, g: .032, b: [41.2, 61.7] },
+    hist: { n: [293.7, 311.1, 370, 392, 440, 392, 370, 311.1], bpm: 50, t: 'triangle', d: 1, c: 1200, g: .04, b: [73.4, 110] },
+    art: { n: [261.6, 329.6, 392, 523.3, 392, 329.6], bpm: 54, t: 'triangle', d: .9, c: 2500, g: .036, b: [65.4, 130.8] } };
   function synStart(){ const ac = FX.ctx(); if (syn || !ac || ac.state !== 'running') return; const t = ac.currentTime, out = ac.createGain(); out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.8, t + 1.2); out.connect(ac.destination);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; const pg = ac.createGain(); pg.gain.value = .05; lp.connect(pg); pg.connect(out);
     const osc = [55, 110].map((f, i) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = i ? 6 : -6; o.connect(lp); o.start(t); return o; });
-    const N = [220, 329.6, 261.6, 329.6, 246.9], S = 60 / 56 / 2, HB = 60 / 28;
-    const note = (w, f) => { const o = ac.createOscillator(), g = ac.createGain(), F = ac.createBiquadFilter(); o.type = 'sine'; o.frequency.value = f; F.type = 'lowpass'; F.frequency.value = 1600; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(.045, w + .02); g.gain.exponentialRampToValueAtTime(.0001, w + .35); o.connect(F); F.connect(g); g.connect(out); o.start(w); o.stop(w + .4); };
+    const P = SYN[(typeof AR !== 'undefined' && AR.w && document.querySelector('.ar-round') ? AR.w : 'cur')] || SYN.cur; /* v874 (Khalid «موافق على الموسيقى لكل جزيرة»): each world has its own marimba version */
+    osc.forEach((o, i) => { o.frequency.value = P.b[i]; });
+    const N = P.n, S = 60 / P.bpm / 2, HB = 60 / 28;
+    const note = (w, f) => { (P.bell ? [[1, 1], [2.76, .5]] : [[1, 1]]).forEach(([m, k]) => { const o = ac.createOscillator(), g = ac.createGain(), F = ac.createBiquadFilter(), d = P.bell ? 2.2 : P.d; o.type = P.bell ? 'sine' : P.t; o.frequency.value = f * m; F.type = 'lowpass'; F.frequency.value = P.bell ? 4000 : P.c; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(P.g * k, w + .02); g.gain.exponentialRampToValueAtTime(.0001, w + d); o.connect(F); F.connect(g); g.connect(out); o.start(w); o.stop(w + d + .05); }); };
+    if (P.wave) { const nb = ac.createBuffer(1, ac.sampleRate * 3.6, ac.sampleRate), x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; P.wb = nb; }
     const kick = (w, f, v, d) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 2.2, w); o.frequency.exponentialRampToValueAtTime(f, w + .06); g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(v, w + .008); g.gain.exponentialRampToValueAtTime(.0001, w + d); o.connect(g); g.connect(out); o.start(w); o.stop(w + d + .05); };
-    syn = { out, osc, nn: t + .3, k: 0, nh: t + .3 };
-    const pump = () => { if (!syn) return; const now = ac.currentTime; while (syn.nn < now + 1.2) { note(syn.nn, N[syn.k++ % N.length]); syn.nn += S; } while (syn.nh < now + 1.2) { kick(syn.nh, 46, .34, .3); kick(syn.nh + .26, 42, .22, .28); syn.nh += HB; } };
+    syn = { out, osc, nn: t + .3, k: 0, nh: t + .3, nw: t + .5 };
+    const pump = () => { if (!syn) return; const now = ac.currentTime; while (syn.nn < now + 1.2) { note(syn.nn, N[syn.k++ % N.length]); syn.nn += S; } while (syn.nh < now + 1.2) { kick(syn.nh, 46, .34, .3); kick(syn.nh + .26, 42, .22, .28); syn.nh += HB; } if (P.wb) while (syn.nw < now + 1.2) { const sr = ac.createBufferSource(), F = ac.createBiquadFilter(), g = ac.createGain(), w = syn.nw; sr.buffer = P.wb; F.type = 'lowpass'; F.frequency.value = 500; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(.035, w + 1.8); g.gain.exponentialRampToValueAtTime(.0001, w + 3.6); sr.connect(F); F.connect(g); g.connect(out); sr.start(w); syn.nw += 4; } };
     pump(); syn.iv = setInterval(pump, 300); }
   function synStop(f){ if (!syn) return; const s = syn, ac = FX.ctx(); syn = null; clearInterval(s.iv); try { const t = ac.currentTime; s.out.gain.cancelScheduledValues(t); s.out.gain.setValueAtTime(s.out.gain.value, t); s.out.gain.linearRampToValueAtTime(0, t + f); s.osc.forEach(o => o.stop(t + f + .05)); setTimeout(() => { try { s.out.disconnect(); } catch (e) {} }, (f + .3) * 1000); } catch (e) { try { s.out.disconnect(); } catch (_) {} } }
   function ev(){ const k = pick(); want = k; const ac = FX.ctx();
