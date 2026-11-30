@@ -8507,3 +8507,29 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     bar.querySelector('.ab-x').addEventListener('click', () => { try { localStorage.setItem('mc_appbar', '0'); } catch (e) {} bar.remove(); document.documentElement.classList.remove('has-appbar'); });
   } catch (e) { console.log('appbar', e && e.message); }
 })();
+
+/* v800: on-device layout probe — open the site with ?dbg=1 (stays on for the tab), tap the box to refresh */
+(() => {
+  try {
+    if (/[?&]dbg=1/.test(location.search)) sessionStorage.setItem('mc_dbg', '1');
+    if (sessionStorage.getItem('mc_dbg') !== '1') return;
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;left:6px;top:90px;z-index:99999;background:rgba(0,0,0,.85);color:#0f0;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;max-width:92vw;white-space:pre-wrap;direction:ltr;text-align:left';
+    const unit = u => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;height:100' + u; document.body.appendChild(d); const h = d.offsetHeight; d.remove(); return h; };
+    const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
+    const at = (x, y) => { box.style.display = 'none'; const e = document.elementFromPoint(x, y); box.style.display = ''; if (!e) return 'none'; return e.tagName + '.' + String(e.className).slice(0, 40) + ' bg=' + getComputedStyle(e).backgroundColor; };
+    const run = () => { const de = document.documentElement, vv = window.visualViewport, a = document.getElementById('app'), k = a && a.firstElementChild, r = k ? k.getBoundingClientRect() : null;
+      box.textContent = ['v' + ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1],
+        'hash ' + location.hash, 'standalone ' + navigator.standalone + ' dm ' + (matchMedia('(display-mode: standalone)').matches),
+        'screen ' + screen.width + 'x' + screen.height + ' dpr ' + devicePixelRatio,
+        'inner ' + innerWidth + 'x' + innerHeight + ' client ' + de.clientWidth + 'x' + de.clientHeight,
+        'vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' s' + vv.scale.toFixed(2) + ' top ' + Math.round(vv.offsetTop) : '-'),
+        'vh ' + unit('vh') + ' dvh ' + unit('dvh') + ' svh ' + unit('svh') + ' lvh ' + unit('lvh'),
+        'safe t' + env('top') + ' b' + env('bottom'),
+        'doc scrollW ' + de.scrollWidth + ' scrollH ' + de.scrollHeight + ' bodyH ' + document.body.offsetHeight,
+        'html bg ' + getComputedStyle(de).backgroundColor + ' body bg ' + getComputedStyle(document.body).backgroundColor,
+        'first ' + (k ? String(k.className).slice(0, 40) + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' w' + Math.round(r.width) : '-'),
+        'bottom-5: ' + at(innerWidth / 2, innerHeight - 5), 'cls ' + de.className + ' | ' + document.body.className].join('\n'); };
+    box.addEventListener('click', run); document.body.appendChild(box); setInterval(run, 1500); run();
+  } catch (e) {}
+})();
