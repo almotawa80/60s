@@ -6770,3 +6770,4 @@ html body .mg:not(#a) .mg-k{font-size:26px!important;font-weight:800!important;l
 #intro .in-lg img{-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
 /* v826: worlds orbit not clipped by the page width on iPad */
 html body:not(#a) .ar-orb.wd,html body:not(#a) .ar-orb.sb,html body:not(#a) .sh:has(.ar-orb.wd),html body:not(#a) .sh:has(.ar-orb.sb),html body:not(#a) .sh:has(.ar-orb.kw){overflow:visible!important}
+.wd-tip{margin:14px 0 0;text-align:center;font-size:14px;color:rgba(230,238,245,.6)}

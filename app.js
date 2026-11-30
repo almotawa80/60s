@@ -1100,7 +1100,7 @@ function arCapLine(n){ return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">'
 /* v729 (Khalid): the island screen never scrolls; on short phones the islands shrink to fit */
 function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw|wd|sb)\b/.test(o.className)) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0);
   o.style.height = ''; AR.k = 1; const H = o.offsetHeight, nav = document.querySelector('.s-nav'), bot = nav ? nav.getBoundingClientRect().top - 8 : innerHeight, end = [].slice.call(o.parentElement.children).pop().getBoundingClientRect().bottom, over = end - bot;
-  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(o.classList.contains('sb') ? 1.15 : o.classList.contains('wd') ? 1.3 : 1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
+  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(o.classList.contains('sb') ? 1.15 : o.classList.contains('wd') ? 1.6 : 1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
   if (!AR.fitOn) { AR.fitOn = 1; let tm = 0; const re = () => { clearTimeout(tm); tm = setTimeout(() => { if (!document.hidden && S.tab === 'ar' && document.body.classList.contains('ar-lock')) arFit(); }, 250); };
     /* returning to the home-screen web app, iOS reports a short viewport for a moment: refit after it settles (Khalid: islands shrank after switching apps) */
     addEventListener('resize', re); addEventListener('pageshow', re); document.addEventListener('visibilitychange', () => { if (!document.hidden) { re(); setTimeout(re, 600); } }); } }
@@ -1141,7 +1141,7 @@ function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !
 function arWdDraw(){ const h = AR.h;
   sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
-    '<button class="sp-play sp-play2 ar-go wd" data-act="ar-wgo" aria-label="ادخل"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>ادخل</span></button></div>');
+    '<p class="wd-tip">اضغط على العالم وادخل</p></div>'); /* v827 (Khalid): no red button on the worlds screen, tapping the world enters */
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
 function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
   const chip = '<button class="wd-chip" data-act="' + (S.solo ? 'ar-grade' : 'ar-isl') + '">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
