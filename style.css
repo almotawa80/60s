@@ -6662,3 +6662,7 @@ html body:not(.wide) #app > .sh.s-tabpg{box-sizing:border-box!important;min-heig
 html.has-appbar body:not(.wide):not(#a):not(#b) #app > .sh.s-tabpg{min-height:calc(100dvh - 56px)!important}
 /* v806 (Khalid): side islands were foggy — side fade only on the outer 3% instead of 12% */
 html body .ar-orb.kw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(180deg,#000 86%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(180deg,#000 86%,transparent);mask-composite:intersect}
+/* v807: «أنا»/«المراكز» — bottom space = bar clearance only (was 110px + 22px), so the page fits without scrolling */
+html body:not(.wide) #app > .sh.s-tabpg:has(~ .s-nav){padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+html body:not(.wide) #app > .sh.s-tabpg > .s-pgc{padding-top:12px;padding-bottom:4px}
+html body:not(.wide) #app > .sh.s-tabpg > .s-pgc > :last-child{margin-bottom:0!important}
