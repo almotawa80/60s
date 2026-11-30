@@ -6795,3 +6795,5 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta .input:focus{background:rgba(57,19
 html body:not(#a):not(#b):not(#c):not(#d) .ta .link.forgot{border:0!important;text-decoration:none!important}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .ta-stu{background:rgba(255,255,255,.07)!important;border:0!important;box-shadow:none!important}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .bio-ic{border:0;background:rgba(57,199,207,.16);box-shadow:none}
+/* v835 (Khalid «لمعة»): the intro shine sweeps only over the logo itself, not its square box */
+#intro .in-sh{-webkit-mask:url(img/intro-a.webp?v=1) center/100% 100% no-repeat;mask:url(img/intro-a.webp?v=1) center/100% 100% no-repeat}
