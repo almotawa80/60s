@@ -6433,3 +6433,8 @@ html body.wide:not(.dark):not(#a):not(#b) .nw-mode button{background:transparent
 html body.wide:not(.dark):not(#a):not(#b) .nw-mode button.on{background:#DDEFF1!important;color:#0B1729!important;box-shadow:inset 0 0 0 1.5px #0E8A92!important}
 html body.wide:not(.dark):not(#a):not(#b) .cl-toprow .btn.ghost.cl-selb{color:#0E8A92!important;background:#fff!important;border:1px solid #9CC3CB!important}
 html body.wide:not(.dark):not(#a):not(#b) .hv button.on,html body.wide:not(.dark):not(#a):not(#b) .hv-sw button.on{background:#0E8A92!important;color:#fff!important}
+/* v766: swipe row's coloured actions must never show through (opaque front card) */
+html body.wide.dark:not(#a):not(#b) .sw-main{background:#12304A!important}
+html body.wide.dark:not(#a):not(#b) .sw-row{background:#12304A!important}
+html body.wide:not(.dark):not(#a):not(#b) .sw-main{background:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b) .sw-row{background:#fff!important}
