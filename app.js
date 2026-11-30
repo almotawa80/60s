@@ -1385,7 +1385,7 @@ function arQ(){
   rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
   const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'), qi = document.querySelector('#ar-qimg.blur'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
-    if (sec !== shown) { shown = sec; num.textContent = arD(sec); if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } }
+    if (sec !== shown) { shown = sec; num.textContent = arD(sec); if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } else if (sec > 5 && (!isGame || MG.tap)) FX.tick(false, true); } /* v869 (Khalid «صوت عداد الوقت ما يظهر في بعض الجزر»): the clock ticks softly every second, not only in the last 5 (20/15 s islands were silent until the answer); a memory game's show phase keeps its own ticks */
     { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FF5A6E' : left <= 5 ? '#F0AD38' : '#39C7CF'; void h; box.style.setProperty('--hc', tc); fg.style.setProperty('background', tc, 'important'); fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'aa', 'important'); }
     if (left <= 0) { AR.tm = null; if (!AR.lock) { AR.lock = true; MG.end = null; MG.tap = null; arSubmit(null); } return; }
     requestAnimationFrame(tick); };
@@ -1839,7 +1839,7 @@ const FX = (() => {
   }
   return {
     reduce, on, ctx, play, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
-    tick(final){ if (play(final ? 'tick_final' : 'tick', .8)) return; tone(final ? 1100 : 880, .06, 'square', .06); },
+    tick(final, soft){ if (play(final ? 'tick_final' : 'tick', soft ? .45 : .8)) return; tone(final ? 1100 : 880, .06, 'square', soft ? .035 : .06); },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
       const k = Math.pow(1.122, Math.max(0, Math.min(3, (combo || 1) - 1)));
