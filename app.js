@@ -2566,6 +2566,7 @@ function teacherAuth(){
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
+  try { applyMode(); } catch (e) {} /* v805: login is always dark Night Sea, also right after logout */
 }
 ACTS['t-forgot'] = async () => {
   const cur = (document.getElementById('a-email') || {}).value || '';
