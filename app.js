@@ -935,7 +935,7 @@ const AR_W = { b: ['صقر','فهد','نجم','بطل','ذيب','فارس','بر
 const AR_EMI = { wow: 100, clap: 101, fire: 102, strong: 103, cry: 104, laugh: 105 };
 function arEm(k){ return AR_EMI[k] ? '<img class="ar-emi" src="img/ic/' + AR_EMI[k] + '.png" alt="" draggable="false" decoding="sync">' : '<svg viewBox="0 0 40 40" aria-hidden="true">' + AR_EM[k] + '</svg>'; }
 /* v877 (Khalid «في كل العوالم يطلع النوخذة»): each world's bot opponent is its own host */
-const AR_HOST = { isl: ['النوخذة علي ناصر النجدي', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=1', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=1', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=1', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=1', '📜'] };
+const AR_HOST = { isl: ['النوخذة علي ناصر النجدي', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=1', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=1', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=1', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=2', '📜'] };
 function arHostK(subj){ const m = /^(\w+):/.exec(subj || ''); return m && AR_HOST[m[1]] ? m[1] : (typeof AR !== 'undefined' && AR.w === 'cur' && subj && subj !== '*') ? 'cur' : 'isl'; }
 function arAv(av, name, cls, dr){ if (dr && String(dr).indexOf('bot') === 0) return '<span class="ar-av ar-bot' + (cls ? ' ' + cls : '') + '"><span class="avi"><img src="' + (AR_HOST[String(dr).slice(4)] || AR_HOST.isl)[1] + '" alt="" draggable="false"></span></span>';
   if (/^[bg][1-4]$/.test(dr || '') && !AV_IMG[av]) av = 'p' + ((dr.charAt(0) === 'g' ? 6 : 0) + +dr.charAt(1));
