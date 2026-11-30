@@ -5933,3 +5933,21 @@ html body .ar-sea .bt{bottom:14px;z-index:2}
 html body .ar-vs2 .xp{--h:20px;margin:calc(var(--h)/-2) 0 0 calc(var(--h)*-2.625)}
 html body .ar-vs2 .xp .b{width:calc(var(--h)*2.2)}
 html body .ar-fisl.ar-fkw{width:min(56vw,200px,20dvh)}
+/* v736 growth: «تحدَّ ربعك» + ستوري on the arena result, dare landing #/d/CODE */
+.ar-shr{display:flex;gap:8px;width:100%}
+html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .btn{flex:1 1 0;width:auto!important;justify-content:center}
+html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
+.dr-land{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px 20px calc(env(safe-area-inset-bottom) + 24px)!important}
+.dr-lg{width:230px;-webkit-mask-image:radial-gradient(farthest-side,#000 70%,transparent);mask-image:radial-gradient(farthest-side,#000 70%,transparent)}
+.dr-vs{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:360px}
+.dr-av{width:118px;height:118px;flex:0 0 118px;border-radius:50%;border:5px solid #F5B72B;background:radial-gradient(circle at 50% 40%,#e0303f,#7a0010);overflow:hidden;position:relative;display:block}
+.dr-av img{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);width:108px}
+.dr-q{background:#1C1C1E;display:grid;place-items:center;font-size:64px;font-weight:900;color:#F5B72B}
+.dr-boom{width:70px;flex:0 0 70px}
+.dr-land h2{font-size:28px;font-weight:900;margin:4px 0 0}
+.dr-land h2 bdi{color:#F5B72B}
+.dr-sub{color:#C7C7CC;font-size:16px;line-height:1.6;margin:0}
+.dr-sub b{color:#fff}
+.dr-land .btn{width:100%;max-width:360px}
+.dr-go{margin-top:10px}
+.dr-hint{color:#8E8E93;font-size:13px;margin:0}

@@ -13,6 +13,7 @@ const LS = {
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
 const ERR = {
+  dare_not_found: 'الرابط انتهى أو غلط', dare_own: 'هذا تحديك أنت، أرسله لربعك 😄', dare_done: 'لعبت هالتحدي قبل',
   no_questions: 'ما في أسئلة كافية بهالمادة الحين، جرّب مادة ثانية',
   bad_nick: 'اختر اسم من القائمة', bad_grade: 'اختر صفك', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'سوّيت حسابات كثيرة من هالجهاز اليوم. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
   round_not_found: 'الجولة انتهت، ابدأ جولة جديدة',
@@ -952,7 +953,7 @@ async function arHome(){
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
   try { AR.h = await rpc('arena_home', { p_token: S.token }); }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', '<div class="s-pgc col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-tab" data-t="ar">إعادة المحاولة</button></div>'); return; }
-  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
+  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
@@ -1263,12 +1264,91 @@ function arResult(sm){
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    '<div class="ar-rbtns"><button class="btn" data-act="ar-play" data-s="*">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    '<div class="ar-rbtns">' + (r.round ? '<div class="ar-shr"><button class="btn ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button>' + (sm.result === 'win' || sm.up ? '<button class="btn ghost ar-sto" data-act="ar-story">📸 ستوري</button>' : '') + '</div>' : '') + '<button class="btn' + (r.round ? ' ghost' : '') + '" data-act="ar-play" data-s="*">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+  AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
   if (S.solo) soloCodeAfter();
 }
+/* ===== v736 growth (Khalid «تمام» 2026-11-30): «تحدَّ ربعك» link with the same questions, story card, sql/arena_dare.sql ===== */
+const DARE = {};
+function dareUrl(c){ return location.origin + location.pathname + '#/d/' + c; }
+function cvTxt(x, t, X, Y, w, size, col, maxW){ x.font = w + ' ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); x.fillStyle = col; x.fillText(t, X, Y, maxW); }
+function cvRing(x, im, cx, cy, r){ const g = x.createRadialGradient(cx, cy - r * .2, r * .1, cx, cy, r); g.addColorStop(0, '#e0303f'); g.addColorStop(1, '#7a0010');
+  x.save(); x.shadowColor = 'rgba(245,183,43,.5)'; x.shadowBlur = 50; x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
+  if (im) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const w = r * 1.85, h = w * im.height / im.width; x.drawImage(im, cx - w / 2, cy + r - h + 4, w, h); x.restore(); }
+  x.lineWidth = r * .075; x.strokeStyle = '#F5B72B'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }
+function cvPill(x, t, cx, cy, size, bg, sh){ x.font = '900 ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const w = x.measureText(t).width + size * 2.4, h = size * 1.7;
+  const rr = (yy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(cx - w / 2, yy - h / 2, w, h, h / 2); x.fill(); }; if (sh) rr(cy + size * .18, sh); rr(cy, bg); x.fillStyle = '#fff'; x.fillText(t, cx, cy + 2); }
+function cvBg(x, W, H, cy){ x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .75); g.addColorStop(0, '#6a0012'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const y2 = c2.getContext('2d'); y2.drawImage(im, 0, 0, w, h);
+  y2.globalCompositeOperation = 'destination-in'; y2.translate(w / 2, h / 2); y2.scale(1, h / w); const m = y2.createRadialGradient(0, 0, w * .33, 0, 0, w * .5); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); y2.fillStyle = m; y2.fillRect(-w / 2, -w / 2, w, w); x.drawImage(c2, cx - w / 2, y); x.restore(); }
+function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
+async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const [lg, isl, ch, gull] = await Promise.all([shImg('img/logo-hero.webp'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
+  cvBg(x, W, H, 760); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  cvLogo(x, lg, W / 2, 30, 420);
+  if (gull) { x.save(); x.translate(290, 0); x.scale(-1, 1); x.drawImage(gull, 0, 400, 170, 170 * gull.height / gull.width); x.restore(); }
+  if (isl) { const w = 620, h = w * isl.height / isl.width; x.save(); x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 60; x.shadowOffsetY = 40; x.drawImage(isl, W / 2 - w / 2, 1100 - h, w, h); x.restore(); }
+  cvRing(x, ch, W - 280, 480, 150);
+  cvTxt(x, m.nick, W / 2, 1190, 900, 70, '#fff');
+  cvTxt(x, a.result === 'win' ? 'فزت ' + a.me + ' من ' + a.nq + ' ⚡' : a.me + ' من ' + a.nq + ' صح ⚡', W / 2, 1300, 900, 104, '#F5B72B', W - 80);
+  const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(m.dist ? ['📍 ' + m.dist] : []).concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
+  x.font = '800 38px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const ws = chips.map(t => x.measureText(t).width + 60), tot = ws.reduce((p, q) => p + q, 0) + 16 * (chips.length - 1); let cx = W / 2 + tot / 2;
+  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#1C1C1E'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = '#3a3a3c'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
+  cvTxt(x, 'تقدر تغلبني؟', W / 2, 1640, 900, 76, '#fff');
+  x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#C8102E', '#8E0B21');
+  return c; }
+async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const [lg, ch, boom] = await Promise.all([shImg('img/logo-hero.webp'), shImg(m.ch), shImg('img/ar/boom.webp?v=1')]);
+  cvBg(x, W, H, 540); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  cvLogo(x, lg, W / 2, 0, 320);
+  cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 300, 900, 74, '#F5B72B', W - 80);
+  cvRing(x, ch, W - 225, 515, 135);
+  x.fillStyle = '#1C1C1E'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
+  const sg = x.createLinearGradient(0, 545, 0, 589); sg.addColorStop(0, '#36c3f0'); sg.addColorStop(1, '#0b6fb8'); x.fillStyle = sg; x.beginPath(); x.roundRect(370, 545, W - 740, 44, 22); x.fill();
+  if (boom) x.drawImage(boom, W / 2 - 85, 410, 170, 170 * boom.height / boom.width);
+  x.direction = 'ltr'; cvTxt(x, d.nick || m.nick, W - 225, 690, 800, 34, '#fff'); x.direction = 'rtl'; cvTxt(x, 'أنت', 225, 690, 800, 34, '#fff');
+  cvTxt(x, 'جاب ' + d.me + ' من ' + d.nq + (d.t ? ' بـ' + d.t + ' ثانية' : '') + '، نفس الأسئلة تنتظرك', W / 2, 800, 800, 44, '#C7C7CC', W - 80);
+  cvPill(x, 'اقبل التحدي 👆', W / 2, 970, 52, '#C8102E', '#8E0B21');
+  return c; }
+async function arShareCanvas(c, text, name){ const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], name, { type: 'image/png' });
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  modal('<div class="sh-mo center"><img class="sh-img" src="' + c.toDataURL('image/png') + '" alt=""><p class="sub">اضغط على الصورة مطوّلاً واحفظها</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">💬 أرسل بالواتساب</a><button class="btn ghost" data-act="copy" data-v="' + esc(text) + '">📋 نسخ الرسالة</button></div>'); }
+ACTS['ar-story'] = async () => { try { const c = await arStoryCanvas(); await arShareCanvas(c, 'تقدر تغلبني؟ 🔥\n' + location.origin + location.pathname, 'beat60s.png'); } catch(e){ toast(errMsg(e)); } };
+ACTS['ar-dare'] = async t => { const a = AR.last; if (!a || !a.round || DARE.busy) return; DARE.busy = true; if (t) t.disabled = true;
+  try { const d = await rpc('arena_dare_create', { p_token: S.token, p_round: a.round }); d.t = d.t || a.t;
+    const c = await arInviteCanvas(d), msg = d.nick + ' يتحداك ⚔️ جاب ' + d.me + ' من ' + d.nq + ' في دقيقة، تقدر تغلبه؟ نفس الأسئلة 👇\n' + dareUrl(d.code);
+    await arShareCanvas(c, msg, 'tahaddi.png'); }
+  catch(e){ toast(errMsg(e)); } finally { DARE.busy = false; if (t) t.disabled = false; } };
+/* the friend opens #/d/CODE: who dares you + «اقبل التحدي»; with no account yet the code waits in LS until the arena opens */
+async function dareLanding(code){ document.body.classList.remove('wide'); $app.innerHTML = '<div class="sh pvx dr-land"><div class="spin"></div></div>';
+  let d = null; try { d = await rpc('arena_dare_peek', { p_code: code }); } catch(e){}
+  if (!d) { LS.del('mc_dare'); $app.innerHTML = '<div class="sh pvx dr-land"><p class="muted center">الرابط انتهى أو غلط.</p><button class="btn" data-act="dr-home">ادخل اللعبة</button></div>'; return; }
+  const g = d.gender === 'f' ? 'g' : 'b', k = kwCur(d.lvl || 1);
+  $app.innerHTML = '<div class="sh pvx dr-land"><img class="dr-lg" src="img/logo-hero.webp" alt="" draggable="false">' +
+    '<div class="dr-vs"><span class="dr-av"><img src="' + ktImg(g, k) + '" alt="" draggable="false"></span><img class="dr-boom" src="img/ar/boom.webp?v=1" alt="" draggable="false"><span class="dr-av dr-q">؟</span></div>' +
+    '<h2><bdi>' + esc(d.nick) + '</bdi> يتحداك!</h2><p class="dr-sub">جاب <b>' + d.me + ' من ' + d.nq + '</b>' + (d.t ? ' بـ<b>' + d.t + ' ثانية</b>' : '') + '.<br>جاوب نفس أسئلته وحاول تغلبه.</p>' +
+    '<button class="btn dr-go" data-act="dr-go" data-c="' + esc(code) + '">اقبل التحدي</button>' +
+    (S.token ? '' : '<p class="dr-hint">ما عندك حساب؟ تسويه بـ4 ضغطات، بدون رمز</p><button class="btn ghost" data-act="dr-code">عندي رمز من معلمي</button>') + '</div>'; }
+ACTS['dr-home'] = () => { location.hash = '#/s'; };
+ACTS['dr-code'] = () => { history.replaceState(null, '', '#/s'); studentLogin(); };
+ACTS['dr-go'] = async t => { const code = t.dataset.c; LS.set('mc_dare', code);
+  if (!S.token) { history.replaceState(null, '', '#/s'); return profs().length ? studentLogin() : ACTS['solo-go'](); }
+  LS.del('mc_dare'); if (AR.busy) return; AR.busy = true; const g = ++AR.gen; t.disabled = true;
+  try { if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token });
+    const r = await rpc('arena_dare_start', { p_token: S.token, p_code: code }); if (AR.gen !== g) return;
+    history.replaceState(null, '', '#/s'); S.tab = 'ar'; haptic();
+    AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 3, q: r.question }); arPoll(AR.r);
+    await arVs(g); if (AR.gen !== g) return; arQ(); }
+  catch(e){ toast(errMsg(e)); history.replaceState(null, '', '#/s'); if (S.token) arHome(); }
+  finally { AR.busy = false; } };
+/* after the arena opens: a waiting dare link, and friends who answered my dares */
+function dareAfterHome(){ const c = LS.get('mc_dare'); if (c && S.token) { LS.del('mc_dare'); return dareLanding(c); }
+  if (DARE.news || !S.token) return; DARE.news = 1;
+  rpc('arena_dare_news', { p_token: S.token }).then(l => { if (!l || !l.length || S.tab !== 'ar') return; const x = l[l.length - 1];
+    toast((l.length > 1 ? l.length + ' من ربعك قبلوا تحديك، آخرهم ' : '') + x.nick + ' ' + (x.result === 'win' ? 'غلبك 😮 رد عليه بتحدي!' : x.result === 'draw' ? 'تعادل معك 🤝' : 'قبل تحديك وخسر 😎')); }, () => {}); }
 ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
@@ -7956,6 +8036,7 @@ function route(){
   else if (h.indexOf('#/j/') === 0) studentJoin(dcu(h.slice(4)));
   else if (h.indexOf('#/p/') === 0) { if (window.top !== window) document.documentElement.classList.add('embed'); else pvClose(true); demoStart(h.slice(4)); }
   else if (h.indexOf('#/w/') === 0 || h === '#/w') shLanding(dcu(h.slice(4)));
+  else if (h.indexOf('#/d/') === 0) { const dc = dcu(h.slice(4)).toUpperCase().replace(/[^A-Z0-9]/g, ''); dareLanding(dc); }
   else if (h.indexOf('#/c/') === 0) { S.preCode = dcu(h.slice(4)); history.replaceState(null, '', '#/s'); studentLogin(); }
   else studentRoute();
 }
