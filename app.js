@@ -1151,7 +1151,7 @@ const WD = [
   { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, isl: ['colors', 'khatt', 'arch', 'craft', 'cartoon'] },
   { k: 'hist', n: 'التاريخ', d: 'السيرة والخلفاء والعلماء والحضارات', mv: 'camel', c: '#E0A050', open: 0, isl: ['seerah', 'caliphs', 'states', 'scholars', 'kuwait', 'ancient', 'voyages'] }];
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || '<i></i>') + '</div>'; }
+function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || psBtn()) + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
 const wdOpen = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0));
 /* v834: islands without their own art yet show the world's planet */
@@ -1217,7 +1217,7 @@ function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), lis
       return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + wxArt(s) + '' + (ok ? lk ? '<em class="kw-lock">🔒</em>' : '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><small class="wx-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' +
     '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(first) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + '</div>');
-  arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
+  arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck(w.k); }
 function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(x => x.s !== 'عامة' && x.s !== '*').reduce((a, x) => a + (x.now || 0), 0);
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
@@ -1239,7 +1239,7 @@ function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_S
   const chip = '<button class="wd-chip" data-act="' + (S.solo ? 'ar-grade' : 'ar-isl') + '">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
   sPage('ar', '<div class="ar ar-cw">' + wdTop('المناهج', chip) +
     (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
-  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
+  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck('cur'); }
 function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return toast('قريباً إن شاء الله');
   if (w.k === 'cur' && S.solo && !AR.h.grade) return arGradeAsk();
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
@@ -1257,6 +1257,88 @@ ACTS['ar-grset'] = async t => { const g = +t.dataset.v; t.disabled = true;
     AR.h = await rpc('arena_home', { p_token: S.token }); AR.w = 'cur'; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); }
   catch(e){ t.disabled = false; toast(errMsg(e)); } };
 function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCurDraw(); const w = WD.find(x => x.k === AR.w); if (w && w.isl) { if (wdOpen(w)) return arWxDraw(w); AR.w = null; return arWdDraw(); } return arKwDraw(); }
+/* v898 (Khalid «موافق عليه», preview https://claude.ai/artifact/KZpM7SNEjD7hxfjb27DUrA): «جواز السفر» + the host as storyteller.
+   Each world (not المناهج) has a passport page of island stamps. The first time you enter a world its host welcomes you once;
+   when an island is finished the host tells one fact about it and stamps the passport; finishing every island gives the gold stamp.
+   Stamped islands are remembered per player in LS mc_ps_<token tail>; the first check only records what is already done (no flood of stamps). */
+const PS_W = ['isl', 'cont', 'sol', 'art', 'hist'];
+const PS_GO = { isl: '⛵ يلا نبحر', cont: '✈️ يلا نسافر', sol: '🚀 يلا ننطلق للفضاء', art: '🎨 يلا نرسم', hist: '📜 يلا نرجع بالزمن', cur: '📚 يلا نذاكر' };
+const PS_HI = {
+  isl: 'هلا وغلا! أنا النوخذة علي ناصر النجدي. عندنا ٩ جزر، وكل جزيرة تخلصها أختم لك جوازك.',
+  cont: 'هلا وغلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نزور القارات، وكل قارة تخلصها لها ختم.',
+  sol: 'هلا وغلا! أنا عباس بن فرناس، أول واحد حاول يطير. اليوم نطير أبعد: ٨ كواكب، وكل كوكب له ختم.',
+  art: 'هلا وغلا! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٥ جزر من الفن، وكل جزيرة لها ختم.',
+  hist: 'هلا وغلا! أنا ابن خلدون، أحب التاريخ وأكتبه. معاك ٧ جزر من تاريخنا، وكل جزيرة تخلصها نختمها لك.',
+  cur: 'هلا وغلا! أنا ابن سينا، كنت أحب العلم من صغري. هني أسئلة كتابك المدرسي، اختار مادتك وخلنا نذاكر سوا.' };
+const PS_F = {
+  isl: ['أصغر جزيرة في الكويت، والسلاحف البحرية تجي تبيض على رملها كل صيف 🐢', 'جزيرة صغيرة قريبة من فيلكا، وحولها شعاب مرجانية ملوّنة 🐠', 'أول أرض كويتية ارتفع عليها علم الكويت يوم التحرير سنة ١٩٩١ 🇰🇼',
+    'جزيرة مرجانية يحبها الغوّاصين، والطيور البحرية تعشش فيها 🐦', 'في جون الكويت، ولقوا فيها آثار قديمة من آلاف السنين 🏺', 'جزيرة صغيرة شمال فيلكا، فيها منارة ترشد السفن 🗼',
+    'في الشمال، أرضها طين وما يسكنها أحد، والطيور المهاجرة توقف عندها 🦩', 'سكنها الناس قبل أكثر من ٤٠٠٠ سنة، وفيها معبد إغريقي قديم 🏛', 'أكبر جزيرة في الكويت، وفيها محمية طبيعية للطيور 🦅'],
+  cont: { asia: 'أكبر قارة بالعالم، وفيها أعلى جبل: إيفرست 🏔', africa: 'فيها أطول نهر بالعالم: النيل، وأكبر صحراء حارة: الصحراء الكبرى 🐪', europe: 'فيها أصغر دولة بالعالم: الفاتيكان، أصغر من حديقة كبيرة ⛪',
+    americas: 'فيها أكبر غابة مطيرة بالعالم: الأمازون، يسمونها رئة الأرض 🌳', oceania: 'قارة ودولة بنفس الوقت، وفيها الكنغر اللي ما تلقاه بأي مكان ثاني 🦘' },
+  sol: { mercury: 'أقرب كوكب للشمس وأصغر الكواكب، سنته ٨٨ يوم بس ☀️', venus: 'أسخن كوكب، أسخن من عطارد لأن غيومه الكثيفة تحبس الحرارة 🔥', earth: 'الكوكب الوحيد اللي نعرف فيه ماي وحياة، وقمره يسبب المد والجزر 🌍',
+    mars: 'الكوكب الأحمر، وفيه أعلى جبل بالمجموعة الشمسية: أوليمبوس 🚀', jupiter: 'أكبر كوكب، يساع أكثر من ١٣٠٠ أرض، وفيه عاصفة حمراء من أكثر من ١٥٠ سنة 🌪', saturn: 'حلقاته من ثلج وصخور، وهو خفيف لدرجة لو في حوض ماي كبير يطفو! 🪐',
+    uranus: 'يدور وهو نايم على جنبه، كأنه كرة تتدحرج 🧊', neptune: 'أبعد كوكب عن الشمس، ورياحه أسرع رياح بالمجموعة الشمسية 💨' },
+  art: { colors: 'الأحمر والأصفر والأزرق ألوان أساسية، ومنها نخلط باقي الألوان 🎨', khatt: 'ابن مقلة وضع قواعد الخط العربي قبل أكثر من ١٠٠٠ سنة ✒️', arch: 'المعمار سنان بنى مئات المساجد والجسور، وأشهرها جامع السليمانية في إسطنبول 🕌',
+    craft: 'السدو حياكة بدوية من صوف الغنم ووبر الجمال، بألوان الأحمر والأسود والأبيض 🧶', cartoon: 'الرسوم المتحركة صور ثابتة ورا بعض بسرعة، ٢٤ صورة بالثانية تخليها تتحرك 🎬' },
+  hist: { seerah: 'النبي ﷺ وُلد في مكة عام الفيل، والتاريخ الهجري يبدأ من هجرته للمدينة 🕋', caliphs: 'أبو بكر وعمر وعثمان وعلي رضي الله عنهم، وعمر هو اللي بدأ التقويم الهجري 📜',
+    states: 'الدولة الأموية امتدت من الأندلس في الغرب لين حدود الصين في الشرق 🏰', scholars: 'الخوارزمي أبو علم الجبر، ومن اسمه جات كلمة «الخوارزمية» في الكمبيوتر 💡',
+    kuwait: 'الكويت تأسست قبل أكثر من ٣٠٠ سنة، وأهلها اشتغلوا بالغوص على اللؤلؤ والتجارة ⛵', ancient: 'أهرامات الجيزة عمرها أكثر من ٤٥٠٠ سنة، وظلت أطول بناء بالعالم آلاف السنين 🔺',
+    voyages: 'ابن بطوطة سافر ٢٩ سنة، وقطع قرابة ١٢٠ ألف كيلو بين القارات 🧭' } };
+const PS_RES = { win: ['ما شاء الله! هذي الجولة كانت قوية 👏', 'كفو! الجزيرة الجاية تنتظرك', 'صح لسانك، فوز مستاهل 🏆'], draw: ['تعادل! المرة الجاية الفوز إن شاء الله 🤝'], lose: ['قربت! جرّب مرة ثانية 💪', 'ولا يهمك، كل جولة تتعلم منها شي جديد', 'خسارة اليوم فوز بكرة إن شاء الله 🌱'] };
+const PS_TIP = ['ركّز وجاوب بسرعة ⚡', 'اقرأ السؤال زين قبل لا تجاوب 👀', 'الصح أهم من السرعة 😉', 'خذ نفس… وبسم الله 🤲'];
+const psPick = a => a[Math.floor(Math.random() * a.length)];
+const psHostK = k => AR_HOST[k] ? k : 'isl';
+function psList(k){ if (k === 'isl') return KW.map((x, i) => ({ n: x[0], img: 'img/ar/kw/i' + (i + 1) + '.webp?v=1', f: PS_F.isl[i] }));
+  const w = WD.find(x => x.k === k); return (w && w.isl || []).map(s => ({ n: arSubj(k + ':' + s).n, img: wdSrc(k + ':' + s), f: (PS_F[k] || {})[s] || '' })); }
+function psDone(k){ const h = AR.h; if (!h) return [];
+  if (k === 'isl') { const n = (h.lvl && h.lvl.n) || 1; return KW.map(x => n > x[2] || (n >= 60 && x[2] === 60 && (h.lvl.stars || 0) > 0)); }
+  const w = WD.find(x => x.k === k), p = w && w.isl && wxProg(w); return (w && w.isl || []).map((x, i) => !!p && (p.done || i < p.cur)); }
+function psKey(){ return 'mc_ps_' + String(S.token || 'x').slice(-8); }
+function psGet(){ try { return JSON.parse(LS.get(psKey()) || 'null'); } catch(e){ return null; } }
+function psSave(o){ LS.set(psKey(), JSON.stringify(o)); }
+function psHost(k){ const H = AR_HOST[psHostK(k)]; return { n: H[0], img: 'img/ar/h/' + psHostK(k) + '.webp?v=2', e: H[2] }; }
+function psClose(){ document.querySelectorAll('.ps-ov').forEach(x => x.remove()); }
+function psOv(html, cls){ psClose(); const d = document.createElement('div'); d.className = 'ps-ov ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d); return d; }
+function psScene(k, island, title, text, btn, act){ const H = psHost(k);
+  return '<div class="ps-scene">' + (island ? '<img class="ps-isl" src="' + island + '" alt="" draggable="false">' : '') + '<div class="ps-card"><div class="ps-stamp" id="ps-stamp"></div>' +
+    '<img class="ps-host" src="' + H.img + '" alt="" draggable="false"><p class="ps-who">' + esc(H.n) + ' يقول:</p><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+    '<button class="ps-ok" data-act="' + act + '">' + esc(btn) + '</button></div></div>'; }
+/* first entry to a world: the host welcomes once; otherwise a newly finished island is stamped (one at a time) */
+function psCheck(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h) return; const g = AR.gen;
+  setTimeout(() => { if (AR.gen !== g || S.tab !== 'ar' || ((AR.w || 'isl') !== k && !(k === 'isl' && AR.w === 'isl')) || document.querySelector('.ps-ov,.modal')) return;
+    let o = psGet(); const d = psDone(k); if (k === 'isl' && !AR.h.lvl) return;
+    if (!o) { o = { hi: {} }; if (!AR.h.lvl) return; PS_W.forEach(w => { o[w] = psDone(w).map((x, i) => x ? i : -1).filter(i => i >= 0); }); psSave(o); }
+    o.hi = o.hi || {}; o[k] = o[k] || [];
+    if (!o.hi[k]) { o.hi[k] = 1; psSave(o); psOv(psScene(k, '', 'أهلاً فيك!', PS_HI[k], PS_GO[k], 'ps-x'), 'hi'); return; }
+    if (k === 'cur') return;
+    const i = d.findIndex((x, j) => x && o[k].indexOf(j) < 0); if (i < 0) return;
+    const L = psList(k), it = L[i], all = d.every(Boolean) && o[k].length + 1 >= L.length;
+    AR.psNew = { k, i, all };
+    psOv(psScene(k, it.img, 'هذي ' + it.n + '!', it.f, 'اختم الجواز ✓', 'ps-stamp')); }, 650); }
+ACTS['ps-x'] = () => psClose();
+ACTS['ps-stamp'] = t => { const n = AR.psNew; if (!n) return psClose(); t.hidden = true; const s = document.getElementById('ps-stamp'), it = psList(n.k)[n.i];
+  if (s) { s.innerHTML = '<div><span>' + psHost(n.k).e + '</span>' + esc(it.n) + '<br>مختوم</div>'; s.classList.add('hit'); }
+  haptic && haptic(); FX.tone && FX.tone(523, .12, .3); setTimeout(() => FX.tone && FX.tone(784, .18, .3), 140);
+  const o = psGet() || { hi: {} }; o[n.k] = (o[n.k] || []).concat([n.i]); psSave(o); AR.psNew = null;
+  setTimeout(() => { if (!n.all) { psClose(); return psCheck(n.k); } const W = n.k === 'isl' ? 'جزر الكويت' : (WD.find(x => x.k === n.k) || {}).n;
+    psOv(psScene(n.k, '', 'خلّصت كل ' + W + '! 🏆', 'هذا ختمك الذهبي، تستاهله. افتح جوازك وشوف كل أختامك.', 'افتح الجواز 🛂', 'ps-open'), 'gold');
+    const g = document.getElementById('ps-stamp'); if (g) { g.classList.add('gd'); g.innerHTML = '<div><span>★</span>ذهبي</div>'; requestAnimationFrame(() => g.classList.add('hit')); } FX.win && FX.win(true); }, 1400); };
+/* the passport page: one tab per world, 3 stamps a row, tap a stamp to read its fact again */
+function psPage(k){ k = PS_W.indexOf(k) >= 0 ? k : 'isl'; AR.psTab = k; const o = psGet() || {}, d = psDone(k), L = psList(k), got = L.filter((x, i) => d[i]).length, nx = d.indexOf(false), H = psHost(k);
+  const tabs = PS_W.map(w => { const W = WD.find(x => x.k === w) || {}, op = w === 'isl' || wdOpen(W); return '<button class="' + (w === k ? 'on' : '') + (op ? '' : ' lk') + '" data-act="ps-tab" data-k="' + w + '">' + esc(w === 'isl' ? 'الكويت' : W.n) + (op ? '' : ' 🔒') + '</button>'; }).join('');
+  const rot = [-8, 6, -4, 9, -7, 5, -10, 4, -6];
+  return '<div class="ps-pg"><div class="ps-top"><b>🛂 جواز السفر</b><button class="ps-cl" data-act="ps-x" aria-label="سكّر">✕</button></div><div class="ps-tabs">' + tabs + '</div>' +
+    '<div class="ps-book"><div class="ps-bh"><div><h2>' + esc(k === 'isl' ? 'جزر الكويت' : (WD.find(x => x.k === k) || {}).n) + '</h2><small>المضيف: ' + esc(H.n) + '</small></div><b class="ps-cnt">' + got + ' / ' + L.length + '</b></div>' +
+    '<div class="ps-bar"><i style="width:' + Math.round(got / Math.max(1, L.length) * 100) + '%"></i></div><div class="ps-grid">' +
+    L.map((x, i) => '<button class="ps-st' + (d[i] ? '' : ' off') + (i === nx ? ' nx' : '') + '" data-act="ps-fact" data-k="' + k + '" data-i="' + i + '"><span class="ps-ring" style="--r:' + (d[i] ? rot[i % 9] : 0) + 'deg"><img src="' + x.img + '" alt="" draggable="false" loading="lazy"></span><b>' + esc(x.n) + '</b><em>' + (d[i] ? 'مختوم ✓' : i === nx ? 'التالية' : 'لسه') + '</em></button>').join('') +
+    '</div><div class="ps-gold' + (got === L.length ? ' got' : '') + '"><span>★</span><p>' + (got === L.length ? 'ختم ذهبي! خلّصت كل الجزر 🎉' : 'الختم الذهبي يجيك لما تخلص كل الجزر') + '</p></div></div></div>'; }
+ACTS['ps-open'] = () => { psOv(psPage(AR.w || 'isl'), 'pg'); };
+ACTS['ps-tab'] = t => { const o = document.querySelector('.ps-ov.pg'); if (o) o.innerHTML = psPage(t.dataset.k); };
+ACTS['ps-fact'] = t => { if (t.classList.contains('off')) return toast(t.classList.contains('nx') ? 'خلّصها وتنختم 💪' : 'لسه ما وصلتها'); const k = t.dataset.k, it = psList(k)[+t.dataset.i], H = psHost(k);
+  const f = document.createElement('div'); f.className = 'ps-fact'; f.innerHTML = '<div class="ps-fc"><img src="' + it.img + '" alt=""><h3>' + esc(it.n) + '</h3><p>' + esc(it.f) + '</p><small>' + H.e + ' ' + esc(H.n) + '</small><button data-act="ps-fx">تمام</button></div>'; document.body.appendChild(f); };
+ACTS['ps-fx'] = () => document.querySelectorAll('.ps-fact').forEach(x => x.remove());
+function psBtn(){ return '<button class="ps-btn" data-act="ps-open" aria-label="جواز السفر">🛂</button>'; }
 function arKwDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;
@@ -1271,6 +1353,7 @@ function arKwDraw(){
       '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="ألقابي">‹</button></div>' +
     (subs.length ? arKwHtml() + '<button class="sp-play sp-play2 ar-go" data-act="ar-play" data-s="*" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); { const gi = document.querySelector('.ar-go img'); if (gi && !gi.complete) gi.addEventListener('load', arFit, { once: true }); }
+  psCheck('isl');
 }
 /* v662 (Khalid «تمام»): level card is one row; the three stages open in a sheet */
 /* v727: the chevron opens «ألقابي» */
@@ -1288,7 +1371,7 @@ ACTS['ar-play'] = async t => {
   AR.now = false;
   try {
     /* v647 (Khalid): the search takes 5 seconds, then starts by itself (live opponent, else a real student's recorded round, else a bot); the round is only created once it ends, so cancelling costs nothing */
-    let live = null, seeking = false, noSeek = false, lastSeek = -9999; const wait = 5000, t0 = performance.now(), msgs = ['قريب من مستواك', 'نطابق المستوى…', 'ندوّر بين اللاعبين…', 'قربنا…'];
+    let live = null, seeking = false, noSeek = false, lastSeek = -9999; const wait = 5000, t0 = performance.now(), msgs = [(s === '*' || /^\w+:/.test(s) || AR.w === 'cur') ? psHost(arHostK(s)).e + ' ' + psPick(PS_TIP) : 'قريب من مستواك', 'نطابق المستوى…', 'ندوّر بين اللاعبين…', 'قربنا…'];
     await new Promise(z => { const iv = setInterval(() => { const el = performance.now() - t0, n = document.getElementById('ar-fs'), fp = document.getElementById('ar-fp');
       if (AR.gen !== g || !n) { if (seeking) return; clearInterval(iv); return z(); }
       n.textContent = Math.floor(el / 1000); fp.innerHTML = msgs[Math.min(msgs.length - 1, Math.floor(el / wait * msgs.length))];
@@ -1493,7 +1576,7 @@ function arResult(sm){
   const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=1" alt="" draggable="false">' +
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">' + (AR_HOST[r.opp.hk] || AR_HOST.isl)[2] + ' لعبت ضد ' + (AR_HOST[r.opp.hk] || AR_HOST.isl)[0] + '</p>' : '') +
-    (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') + /* Khalid: no reactions against the bot */
+    '<p class="ps-say"><img src="' + psHost(arHostK(AR.lastS)).img + '" alt=""><span>' + esc(psPick(PS_RES[sm.result] || PS_RES.lose)) + '</span></p>' + (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') + /* Khalid: no reactions against the bot */
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +

@@ -7057,3 +7057,66 @@ html body .play.pv.pvx.ar-round .pv-panel,html body .play.pv.pvx.ar-round .opts 
 html body .ar-find.ar-fd #ar-fh{min-height:3.45em;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:.25em}
 /* student home play button (and the orbit «العب»): the picture had no height until it loaded (71px → 284px button) */
 .sp-play2 img{aspect-ratio:410/415}
+/* v899 جواز السفر + host storyteller (preview https://claude.ai/artifact/KZpM7SNEjD7hxfjb27DUrA) */
+html body .ps-btn{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:rgba(245,245,247,.1);font-size:21px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+html body .ps-ov{position:fixed;inset:0;z-index:9000;background:rgba(4,20,26,.8);display:flex;align-items:flex-end;justify-content:center;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));direction:rtl;font-family:inherit;animation:psFd .25s both}
+html body .ps-ov.pg{align-items:stretch;padding-top:calc(14px + env(safe-area-inset-top,0px));overflow-y:auto;background:linear-gradient(180deg,#0B1729,#16354D 55%,#105762)}
+@keyframes psFd{from{opacity:0}}
+html body .ps-scene{position:relative;width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center}
+html body .ps-isl{width:170px;height:auto;aspect-ratio:1;object-fit:contain;animation:psRise .7s cubic-bezier(.2,1.3,.4,1) both}
+html body .ps-card{position:relative;width:100%;background:#F6EBD3;color:#2A1E12;border-radius:20px;padding:16px 16px 16px 128px;min-height:200px;box-shadow:0 0 0 4px #16305A,0 16px 40px rgba(0,0,0,.5);animation:psRise .5s .2s both;text-align:right}
+html body .ps-card h3{margin:0;font-size:22px;font-weight:900;color:#16305A;line-height:1.3}
+html body .ps-card p{margin:0;font-size:15.5px;line-height:1.65;font-weight:700;color:#2A1E12}
+html body .ps-card .ps-who{font-size:12.5px;color:#8A7B62;font-weight:800;margin:0 0 4px}
+html body .ps-host{position:absolute;left:-8px;bottom:0;height:250px;width:auto;pointer-events:none;animation:psHi .6s .4s cubic-bezier(.2,1.3,.4,1) both}
+html body .ps-ok{margin-top:14px;border:0;border-radius:14px;padding:11px 18px;font:900 16px inherit;font-family:inherit;background:#16305A;color:#fff;box-shadow:0 4px 0 #0b1d38;cursor:pointer}
+html body .ps-ov.hi .ps-ok,html body .ps-ov.gold .ps-ok{background:#C8102E;box-shadow:0 4px 0 #8E0B21}
+html body .ps-stamp{position:absolute;top:-68px;right:8px;width:108px;height:108px;border-radius:50%;border:4px solid #B3202E;color:#B3202E;display:grid;place-items:center;text-align:center;font-weight:900;font-size:13px;line-height:1.15;transform:rotate(-14deg) scale(0);opacity:0;background:rgba(246,235,211,.9);box-shadow:inset 0 0 0 4px rgba(246,235,211,.9),inset 0 0 0 6px #B3202E;pointer-events:none}
+html body .ps-stamp span{font-size:22px;display:block}
+html body .ps-stamp.gd{border-color:#c48a0a;color:#5a3a00;background:radial-gradient(circle at 35% 30%,#FFE48A,#F5B72B 60%,#c48a0a);box-shadow:inset 0 0 0 4px rgba(255,228,138,.6)}
+html body .ps-stamp.hit{animation:psSlam .45s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes psRise{from{opacity:0;transform:translateY(30px)}}
+@keyframes psHi{from{opacity:0;transform:translateX(-60px)}}
+@keyframes psSlam{0%{transform:rotate(-14deg) scale(2.4);opacity:0}70%{transform:rotate(-14deg) scale(.92);opacity:1}100%{transform:rotate(-14deg) scale(1);opacity:1}}
+html body .ps-pg{width:100%;max-width:440px;margin:0 auto;color:#fff}
+html body .ps-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+html body .ps-top b{font-size:22px;font-weight:900}
+html body .ps-cl{width:40px;height:40px;border:0;border-radius:50%;background:rgba(245,245,247,.12);color:#fff;font-size:18px;font-family:inherit;cursor:pointer}
+html body .ps-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none}
+html body .ps-tabs::-webkit-scrollbar{display:none}
+html body .ps-tabs button{flex:none;border:0;border-radius:99px;padding:7px 14px;font:800 14px inherit;font-family:inherit;background:rgba(255,255,255,.08);color:#CFE3EA;cursor:pointer}
+html body .ps-tabs button.on{background:#F5B72B;color:#3a2600}
+html body .ps-tabs button.lk{opacity:.55}
+html body .ps-book{background:#F6EBD3;color:#2A1E12;border-radius:18px;padding:18px 14px 20px;margin:4px 8px 24px;box-shadow:0 0 0 6px #16305A,0 0 0 8px #0b1d38,0 18px 40px rgba(0,0,0,.45);background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(120,90,40,.07) 27px 28px)}
+html body .ps-bh{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px dashed rgba(42,30,18,.25);padding-bottom:10px;margin-bottom:12px}
+html body .ps-bh h2{margin:0;font-size:21px;font-weight:900;color:#16305A}
+html body .ps-bh small{display:block;color:#8A7B62;font-size:13px;font-weight:700}
+html body .ps-cnt{font-weight:900;font-size:20px;color:#16305A;white-space:nowrap}
+html body .ps-bar{height:8px;border-radius:99px;background:#EBDCBC;overflow:hidden;margin:-4px 0 14px}
+html body .ps-bar i{display:block;height:100%;background:linear-gradient(90deg,#F5B72B,#e39b12);border-radius:99px}
+html body .ps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+html body .ps-st{border:0;background:none;padding:0;font:inherit;font-family:inherit;color:#2A1E12;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:0}
+html body .ps-ring{position:relative;width:min(100%,100px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;border:3px solid #16305A;box-shadow:inset 0 0 0 3px #F6EBD3,inset 0 0 0 5px #16305A;transform:rotate(var(--r,0deg))}
+html body .ps-ring img{width:74%;height:74%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+html body .ps-st.off .ps-ring{border-color:#bfb29a;box-shadow:inset 0 0 0 3px #F6EBD3,inset 0 0 0 5px #cfc3aa}
+html body .ps-st.off .ps-ring img{filter:grayscale(1) opacity(.28)}
+html body .ps-st.nx .ps-ring{border-style:dashed;border-color:#F5B72B;box-shadow:none}
+html body .ps-st b{font-size:13.5px;font-weight:800;line-height:1.25;text-align:center}
+html body .ps-st.off b{color:#a99b80}
+html body .ps-st em{font-style:normal;font-size:12px;color:#8A7B62}
+html body .ps-gold{margin-top:16px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(22,48,90,.07);border:1.5px dashed rgba(22,48,90,.3)}
+html body .ps-gold span{flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#a99b80;border:3px dashed #cfc3aa;font-size:22px}
+html body .ps-gold.got span{border:3px solid #c48a0a;background:radial-gradient(circle at 35% 30%,#FFE48A,#F5B72B 60%,#c48a0a);color:#5a3a00}
+html body .ps-gold p{margin:0;font-size:14px;font-weight:700;color:#2A1E12}
+html body .ps-fact{position:fixed;inset:0;z-index:9100;background:rgba(4,20,26,.7);display:grid;place-items:center;padding:16px;direction:rtl}
+html body .ps-fc{max-width:340px;width:100%;background:#F6EBD3;color:#2A1E12;border-radius:20px;padding:18px;text-align:center;box-shadow:0 0 0 4px #16305A}
+html body .ps-fc img{width:120px;height:120px;object-fit:contain}
+html body .ps-fc h3{margin:4px 0;color:#16305A;font-weight:900;font-size:20px}
+html body .ps-fc p{margin:0 0 6px;font-weight:700;line-height:1.6}
+html body .ps-fc small{color:#8A7B62;font-weight:800}
+html body .ps-fc button{display:block;margin:12px auto 0;border:0;border-radius:12px;padding:9px 24px;font:900 15px inherit;font-family:inherit;background:#16305A;color:#fff;cursor:pointer}
+html body .ps-say{display:flex;align-items:center;gap:10px;justify-content:center;margin:4px auto 6px;max-width:340px;font-size:15px;font-weight:800;color:#F5F5F7}
+html body .ps-say img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top;background:#16354D;box-shadow:0 0 0 2px #E3B23C;flex:none}
+html body .ps-say span{background:rgba(245,245,247,.1);padding:6px 12px;border-radius:14px 14px 14px 4px;line-height:1.4}
+@media(max-width:380px){html body .ps-card{padding-left:104px}html body .ps-host{height:210px}}
+@media(prefers-reduced-motion:reduce){html body .ps-ov *{animation:none!important}html body .ps-stamp.hit{transform:rotate(-14deg);opacity:1}}
