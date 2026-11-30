@@ -6657,3 +6657,6 @@ html body:not(#a):not(#b) .modal-back.rt-mid .modal{border-bottom-color:rgba(57,
 /* v803: island home lock no longer pins the body (position:fixed + black-translucent left the viewport ~85pt short on iOS: bar floated up, strip under it). Scroll stays blocked by overflow:hidden */
 html body.ar-lock{position:static!important;inset:auto!important;width:auto!important;min-height:100lvh}
 html:has(body.ar-lock){height:100%;overflow:hidden}
+/* v804 (Khalid): student tab pages («أنا», «المراكز») don't scroll when the content fits — padding counted inside the screen height */
+html body:not(.wide) #app > .sh.s-tabpg{box-sizing:border-box!important;min-height:100dvh!important}
+html.has-appbar body:not(.wide):not(#a):not(#b) #app > .sh.s-tabpg{min-height:calc(100dvh - 56px)!important}
