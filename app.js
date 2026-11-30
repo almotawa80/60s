@@ -1332,10 +1332,11 @@ function psPage(k){ k = PS_W.indexOf(k) >= 0 ? k : 'isl'; AR.psTab = k; const o 
     '<div class="ps-book"><div class="ps-bh"><div><h2>' + esc(k === 'isl' ? 'جزر الكويت' : (WD.find(x => x.k === k) || {}).n) + '</h2><small>المضيف: ' + esc(H.n) + '</small></div><b class="ps-cnt">' + got + ' / ' + L.length + '</b></div>' +
     '<div class="ps-bar"><i style="width:' + Math.round(got / Math.max(1, L.length) * 100) + '%"></i></div><div class="ps-grid">' +
     L.map((x, i) => '<button class="ps-st' + (d[i] ? '' : ' off') + (i === nx ? ' nx' : '') + '" data-act="ps-fact" data-k="' + k + '" data-i="' + i + '"><span class="ps-ring" style="--r:' + (d[i] ? rot[i % 9] : 0) + 'deg"><img src="' + x.img + '" alt="" draggable="false" loading="lazy"></span><b>' + esc(x.n) + '</b><em>' + (d[i] ? 'مختوم ✓' : i === nx ? 'التالية' : 'لسه') + '</em></button>').join('') +
-    '</div><div class="ps-gold' + (got === L.length ? ' got' : '') + '"><span>★</span><p>' + (got === L.length ? 'ختم ذهبي! خلّصت كل الجزر 🎉' : 'الختم الذهبي يجيك لما تخلص كل الجزر') + '</p></div></div><button class="ps-rehi" data-act="ps-rehi">🔁 شوف ترحيب المضيفين مرة ثانية</button></div>'; }
+    '</div><div class="ps-gold' + (got === L.length ? ' got' : '') + '"><span>★</span><p>' + (got === L.length ? 'ختم ذهبي! خلّصت كل الجزر 🎉' : 'الختم الذهبي يجيك لما تخلص كل الجزر') + '</p></div></div><button class="ps-rehi" data-act="ps-rehi" hidden>🔁 شوف ترحيب المضيفين مرة ثانية</button></div>'; }
 ACTS['ps-rehi'] = () => { const o = psGet() || {}; o.hi = {}; psSave(o); try { Object.keys(localStorage).filter(k => k.indexOf('mc_rvs_') === 0).forEach(k => LS.del(k)); } catch(e){} psClose(); toast('تم ✓ بيرحّبون فيك من جديد'); if (AR.w) psCheck(AR.w); };
-ACTS['ps-open'] = () => { psOv(psPage(AR.w || 'isl'), 'pg'); };
-ACTS['ps-tab'] = t => { const o = document.querySelector('.ps-ov.pg'); if (o) o.innerHTML = psPage(t.dataset.k); };
+function psAdm(){ if (!hasTeacher()) return; admLoad().then(st => { const b = document.querySelector('.ps-rehi'); if (b && st && st.is) b.hidden = false; }).catch(() => {}); } /* v903 (Khalid): the replay link is for the admin only */
+ACTS['ps-open'] = () => { psOv(psPage(AR.w || 'isl'), 'pg'); psAdm(); };
+ACTS['ps-tab'] = t => { const o = document.querySelector('.ps-ov.pg'); if (o) o.innerHTML = psPage(t.dataset.k); psAdm(); };
 ACTS['ps-fact'] = t => { if (t.classList.contains('off')) return toast(t.classList.contains('nx') ? 'خلّصها وتنختم 💪' : 'لسه ما وصلتها'); const k = t.dataset.k, it = psList(k)[+t.dataset.i], H = psHost(k);
   const f = document.createElement('div'); f.className = 'ps-fact'; f.innerHTML = '<div class="ps-fc"><img src="' + it.img + '" alt=""><h3>' + esc(it.n) + '</h3><p>' + esc(it.f) + '</p><small>' + H.e + ' ' + esc(H.n) + '</small><button data-act="ps-fx">تمام</button></div>'; document.body.appendChild(f); };
 ACTS['ps-fx'] = () => document.querySelectorAll('.ps-fact').forEach(x => x.remove());
