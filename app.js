@@ -1126,7 +1126,7 @@ function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
 const wdOpen = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0));
 /* v834: islands without their own art yet show the world's planet */
-const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania', 'colors', 'khatt', 'arch', 'craft', 'cartoon'];
+const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania', 'colors', 'khatt', 'arch', 'craft', 'cartoon', 'seerah', 'caliphs', 'states', 'scholars', 'kuwait', 'ancient', 'voyages'];
 function wdSrc(s){ const m = /^(\w+):(\w+)$/.exec(s || ''); return m ? (WD_ART.indexOf(m[2]) >= 0 ? 'img/ar/w/c-' + m[2] + '.webp?v=1' : 'img/ar/w/' + m[1] + '.webp?v=1') : AR_IMG[s] ? 'img/ar/' + AR_IMG[s] + '.webp?v=2' : ''; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), first = list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map(s => { const ok = on.indexOf(s) >= 0, d = arSubj(s);
