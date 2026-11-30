@@ -1635,7 +1635,7 @@ const FX = (() => {
       fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
   function play(k, vol, at){ const c = ctx(); if (!c || !on() || !SFX[k]) return false;
-    const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = (vol == null ? 1 : vol) * .55; s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
   function tone(f, d, type, vol, at, slide){
     const c = ctx(); if (!c || !on()) return;
     const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain();
@@ -1727,7 +1727,7 @@ const FX = (() => {
 /* background music (student only): calm on student screens, livelier track during a round; fades between, respects the sound switch, stops when the app is hidden */
 const MU = (() => {
   const V = (document.querySelector('script[src*="app.js"]') || {}).src; const ver = (V && V.split('?v=')[1]) || '1';
-  const T = { calm: { url: 'snd/m-calm.mp3?v=' + ver, vol: .12 }, round: { url: 'snd/m-round.mp3?v=' + ver, vol: .08 } };
+  const T = { calm: { url: 'snd/m-calm.mp3?v=' + ver, vol: .12 }, round: { url: 'snd/m-round.mp3?v=' + ver, vol: .13 } };
   const on = () => LS.get('mc_music') !== '0';
   let cur = null, want = null, started = false, loading = {};
   function load(k){ if (T[k].buf) return Promise.resolve(T[k].buf); if (loading[k]) return loading[k]; const ac = FX.ctx(); if (!ac) return Promise.resolve(null);
