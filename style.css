@@ -7221,3 +7221,8 @@ html:has(body.wide.dark):not(#z){background:#0B1729!important}
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d){background:transparent!important}
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%)}
 html body.wide.dark:not(#a):not(#b):not(#c) #app.pg-anim>.t-body,html body.wide.dark:not(#a):not(#b):not(#c) .pg-layer>.t-body{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) fixed!important}
+/* v912 (Khalid «الدوائر فاضية؟»): students with no points yet show their first letter in a soft filled circle; rank circles have no outline */
+html body.wide:not(#a):not(#b):not(#c):not(#d) .cp-row .cp-rk,html body.wide:not(#a):not(#b):not(#c):not(#d) .cp-swr .cp-rk{border:0!important;box-shadow:none!important}
+html body.wide.dark:not(#a):not(#b):not(#c) .cp-row .cp-rk:not(#d){background:rgba(57,199,207,.14)!important;color:#7FDDE3!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-row .cp-rk:not(#d){background:rgba(16,87,98,.1)!important;color:#105762!important}
+html body.wide .cp-rk .cp-in{font-style:normal;font-weight:800;font-size:15px}
