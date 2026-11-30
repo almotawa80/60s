@@ -1,0 +1,2 @@
+-- 2026-11-30 APPLIED (migration arena_lvl_gentler): private.arena_lvl level cost c := 100 + 10*(n-1) (was +20).
+-- Points to reach: L4=330, L11=1450, L31=7350, L60=23010. 9-island trip ~ 430 rounds.
