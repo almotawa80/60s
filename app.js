@@ -8668,6 +8668,8 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 (() => {
   try {
     if (/[?&]dbg=1/.test(location.search)) sessionStorage.setItem('mc_dbg', '1');
+    /* v867: inside the app there is no address bar — tap the logo 5 times quickly to turn the probe on (again to turn it off) */
+    { let n = 0, t0 = 0; document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('img.lg,.lg-rays')) return; const t = Date.now(); if (t - t0 > 2500) n = 0; if (!n) t0 = t; if (++n >= 5) { n = 0; sessionStorage.setItem('mc_dbg', sessionStorage.getItem('mc_dbg') === '1' ? '0' : '1'); location.reload(); } }); }
     if (sessionStorage.getItem('mc_dbg') !== '1') return;
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:6px;top:90px;z-index:99999;background:rgba(0,0,0,.85);color:#0f0;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;max-width:92vw;white-space:pre-wrap;direction:ltr;text-align:left';
@@ -8675,7 +8677,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
     const at = (x, y) => { box.style.display = 'none'; const e = document.elementFromPoint(x, y); box.style.display = ''; if (!e) return 'none'; return e.tagName + '.' + String(e.className).slice(0, 40) + ' bg=' + getComputedStyle(e).backgroundColor; };
     const run = () => { const de = document.documentElement, vv = window.visualViewport, a = document.getElementById('app'), k = a && a.firstElementChild, r = k ? k.getBoundingClientRect() : null;
-      box.textContent = ['v' + ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1],
+      box.textContent = ['vp ' + ((document.querySelector('meta[name=viewport]') || {}).content || '') + ' ua ' + (/iPad/.test(navigator.userAgent) ? 'iPad' : /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'other') + ' mtp ' + navigator.maxTouchPoints, 'v' + ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1],
         'hash ' + location.hash, 'standalone ' + navigator.standalone + ' dm ' + (matchMedia('(display-mode: standalone)').matches),
         'screen ' + screen.width + 'x' + screen.height + ' dpr ' + devicePixelRatio,
         'inner ' + innerWidth + 'x' + innerHeight + ' client ' + de.clientWidth + 'x' + de.clientHeight,
