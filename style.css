@@ -6595,3 +6595,13 @@ html body.wide.dark:not(#a):not(#b) .cl-selb{color:#FFFFFF!important;border-colo
 html body:not(.wide):not(#a):not(#b) .s-prof-pg .sp-rows .r span{color:#D5E2EC!important;font-size:17px!important;font-weight:700!important}
 html body:not(.wide):not(#a):not(#b) .s-prof-pg .sp-rows .r b{color:#FFFFFF!important;font-size:18px!important;font-weight:800!important}
 html body:not(.wide):not(#a):not(#b) .s-prof-pg .sp-rows .r{border-color:rgba(159,179,200,.28)!important}
+/* v780: student bar = line icons like the teacher bar; student «أنا» page icons teal */
+html body:not(.wide):not(#a):not(#b) .s-nav button .ico{width:26px;height:26px;color:#B9CDDB;stroke:#B9CDDB;fill:none;stroke-width:1.9}
+html body:not(.wide):not(#a):not(#b) .s-nav button.on .ico{color:#39C7CF;stroke:#39C7CF}
+html body:not(.wide):not(#a):not(#b) .s-nav button span{color:#B9CDDB}
+html body:not(.wide):not(#a):not(#b) .s-nav button.on span{color:#39C7CF!important}
+html body:not(.wide):not(#a):not(#b) .s-nav a.s-ar img.nav-sq,html body:not(.wide):not(#a):not(#b) .s-nav button.s-ar img.nav-sq{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9CDDB' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M12 9.5v4l2.5 1.5M9.5 3h5'/%3E%3C/svg%3E");filter:none!important;opacity:1!important;width:34px;height:34px}
+html body:not(.wide):not(#a):not(#b) .s-nav button.s-ar.on img.nav-sq{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2339C7CF' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M12 9.5v4l2.5 1.5M9.5 3h5'/%3E%3C/svg%3E")}
+html body:not(.wide):not(#a):not(#b) .s-me-l i .ico{width:24px;height:24px;color:#39C7CF;stroke:#39C7CF}
+html body:not(.wide):not(#a):not(#b) .s-me-l em.sw.on{background:#39C7CF!important}
+html body:not(.wide):not(#a):not(#b) .s-me-x .s-del .ico{width:20px;height:20px;vertical-align:-4px;color:#FF8A80;stroke:#FF8A80}
