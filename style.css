@@ -7205,7 +7205,7 @@ html body.wide:not(#a):not(#b):not(#c) .cp1 .cp-code,html body.wide:not(#a):not(
 html body.wide.dark:not(#a):not(#b):not(#c) .cp1 .cp-code,html body.wide.dark:not(#a):not(#b):not(#c) .cp1 .cp-qi{background:#12293D!important}
 html body .cp-swr .chev{display:flex;transform:scaleX(-1)}
 /* v911 (Khalid video): settings pages switched between the gradient and a flat navy while sliding — the sliding page now carries the same Night Sea gradient */
-html body.wide.dark:not(#a):not(#b):not(#c) #app.pg-anim>.t-body,html body.wide.dark:not(#a):not(#b):not(#c) .pg-layer>.t-body{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) 0 0/100% 100vh no-repeat,#105762!important}
+
 /* v911 (Khalid): rules page: no tinted block behind the point cards; cards and groups without outlines */
 html body.wide:not(#a):not(#b):not(#c) div.rl-pts:has(> *){background:transparent!important;border:0!important}
 html body.wide:not(#a):not(#b):not(#c) .set-grp,html body.wide:not(#a):not(#b):not(#c) .nw-set1,html body.wide:not(#a):not(#b):not(#c) .rl-pc:not(.on){border:0!important;box-shadow:none!important}
@@ -7243,3 +7243,25 @@ html body.wide:not(#a):not(#b):not(#c):not(#d) .card,html body.wide:not(#a):not(
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ch-2>.ch-b.end:not(.on):not(.sel){background:rgba(255,69,58,.16)!important;color:#FF6961!important}
 html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .ch-2>.ch-b.end{background:rgba(255,59,48,.1)!important;color:#D70015!important}
 html body.wide:not(#a):not(#b):not(#c):not(#d) .ch-2>.ch-b.end *{color:inherit!important;stroke:currentColor}
+
+/* v916 (Khalid: dark flash when opening challenge details / settings rows): the sliding pages were painted flat dark (var(--bg)) plus a 12% black dim — they now carry the exact same gradient as the fixed page layer, lined up to the screen, and no dim */
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) #app.pg-anim>.t-body{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) 0 var(--pgy,0px)/100% var(--pgh,100vh) no-repeat,#105762!important;box-shadow:none!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) #app.pg-anim>.t-top{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) 0 0/100% var(--pgh,100vh) no-repeat!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .pg-in{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) 0 0/100% 100% no-repeat!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .pg-in .pg-tt{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) 0 0/100% var(--pgh,100vh) no-repeat!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .pg-layer.under::after{display:none!important}
+
+/* v916 (Khalid, admin tab bar): «التحدي العام» and «المزيد» used colour 3D pictures (red flag, red dots) — now line icons like the other tabs */
+html body.wide.dark:not(#a):not(#b):not(#c) .t-nav a img.nav-ln[src*='/50.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9CDDB' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E");filter:none!important;opacity:1!important}
+html body.wide.dark:not(#a):not(#b):not(#c) .t-nav a.on img.nav-ln[src*='/50.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2339C7CF' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E")}
+html body.wide.dark:not(#a):not(#b):not(#c) .t-nav a img.nav-ln[src*='/88.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9CDDB' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='12' r='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3Ccircle cx='19' cy='12' r='1.6'/%3E%3C/svg%3E");filter:none!important;opacity:1!important}
+html body.wide.dark:not(#a):not(#b):not(#c) .t-nav a.on img.nav-ln[src*='/88.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2339C7CF' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='12' r='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3Ccircle cx='19' cy='12' r='1.6'/%3E%3C/svg%3E")}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .t-nav a img.nav-ln[src*='/50.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A7387' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E");filter:none!important;opacity:1!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .t-nav a.on img.nav-ln[src*='/50.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E8A92' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4'/%3E%3Cpath d='M5 4h11l-2 4 2 4H5'/%3E%3C/svg%3E")}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .t-nav a img.nav-ln[src*='/88.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A7387' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='12' r='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3Ccircle cx='19' cy='12' r='1.6'/%3E%3C/svg%3E");filter:none!important;opacity:1!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .t-nav a.on img.nav-ln[src*='/88.png']{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E8A92' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='5' cy='12' r='1.6'/%3E%3Ccircle cx='12' cy='12' r='1.6'/%3E%3Ccircle cx='19' cy='12' r='1.6'/%3E%3C/svg%3E")}
+/* v916 (Khalid «حط شي مناسب»): advanced settings row icon = sliders line icon in teal */
+html body.wide .rl-e.rl-sl{display:grid;place-items:center;color:#39C7CF}
+html body.wide:not(.dark) .rl-e.rl-sl{color:#0E8A92}
+/* v916 (Khalid screenshot: «النقاط» showing through the title bar): once the page scrolls, the dark title bar gets a frosted navy background so content passes under it cleanly */
+html body.wide.dark.scrolled:not(#a):not(#b):not(#c):not(#d) #app:not(.pg-anim)>.t-top{background:rgba(11,23,41,.82)!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:0 .5px 0 rgba(255,255,255,.08)}

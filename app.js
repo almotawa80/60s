@@ -2716,6 +2716,7 @@ function modeSeg(){ const m = LS.get('mc_mode') || 'dark'; return `<div class="t
 ACTS['set-mode'] = t => { LS.set('mc_mode', t.dataset.v); applyMode(); t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const v = document.getElementById('mode-val'); if (v) v.textContent = MODE_AR[t.dataset.v]; };
 /* iOS-style push navigation: sub pages slide in, back slides out, swipe back from anywhere */
 const NS = { stack: [], cur: null, keepY: null, swipe: false };
+function pgBg(){ const tb = $app.querySelector(':scope > .t-body'), d = document.documentElement.style; d.setProperty('--pgh', innerHeight + 'px'); d.setProperty('--pgy', (tb ? -tb.getBoundingClientRect().top : 0) + 'px'); }
 function snapLayer(html, y, cls){
   const r = $app.getBoundingClientRect();
   const L = document.createElement('div'); L.className = 'pg-layer ' + (cls || '');
@@ -2770,7 +2771,7 @@ function view(title, body, active, top, back){
   if (mode === 'push') {
     const L = snapLayer(oldHtml, oldY, 'under');
     els.forEach(e => { e.style.transition = 'none'; e.style.transform = `translateX(${-W}px)`; });
-    $app.classList.add('pg-anim');
+    pgBg(); $app.classList.add('pg-anim');
     requestAnimationFrame(() => requestAnimationFrame(() => {
       els.forEach(e => { e.style.transition = 'transform .34s cubic-bezier(.2,.8,.2,1)'; e.style.transform = ''; });
       L.firstChild.style.transition = 'transform .34s cubic-bezier(.2,.8,.2,1)'; L.firstChild.style.transform = `translateX(${W * .3}px)`; L.classList.add('dim');
@@ -7878,7 +7879,7 @@ function tRules(){
           swRow({ k: 'lb_pts', label: 'إظهار نقاط الآخرين' }),
           `<button class="nw-less" data-act="rl-more">إخفاء ⌃</button>`],
         '4 أسئلة × 15 ثانية (الابتدائي 3 × 20). الصعوبة تقدر تغيّرها لكل تحدي.')
-      : `<button class="nw-set1 rl-more" data-act="rl-more"><span class="rl-e">⚙️</span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em>تعديل ←</em></button>`),
+      : `<button class="nw-set1 rl-more" data-act="rl-more"><span class="rl-e rl-sl"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em>تعديل ←</em></button>`),
     'settings', '', '#/t/settings');
 }
 ACTS['rl-sc'] = async t => { haptic(); await saveSettings({ scoring: t.dataset.v }); rerender(); };
@@ -8519,7 +8520,7 @@ function loadUI(){
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveUI(); });
 window.addEventListener('pagehide', saveUI);
 let _sc = false;
-window.addEventListener('scroll', () => { const s = _sc ? scrollY > 6 : scrollY > 40; if (s !== _sc) { _sc = s; document.body.classList.toggle('scrolled', s); } }, { passive: true });
+window.addEventListener('scroll', () => { const s = _sc ? scrollY > 2 : scrollY > 8; if (s !== _sc) { _sc = s; document.body.classList.toggle('scrolled', s); } }, { passive: true });
 const _ui = loadUI();
 if (!location.hash || location.hash === '#' || location.hash === '#/s') {
   const last = LS.get('mc_last');
@@ -8568,7 +8569,7 @@ function swipeBegin(){
   const tp = backTarget(); G.tp = tp;
   G.W = $app.offsetWidth; G.els = pageEls(); G.L = snapLayer(tp.html, tp.y, 'under dim');
   G.L.firstChild.style.transform = `translateX(${G.W * .3}px)`;
-  $app.classList.add('pg-anim'); document.documentElement.classList.add('pg-lock');
+  pgBg(); $app.classList.add('pg-anim'); document.documentElement.classList.add('pg-lock');
   G.els.forEach(el => { el.style.transition = 'none'; });
 }
 document.addEventListener('touchmove', e => {
