@@ -1897,16 +1897,29 @@ const MU = (() => {
     if (document.body.classList.contains('wide') || location.hash.indexOf('#/p/') === 0 || location.hash.indexOf('#/t') === 0) return null;
     const root = document.getElementById('app'); if (!root) return null;
     if (root.querySelector('.sl-red')) return null;
-    if (root.querySelector('.play.pv.pvx')) return null; /* v868 (Khalid): no music during a round, only the timer and effects */
+    if (root.querySelector('.play.pv.pvx')) return 'mar'; /* v872 (Khalid picked «ماريمبا»): soft synth marimba + slow heartbeat during a round */
     if (root.querySelector('.sh.pvx')) return 'calm';
     return null;
   }
+  /* v872 round music: generated marimba ostinato (A C E C B... ) over a low pad and a slow double heartbeat, scheduled 1.2s ahead */
+  let syn = null;
+  function synStart(){ const ac = FX.ctx(); if (syn || !ac || ac.state !== 'running') return; const t = ac.currentTime, out = ac.createGain(); out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.8, t + 1.2); out.connect(ac.destination);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; const pg = ac.createGain(); pg.gain.value = .05; lp.connect(pg); pg.connect(out);
+    const osc = [55, 110].map((f, i) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = i ? 6 : -6; o.connect(lp); o.start(t); return o; });
+    const N = [220, 329.6, 261.6, 329.6, 246.9], S = 60 / 56 / 2, HB = 60 / 28;
+    const note = (w, f) => { const o = ac.createOscillator(), g = ac.createGain(), F = ac.createBiquadFilter(); o.type = 'sine'; o.frequency.value = f; F.type = 'lowpass'; F.frequency.value = 1600; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(.045, w + .02); g.gain.exponentialRampToValueAtTime(.0001, w + .35); o.connect(F); F.connect(g); g.connect(out); o.start(w); o.stop(w + .4); };
+    const kick = (w, f, v, d) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 2.2, w); o.frequency.exponentialRampToValueAtTime(f, w + .06); g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(v, w + .008); g.gain.exponentialRampToValueAtTime(.0001, w + d); o.connect(g); g.connect(out); o.start(w); o.stop(w + d + .05); };
+    syn = { out, osc, nn: t + .3, k: 0, nh: t + .3 };
+    const pump = () => { if (!syn) return; const now = ac.currentTime; while (syn.nn < now + 1.2) { note(syn.nn, N[syn.k++ % N.length]); syn.nn += S; } while (syn.nh < now + 1.2) { kick(syn.nh, 46, .34, .3); kick(syn.nh + .26, 42, .22, .28); syn.nh += HB; } };
+    pump(); syn.iv = setInterval(pump, 300); }
+  function synStop(f){ if (!syn) return; const s = syn, ac = FX.ctx(); syn = null; clearInterval(s.iv); try { const t = ac.currentTime; s.out.gain.cancelScheduledValues(t); s.out.gain.setValueAtTime(s.out.gain.value, t); s.out.gain.linearRampToValueAtTime(0, t + f); s.osc.forEach(o => o.stop(t + f + .05)); setTimeout(() => { try { s.out.disconnect(); } catch (e) {} }, (f + .3) * 1000); } catch (e) { try { s.out.disconnect(); } catch (_) {} } }
   function ev(){ const k = pick(); want = k; const ac = FX.ctx();
     for (const n in T) if (n !== k) stop(n, n === 'round' && k === 'calm' ? 1.2 : .8);
-    if (k && ac && ac.state === 'running') play(k); }
+    if (k !== 'mar') synStop(.6); else if (ac && ac.state === 'running') synStart();
+    if (k && k !== 'mar' && ac && ac.state === 'running') play(k); }
   let tm = 0; const sched = () => { clearTimeout(tm); tm = setTimeout(ev, 150); };
   const root = document.getElementById('app'); if (root) new MutationObserver(sched).observe(root, { childList: true });
-  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched);
+  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); synStop(.1); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched);
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
   setInterval(ev, 4000);
   return { eval: ev, on, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
