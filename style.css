@@ -6090,3 +6090,5 @@ html body .ar-round .ar-clk::before,html body .ar-round .ar-clk .ar-rays{display
 .ar-dots i.dx{background:#4A6A80;border-color:#4A6A80}
 .ar-vsx{font-size:15px;font-weight:800;color:#8FA6B8;letter-spacing:.5px}
 .ar-tg2 .ar-tgm{display:flex;align-items:center;justify-content:center}
+html body .ar-round .ar-hp{margin:32px 0 10px}
+@media (max-height:720px){html body .ar-round .ar-hp{margin:12px 0 6px}}
