@@ -6628,3 +6628,8 @@ html body .ta .bio-btn:not(#z),html body .ta .btn.ghost:not(#z){background:rgba(
 html body .ta .ta-stu:not(#z){background:rgba(255,255,255,.06);border-color:#E3B23C;color:#E3B23C}
 /* v797: round screen — page background black behind the 100dvh box so Safari never shows white */
 html:has(.play.pv.pvx),html:has(.play.pv.pvx) body{background:#000!important}
+/* v798: teacher light mode — darker, slightly bolder text (Khalid: colours too pale) */
+html body.wide:not(.dark):not(#a):not(#b){--ink:#06101F;--muted:#3A4B5E}
+html body.wide:not(.dark):not(#a):not(#b) :is(.sub,small,.hint,.muted,.tm-pop small,.t-nav span,.t-tab span,label){color:#33455A!important}
+html body.wide:not(.dark):not(#a):not(#b) :is(h1,h2,h3,b,strong,.tm-pop button,.card .t){color:#06101F!important}
+html body.wide:not(.dark):not(#a):not(#b) :is(.sub,.tm-pop button,.t-nav span,.t-tab span,p){font-weight:700}
