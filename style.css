@@ -6626,3 +6626,5 @@ html body .ta .input:not(#z){background:rgba(255,255,255,.07)!important;border:1
 html body .ta .link.forgot:not(#z){color:#39C7CF!important;border-color:#39C7CF!important}
 html body .ta .bio-btn:not(#z),html body .ta .btn.ghost:not(#z){background:rgba(255,255,255,.07)!important;color:#fff!important;box-shadow:none!important;border:1px solid rgba(57,199,207,.4)!important}
 html body .ta .ta-stu:not(#z){background:rgba(255,255,255,.06);border-color:#E3B23C;color:#E3B23C}
+/* v797: round screen — page background black behind the 100dvh box so Safari never shows white */
+html:has(.play.pv.pvx),html:has(.play.pv.pvx) body{background:#000!important}
