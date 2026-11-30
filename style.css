@@ -6441,3 +6441,52 @@ html body.wide:not(.dark):not(#a):not(#b) .sw-row{background:#fff!important}
 /* v766: the green/red swipe actions stay invisible until the row is really swiped (no flicker at the row edges) */
 .sw-row .sw-act{opacity:0;visibility:hidden}
 .sw-row:has(.sw-main[style*="translate"]) .sw-act,.sw-row:has(.sw-main.open) .sw-act{opacity:1;visibility:visible}
+/* v770: light class page in Night Sea colours */
+html body.wide:not(.dark):not(#a):not(#b) .sw-n,html body.wide:not(.dark):not(#a):not(#b) .rk{background:#DDEFF1!important;color:#0B1729!important}
+html body.wide:not(.dark):not(#a):not(#b) .t-bell,html body.wide:not(.dark):not(#a):not(#b) .t-top .icon-btn,html body.wide:not(.dark):not(#a):not(#b) .cl-acts .icon-btn{background:#fff!important;border:1px solid #C5D6E2!important;color:#16354D!important}
+html body.wide:not(.dark):not(#a):not(#b) .t-top .icon-btn .ico,html body.wide:not(.dark):not(#a):not(#b) .cl-acts .icon-btn .ico{color:#16354D!important;stroke:#16354D}
+html body.wide:not(.dark):not(#a):not(#b) .sw-row{border-bottom:1px solid #D5E3EC!important}
+html body.wide:not(.dark):not(#a):not(#b) .cl-wa{background:#DDEFF1;color:#0E8A92}
+/* v770b: light challenge page */
+html body.wide:not(.dark):not(#a):not(#b) .ch-hero small{color:#16354D!important;font-size:16px;font-weight:800}
+html body.wide:not(.dark):not(#a):not(#b) .ch-bar{background:#C5D6E2!important}
+html body.wide:not(.dark):not(#a):not(#b) .btn.ch-rem{background:#C8102E!important;box-shadow:0 5px 0 #8E0B21!important;color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b) .btn.ch-rem .si,html body.wide:not(.dark):not(#a):not(#b) .btn.ch-rem .ico{color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b) .ch-mini,html body.wide:not(.dark):not(#a):not(#b) .ch-mini.soft{background:#fff!important;border:1px solid #3F6580!important;color:#16354D!important;box-shadow:none!important;font-weight:800}
+html body.wide:not(.dark):not(#a):not(#b) .ch-mini .si,html body.wide:not(.dark):not(#a):not(#b) .ch-mini .ico{color:#0E8A92!important}
+html body.wide:not(.dark):not(#a):not(#b) .cp-row.dim .grow,html body.wide:not(.dark):not(#a):not(#b) .cp-row.dim .cp-pts{opacity:.75}
+html body.wide:not(.dark):not(#a):not(#b) .cp-row .cp-pts,html body.wide:not(.dark):not(#a):not(#b) .cp-row.z .cp-pts{color:#5A7387!important}
+html body.wide:not(.dark):not(#a):not(#b) .t-top .icon-btn.back-btn,html body.wide:not(.dark):not(#a):not(#b) .back-btn{background:#fff!important;border:1px solid #C5D6E2!important;color:#16354D!important}
+html body.wide:not(.dark):not(#a):not(#b) .back-btn .ico,html body.wide:not(.dark):not(#a):not(#b) .back-btn .si,html body.wide:not(.dark):not(#a):not(#b) .back-btn svg{color:#16354D!important;stroke:#16354D}
+/* v770c: notifications drop down from the top under the bell */
+@keyframes ntDrop{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
+html body .modal-back:has(.nt-sheet){align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 70px) 12px 0;background:rgba(6,14,24,.38)}
+html body .modal-back:has(.nt-sheet) .modal{border-radius:22px!important;max-width:460px;max-height:68dvh;margin-bottom:0;padding:16px 14px 14px;transform-origin:top left;animation:ntDrop .2s ease-out}
+html body .modal-back:has(.nt-sheet) .modal::before,html body .modal-back:has(.nt-sheet) .modal .grab{display:none}
+/* v770d: student sheet + modals light, no red for ordinary controls */
+html body.wide:not(.dark):not(#a):not(#b) .modal .st1-x,html body.wide:not(.dark):not(#a):not(#b) .modal .st1-nav .icon-btn,html body.wide:not(.dark):not(#a):not(#b) .modal .icon-btn{background:#fff!important;border:1px solid #C5D6E2!important;color:#16354D!important}
+html body.wide:not(.dark):not(#a):not(#b) .modal .st1-x .ico,html body.wide:not(.dark):not(#a):not(#b) .modal .icon-btn .ico{color:#16354D!important;stroke:#16354D}
+html body.wide:not(.dark):not(#a):not(#b) .modal .st1-o{background:#EEF4F8!important;border:1px solid #D5E3EC!important;color:#0B1729}
+html body.wide:not(.dark):not(#a):not(#b) .modal .st1-o .e .ico,html body.wide:not(.dark):not(#a):not(#b) .modal .st1-o .e svg{width:28px;height:28px;color:#0E8A92!important;stroke:#0E8A92}
+html body.wide:not(.dark):not(#a):not(#b) .modal .st1-o[data-act="t-del-student"] .e .ico,html body.wide:not(.dark):not(#a):not(#b) .modal .st1-o[data-act="t-del-student"] .e svg{color:#B3261E!important;stroke:#B3261E}
+html body.wide.dark:not(#a):not(#b) .modal .st1-x,html body.wide.dark:not(#a):not(#b) .modal .st1-nav .icon-btn{background:rgba(16,40,62,.85)!important;border:1px solid #3F6580!important;color:#F4F7FA!important}
+html body.wide.dark:not(#a):not(#b) .modal .st1-o .e .ico{color:#39C7CF!important;stroke:#39C7CF;width:28px;height:28px}
+/* v770e: generic sheets in Night Sea */
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-t{color:#16354D;font-weight:800}
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-list,html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-cancel{background:#EEF4F8!important;border:1px solid #D5E3EC!important}
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-list .sheet-i{background:transparent!important}
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-list .sheet-i+.sheet-i{border-top:1px solid #D5E3EC}
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-i,html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-i span{color:#0B1729}
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-i .ico,html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-i .si{color:#0E8A92!important;stroke:#0E8A92}
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-i.danger,html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-i.danger span{color:#B3261E}
+html body.wide:not(.dark):not(#a):not(#b) .modal .sheet-i.danger .ico{color:#B3261E!important;stroke:#B3261E}
+html body.wide.dark:not(#a):not(#b) .modal .sheet-i .ico{color:#39C7CF!important;stroke:#39C7CF}
+html body.wide.dark:not(#a):not(#b) .modal .sheet-i.danger .ico{color:#FF8A80!important;stroke:#FF8A80}
+html body.wide:not(.dark):not(#a):not(#b) .cp-rk{background:#DDEFF1!important;color:#0B1729!important}
+html body.wide.dark:not(#a):not(#b) .cp-rk{background:rgba(57,199,207,.16)!important;color:#F4F7FA!important}
+html body.wide:not(.dark):not(#a):not(#b) .sw-row+.sw-row .sw-main,html body.wide:not(.dark):not(#a):not(#b) .sw-main{border-top-color:#D5E3EC!important;--line:#D5E3EC}
+html body.wide:not(.dark):not(#a):not(#b) .sw-row{border-bottom:0!important}
+.sw-row:not(:has(.sw-main[style*="translate"])):not(:has(.sw-main.open)) .sw-act,.sw-row:not(:has(.sw-main[style*="translate"])):not(:has(.sw-main.open)) .sw-act *{opacity:0!important;visibility:hidden!important}
+html body.wide:not(.dark):not(#a):not(#b) .cp-swr::after{background:#D5E3EC!important}
+html body.wide.dark:not(#a):not(#b) .cp-swr::after{background:rgba(63,101,128,.55)!important}
+html body.wide:not(.dark):not(#a):not(#b) .cp-swr.cps-on .sw-main::before,html body.wide.dark:not(#a):not(#b) .cp-swr.cps-on .sw-main::before{background-color:#0E8A92!important}
