@@ -1310,7 +1310,7 @@ function psCheck(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h
     let o = psGet(); const d = psDone(k); if (k === 'isl' && !AR.h.lvl) return;
     if (!o) { o = { hi: {} }; if (!AR.h.lvl) return; PS_W.forEach(w => { o[w] = psDone(w).map((x, i) => x ? i : -1).filter(i => i >= 0); }); psSave(o); }
     o.hi = o.hi || {}; o[k] = o[k] || [];
-    if (!o.hi[k]) { o.hi[k] = 1; psSave(o); psOv(psScene(k, '', 'أهلاً فيك!', PS_HI[k], PS_GO[k], 'ps-x'), 'hi'); return; }
+    if (!o.hi[k]) { o.hi[k] = 1; psSave(o); psOv(psScene(k, '', 'أهلاً فيك!', PS_HI[k], PS_GO[k], 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
     if (k === 'cur') return;
     const i = d.findIndex((x, j) => x && o[k].indexOf(j) < 0); if (i < 0) return;
     const L = psList(k), it = L[i], all = d.every(Boolean) && o[k].length + 1 >= L.length;
@@ -1338,6 +1338,25 @@ ACTS['ps-tab'] = t => { const o = document.querySelector('.ps-ov.pg'); if (o) o.
 ACTS['ps-fact'] = t => { if (t.classList.contains('off')) return toast(t.classList.contains('nx') ? 'خلّصها وتنختم 💪' : 'لسه ما وصلتها'); const k = t.dataset.k, it = psList(k)[+t.dataset.i], H = psHost(k);
   const f = document.createElement('div'); f.className = 'ps-fact'; f.innerHTML = '<div class="ps-fc"><img src="' + it.img + '" alt=""><h3>' + esc(it.n) + '</h3><p>' + esc(it.f) + '</p><small>' + H.e + ' ' + esc(H.n) + '</small><button data-act="ps-fx">تمام</button></div>'; document.body.appendChild(f); };
 ACTS['ps-fx'] = () => document.querySelectorAll('.ps-fact').forEach(x => x.remove());
+/* v900 (Khalid «بعد الجولة»): in المناهج ابن سينا introduces each subject once (before its first round) and, after a round, reviews the mistakes:
+   question, your answer, the right answer, then a short explanation (payload exp/fact) or the lesson name to revise. */
+const RV_SUBJ = { 'القرآن الكريم': 'القرآن كلام الله، وكل حرف تقرأه لك فيه حسنات. خلنا نشوف حفظك وفهمك 📖', 'التربية الإسلامية': 'ديننا علم وأخلاق. أسئلة عن العقيدة والعبادات والسيرة 🕌',
+  'اللغة العربية': 'لغة القرآن وأجمل لغة. نحو وإملاء وقراءة، ركّز على التفاصيل ✍️', 'الرياضيات': 'الأرقام موجودة في كل شي حولك، من الساعة للفلوس. خلنا نتمرّن 🔢',
+  'العلوم': 'العلم يفسّر الدنيا حولك: جسمك والنباتات والطاقة. كنت أحبها من صغري 🔬', 'اللغة الإنجليزية': 'Let\'s go! كلمات وقواعد تفتح لك العالم 🌍',
+  'الاجتماعيات': 'نتعرّف على وطننا والعالم: جغرافيا وتاريخ ومواطنة 🗺' };
+function rvCur(s){ return !!s && s !== '*' && s !== 'عامة' && !/^\w+:/.test(s); }
+function rvIntro(t){ const s = t.dataset.s; if (!rvCur(s) || S.demo) return false; const k = 'mc_rvs_' + s; if (LS.get(k)) return false; LS.set(k, '1');
+  const H = psHost('cur'); psOv(psScene('cur', wdSrc(s), s, RV_SUBJ[s] || 'خلنا نتمرّن على أسئلة كتابك، وبعد الجولة أراجع معك أخطاءك 👨‍🏫', '📚 يلا نذاكر', 'rv-go'), 'hi cur');
+  AR.rvS = s; return true; }
+ACTS['rv-go'] = () => { psClose(); const b = document.createElement('button'); b.dataset.s = AR.rvS; b.dataset.ok = '1'; ACTS['ar-play'](b); };
+function rvBtn(r){ const m = r.miss || []; if (!m.length || !rvCur(AR.lastS)) return ''; AR.rv = m;
+  return '<button class="btn ghost ps-rvb" data-act="rv-open"><img src="' + psHost('cur').img + '" alt="">راجع أخطاءك مع ابن سينا (' + m.length + ')</button>'; }
+ACTS['rv-open'] = () => { const m = AR.rv || [], H = psHost('cur');
+  psOv('<div class="ps-pg"><div class="ps-top"><b>📖 مراجعة أخطائك</b><button class="ps-cl" data-act="ps-x" aria-label="سكّر">✕</button></div>' +
+    '<p class="ps-say"><img src="' + H.img + '" alt=""><span>' + (m.length === 1 ? 'غلطة وحدة بس! خلنا نفهمها 👌' : 'ولا يهمك، كل غلطة نفهمها ما نرجع لها 💡') + '</span></p>' +
+    m.map((x, i) => '<div class="rv-c"><small>سؤال ' + (i + 1) + '</small><h3>' + esc(x.b) + '</h3>' + (x.c ? '<p class="no">✗ ' + esc(x.c) + '</p>' : '<p class="no">⏱ ما لحقت تجاوب</p>') + '<p class="ok">✓ ' + esc(x.a) + '</p>' +
+      (x.e ? '<p class="ex">💡 ' + esc(x.e) + '</p>' : x.l ? '<p class="ex">📖 راجع درس: <b>' + esc(x.l) + '</b></p>' : '') + '</div>').join('') +
+    '<button class="ps-ok" data-act="ps-x" style="display:block;margin:14px auto 30px">فهمت ✓</button></div>', 'pg'); };
 function psBtn(){ return '<button class="ps-btn" data-act="ps-open" aria-label="جواز السفر">🛂</button>'; }
 function arKwDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
@@ -1361,6 +1380,7 @@ ACTS['ar-lvs'] = () => { if (!AR.h) return; modal(ktPage()); };
 /* v898 layout-jump fix: width/height of img/ar/kw/i1..i9.webp, so the search screen reserves the island's height before it loads */
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
+  if (AR.w === 'cur' && !t.dataset.ok && rvIntro(t)) return;
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; AR.lastS = s; /* v875: «جولة ثانية» replays the same island */ stopTimer(); closeModals();
   const h = AR.h || {};
@@ -1545,6 +1565,7 @@ async function arSubmit(idx){
     const ci = res.correct_index;
     btns.forEach((b, i) => { if (i === ci) { b.classList.add('good'); optMark(b, '✓', 'الإجابة الصحيحة'); } else if (i === idx) { b.classList.add('bad'); optMark(b, '✗', 'إجابتك، غير صحيحة'); } else b.classList.add('dim'); });
     r.me[pos] = !!res.correct; clearTimeout(AR.ot);
+    if (!res.correct && !mgEl && r.q && Array.isArray(r.q.options) && ci != null) (r.miss = r.miss || []).push({ b: r.q.body, a: String(r.q.options[ci]), c: idx != null ? String(r.q.options[idx]) : '', l: r.q.lesson || '', e: r.q.exp || r.q.fact || '' }); /* v900 مراجعة ابن سينا */
     if (!r.live && r.op[pos] === undefined) { const oa = (r.opp.ans || [])[pos]; r.op[pos] = !!(oa && oa.ok); }
     arTug();
     if (mgEl) { mgEl.classList.add(res.correct ? 'won' : 'lost'); if (res.correct) FX.correct(mgEl, 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
@@ -1569,7 +1590,7 @@ function arResult(sm){
   r.done = true;
   if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
       '<p class="ar-vsbot">تدريب بدون نقاط</p>' +
-      '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
+      rvBtn(r) + '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
     FX.meh && FX.meh(); return; }
   const head = { win: 'فزت!', draw: 'تعادل!', lose: 'قربت!' }[sm.result], hk = { win: 'trophy', draw: 'draw', lose: 'medal' }[sm.result] || 'medal';
   /* v637: result hero from the ChatGPT sheet: confetti, trophy / medal / shields, red ribbon with the title, three stars for a perfect round */
@@ -1582,7 +1603,7 @@ function arResult(sm){
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    '<div class="ar-rbtns">' + (r.round ? '<div class="ar-shr"><button class="btn ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button>' + (sm.result === 'win' || sm.up ? '<button class="btn ghost ar-sto" data-act="ar-story">📸 ستوري</button>' : '') + '</div>' : '') + '<button class="btn' + (r.round ? ' ghost' : '') + '" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    rvBtn(r) + '<div class="ar-rbtns">' + (r.round ? '<div class="ar-shr"><button class="btn ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button>' + (sm.result === 'win' || sm.up ? '<button class="btn ghost ar-sto" data-act="ar-story">📸 ستوري</button>' : '') + '</div>' : '') + '<button class="btn' + (r.round ? ' ghost' : '') + '" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }

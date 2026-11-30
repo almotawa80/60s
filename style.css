@@ -7120,3 +7120,14 @@ html body .ps-say img{width:44px;height:44px;border-radius:50%;object-fit:cover;
 html body .ps-say span{background:rgba(245,245,247,.1);padding:6px 12px;border-radius:14px 14px 14px 4px;line-height:1.4}
 @media(max-width:380px){html body .ps-card{padding-left:104px}html body .ps-host{height:210px}}
 @media(prefers-reduced-motion:reduce){html body .ps-ov *{animation:none!important}html body .ps-stamp.hit{transform:rotate(-14deg);opacity:1}}
+/* v900 مراجعة ابن سينا */
+html body .ps-rvb{display:flex;align-items:center;justify-content:center;gap:8px}
+html body .ps-rvb img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top;background:#16354D}
+html body .rv-c{background:#F6EBD3;color:#2A1E12;border-radius:16px;padding:12px 14px;margin:10px 4px;box-shadow:0 0 0 3px #16305A;text-align:right}
+html body .rv-c small{color:#8A7B62;font-weight:800;font-size:12px}
+html body .rv-c h3{margin:2px 0 8px;font-size:16.5px;font-weight:900;color:#16305A;line-height:1.5}
+html body .rv-c p{margin:4px 0;font-weight:800;font-size:15px;line-height:1.5}
+html body .rv-c .no{color:#B3202E}
+html body .rv-c .ok{color:#1B8A3A}
+html body .rv-c .ex{color:#2A1E12;background:rgba(22,48,90,.07);border-radius:10px;padding:6px 10px;font-weight:700}
+html body .ps-ov.cur .ps-card{padding-left:150px}html body .ps-ov.cur .ps-host{height:215px;left:-16px}@media(max-width:380px){html body .ps-ov.cur .ps-card{padding-left:124px}html body .ps-ov.cur .ps-host{height:185px}}
