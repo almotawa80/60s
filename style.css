@@ -6036,3 +6036,16 @@ html body .play.pv.pvx.ar-round.ar-round #tfg{background:#39C7CF!important;box-s
 html body .play.pv.pvx.ar-round.ar-round .ar-clk{--trk:#30495D}
 .ar-hp button{background:#20394B;border-color:#38586B;color:#F4ECEE}
 html body .s-nav{background:rgba(11,23,41,.88)!important;border-color:rgba(255,255,255,.08)!important}
+/* calmer pass (ChatGPT mock 2026-11-30): no rays, navy score cards + reactions, bigger helps */
+html body .play.pv.pvx.ar-round{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%)!important}
+html body .ar-scp{background:rgba(11,23,41,.85)!important;border:1.5px solid #38586B!important}
+html body .ar-scp b{color:#E3B23C!important}
+html body .ar-round .ar-emo button[data-k]{background:#13283D!important;border:1.5px solid #38586B!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
+html body .ar-round .ar-hp{gap:12px;margin:6px 0 10px}
+html body .ar-round .ar-hp button{width:72px;padding:6px 0 5px;border-radius:16px}
+html body .ar-round .ar-hp button img{width:42px;height:42px}
+html body .ar-round .ar-hp button small{font-size:12px}
+@media (max-height:720px){html body .ar-round .ar-hp button{width:60px}html body .ar-round .ar-hp button img{width:32px;height:32px}}
+html body .play.pv.pvx.ar-round::before{display:none!important}
+html body .play.pv.pvx.ar-round.ar-round .qbox span{font-size:24px!important;font-weight:900!important}
+html body .play.pv.pvx.ar-round.ar-round .opts .opt .txt{font-size:21px!important;font-weight:900!important}
