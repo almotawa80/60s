@@ -1003,9 +1003,9 @@ const ISL_FX = { soc: ['<i class="glb"><i></i></i>', '<span class="flg" style="l
   /* v674 Quran island (Khalid's ChatGPT render): stars twinkle, lantern + pages glow */
   qrn: ['', '<i class="fx-nur fx-qlt" style="left:12.8%;top:25.8%;width:20%;height:18%"></i><i class="fx-nur fx-qbk" style="left:36.9%;top:6.5%;width:36%;height:30%"></i><img class="fx-pt fx-qst" src="img/ar/qrn-stars.webp?v=1" alt="" draggable="false" style="left:35.66%;top:-0.4%;width:37.62%"><i class="fx-tw" style="left:30%;top:30%"></i><i class="fx-tw" style="left:76%;top:16%"></i>'],
   sci: ['', '<img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:0s;--x:-30%"><img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:-0.9s;--x:40%"><img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:-1.8s;--x:-10%"><img class="fx-bbl" src="img/ar/sci-bbl.webp?v=1" alt="" draggable="false" style="--d:-2.7s;--x:60%"><img class="fx-atom" src="img/ar/sci-atom.webp?v=1" alt="" draggable="false">'] };
-function arOrbHtml(subs){
-  const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0));
-  return '<div class="ar-orb" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
+function arOrbHtml(subs, ex, cls){
+  const on = subs.map(x => x.s), all = on.concat(Object.keys(AR_IMG).filter(k => on.indexOf(k) < 0 && (ex || []).indexOf(k) < 0));
+  return '<div class="ar-orb' + (cls ? ' ' + cls : '') + '" id="ar-orb"><div class="ar-ring"></div>' + all.map((s, i) => { const d = arSubj(s, i), ok = on.indexOf(s) >= 0, im = AR_IMG[s];
       return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="' + (ok ? 'ar-isl' : 'ar-soon') + '" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (ISL_FX[im] ? '<span class="isl-g isl-' + im + '">' + ISL_FX[im][0] + '<img src="img/ar/' + im + '2.webp?v=4" alt="" draggable="false" decoding="sync" data-k="' + im + '2">' + ISL_FX[im][1] + '</span>' : im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false" decoding="sync" data-k="' + im + '">' : arArt(d)) + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
@@ -1068,15 +1068,15 @@ function arOrb(){
   /* v628: reuse the same decoded <img> nodes between renders so islands show at once */
   o.querySelectorAll('img[data-k]').forEach(im => { const k = im.dataset.k, old = AR.imgs && AR.imgs[k]; if (old && old.complete && old.naturalWidth) im.replaceWith(old); else { (AR.imgs = AR.imgs || {})[k] = im; } });
   const els = [].slice.call(o.querySelectorAll('.ar-isl')), n = els.length, nm = document.getElementById('ar-onm'), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const kw = o.classList.contains('kw'); if (kw) { const c = kwCur(AR.h.lvl.n); if (AR.kwC !== c) { AR.kwC = c; AR.ang = c * 2 * Math.PI / n; } }
-  let ang = AR.ang || 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
+  const kw = o.classList.contains('kw'), wd = o.classList.contains('wd'), key = kw ? 'kw' : wd ? 'wd' : 'sb'; AR.angs = AR.angs || {}; if (kw) { const c = kwCur(AR.h.lvl.n); if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = c * 2 * Math.PI / n; } }
+  let ang = AR.angs[key] || 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
   const place = () => { const k = AR.k || 1, RX = Math.min(150, o.offsetWidth * .34) * k, RY = 64 * k; let best = -2, bi = 0;
-    els.forEach((e, i) => { const a = ang + (kw ? -i : i) * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = (.38 + .67 * d) * k; /* v723: Kuwait trip runs right to left */
+    els.forEach((e, i) => { const a = ang + (kw || wd ? -i : i) * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = (.38 + .67 * d) * k; /* v723: Kuwait trip runs right to left */
       e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.3 + .7 * d).toFixed(2); e.style.filter = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')'; if (y > best) { best = y; bi = i; } });
-    if (fi !== bi) { fi = bi; if (kw) { arKwInfo(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
-      nm.querySelector(':scope > b').textContent = f.dataset.n; pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
-  const tick = t => { if (!o.isConnected) return; AR.ang = ang; const dt = Math.min(50, t - last); last = t;
-    if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !red && (idle += dt) > 1500) ang += .00016 * dt; }
+    if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
+      nm.querySelector(':scope > b').textContent = f.dataset.n; { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
+  const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
+    if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !wd && !red && (idle += dt) > 1500) ang += .00016 * dt; }
     place(); requestAnimationFrame(tick); };
   o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
   o.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) moved = true; ang = drag.a + dx / 140; const dt = e.timeStamp - drag.pt; if (dt > 0) vel = (e.clientX - drag.px) / 140 / dt; drag.px = e.clientX; drag.pt = e.timeStamp; });
@@ -1090,17 +1090,66 @@ function arOrb(){
 /* v652 (Khalid approved plan): rounds 1-10 a day = full points, 11-20 = half, after that just for fun */
 function arCapLine(n){ return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">' + (n < 10 ? 'باقي لك <b>' + (10 - n) + '</b> ' + (10 - n === 1 ? 'جولة' : 'جولات') + '' : n < 20 ? 'بنص النقاط · باقي <b>' + (20 - n) + '</b>' : 'خلصت نقاط اليوم') + '</p>'; }
 /* v729 (Khalid): the island screen never scrolls; on short phones the islands shrink to fit */
-function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('kw')) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0);
+function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw|wd|sb)\b/.test(o.className)) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0);
   o.style.height = ''; AR.k = 1; const H = o.offsetHeight, nav = document.querySelector('.s-nav'), bot = nav ? nav.getBoundingClientRect().top - 8 : innerHeight, end = [].slice.call(o.parentElement.children).pop().getBoundingClientRect().bottom, over = end - bot;
-  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
+  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(o.classList.contains('sb') ? 1.15 : 1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
   if (!AR.fitOn) { AR.fitOn = 1; let tm = 0; const re = () => { clearTimeout(tm); tm = setTimeout(() => { if (!document.hidden && S.tab === 'ar' && document.body.classList.contains('ar-lock')) arFit(); }, 250); };
     /* returning to the home-screen web app, iOS reports a short viewport for a moment: refit after it settles (Khalid: islands shrank after switching apps) */
     addEventListener('resize', re); addEventListener('pageshow', re); document.addEventListener('visibilitychange', () => { if (!document.hidden) { re(); setTimeout(re, 600); } }); } }
-function arDraw(){
+/* v820 (Khalid «ابدأ الحين», preview https://claude.ai/artifact/H3PkkRcWAUKyBV2cT1cNvr): the arena opens on four worlds on the orbit.
+   Tap a world (or «ادخل»): it zooms in and fades, then its own orbit grows in. جزر = the Kuwait trip; المناهج = school subjects of
+   the player's grade (asked once for solo players); قارات العالم + المجموعة الشمسية show «قريباً» until their questions are wired.
+   Each world has a moving part that circles it while it is in front (boat, pencil, plane, rocket). */
+const WD = [
+  { k: 'isl', n: 'جزر الكويت', d: 'ثقافة عامة وألعاب ذاكرة', mv: 'boat', c: '#39C7CF', open: 1 },
+  { k: 'cur', n: 'المناهج', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
+  { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0 },
+  { k: 'sol', n: 'المجموعة الشمسية', d: 'كواكب وفضاء وعلوم', mv: 'rocket', c: '#FFB340', open: 0 }];
+const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || '<i></i>') + '</div>'; }
+function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(x => x.s !== 'عامة' && x.s !== '*').reduce((a, x) => a + (x.now || 0), 0);
+  return k === 'cur' ? cur : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : 0; }
+function arWdHtml(){
+  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (w.open ? '' : ' soon') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="img/ar/w/' + w.k + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span></span>' + (w.open ? '' : '<em>قريباً</em>') + '</button>').join('') +
+    '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
+}
+function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
+  nm.querySelector(':scope > b').textContent = w.n;
+  nm.querySelector('.wd-inf').textContent = w.d + (!w.open ? ' · قريباً' : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : '');
+  const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
+  const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !w.open); go.querySelector('span').textContent = w.open ? 'ادخل' : 'قريباً'; } }
+function arWdDraw(){ const h = AR.h;
+  sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
+    '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
+    '<button class="sp-play sp-play2 ar-go wd" data-act="ar-wgo" aria-label="ادخل"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>ادخل</span></button></div>');
+  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
+function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
+  const chip = '<button class="wd-chip" data-act="' + (S.solo ? 'ar-grade' : 'ar-isl') + '">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
+  sPage('ar', '<div class="ar ar-cur">' + wdTop('المناهج', chip) +
+    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
+  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
+function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!w.open) return toast('قريباً إن شاء الله');
+  if (w.k === 'cur' && S.solo && !AR.h.grade) return arGradeAsk();
+  const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
+  const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
+  if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+  if (el) el.classList.add('zoom'); a.classList.add('wd-out'); haptic && haptic(); setTimeout(go, 420); }
+ACTS['ar-wd'] = t => arWdGo(+t.dataset.i, t);
+ACTS['ar-wgo'] = () => arWdGo(AR.wf || 0);
+ACTS['ar-wback'] = () => { const a = document.querySelector('.ar'), go = () => { AR.w = null; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-back'); };
+  if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(); a.classList.add('wd-leave'); setTimeout(go, 300); };
+function arGradeAsk(){ modal('<div class="wd-gr"><h3>أنت في أي صف؟</h3><p class="muted">نسألك مرة وحدة، والأسئلة تجيك من منهج صفك</p><div class="wd-g4">' + [6, 7, 8, 9].map(g => '<button class="wd-gb' + (AR.h && AR.h.grade === g ? ' on' : '') + '" data-act="ar-grset" data-v="' + g + '"><b>' + g + '</b>' + ['السادس', 'السابع', 'الثامن', 'التاسع'][g - 6] + '</button>').join('') + '</div></div>'); }
+ACTS['ar-grade'] = () => arGradeAsk();
+ACTS['ar-grset'] = async t => { const g = +t.dataset.v; t.disabled = true;
+  try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals();
+    AR.h = await rpc('arena_home', { p_token: S.token }); AR.w = 'cur'; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); }
+  catch(e){ t.disabled = false; toast(errMsg(e)); } };
+function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCurDraw(); return arKwDraw(); }
+function arKwDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;
   const gate = l.n < 11 ? 'بوابة 4 أسئلة عند مستوى 11' : l.n < 31 ? 'بوابة 6 أسئلة عند مستوى 31' : l.n < 60 ? 'القمة عند مستوى 60' : '⭐ ' + (l.stars || 0);
-  sPage('ar', '<div class="ar">' +
+  sPage('ar', '<div class="ar ar-kw">' + wdTop('جزر الكويت') +
     /* v671 (Khalid «تمام»): name lives inside the level card, no second avatar, «موجودين» pill only when someone is here */
     '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<div class="ar-me ar-me2 ar-me3">' +
@@ -1115,6 +1164,7 @@ function arDraw(){
 /* v727: the chevron opens «ألقابي» */
 ACTS['ar-lvs'] = () => { if (!AR.h) return; modal(ktPage()); };
 ACTS['ar-play'] = async t => {
+  if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
   const h = AR.h || {};
   /* v631 (Khalid ✓ preview): radar shows other characters blinking, the subject island, a small seconds pill, same-size buttons */
