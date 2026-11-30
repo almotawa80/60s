@@ -6007,3 +6007,20 @@ html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
 .ar-round .ar-qimg{display:block;max-width:100%;max-height:min(16dvh,140px);border-radius:14px;object-fit:contain;transition:filter .25s linear}
 .ar-round .ar-qimg.blur{filter:blur(18px)}
 .ar-round .qbox.has-img{overflow:hidden}
+/* v744: players row stays pinned at the top of every round; the rest is centred below it. Result screen never overflows above the status bar on tall phones */
+html body .play.pv.pvx.ar-round{justify-content:flex-start!important}
+html body .play.pv.pvx.ar-round>.ar-tug{flex:none}
+html body .play.pv.pvx.ar-round>.ar-tug+*{margin-top:clamp(12px,4dvh,44px)!important}
+html body .play.pv.pvx.ar-round>:last-child{margin-bottom:auto!important}
+.ar-res{justify-content:flex-start!important}
+.ar-res>:first-child{margin-top:auto}
+.ar-res>:last-child{margin-bottom:auto}
+html body .play.pv.pvx.ar-round .ar-tug{padding-inline-end:0!important}
+html body .play.pv.pvx.ar-round>.ar-x{top:92px!important;left:50%!important;transform:translateX(-50%);width:32px!important;height:32px!important}
+html.nosat body .play.pv.pvx.ar-round>.ar-x{top:132px!important}
+html body .sh.pvx.ar-res,html body .sh.pvx.ar-res:not(.ar-pres){padding-top:calc(env(safe-area-inset-top) + 14px)!important;padding-bottom:calc(env(safe-area-inset-bottom) + 14px)!important}
+html.nosat body .sh.pvx.ar-res,html.nosat body .sh.pvx.ar-res:not(.ar-pres){padding-top:54px!important}
+html.nosat body .sh.pvx.ar-find,html.nosat body .ar-vs2{padding-top:54px!important}
+html body .sh.pvx.ar-find,html body .ar-vs2{justify-content:flex-start!important}
+html body .sh.pvx.ar-find>:first-child,html body .ar-vs2>:first-child{margin-top:auto!important}
+html body .sh.pvx.ar-find>:last-child,html body .ar-vs2>:last-child{margin-bottom:auto!important}
