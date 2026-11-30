@@ -7043,3 +7043,17 @@ html body .ar-vs2.vs4 .sw .cd{font-size:46px;font-weight:900}
 html body .ar-isl.lk .wx-fr,html body .ar-isl.lk .wxp,html body .ar-isl.lk .wxs{filter:grayscale(1) brightness(.75)!important;animation-play-state:paused!important}
 html body .ar-isl.lk .fx-nur,html body .ar-isl.lk .fx-tw,html body .ar-isl.lk .wx-shine{display:none!important}
 html body .ar-isl.soon .wx-fr,html body .ar-isl.soon .wxp{filter:grayscale(.75)!important}
+/* v898 layout-jump fixes */
+/* arena memory games: the prompt over the game goes from one line to two («اضغط أو اسحب على المحار اللي كان مفتوح», «امشِ نفس الطريق…») and pushed the game down 36px.
+   Reserve two lines while a game is on. (A plain min-height lost to `.ar-round .qbox{min-height:0!important}` earlier in this file, hence !important + :has.) */
+html body .play.pv.pvx.ar-round.ar-round .pv-panel:has(> #mg) > .qbox{min-height:120px!important}
+@media (max-height:760px){html body .play.pv.pvx.ar-round.ar-round .pv-panel:has(> #mg) > .qbox{min-height:106px!important}}
+/* arena picture questions: the picture had no height until it loaded, then pushed the answers down ~135px; give it its height up front */
+html body .ar-round .ar-qimg{height:min(16dvh,140px);width:auto;object-fit:contain}
+/* arena round start: the question panel and answers slid up 14px as they came in (header, clock and helps stay still), which read as a jump; fade in place instead */
+@keyframes arJfIn{from{opacity:0}to{opacity:1}}
+html body .play.pv.pvx.ar-round .pv-panel,html body .play.pv.pvx.ar-round .opts .opt{animation-name:arJfIn}
+/* arena search: «لقينا خصمك: <name>» wraps to two lines when the opponent is found and moved the radar up 20px; keep room for two lines */
+html body .ar-find.ar-fd #ar-fh{min-height:3.45em;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:.25em}
+/* student home play button (and the orbit «العب»): the picture had no height until it loaded (71px → 284px button) */
+.sp-play2 img{aspect-ratio:410/415}
