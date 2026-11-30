@@ -6438,3 +6438,6 @@ html body.wide.dark:not(#a):not(#b) .sw-main{background:#12304A!important}
 html body.wide.dark:not(#a):not(#b) .sw-row{background:#12304A!important}
 html body.wide:not(.dark):not(#a):not(#b) .sw-main{background:#fff!important}
 html body.wide:not(.dark):not(#a):not(#b) .sw-row{background:#fff!important}
+/* v766: the green/red swipe actions stay invisible until the row is really swiped (no flicker at the row edges) */
+.sw-row .sw-act{opacity:0;visibility:hidden}
+.sw-row:has(.sw-main[style*="translate"]) .sw-act,.sw-row:has(.sw-main.open) .sw-act{opacity:1;visibility:visible}
