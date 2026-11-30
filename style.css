@@ -7020,3 +7020,17 @@ html body .ar-orb.kw .ar-isl{align-items:flex-end}
 @keyframes wxsComet{0%{opacity:0;transform:translate(16%,-14%)}22%{opacity:1}50%{transform:translate(0,0)}78%{opacity:1}100%{opacity:0;transform:translate(-8%,7%)}}
 @keyframes wxsVtx{from{transform:scaleY(.59) rotate(0) scaleY(1.6949)}to{transform:scaleY(.59) rotate(-360deg) scaleY(1.6949)}}
 @media (prefers-reduced-motion:reduce){.ar-isl .isl-g .wxs,.ar-isl .isl-g .wxs-d>b,.ar-isl .isl-g .wxs-o,.ar-isl .isl-g .wxs-o::before{animation:none!important}.ar-isl .isl-g .wxs-d,.ar-isl .isl-g .wxs-o{display:none}}
+/* v892 face-off side by side (Khalid «تمام»): no red halo on hosts, countdown below */
+html body .ar-av.ar-bot .avi{background:radial-gradient(circle at 50% 35%,#1f4a66,#0d2236)!important;overflow:hidden;border-radius:50%}
+html body .ar-av.ar-bot .avi img{width:100%;height:100%;object-fit:cover}
+html body .ar-av.ar-bot{overflow:hidden}
+html body .ar-vs2.vs3 .duo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;width:100%;max-width:520px;gap:4px}
+html body .ar-vs2.vs3 .side{text-align:center;min-width:0}
+html body .ar-vs2.vs3 .ar-av{width:108px;height:108px}
+html body .ar-vs2.vs3 .side b{font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+html body .ar-vs2.vs3 .vsx{font-size:20px;font-weight:900;color:#E3B23C;opacity:.9}
+html body .ar-vs2.vs3 .mid{height:auto;margin-top:40px}
+html body .ar-vs2.vs3 .mid::before{display:none}
+html body .ar-vs2.vs3 .sw{width:128px;height:128px;background:radial-gradient(circle,rgba(227,178,60,.18),transparent 70%);border:3px solid rgba(227,178,60,.8);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .ar-vs2.vs3 .sw .cd{font-size:76px;font-weight:900}
+html body .ar-vs2.vs3 .cap{margin-top:22px}
