@@ -298,7 +298,7 @@ function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.
   sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small></div>' +
     '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>درجتك</span><b>' + (l.n || 1) + '</b></div><button class="so-grrow" data-act="so-dch"><span>منطقتك</span><b>' + esc(m.district || 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button><button class="so-grrow" data-act="so-grch"><span>صفّك</span><b>' + (m.grade ? (SO_GR.find(x => x[0] === m.grade) || [0, m.grade])[1] : 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p>' +
-    '<div class="s-me-l">' + [['s-sound-tab', ic('sound'), 'الصوت', FX.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+    '<div class="s-me-l">' + [['s-sound-tab', ic('sound'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
     '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div></div>'); }
 ACTS['so-grch'] = () => { const m = (S.home && S.home.me) || {};
   modal('<h3 class="sheet-t">أنت في أي صف؟</h3><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (m.grade === x[0] ? ' on' : '') + '" data-act="so-grset" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>'); };
@@ -1451,7 +1451,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
     return sPage('me', '<div class="s-pgc"><h3>👤 أنا</h3><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + '</small>' + '<div class="s-me-st">' + (h.rank ? '<span><small>🏆 الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>⭐ النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span>' + (S.daily && S.daily.xp != null ? '<span><small>⚡ المستوى</small><b>' + lvlOf(S.daily.xp).n + '</b></span>' : '') + '</div></div>' +
       '<div class="s-me-o s-me-3">' + [['s-rep-me', '📊', 'تقريري'], ['s-lvl', '⚡', 'مستواي'], ['s-profile', '🪪', 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i>' + o[2] + '</button>').join('') + '</div>' +
-      '<div class="s-me-l">' + [['s-sound-tab', ic('sound'), 'الصوت', FX.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+      '<div class="s-me-l">' + [['s-sound-tab', ic('sound'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
       '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div>' +
       '</div>'); }
@@ -1520,13 +1520,16 @@ ACTS['s-menu'] = () => {
   const m = LS.get('mc_mode') || 'auto';
   modal('<div class="sheet"><div class="sheet-list">' +
     '<button class="sheet-i" data-act="s-profile">' + ic('user') + '<span>ملفي</span></button>' +
-    '<button class="sheet-i" data-act="s-sound-row">' + ic(FX.on() ? 'sound' : 'mute') + '<span>الصوت: ' + (FX.on() ? 'مفعّل' : 'مكتوم') + '</span></button>' +
+    '<button class="sheet-i" data-act="s-sound-row">' + ic(FX.on() ? 'sound' : 'mute') + '<span>المؤثرات: ' + (FX.on() ? 'مفعّلة' : 'مكتومة') + '</span></button>' +
+    '<button class="sheet-i" data-act="s-music-row">' + ic(MU.on() ? 'sound' : 'mute') + '<span>الموسيقى: ' + (MU.on() ? 'مفعّلة' : 'مكتومة') + '</span></button>' +
     '<button class="sheet-i" data-act="s-switch">' + ic('users') + '<span>غيّر اللاعب</span></button>' +
     (hasTeacher() ? '<button class="sheet-i" data-act="s-to-teacher">' + ic('back') + '<span>رجوع لحساب المعلم</span></button>' : '') +
     '</div><div class="sheet-list"><button class="sheet-i danger" data-act="s-logout-ask">' + ic('logout') + '<span>تسجيل الخروج</span></button></div>' +
     '<button class="sheet-i sheet-cancel" data-act="close-modal">إغلاق</button></div>');
 };
-ACTS['s-sound-row'] = t => { const on = FX.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute') + '<span>الصوت: ' + (on ? 'مفعّل' : 'مكتوم') + '</span>'; };
+ACTS['s-sound-row'] = t => { const on = FX.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute') + '<span>المؤثرات: ' + (on ? 'مفعّلة' : 'مكتومة') + '</span>'; };
+ACTS['s-music-row'] = t => { const on = MU.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute') + '<span>الموسيقى: ' + (on ? 'مفعّلة' : 'مكتومة') + '</span>'; };
+ACTS['s-music-tab'] = t => { const on = MU.toggle(); const w = t.querySelector('.sw'); if (w) w.classList.toggle('on', on); };
 ACTS['s-del-me'] = async () => {
   if (S.demo) return toast('هذا تجريبي');
   if (!await ask('ينقفل حسابك الحين، وينحذف نهائياً بعد 14 يوم. تقدر تتراجع قبلها. اكتب «حذف» للتأكيد.', { title: 'حذف حسابك؟', input: '', require: 'حذف', ok: 'حذف حسابي', danger: true })) return;
@@ -1670,7 +1673,7 @@ const FX = (() => {
     })(t0);
   }
   return {
-    reduce, on, ctx, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); setTimeout(() => { try { MU.eval(); } catch(e){} }, 0); return on(); },
+    reduce, on, ctx, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
     tick(final){ tone(final ? 1100 : 880, .06, 'square', .06); },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
@@ -1716,6 +1719,7 @@ const FX = (() => {
 const MU = (() => {
   const V = (document.querySelector('script[src*="app.js"]') || {}).src; const ver = (V && V.split('?v=')[1]) || '1';
   const T = { calm: { url: 'snd/m-calm.mp3?v=' + ver, vol: .30 }, round: { url: 'snd/m-round.mp3?v=' + ver, vol: .36 } };
+  const on = () => LS.get('mc_music') !== '0';
   let cur = null, want = null, started = false, loading = {};
   function load(k){ if (T[k].buf) return Promise.resolve(T[k].buf); if (loading[k]) return loading[k]; const ac = FX.ctx(); if (!ac) return Promise.resolve(null);
     return loading[k] = fetch(T[k].url).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => (T[k].buf = buf)).catch(() => null); }
@@ -1724,7 +1728,7 @@ const MU = (() => {
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(ac.destination); s.start(0);
     g.gain.linearRampToValueAtTime(t.vol, ac.currentTime + 1.4); t.src = s; t.gain = g; }); }
   function pick(){
-    if (document.hidden || !FX.on() || FX.reduce() && false) return null;
+    if (document.hidden || !on()) return null;
     if (document.body.classList.contains('wide') || location.hash.indexOf('#/p/') === 0 || location.hash.indexOf('#/t') === 0) return null;
     const root = document.getElementById('app'); if (!root) return null;
     if (root.querySelector('.sl-red')) return null;
@@ -1740,7 +1744,7 @@ const MU = (() => {
   addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); } else setTimeout(ev, 400); });
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
   setInterval(ev, 4000);
-  return { eval: ev };
+  return { eval: ev, on, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
 })();
 ACTS['s-sound'] = t => { const on = FX.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute'); toast(on ? 'الصوت مفعّل' : 'الصوت مكتوم'); };
 
