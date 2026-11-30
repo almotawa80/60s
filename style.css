@@ -6695,3 +6695,9 @@ html body .mg-grid:not(#a) .mg-c.flip{filter:brightness(1.25)}
 html body .mg-grid:not(#a) .mg-c.lit{background-image:url(img/mg/t-lit.webp?v=1)!important;filter:drop-shadow(0 0 10px rgba(57,199,207,.75))}
 html body .mg-grid:not(#a) .mg-c.ok{background-image:url(img/mg/t-ok.webp?v=1)!important;filter:drop-shadow(0 0 10px rgba(61,220,132,.7))}
 html body .mg-grid:not(#a) .mg-c.no{background-image:url(img/mg/t-no.webp?v=1)!important;filter:drop-shadow(0 0 10px rgba(229,64,79,.7))}
+/* v816 (Khalid's ChatGPT cups 2026-11-30): cup game uses the brass cup and a pearl (img/mg/cup.webp, pearl.webp) */
+html body .mg-cups:not(#a) .mg-cup i{left:4px!important;top:30px!important;width:92px!important;height:99px!important;background:url(img/mg/cup.webp?v=1) center/100% 100% no-repeat!important;clip-path:none!important;-webkit-clip-path:none!important;z-index:1;transition:transform .28s,filter .15s!important}
+html body .mg-cups:not(#a) .mg-cup.up i{transform:translateY(-44px)!important}
+html body .mg-cups:not(#a) .mg-cup b{left:34px!important;top:98px!important;width:32px!important;height:32px!important;border-radius:0!important;background:url(img/mg/pearl.webp?v=1) center/contain no-repeat!important}
+html body .mg-cups:not(#a) .mg-cup.okc i{filter:drop-shadow(0 0 10px rgba(61,220,132,.95)) drop-shadow(0 0 3px #3DDC84)}
+html body .mg-cups:not(#a) .mg-cup.noc i{filter:drop-shadow(0 0 10px rgba(229,64,79,.95)) drop-shadow(0 0 3px #E5404F)}
