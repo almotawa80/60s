@@ -830,6 +830,8 @@ const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD
 const AR_SUBJ = {
   'cont:asia': { n: 'آسيا', c: 'g', b: ['globe', 'pin', 'flag'] }, 'cont:africa': { n: 'أفريقيا', c: 'y', b: ['globe', 'pin', 'flag'] }, 'cont:europe': { n: 'أوروبا', c: 'b', b: ['globe', 'pin', 'flag'] },
   'cont:americas': { n: 'الأمريكتين', c: 'r', b: ['globe', 'pin', 'flag'] }, 'cont:oceania': { n: 'أستراليا', c: 'g', b: ['globe', 'pin', 'flag'] },
+  'sol:mercury': { n: 'عطارد', c: 'y', b: ['star', 'star', 'star'] }, 'sol:venus': { n: 'الزهرة', c: 'y', b: ['star', 'star', 'star'] }, 'sol:earth': { n: 'الأرض', c: 'b', b: ['star', 'star', 'star'] }, 'sol:mars': { n: 'المريخ', c: 'r', b: ['star', 'star', 'star'] },
+  'sol:jupiter': { n: 'المشتري', c: 'y', b: ['star', 'star', 'star'] }, 'sol:saturn': { n: 'زحل', c: 'y', b: ['star', 'star', 'star'] }, 'sol:uranus': { n: 'أورانوس', c: 'b', b: ['star', 'star', 'star'] }, 'sol:neptune': { n: 'نبتون', c: 'b', b: ['star', 'star', 'star'] },
   'art:colors': { n: 'الألوان', c: 'r', b: ['star', 'star', 'star'] }, 'art:khatt': { n: 'الخط العربي', c: 'y', b: ['star', 'star', 'star'] }, 'art:arch': { n: 'العمارة', c: 'b', b: ['star', 'star', 'star'] },
   'art:craft': { n: 'الحرف اليدوية', c: 'g', b: ['star', 'star', 'star'] }, 'art:cartoon': { n: 'الرسوم المتحركة', c: 'r', b: ['star', 'star', 'star'] },
   'hist:seerah': { n: 'السيرة النبوية', c: 'g', b: ['star', 'star', 'star'] }, 'hist:caliphs': { n: 'الخلفاء الراشدون', c: 'y', b: ['star', 'star', 'star'] }, 'hist:states': { n: 'الدول الإسلامية', c: 'b', b: ['star', 'star', 'star'] }, 'hist:scholars': { n: 'العلماء', c: 'r', b: ['star', 'star', 'star'] },
@@ -1116,14 +1118,16 @@ const WD = [
   { k: 'isl', n: 'جزر الكويت', d: 'ثقافة عامة وألعاب ذاكرة', mv: 'boat', c: '#39C7CF', open: 1 },
   { k: 'cur', n: 'المناهج', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
   { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
-  { k: 'sol', n: 'المجموعة الشمسية', d: 'كواكب وفضاء وعلوم', mv: 'rocket', c: '#FFB340', open: 0 },
+  { k: 'sol', n: 'المجموعة الشمسية', d: 'كواكب وفضاء وعلوم', mv: 'rocket', c: '#FFB340', open: 0, isl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] },
   { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, isl: ['colors', 'khatt', 'arch', 'craft', 'cartoon'] },
   { k: 'hist', n: 'التاريخ', d: 'السيرة والخلفاء والعلماء والحضارات', mv: 'camel', c: '#E0A050', open: 0, isl: ['seerah', 'caliphs', 'states', 'scholars', 'kuwait', 'ancient', 'voyages'] }];
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || '<i></i>') + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
 const wdOpen = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0));
-function wdSrc(s){ const m = /^(\w+):(\w+)$/.exec(s || ''); return m ? 'img/ar/w/c-' + m[2] + '.webp?v=1' : AR_IMG[s] ? 'img/ar/' + AR_IMG[s] + '.webp?v=2' : ''; }
+/* v834: islands without their own art yet show the world's planet */
+const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania'];
+function wdSrc(s){ const m = /^(\w+):(\w+)$/.exec(s || ''); return m ? (WD_ART.indexOf(m[2]) >= 0 ? 'img/ar/w/c-' + m[2] + '.webp?v=1' : 'img/ar/w/' + m[1] + '.webp?v=1') : AR_IMG[s] ? 'img/ar/' + AR_IMG[s] + '.webp?v=2' : ''; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), first = list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map(s => { const ok = on.indexOf(s) >= 0, d = arSubj(s);
       return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span><img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">' + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
