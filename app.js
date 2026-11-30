@@ -1498,7 +1498,9 @@ function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
     '<div class="ar-tgm"><span class="ar-vsx">ضد</span></div>' +
     '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(r.opp.name || '') + '<b id="ar-o">' + s.o + '</b></span><span class="ar-dots" id="ar-od">' + arDots(r.op) + '</span></div></div>'; }
 /* v714 (Khalid): shrink each answer's text until it fits inside the cream face of its tile (long answers used to overflow) */
-function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .opt').forEach(b => { const t = b.querySelector('.txt'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 19, n = 0; /* at most 3 lines; shrink the font down to 12px to get there */ while (t.scrollHeight > fs * 1.65 * 3 && fs > 12 && n++ < 10) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } }); } catch (e) {} }
+function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .opt').forEach(b => { const t = b.querySelector('.txt'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 19, n = 0; /* at most 3 lines; shrink the font down to 12px to get there */ const ln = b.closest('.ar-round') ? 2 : 3; while (t.scrollHeight > fs * 1.65 * ln && fs > 12 && n++ < 10) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } }); } catch (e) {} }
+/* v925 (Khalid «ثبّت بطاقات الأسئلة والأجوبة بحجم واحد»): the question card has a fixed height; a long question shrinks its font to fit instead of growing the card */
+function arFitQ(){ try { const b = document.querySelector('.ar-round .qbox'), t = b && b.querySelector(':scope > span'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 20, n = 0; const room = () => b.clientHeight - (b.querySelector('.ar-qimg') ? b.querySelector('.ar-qimg').offsetHeight + 6 : 0) - 20; while (t.scrollHeight > room() && fs > 13 && n++ < 12) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } } catch (e) {} }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
   const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game');
@@ -1507,7 +1509,7 @@ function arQ(){
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
     (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
   /* v814 (Khalid 2026-11-30): exit = a small door button at the top, between the two players, away from the timer and the answers */
-  AR.q0 = performance.now(); requestAnimationFrame(() => fitOpts());
+  AR.q0 = performance.now(); requestAnimationFrame(() => { fitOpts(); arFitQ(); });
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
   MG.end = null; MG.tap = null;
   if (isGame) { S.locked = false; MG.end = ok => { if (AR.lock || AR.gen !== g || AR.r !== r) return; AR.lock = true; AR.tm = null; arSubmit(ok ? 0 : 1); }; mgStart({ question: q, arena: true }); }
