@@ -460,5 +460,565 @@
   "commons": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B4%D9%8A%D8%AE_%D8%AC%D8%A7%D8%A8%D8%B1_%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%83_%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD_%D8%AD%D8%A7%D9%83%D9%85_%D8%A7%D9%84%D9%83%D9%88%D9%8A%D8%AA.jpg",
   "author": "Hermann Burchardt",
   "license": "CC BY-SA 4.0"
+ },
+ "s/sun.webp": {
+  "file": "Amazing Hi-Def CME [full disk]",
+  "nasa_id": "GSFC_20171208_Archive_e001770",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001770",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/flare.webp": {
+  "file": "NASA's SDO Observes an X-class Solar Flare",
+  "nasa_id": "GSFC_20171208_Archive_e000934",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000934",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/eclipse.webp": {
+  "file": "2017 Total Solar Eclipse",
+  "nasa_id": "NHQ201708210100",
+  "source": "https://images.nasa.gov/details/NHQ201708210100",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/diamond.webp": {
+  "file": "2017 Total Solar Eclipse",
+  "nasa_id": "NHQ201708210104",
+  "source": "https://images.nasa.gov/details/NHQ201708210104",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/mercury.webp": {
+  "file": "False Color View of Mercury",
+  "nasa_id": "GSFC_20171208_Archive_e001545",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001545",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/mercury-craters.webp": {
+  "file": "Happy Little Crater on Mercury",
+  "nasa_id": "GSFC_20171208_Archive_e001625",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001625",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/prominence.webp": {
+  "file": "C3-class Solar Flare Erupts on Sept. 8, 2010 [Detail]",
+  "nasa_id": "GSFC_20171208_Archive_e001980",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001980",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/aurora.webp": {
+  "file": "Earth Observations taken by the Expedition 23 Crew",
+  "nasa_id": "iss023e058455",
+  "source": "https://images.nasa.gov/details/iss023e058455",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/sunspot.webp": {
+  "file": "NASA's SDO Observes Largest Sunspot of the Solar Cycle",
+  "nasa_id": "GSFC_20171208_Archive_e000923",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000923",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/merc-transit.webp": {
+  "file": "Mercury Solar Transit",
+  "nasa_id": "NHQ201605090013",
+  "source": "https://images.nasa.gov/details/NHQ201605090013",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/venus-clouds.webp": {
+  "file": "Venus - Multiple Views of High-level Clouds",
+  "nasa_id": "PIA00223",
+  "source": "https://images.nasa.gov/details/PIA00223",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/hurricane.webp": {
+  "file": "iss056e129868",
+  "nasa_id": "iss056e129868",
+  "source": "https://images.nasa.gov/details/iss056e129868",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/lightning.webp": {
+  "file": "iss071e606709",
+  "nasa_id": "iss071e606709",
+  "source": "https://images.nasa.gov/details/iss071e606709",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/red-spot.webp": {
+  "file": "Close-up of Jupiter's Great Red Spot",
+  "nasa_id": "PIA21772",
+  "source": "https://images.nasa.gov/details/PIA21772",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/saturn-hex.webp": {
+  "file": "Hexagon in Silhouette",
+  "nasa_id": "PIA17653",
+  "source": "https://images.nasa.gov/details/PIA17653",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/saturn-aurora.webp": {
+  "file": "Saturn North Pole Hexagon and Aurora",
+  "nasa_id": "PIA09185",
+  "source": "https://images.nasa.gov/details/PIA09185",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/typhoon.webp": {
+  "file": "Tropical Cyclone Bianca [detail]",
+  "nasa_id": "GSFC_20171208_Archive_e001948",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001948",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/jupiter-swirl.webp": {
+  "file": "Jovian Close Encounter",
+  "nasa_id": "PIA22692",
+  "source": "https://images.nasa.gov/details/PIA22692",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/mars-dust.webp": {
+  "file": "Mars Before and After Dust Storm",
+  "nasa_id": "PIA22487",
+  "source": "https://images.nasa.gov/details/PIA22487",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/atmos-layers.webp": {
+  "file": "Sunrise, Earth Limb",
+  "nasa_id": "STS052-23-022",
+  "source": "https://images.nasa.gov/details/STS052-23-022",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/earthrise.webp": {
+  "file": "A Breathtaking Earthset from Orion",
+  "nasa_id": "art002e021278",
+  "source": "https://images.nasa.gov/details/art002e021278",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/moon-full.webp": {
+  "file": "Earth Moon",
+  "nasa_id": "PIA00405",
+  "source": "https://images.nasa.gov/details/PIA00405",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/moon-far.webp": {
+  "file": "The Far Side of the Moon -- And All the Way Around",
+  "nasa_id": "GSFC_20171208_Archive_e001939",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001939",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/lunar-eclipse.webp": {
+  "file": "Total Lunar Eclipse",
+  "nasa_id": "NHQ202211080005",
+  "source": "https://images.nasa.gov/details/NHQ202211080005",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/apollo-lem.webp": {
+  "file": "Saturn Apollo Program",
+  "nasa_id": "6900937",
+  "source": "https://images.nasa.gov/details/6900937",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/nile-night.webp": {
+  "file": "City Lights Illuminate the Nile",
+  "nasa_id": "GSFC_20171208_Archive_e001586",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001586",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/orion-moon.webp": {
+  "file": "Flight Day 14: Orion's Solar Array Divides Earth and Moon",
+  "nasa_id": "art001e001713",
+  "source": "https://images.nasa.gov/details/art001e001713",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/earth.webp": {
+  "file": "Photograph of Earth taken from Apollo 13 spacecraft during transearth journey",
+  "nasa_id": "as13-60-8588",
+  "source": "https://images.nasa.gov/details/as13-60-8588",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/moon-near.webp": {
+  "file": "Full Moon",
+  "nasa_id": "GSFC_20171208_Archive_e001861",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001861",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/lunar-eclipse2.webp": {
+  "file": "Total Lunar Eclipse",
+  "nasa_id": "NHQ202211080007",
+  "source": "https://images.nasa.gov/details/NHQ202211080007",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/mars.webp": {
+  "file": "Mars at 43 Million Miles From Earth",
+  "nasa_id": "PIA18184",
+  "source": "https://images.nasa.gov/details/PIA18184",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/curiosity.webp": {
+  "file": "Looking Up at Mars Rover Curiosity in Buckskin Selfie",
+  "nasa_id": "PIA19808",
+  "source": "https://images.nasa.gov/details/PIA19808",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/perseverance.webp": {
+  "file": "Perseverance's Selfie with Ingenuity",
+  "nasa_id": "PIA24542",
+  "source": "https://images.nasa.gov/details/PIA24542",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/ingenuity.webp": {
+  "file": "NASA's Ingenuity Mars Helicopter",
+  "nasa_id": "PIA23882",
+  "source": "https://images.nasa.gov/details/PIA23882",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/valles.webp": {
+  "file": "Valles Marineris Mosaic",
+  "nasa_id": "PIA06926",
+  "source": "https://images.nasa.gov/details/PIA06926",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/saturn-v.webp": {
+  "file": "Saturn Apollo Program",
+  "nasa_id": "8909250",
+  "source": "https://images.nasa.gov/details/8909250",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/shuttle.webp": {
+  "file": "Space Shuttle Endeavour on Launch Pad",
+  "nasa_id": "201002060005HQ",
+  "source": "https://images.nasa.gov/details/201002060005HQ",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/sls.webp": {
+  "file": "Artemis I SLS at Launch Complex 39B",
+  "nasa_id": "KSC-20220915-PH-JNP01_0001",
+  "source": "https://images.nasa.gov/details/KSC-20220915-PH-JNP01_0001",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/phobos.webp": {
+  "file": "Mars’ Moon Phobos is Slowly Falling Apart",
+  "nasa_id": "GSFC_20171208_Archive_e000505",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000505",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/suit.webp": {
+  "file": "NASA astronaut Jonny Kim",
+  "nasa_id": "jsc2024e066564",
+  "source": "https://images.nasa.gov/details/jsc2024e066564",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/juno.webp": {
+  "file": "Juno Over Jupiter's South Pole (Illustration)",
+  "nasa_id": "PIA21771",
+  "source": "https://images.nasa.gov/details/PIA21771",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/orion-neb.webp": {
+  "file": "Chaos at the Heart of Orion",
+  "nasa_id": "PIA01322",
+  "source": "https://images.nasa.gov/details/PIA01322",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/pillars.webp": {
+  "file": "Hubble Goes High Def to Revisit the Iconic 'Pillars of Creation'",
+  "nasa_id": "GSFC_20171208_Archive_e000842",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000842",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/crab.webp": {
+  "file": "Most Detailed Image of the Crab Nebula",
+  "nasa_id": "PIA03606",
+  "source": "https://images.nasa.gov/details/PIA03606",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/ring-neb.webp": {
+  "file": "Hubble reveals the Ring Nebula’s true shape",
+  "nasa_id": "GSFC_20171208_Archive_e001464",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001464",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/casa.webp": {
+  "file": "Cassiopeia A: Death Becomes Her",
+  "nasa_id": "PIA03519",
+  "source": "https://images.nasa.gov/details/PIA03519",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/carina.webp": {
+  "file": "James Webb Space Telescope NIRCam Image of the “Cosmic Cliffs” in Carina Nebula",
+  "nasa_id": "carina_nebula",
+  "source": "https://images.nasa.gov/details/carina_nebula",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/helix.webp": {
+  "file": "Comets Kick up Dust in Helix Nebula",
+  "nasa_id": "PIA09178",
+  "source": "https://images.nasa.gov/details/PIA09178",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/horsehead.webp": {
+  "file": "Horsehead Nebula",
+  "nasa_id": "GSFC_20171208_Archive_e001518",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001518",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/eta-car.webp": {
+  "file": "Preview of a Forthcoming Supernova",
+  "nasa_id": "GSFC_20171208_Archive_e001783",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e001783",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/saturn.webp": {
+  "file": "Ornamented Rings",
+  "nasa_id": "PIA12646",
+  "source": "https://images.nasa.gov/details/PIA12646",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/hubble.webp": {
+  "file": "STS-31 pre-deployment checkout of the Hubble Space Telescope (HST) on OV-103",
+  "nasa_id": "s31-10-018",
+  "source": "https://images.nasa.gov/details/s31-10-018",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/jwst.webp": {
+  "file": "James Webb Space Telescope Revealed",
+  "nasa_id": "GSFC_20171208_Archive_e000357",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000357",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/iss.webp": {
+  "file": "2020 International Space Station Configuration",
+  "nasa_id": "200623_ISS_1",
+  "source": "https://images.nasa.gov/details/200623_ISS_1",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/cassini.webp": {
+  "file": "Artist Concept of Cassini Spacecraft",
+  "nasa_id": "PIA04233",
+  "source": "https://images.nasa.gov/details/PIA04233",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/lrv.webp": {
+  "file": "Astronaut James Irwin works at Lunar Roving Vehicle during Apollo 15 EVA",
+  "nasa_id": "as15-86-11603",
+  "source": "https://images.nasa.gov/details/as15-86-11603",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/wright.webp": {
+  "file": "Wright Flyer detail in Bob McCall's Centennial of Flight mural",
+  "nasa_id": "EC03-0163-16",
+  "source": "https://images.nasa.gov/details/EC03-0163-16",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/lem.webp": {
+  "file": "View of Apollo 14 Lunar Module on the Moon",
+  "nasa_id": "as14-66-09277",
+  "source": "https://images.nasa.gov/details/as14-66-09277",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/saturn-rings.webp": {
+  "file": "Quartet and Crescent",
+  "nasa_id": "PIA12718",
+  "source": "https://images.nasa.gov/details/PIA12718",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/jwst-mirror.webp": {
+  "file": "By the Dozen: NASA's James Webb Space Telescope Mirrors",
+  "nasa_id": "by-the-dozen-nasas-james-webb-space-telescope-mirrors_23938941370_o",
+  "source": "https://images.nasa.gov/details/by-the-dozen-nasas-james-webb-space-telescope-mirrors_23938941370_o",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/uranus.webp": {
+  "file": "Uranus as seen by NASA Voyager 2",
+  "nasa_id": "PIA18182",
+  "source": "https://images.nasa.gov/details/PIA18182",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/titan.webp": {
+  "file": "Titan Viewed by Cassini Radar",
+  "nasa_id": "PIA08110",
+  "source": "https://images.nasa.gov/details/PIA08110",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/ganymede.webp": {
+  "file": "Ganymede",
+  "nasa_id": "PIA01972",
+  "source": "https://images.nasa.gov/details/PIA01972",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/europa.webp": {
+  "file": "Jupiter’s moon Europa",
+  "nasa_id": "europa02-photoa-plumes1042x1042-160919",
+  "source": "https://images.nasa.gov/details/europa02-photoa-plumes1042x1042-160919",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/enceladus.webp": {
+  "file": "Enceladus Global View with Plume (Artist's Rendering)",
+  "nasa_id": "PIA23175",
+  "source": "https://images.nasa.gov/details/PIA23175",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/pluto.webp": {
+  "file": "Imagine a Landing on Pluto",
+  "nasa_id": "PIA20742",
+  "source": "https://images.nasa.gov/details/PIA20742",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/charon.webp": {
+  "file": "Charon Complexity",
+  "nasa_id": "PIA19932",
+  "source": "https://images.nasa.gov/details/PIA19932",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/triton.webp": {
+  "file": "Detail of Triton Surface",
+  "nasa_id": "PIA01536",
+  "source": "https://images.nasa.gov/details/PIA01536",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/uranus-crescent.webp": {
+  "file": "Color Voyager 2 Image Showing Crescent Uranus",
+  "nasa_id": "PIA00346",
+  "source": "https://images.nasa.gov/details/PIA00346",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/neptune.webp": {
+  "file": "PIA01492",
+  "nasa_id": "PIA01492",
+  "source": "https://images.nasa.gov/details/PIA01492",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/andromeda.webp": {
+  "file": "Andromeda Galaxy",
+  "nasa_id": "PIA04921",
+  "source": "https://images.nasa.gov/details/PIA04921",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/hudf.webp": {
+  "file": "Swimming in Sculptor",
+  "nasa_id": "hubble-sees-a-legion-of-galaxies_25608651281_o",
+  "source": "https://images.nasa.gov/details/hubble-sees-a-legion-of-galaxies_25608651281_o",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/whirlpool.webp": {
+  "file": "Whirlpool Galaxy",
+  "nasa_id": "PIA04230",
+  "source": "https://images.nasa.gov/details/PIA04230",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/sombrero.webp": {
+  "file": "History of Hubble Space Telescope (HST)",
+  "nasa_id": "0700064",
+  "source": "https://images.nasa.gov/details/0700064",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/lovejoy.webp": {
+  "file": "Earth Observations taken by Expedition 30 crewmember",
+  "nasa_id": "iss030e015483",
+  "source": "https://images.nasa.gov/details/iss030e015483",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/blackhole.webp": {
+  "file": "Behemoth Black Hole Found in an Unlikely Place",
+  "nasa_id": "behemoth-black-hole-found-in-an-unlikely-place_26209716511_o",
+  "source": "https://images.nasa.gov/details/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/cluster.webp": {
+  "file": "Hubble Uncovering the Secrets of the Quintuplet Cluster",
+  "nasa_id": "GSFC_20171208_Archive_e000679",
+  "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000679",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/tde.webp": {
+  "file": "Black Hole Erupts",
+  "nasa_id": "PIA15429",
+  "source": "https://images.nasa.gov/details/PIA15429",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/neptune-rings.webp": {
+  "file": "Neptune Rings",
+  "nasa_id": "PIA01493",
+  "source": "https://images.nasa.gov/details/PIA01493",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
+ },
+ "s/io.webp": {
+  "file": "Io - Full Disk Centered on Media Regio",
+  "nasa_id": "PIA00282",
+  "source": "https://images.nasa.gov/details/PIA00282",
+  "author": "NASA",
+  "license": "Public domain (NASA media)"
  }
 }
