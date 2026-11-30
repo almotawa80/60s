@@ -6275,7 +6275,7 @@ html body.wide.dark:not(#a):not(#b) .t-nav a img:not(.nav-sq){filter:hue-rotate(
 html body.wide.dark:not(#a):not(#b) .ap-fs a,html body.wide.dark:not(#a):not(#b) .set-row .lnk,html body.wide.dark:not(#a):not(#b) .t-body .grow+a{color:#39C7CF!important}
 
 /* Night Sea Pro (teacher dark): calmer flat navy, clearer secondary text and borders, line tab icons, teal badges */
-html body.wide.dark:not(#a):not(#b){--muted:#B9CDDB;--line:#3F6580;background:linear-gradient(180deg,#0B1729 0%,#0E2033 65%,#10303F 100%) fixed!important}
+html body.wide.dark:not(#a):not(#b){--muted:#B9CDDB;--line:#3F6580;background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%) fixed!important}
 html body.wide.dark:not(#a):not(#b) .h-nb,html body.wide.dark:not(#a):not(#b) .hc,html body.wide.dark:not(#a):not(#b) .ch-hero,html body.wide.dark:not(#a):not(#b) .cp-code,html body.wide.dark:not(#a):not(#b) .cp-tile,html body.wide.dark:not(#a):not(#b) .nw-tile,html body.wide.dark:not(#a):not(#b) .set-profile,html body.wide.dark:not(#a):not(#b) .ch-a,html body.wide.dark:not(#a):not(#b) .ch-b,html body.wide.dark:not(#a):not(#b) .ch-join,html body.wide.dark:not(#a):not(#b) .ch-ml,html body.wide.dark:not(#a):not(#b) .cp-row,html body.wide.dark:not(#a):not(#b) .stp,html body.wide.dark:not(#a):not(#b) .card,html body.wide.dark:not(#a):not(#b) .set-grp,html body.wide.dark:not(#a):not(#b) .t-nav,html body.wide.dark:not(#a):not(#b) .hv button,html body.wide.dark:not(#a):not(#b) .t-top .t-bell{border-color:#3F6580!important}
 html body.wide.dark:not(#a):not(#b) .t-nav a{font-size:13px!important;font-weight:600!important;color:#B9CDDB!important}
 html body.wide.dark:not(#a):not(#b) .t-nav a.on{background:#193E50!important;color:#39C7CF!important}
@@ -6333,3 +6333,31 @@ html body .av2 .s-avt2 button.lk em{position:absolute;inset:0;display:grid;place
 .av2-lb b{color:#9FB3C8}.av2-lb span{color:#F0C04A;font-weight:800}
 .so-g12 .avi.avs{box-shadow:none}
 html body .av2-big:has(.avs){box-shadow:0 0 24px rgba(240,192,74,.35)}
+
+/* Night Sea: teacher login (.ta) same sea background, navy card, teal accents, red only on «دخول المعلم» */
+html body.wide.dark:not(#a):not(#b) .ta,html body:not(#a):not(#b) .ta{background:transparent!important}
+html body.wide.dark:not(#a):not(#b) .ta::before,html body.wide.dark:not(#a):not(#b) .ta::after{background:none!important;display:none!important}
+html body.wide.dark:not(#a):not(#b) .ta .hero h1::before,html body.wide.dark:not(#a):not(#b) .ta .hero h1::after{background:linear-gradient(#39C7CF,#39C7CF) 0 0/100% 4px no-repeat,linear-gradient(#39C7CF,#39C7CF) 0 9px/78% 4px no-repeat,linear-gradient(#39C7CF,#39C7CF) 0 18px/56% 4px no-repeat!important}
+html body.wide.dark:not(#a):not(#b) .ta .card:not(#z){background:rgba(16,40,62,.85)!important;border:1px solid #3F6580!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+html body.wide.dark:not(#a):not(#b) .ta .tabs:not(#z){background:rgba(255,255,255,.06)!important;border:1px solid #3F6580}
+html body.wide.dark:not(#a):not(#b) .ta .tabs button.on:not(#z){background:#16354D!important;box-shadow:inset 0 0 0 1.5px #39C7CF!important}
+html body.wide.dark:not(#a):not(#b) .ta .input:not(#z){background:rgba(11,23,41,.7)!important;border:1px solid #3F6580!important;box-shadow:none}
+html body.wide.dark:not(#a):not(#b) .ta .input:focus:not(#z){border-color:#39C7CF!important}
+html body.wide.dark:not(#a):not(#b) .ta .link.forgot:not(#z){border-bottom-color:#39C7CF;color:#B9CDDB!important}
+html body.wide.dark:not(#a):not(#b) .ta .btn[type=submit]:not(#z){background:#C8102E!important;border:0!important;box-shadow:0 5px 0 #8E0B21!important}
+html body.wide.dark:not(#a):not(#b) .ta .ta-stu:not(#z){background:rgba(16,40,62,.85);border:1px solid #3F6580;box-shadow:none;color:#F4F7FA}
+html body.wide.dark:not(#a):not(#b) .ta .hero p::before,html body.wide.dark:not(#a):not(#b) .ta .hero p::after{background:linear-gradient(90deg,#39C7CF,transparent)}
+html body.wide.dark:not(#a):not(#b) .ta .ta-hero{-webkit-mask:radial-gradient(ellipse 46% 50% at 50% 46%,#000 40%,transparent 100%);mask:radial-gradient(ellipse 46% 50% at 50% 46%,#000 40%,transparent 100%)}
+html body.wide.dark:not(#a):not(#b) .t-nav a img.nav-sq{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9CDDB' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M12 9.5v4l2.5 1.5M9.5 3h5'/%3E%3C/svg%3E");filter:none!important;opacity:1;width:30px;height:30px}
+html body.wide.dark:not(#a):not(#b) .t-nav a.on img.nav-sq{content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2339C7CF' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='13.5' r='7.5'/%3E%3Cpath d='M12 9.5v4l2.5 1.5M9.5 3h5'/%3E%3C/svg%3E")}
+html body.wide.dark:not(#a):not(#b) .ta .ta-hero{-webkit-mask:radial-gradient(ellipse 38% 44% at 50% 47%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 38% 44% at 50% 47%,#000 62%,transparent 100%)}
+html body.wide.dark:not(#a):not(#b) .t-nav a img.nav-sq{width:26px!important;height:26px!important;}
+html body .ta .ta-hero,html body.wide.dark:not(#a):not(#b) .ta .ta-hero{-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%);mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
+.ta .ta-wm{display:block;width:92%;max-width:400px;margin:14px auto -6px;position:relative;z-index:1}
+.ta .ta-wm{mix-blend-mode:normal;-webkit-mask:none;mask:none}
+html body .sh.sl .sl-hero img{width:66%!important;max-width:300px;height:auto!important;margin:10px auto 0;display:block}
+html body .sh.sl .sl-hero h1{text-shadow:none!important;color:#F4E7CF!important}
+html body .ta .ta-hero,html body.wide.dark:not(#a):not(#b) .ta .ta-hero{width:66%!important;max-width:300px;margin:6px auto -18px!important;display:block}
+html body .ta .ta-hero,html body.wide.dark:not(#a):not(#b) .ta .ta-hero{mix-blend-mode:lighten;-webkit-mask:none!important;mask:none!important}
+html body .sh.sl .sl-hero img{mix-blend-mode:lighten;-webkit-mask:none;mask:none}
+html body .ta .ta-hero,html body.wide.dark:not(#a):not(#b) .ta .ta-hero,html body .sh.sl .sl-hero img{mix-blend-mode:normal!important;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 68%,transparent 100%)!important;mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 68%,transparent 100%)!important}
