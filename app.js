@@ -934,7 +934,10 @@ const AR_W = { b: ['صقر','فهد','نجم','بطل','ذيب','فارس','بر
 /* v630 (Khalid): 3D reaction icons from his ChatGPT set */
 const AR_EMI = { wow: 100, clap: 101, fire: 102, strong: 103, cry: 104, laugh: 105 };
 function arEm(k){ return AR_EMI[k] ? '<img class="ar-emi" src="img/ic/' + AR_EMI[k] + '.png" alt="" draggable="false" decoding="sync">' : '<svg viewBox="0 0 40 40" aria-hidden="true">' + AR_EM[k] + '</svg>'; }
-function arAv(av, name, cls, dr){ if (dr === 'bot') return '<span class="ar-av ar-bot' + (cls ? ' ' + cls : '') + '"><span class="avi"><img src="av/nokhatha.webp?v=1" alt="" draggable="false"></span></span>';
+/* v877 (Khalid «في كل العوالم يطلع النوخذة»): each world's bot opponent is its own host */
+const AR_HOST = { isl: ['النوخذة الكبير', 'av/nokhatha.webp?v=1', '⛵'], cur: ['البومة المعلّمة', 'av/host-cur.webp?v=1', '📚'], cont: ['الرحّالة', 'av/host-cont.webp?v=1', '🧭'], sol: ['رائد الفضاء', 'av/host-sol.webp?v=1', '🚀'], art: ['الرسّام', 'av/host-art.webp?v=1', '🎨'], hist: ['الحكواتي', 'av/host-hist.webp?v=1', '📜'] };
+function arHostK(subj){ const m = /^(\w+):/.exec(subj || ''); return m && AR_HOST[m[1]] ? m[1] : (typeof AR !== 'undefined' && AR.w === 'cur' && subj && subj !== '*') ? 'cur' : 'isl'; }
+function arAv(av, name, cls, dr){ if (dr && String(dr).indexOf('bot') === 0) return '<span class="ar-av ar-bot' + (cls ? ' ' + cls : '') + '"><span class="avi"><img src="' + (AR_HOST[String(dr).slice(4)] || AR_HOST.isl)[1] + '" alt="" draggable="false"></span></span>';
   if (/^[bg][1-4]$/.test(dr || '') && !AV_IMG[av]) av = 'p' + ((dr.charAt(0) === 'g' ? 6 : 0) + +dr.charAt(1));
   return '<span class="ar-av' + (cls ? ' ' + cls : '') + '">' + (av ? avI(av) : esc(String(name || '؟').trim().charAt(0))) + '</span>'; }
 /* «لقبك وشكلك»: the nickname is rolled from fixed word lists (never typed), the look is one of eight drawn characters */
@@ -1279,7 +1282,7 @@ ACTS['ar-play'] = async t => {
     haptic();
     AR.r = Object.assign(got[0], { pos: 0, me: [], op: [], emoN: 3, q: got[0].question });
     /* v725 (Khalid): the bot opponent is النوخذة with his own picture */
-    if (AR.r.opp && AR.r.opp.bot) { AR.r.opp.name = 'النوخذة الكبير'; AR.r.opp.av = 'bot'; AR.r.opp.avatar = null; }
+    if (AR.r.opp && AR.r.opp.bot) { const hk = arHostK(AR.r.subject || s); AR.r.opp.hk = hk; AR.r.opp.name = AR_HOST[hk][0]; AR.r.opp.av = 'bot:' + hk; AR.r.opp.avatar = null; }
     arPoll(AR.r);
     await arLock(g); if (AR.gen !== g) return;
     await arVs(g); if (AR.gen !== g) return;
@@ -1342,7 +1345,7 @@ function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && A
 function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
   $app.innerHTML = '<div class="ar-vs2"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>درجة ' + r.lvl + '</small></div>' +
-    '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"><div class="xp op"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="xp me"><i class="h"></i><i class="b"></i><i class="t"></i></div></div></div>' +
+    '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
     '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b><small>درجة ' + o.lvl + '</small></div>' /* v731 (Khalid): opponent name under his picture */ +
     '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
@@ -1469,7 +1472,7 @@ function arResult(sm){
   /* v637: result hero from the ChatGPT sheet: confetti, trophy / medal / shields, red ribbon with the title, three stars for a perfect round */
   const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=1" alt="" draggable="false">' +
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
-  $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">⛵ لعبت ضد النوخذة الكبير</p>' : '') +
+  $app.innerHTML = '<div class="sh pvx ar-res">' + arTugHtml() + hero + (r.opp && r.opp.bot ? '<p class="ar-vsbot">' + (AR_HOST[r.opp.hk] || AR_HOST.isl)[2] + ' لعبت ضد ' + (AR_HOST[r.opp.hk] || AR_HOST.isl)[0] + '</p>' : '') +
     (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') + /* Khalid: no reactions against the bot */
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result] + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
@@ -1778,6 +1781,7 @@ const FX = (() => {
   let ac = null;
   const reduce = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const on = () => LS.get('mc_sound') !== '0';
+  if (!LS.get('mc_snd877')) { LS.set('mc_snd877', '1'); LS.set('mc_sound', '1'); } /* v877: effects were off on Khalid's phone while music played; switch them back on once */
   const ctx = () => { if (ac && ac.state === 'closed') ac = null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (ac && ac.state === 'running') document.dispatchEvent(new Event('mc-audio-on')); }; } catch(e){} } if (ac && ac.state !== 'running' && !document.hidden) { try { ac.resume(); } catch(e){} } return ac; };
   document.addEventListener('touchstart', () => ctx(), { passive: true });
   document.addEventListener('click', () => ctx());
@@ -1909,17 +1913,18 @@ const MU = (() => {
     sol: { n: [440, 659.3, 587.3, 523.3], bpm: 44, bell: 1, g: .032, b: [41.2, 61.7] },
     hist: { n: [293.7, 311.1, 370, 392, 440, 392, 370, 311.1], bpm: 50, t: 'triangle', d: 1, c: 1200, g: .04, b: [73.4, 110] },
     art: { n: [261.6, 329.6, 392, 523.3, 392, 329.6], bpm: 54, t: 'triangle', d: .9, c: 2500, g: .036, b: [65.4, 130.8] } };
-  function synStart(){ const ac = FX.ctx(); if (syn || !ac || ac.state !== 'running') return; const t = ac.currentTime, out = ac.createGain(); out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.8, t + 1.2); out.connect(ac.destination);
+  function synStart(){ const ac = FX.ctx(); if (syn || !ac || ac.state !== 'running') return; const t = ac.currentTime, out = ac.createGain(); out.gain.setValueAtTime(.0001, t); out.gain.exponentialRampToValueAtTime(.6, t + 1.2); out.connect(ac.destination);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; const pg = ac.createGain(); pg.gain.value = .05; lp.connect(pg); pg.connect(out);
-    const osc = [55, 110].map((f, i) => { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = i ? 6 : -6; o.connect(lp); o.start(t); return o; });
+    const osc = []; /* v877 (Khalid «فيها زنة»): the low 55-110 Hz drone pad was the hum, removed */
+    const rv = ac.createConvolver(), rl = ac.sampleRate * 1.8, ir = ac.createBuffer(2, rl, ac.sampleRate); for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < rl; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3); } rv.buffer = ir; const wet = ac.createGain(); wet.gain.value = .22; rv.connect(wet); wet.connect(out); /* soft room reverb */
     const P = SYN[(typeof AR !== 'undefined' && AR.w && document.querySelector('.ar-round') ? AR.w : 'cur')] || SYN.cur; /* v874 (Khalid «موافق على الموسيقى لكل جزيرة»): each world has its own marimba version */
     osc.forEach((o, i) => { o.frequency.value = P.b[i]; });
     const N = P.n, S = 60 / P.bpm / 2, HB = 60 / 28;
-    const note = (w, f) => { (P.bell ? [[1, 1], [2.76, .5]] : [[1, 1]]).forEach(([m, k]) => { const o = ac.createOscillator(), g = ac.createGain(), F = ac.createBiquadFilter(), d = P.bell ? 2.2 : P.d; o.type = P.bell ? 'sine' : P.t; o.frequency.value = f * m; F.type = 'lowpass'; F.frequency.value = P.bell ? 4000 : P.c; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(P.g * k, w + .02); g.gain.exponentialRampToValueAtTime(.0001, w + d); o.connect(F); F.connect(g); g.connect(out); o.start(w); o.stop(w + d + .05); }); };
+    const note = (w, f) => { (P.bell ? [[1, 1], [2.76, .5]] : [[1, 1], [4, .1], [9.9, .03]]).forEach(([m, k]) => { const o = ac.createOscillator(), g = ac.createGain(), F = ac.createBiquadFilter(), d = P.bell ? 2.2 : m > 1 ? P.d * .3 : P.d; o.type = 'sine'; /* v877 real marimba partials (1, 4, 9.9) in pure sine, no buzzy triangle */ o.frequency.value = f * m; F.type = 'lowpass'; F.frequency.value = P.bell ? 4000 : m > 1 ? 6000 : P.c; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(P.g * k, w + .02); g.gain.exponentialRampToValueAtTime(.0001, w + d); o.connect(F); F.connect(g); g.connect(out); g.connect(rv); o.start(w); o.stop(w + d + .05); }); };
     if (P.wave) { const nb = ac.createBuffer(1, ac.sampleRate * 3.6, ac.sampleRate), x = nb.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; P.wb = nb; }
     const kick = (w, f, v, d) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 2.2, w); o.frequency.exponentialRampToValueAtTime(f, w + .06); g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(v, w + .008); g.gain.exponentialRampToValueAtTime(.0001, w + d); o.connect(g); g.connect(out); o.start(w); o.stop(w + d + .05); };
     syn = { out, osc, nn: t + .3, k: 0, nh: t + .3, nw: t + .5 };
-    const pump = () => { if (!syn) return; const now = ac.currentTime; while (syn.nn < now + 1.2) { note(syn.nn, N[syn.k++ % N.length]); syn.nn += S; } while (syn.nh < now + 1.2) { kick(syn.nh, 46, .34, .3); kick(syn.nh + .26, 42, .22, .28); syn.nh += HB; } if (P.wb) while (syn.nw < now + 1.2) { const sr = ac.createBufferSource(), F = ac.createBiquadFilter(), g = ac.createGain(), w = syn.nw; sr.buffer = P.wb; F.type = 'lowpass'; F.frequency.value = 500; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(.035, w + 1.8); g.gain.exponentialRampToValueAtTime(.0001, w + 3.6); sr.connect(F); F.connect(g); g.connect(out); sr.start(w); syn.nw += 4; } };
+    const pump = () => { if (!syn) return; const now = ac.currentTime; while (syn.nn < now + 1.2) { note(syn.nn, N[syn.k++ % N.length]); syn.nn += S; } while (syn.nh < now + 1.2) { kick(syn.nh, 52, .16, .26); kick(syn.nh + .26, 48, .1, .24); syn.nh += HB; } if (P.wb) while (syn.nw < now + 1.2) { const sr = ac.createBufferSource(), F = ac.createBiquadFilter(), g = ac.createGain(), w = syn.nw; sr.buffer = P.wb; F.type = 'lowpass'; F.frequency.value = 500; g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(.035, w + 1.8); g.gain.exponentialRampToValueAtTime(.0001, w + 3.6); sr.connect(F); F.connect(g); g.connect(out); sr.start(w); syn.nw += 4; } };
     pump(); syn.iv = setInterval(pump, 300); }
   function synStop(f){ if (!syn) return; const s = syn, ac = FX.ctx(); syn = null; clearInterval(s.iv); try { const t = ac.currentTime; s.out.gain.cancelScheduledValues(t); s.out.gain.setValueAtTime(s.out.gain.value, t); s.out.gain.linearRampToValueAtTime(0, t + f); s.osc.forEach(o => o.stop(t + f + .05)); setTimeout(() => { try { s.out.disconnect(); } catch (e) {} }, (f + .3) * 1000); } catch (e) { try { s.out.disconnect(); } catch (_) {} } }
   function ev(){ const k = pick(); want = k; const ac = FX.ctx();
