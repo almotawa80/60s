@@ -6920,3 +6920,5 @@ html body .modal-back:has([data-act="solo-cont"]) .modal,html body .modal-back:h
 html body .modal-back:has([data-act="solo-cont"]) .modal::before,html body .modal-back:has(.modal>.so-store) .modal::before,html body .modal-back:has(.modal>.so-sub) .modal::before{display:none}
 /* v865 (Khalid «نزل الكتابة شوي»): a little more space between the front island and its name on the worlds screens */
 html body:not(#a):not(#b) .ar-orb.wd~.ar-onm,html body:not(#a):not(#b) .ar-orb.wx~.ar-onm{margin-top:14px!important}
+/* v870: the teacher «حجم الخط» setting zooms the whole page (applyLook sets html zoom); the login screen must stay at 1 or it shrinks (logo jumps, band under it) */
+html:has(#app .ta){zoom:1!important}
