@@ -1670,7 +1670,7 @@ const FX = (() => {
     })(t0);
   }
   return {
-    reduce, on, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
+    reduce, on, ctx, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); setTimeout(() => { try { MU.eval(); } catch(e){} }, 0); return on(); },
     tick(final){ tone(final ? 1100 : 880, .06, 'square', .06); },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
@@ -1710,6 +1710,37 @@ const FX = (() => {
     },
     meh(){ tone(523, .2, 'triangle', .15); tone(659, .3, 'triangle', .15, .15); }
   };
+})();
+
+/* background music (student only): calm on student screens, livelier track during a round; fades between, respects the sound switch, stops when the app is hidden */
+const MU = (() => {
+  const V = (document.querySelector('script[src*="app.js"]') || {}).src; const ver = (V && V.split('?v=')[1]) || '1';
+  const T = { calm: { url: 'snd/m-calm.mp3?v=' + ver, vol: .30 }, round: { url: 'snd/m-round.mp3?v=' + ver, vol: .36 } };
+  let cur = null, want = null, started = false, loading = {};
+  function load(k){ if (T[k].buf) return Promise.resolve(T[k].buf); if (loading[k]) return loading[k]; const ac = FX.ctx(); if (!ac) return Promise.resolve(null);
+    return loading[k] = fetch(T[k].url).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => (T[k].buf = buf)).catch(() => null); }
+  function stop(k, fade){ const t = T[k]; if (!t || !t.src) return; const ac = FX.ctx(), s = t.src, g = t.gain; t.src = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value, ac.currentTime); g.gain.linearRampToValueAtTime(0, ac.currentTime + fade); s.stop(ac.currentTime + fade + .05); } catch(e){ try { s.stop(); } catch(_){} } }
+  function play(k){ const t = T[k]; if (t.src) return; load(k).then(buf => { const ac = FX.ctx(); if (!buf || !ac || want !== k || t.src || ac.state !== 'running') return;
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(ac.destination); s.start(0);
+    g.gain.linearRampToValueAtTime(t.vol, ac.currentTime + 1.4); t.src = s; t.gain = g; }); }
+  function pick(){
+    if (document.hidden || !FX.on() || FX.reduce() && false) return null;
+    if (document.body.classList.contains('wide') || location.hash.indexOf('#/p/') === 0 || location.hash.indexOf('#/t') === 0) return null;
+    const root = document.getElementById('app'); if (!root) return null;
+    if (root.querySelector('.sl-red')) return null;
+    if (root.querySelector('.play.pv.pvx')) return 'round';
+    if (root.querySelector('.sh.pvx')) return 'calm';
+    return null;
+  }
+  function ev(){ const k = pick(); want = k; const ac = FX.ctx();
+    for (const n in T) if (n !== k) stop(n, n === 'round' && k === 'calm' ? 1.2 : .8);
+    if (k && ac && ac.state === 'running') play(k); }
+  let tm = 0; const sched = () => { clearTimeout(tm); tm = setTimeout(ev, 150); };
+  const root = document.getElementById('app'); if (root) new MutationObserver(sched).observe(root, { childList: true });
+  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); } else setTimeout(ev, 400); });
+  ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
+  setInterval(ev, 4000);
+  return { eval: ev };
 })();
 ACTS['s-sound'] = t => { const on = FX.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute'); toast(on ? 'الصوت مفعّل' : 'الصوت مكتوم'); };
 
