@@ -1627,6 +1627,15 @@ const FX = (() => {
   document.addEventListener('click', () => ctx());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ctx(); });
   addEventListener('pageshow', () => ctx());
+  /* v787 sound pack: pre-decoded mp3 effects, synth tones remain as fallback until they load */
+  const SFX = {}, SV = (document.querySelector('script[src*="app.js"]') || {}).src, SVER = (SV && SV.split('?v=')[1]) || '1';
+  let sfxLoading = false;
+  function sfxLoad(){ if (sfxLoading) return; const c = ctx(); if (!c || c.state !== 'running') return; sfxLoading = true;
+    ['tap','tick','tick_final','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh'].forEach(k =>
+      fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
+  ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
+  function play(k, vol, at){ const c = ctx(); if (!c || !on() || !SFX[k]) return false;
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = vol == null ? 1 : vol; s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
   function tone(f, d, type, vol, at, slide){
     const c = ctx(); if (!c || !on()) return;
     const t = c.currentTime + (at || 0), o = c.createOscillator(), g = c.createGain();
@@ -1673,19 +1682,19 @@ const FX = (() => {
     })(t0);
   }
   return {
-    reduce, on, ctx, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
-    tick(final){ tone(final ? 1100 : 880, .06, 'square', .06); },
+    reduce, on, ctx, play, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
+    tick(final){ if (play(final ? 'tick_final' : 'tick', .8)) return; tone(final ? 1100 : 880, .06, 'square', .06); },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
       const k = Math.pow(1.122, Math.max(0, Math.min(3, (combo || 1) - 1)));
-      tone(660 * k, .12, 'triangle', .22); tone(990 * k, .2, 'triangle', .22, .1); tone(1320 * k, .25, 'sine', .15, .2); vib(25);
+      if (!play('correct' + Math.max(1, Math.min(3, combo || 1)))) { tone(660 * k, .12, 'triangle', .22); tone(990 * k, .2, 'triangle', .22, .1); tone(1320 * k, .25, 'sine', .15, .2); } vib(25);
       if (!btn) return; const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       burst(x, y, ['#F5B72B', '#FFE48A', '#4FD394', '#fff'], 26, 120);
       if (pts) floatText(x, r.top, '+' + pts, 'good');
       flash('good', 500);
     },
     wrong(btn, timeout){
-      tone(392, .18, 'sine', .14); tone(330, .3, 'sine', .12, .14); vib(40);
+      if (!play('wrong')) { tone(392, .18, 'sine', .14); tone(330, .3, 'sine', .12, .14); } vib(40);
       if (timeout) { const t = document.querySelector('.timer'); if (t) { const r = t.getBoundingClientRect(); floatText(r.left + r.width / 2, r.top + r.height / 2, 'انتهى الوقت!', 'bad'); } }
     },
     explode(){
@@ -1705,13 +1714,13 @@ const FX = (() => {
       });
     },
     win(perfect){
-      [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .2, i * .12));
-      tone(1319, .6, 'sine', .14, .5); if (perfect) [1047, 1319, 1568].forEach((f, i) => tone(f, .35, 'triangle', .14, .9 + i * .1));
+      if (play('win')) { if (perfect) play('levelup', .8, .9); } else { [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .2, i * .12));
+      tone(1319, .6, 'sine', .14, .5); if (perfect) [1047, 1319, 1568].forEach((f, i) => tone(f, .35, 'triangle', .14, .9 + i * .1)); }
       vib([30, 40, 30, 40, 80]);
       const st = document.body.dataset.stage, k = st === 'p' ? 1 : st === 's' ? .4 : .7;
       confetti(Math.round((perfect ? 4200 : 3000) * k));
     },
-    meh(){ tone(523, .2, 'triangle', .15); tone(659, .3, 'triangle', .15, .15); }
+    meh(){ if (play('meh')) return; tone(523, .2, 'triangle', .15); tone(659, .3, 'triangle', .15, .15); }
   };
 })();
 
