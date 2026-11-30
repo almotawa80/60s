@@ -6688,3 +6688,10 @@ html body .play.pv.pvx.ar-round:not(#a)>.ar-x{position:absolute!important;top:au
 html body .play.pv.pvx.ar-round:not(#a)>.ar-x svg{width:22px!important;height:22px!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
 html body .play.pv.pvx.ar-round:not(#a)>.ar-x:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0C5961,inset 0 2px 0 rgba(255,255,255,.45)!important}
 html body .play.pv.pvx.ar-round:not(#a) .ar-tgm .ar-vsx{display:none!important}
+/* v815 (Khalid's ChatGPT tiles 2026-11-30): memory-game squares use the Night Sea glass tiles (img/mg/t-*.webp); glow is CSS, not in the picture */
+html body .mg-grid:not(#a) .mg-c{background:url(img/mg/t-idle.webp?v=1) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:20%!important;transition:transform .12s,filter .15s!important}
+html body .mg-grid:not(#a) .mg-c:active{transform:translateY(3px) scale(.97)!important;box-shadow:none!important}
+html body .mg-grid:not(#a) .mg-c.flip{filter:brightness(1.25)}
+html body .mg-grid:not(#a) .mg-c.lit{background-image:url(img/mg/t-lit.webp?v=1)!important;filter:drop-shadow(0 0 10px rgba(57,199,207,.75))}
+html body .mg-grid:not(#a) .mg-c.ok{background-image:url(img/mg/t-ok.webp?v=1)!important;filter:drop-shadow(0 0 10px rgba(61,220,132,.7))}
+html body .mg-grid:not(#a) .mg-c.no{background-image:url(img/mg/t-no.webp?v=1)!important;filter:drop-shadow(0 0 10px rgba(229,64,79,.7))}
