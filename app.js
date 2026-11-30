@@ -8497,3 +8497,13 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
 })();
+/* v799: own "open the app" banner (replaces Apple's smart banner, which hid under Safari's bar); iPhone/iPad Safari tab only */
+(() => {
+  try {
+    if (/Beat60sApp/.test(navigator.userAgent) || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || !/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document) || localStorage.getItem('mc_appbar') === '0') return;
+    const bar = document.createElement('div'); bar.id = 'appbar';
+    bar.innerHTML = '<button type="button" class="ab-x" aria-label="إغلاق">✕</button><span class="ab-t"><b>تحدي الستين</b><small>افتح التطبيق للتجربة الأفضل</small></span><a class="ab-go" href="https://apps.apple.com/app/id6837764184">افتح</a>';
+    document.body.prepend(bar); document.documentElement.classList.add('has-appbar');
+    bar.querySelector('.ab-x').addEventListener('click', () => { try { localStorage.setItem('mc_appbar', '0'); } catch (e) {} bar.remove(); document.documentElement.classList.remove('has-appbar'); });
+  } catch (e) { console.log('appbar', e && e.message); }
+})();

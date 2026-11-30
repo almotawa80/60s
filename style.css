@@ -6633,3 +6633,10 @@ html body.wide:not(.dark):not(#a):not(#b){--ink:#06101F;--muted:#3A4B5E}
 html body.wide:not(.dark):not(#a):not(#b) :is(.sub,small,.hint,.muted,.tm-pop small,.t-nav span,.t-tab span,label){color:#33455A!important}
 html body.wide:not(.dark):not(#a):not(#b) :is(h1,h2,h3,b,strong,.tm-pop button,.card .t){color:#06101F!important}
 html body.wide:not(.dark):not(#a):not(#b) :is(.sub,.tm-pop button,.t-nav span,.t-tab span,p){font-weight:700}
+/* v799 open-the-app bar: normal flow at the very top, under Safari's own bar */
+#appbar{position:relative;z-index:50;display:flex;align-items:center;gap:10px;direction:rtl;padding:8px 12px;background:#10283E;color:#fff;border-bottom:1px solid rgba(57,199,207,.28);font-family:'Cairo',system-ui,sans-serif}
+#appbar .ab-t{flex:1;display:flex;flex-direction:column;line-height:1.25;min-width:0}
+#appbar .ab-t b{font-size:14px;font-weight:800}
+#appbar .ab-t small{font-size:12px;color:#C7D3DE}
+#appbar .ab-go{background:#C8102E;color:#fff;font-weight:800;font-size:14px;padding:6px 18px;border-radius:999px;text-decoration:none}
+#appbar .ab-x{background:none;border:0;color:#C7D3DE;font-size:16px;padding:4px 6px}
