@@ -6924,3 +6924,99 @@ html body:not(#a):not(#b) .ar-orb.wd~.ar-onm,html body:not(#a):not(#b) .ar-orb.w
 html:has(#app .ta){zoom:1!important}
 /* v871 (Khalid «وحد اماكن العناوين وحجم المدار»): Kuwait islands stand on the bottom of their box like every other orbit, so the name sits the same 14px under each front island (arFit places it) */
 html body .ar-orb.kw .ar-isl{align-items:flex-end}
+/* v873 solar island motion: the drawn objects move (pieces cut from the island art, like the Kuwait + curricula islands); front island only */
+.ar-isl .isl-g .wxs{position:absolute;display:block;pointer-events:none}
+.ar-isl .isl-g .wxs img{position:absolute;inset:0;width:100%;height:100%;filter:none;animation:none!important}
+.ar-isl.lk .isl-g .wxs img{filter:grayscale(1) brightness(.75)}
+.ar-isl.soon .isl-g .wxs img{filter:grayscale(.75)}
+.ar-isl .isl-g .wxs-d,.ar-isl .isl-g .wxs-o{position:absolute;display:block;pointer-events:none}
+.ar-isl .isl-g .wxs-d{inset:0}
+.ar-isl .isl-g .wxs-d>b{position:absolute;inset:0;background:var(--isl) 0 0/100% 100% no-repeat}
+.ar-isl:not(.front) .isl-g .wxs-d,.ar-isl:not(.front) .isl-g .wxs-o,.ar-isl.lk .isl-g .wxs-d,.ar-isl.lk .isl-g .wxs-o,.ar-isl.soon .isl-g .wxs-d,.ar-isl.soon .isl-g .wxs-o{display:none}
+/* mercury: sun corona turns + core breathes; magnifier lens zooms in on the craters, then a glint */
+.ar-isl .isl-g .wxs-cor{left:38.97%;top:-3.68%;width:54%;aspect-ratio:1;opacity:.6;mix-blend-mode:screen;background:repeating-conic-gradient(rgba(255,238,160,0) 0deg,rgba(255,236,150,.9) 7deg,rgba(255,238,160,0) 14deg,rgba(255,238,160,0) 30deg);-webkit-mask:radial-gradient(closest-side,transparent 47%,#000 53%,rgba(0,0,0,.45) 78%,transparent 100%);mask:radial-gradient(closest-side,transparent 47%,#000 53%,rgba(0,0,0,.45) 78%,transparent 100%);animation:wxsTurn 24s linear infinite}
+.ar-isl .isl-g .wxs-sun>b{-webkit-mask:radial-gradient(ellipse 15% 13.4% at 66% 20.3%,#000 72%,transparent 100%);mask:radial-gradient(ellipse 15% 13.4% at 66% 20.3%,#000 72%,transparent 100%);transform-origin:66% 20.3%;animation:wxsSun 3.2s ease-in-out infinite}
+.ar-isl .isl-g .wxs-sunl{left:52%;top:7.8%;width:28%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,252,220,.85),rgba(255,220,90,.3) 60%,transparent);mix-blend-mode:screen;animation:wxsGlow 3.2s ease-in-out infinite}
+.ar-isl .isl-g .wxs-lens,.ar-isl .isl-g .wxs-glint{inset:0;-webkit-mask:radial-gradient(ellipse 8.6% 7.6% at 40.3% 49.4%,#000 90%,transparent 100%);mask:radial-gradient(ellipse 8.6% 7.6% at 40.3% 49.4%,#000 90%,transparent 100%)}
+.ar-isl .isl-g .wxs-lens>b{transform-origin:40.3% 49.4%;animation:wxsLens 6s ease-in-out infinite}
+.ar-isl .isl-g .wxs-glint::before{content:'';position:absolute;left:30%;top:40%;width:21%;height:19%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.7) 50%,transparent 65%);transform:translateX(-80%);animation:wxsGlint 6s ease-in-out infinite}
+@keyframes wxsTurn{to{transform:rotate(360deg)}}
+@keyframes wxsSun{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes wxsGlow{0%,100%{opacity:.15}50%{opacity:.7}}
+@keyframes wxsLens{0%,15%,100%{transform:scale(1)}40%,70%{transform:scale(1.25)}}
+@keyframes wxsGlint{0%,74%{transform:translateX(-80%)}92%,100%{transform:translateX(80%)}}
+/* venus: weather vane turns in the wind, its cups spin; the thermometer rises; clouds drift */
+.ar-isl.front .isl-g .wxs-vane{transform-origin:39.05% 50%;animation:wxsVane 6s ease-in-out infinite}
+.ar-isl.front .isl-g .wxs-cups{transform-origin:45.27% 50%;animation:wxsSpinY 1.8s linear infinite}
+.ar-isl .isl-g .wxs-merc{left:34.15%;top:25.5%;width:1.75%;height:16.5%;border-radius:9px;background:linear-gradient(90deg,#b8120a,#ff5a3c 45%,#cf170d);transform-origin:50% 100%;transform:scaleY(.76);animation:wxsMerc 5s ease-in-out infinite}
+.ar-isl .isl-g .wxs-cl1{-webkit-mask:radial-gradient(ellipse 23% 9% at 74% 70%,#000 45%,transparent 100%);mask:radial-gradient(ellipse 23% 9% at 74% 70%,#000 45%,transparent 100%)}
+.ar-isl .isl-g .wxs-cl2{-webkit-mask:radial-gradient(ellipse 21% 8.5% at 22% 51%,#000 45%,transparent 100%);mask:radial-gradient(ellipse 21% 8.5% at 22% 51%,#000 45%,transparent 100%)}
+.ar-isl .isl-g .wxs-cl1>b{transform-origin:74% 70%;animation:wxsCloud 7s ease-in-out infinite}
+.ar-isl .isl-g .wxs-cl2>b{transform-origin:22% 51%;animation:wxsCloud 8s ease-in-out -3.5s infinite reverse}
+@keyframes wxsVane{0%,100%{transform:scaleX(1)}40%{transform:scaleX(.42)}65%{transform:scaleX(.62)}}
+@keyframes wxsSpinY{to{transform:rotateY(360deg)}}
+@keyframes wxsMerc{0%,100%{transform:scaleY(.76)}50%{transform:scaleY(.97)}}
+@keyframes wxsCloud{0%,100%{transform:translateX(-1.1%) scale(1.02)}50%{transform:translateX(1.1%) scale(1.04)}}
+/* earth: volcano smoke billows + puffs, lava glows, waterfall flows, tree sways, globe turns, moon floats */
+.ar-isl.front .isl-g .wxs-smk{transform-origin:32% 100%;animation:wxsSmk 4.6s ease-in-out infinite}
+.ar-isl .isl-g .wxs-puff{opacity:0;transform-origin:32% 100%}
+.ar-isl.front .isl-g .wxs-puff{animation:wxsPuff 3.4s ease-out infinite}
+.ar-isl.front .isl-g .wxs-moon{animation:wxsMoon 6s ease-in-out infinite}
+.ar-isl .isl-g .wxs-lava{left:25%;top:12%;width:10%;height:10%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,230,120,.9),rgba(255,110,30,.45) 55%,transparent);mix-blend-mode:screen;animation:wxsGlow 2.2s ease-in-out infinite}
+.ar-isl .isl-g .wxs-fall{left:33.4%;top:61.5%;width:10.4%;height:20%;overflow:hidden;clip-path:polygon(14% 0,82% 0,100% 100%,0 100%);-webkit-mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.ar-isl .isl-g .wxs-fall::before{content:'';position:absolute;left:0;top:-100%;width:100%;height:200%;background:linear-gradient(180deg,transparent 25%,rgba(255,255,255,.8) 50%,transparent 75%) 0 0/100% 12.5%;-webkit-mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px);mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px);animation:wxsFall .8s linear infinite}
+.ar-isl .isl-g .wxs-tree>b{clip-path:ellipse(12.8% 9.8% at 30% 41%);transform-origin:30% 56%;animation:wxsTree 3.4s ease-in-out infinite alternate}
+.ar-isl .isl-g .wxs-globe{clip-path:ellipse(12.3% 11.5% at 58.6% 28.2%)}
+.ar-isl .isl-g .wxs-globe>b{transform-origin:58.6% 28.2%;animation:wxsGlobe 6s ease-in-out infinite}
+@keyframes wxsSmk{0%,100%{transform:none}50%{transform:translate(2%,-3%) scale(1.06,1.1)}}
+@keyframes wxsPuff{0%{opacity:0;transform:translate(0,12%) scale(.22)}25%{opacity:.9}100%{opacity:0;transform:translate(5%,-26%) scale(.7)}}
+@keyframes wxsMoon{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8%) rotate(-12deg)}}
+@keyframes wxsFall{to{transform:translateY(12.5%)}}
+@keyframes wxsTree{0%{transform:rotate(-1.3deg)}100%{transform:rotate(1.3deg)}}
+@keyframes wxsGlobe{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+/* mars: the rover looks around, its solar panels glint; the rocket idles on the pad with vapour */
+.ar-isl.front .isl-g .wxs-head{transform-origin:49.4% 106%;animation:wxsHead 7s ease-in-out infinite}
+.ar-isl .isl-g .wxs-pan{inset:0;-webkit-mask:url(img/ar/w/m-mars-pan.webp?v=1) 0 0/100% 100% no-repeat;mask:url(img/ar/w/m-mars-pan.webp?v=1) 0 0/100% 100% no-repeat}
+.ar-isl .isl-g .wxs-pan::before,.ar-isl .isl-g .wxs-ring::before{content:'';position:absolute;left:0;top:0;width:34%;height:100%;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.85) 50%,transparent 75%);transform:translateX(-110%);animation:wxsSweep 5s ease-in-out infinite}
+.ar-isl .isl-g .wxs-flame{left:71.3%;top:37.4%;width:4.2%;height:6.5%;border-radius:50% 50% 50% 50%/30% 30% 70% 70%;background:radial-gradient(ellipse at 50% 20%,#fff 0 14%,#ffd54a 36%,#ff7a1a 62%,transparent 74%);transform-origin:50% 0;animation:wxsFlame .32s ease-in-out infinite alternate}
+.ar-isl .isl-g .wxs-vap{width:18%;height:10%;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#fff,rgba(255,240,232,.6) 55%,transparent);animation:wxsVap 3.2s ease-out infinite}
+.ar-isl .isl-g .wxs-vap+.wxs-vap{--dx:60%}
+@keyframes wxsHead{0%,12%,88%,100%{transform:rotate(0)}26%,42%{transform:rotate(-7deg)}58%,74%{transform:rotate(6deg)}}
+@keyframes wxsSweep{0%,20%{transform:translateX(-110%)}75%,100%{transform:translateX(300%)}}
+@keyframes wxsFlame{0%{transform:scale(.85,.75)}100%{transform:scale(1.05,1.12)}}
+@keyframes wxsVap{0%{opacity:0;transform:translateX(0) scale(.35)}30%{opacity:1}100%{opacity:0;transform:translateX(var(--dx,-55%)) scale(1.35)}}
+/* jupiter: great red spot swirls; stars + star map twinkle; the telescope scans the sky */
+.ar-isl .isl-g .wxs-spot{-webkit-mask:radial-gradient(ellipse 17% 8.6% at 61.5% 61.8%,#000 40%,transparent 100%),var(--isl) 0 0/100% 100% no-repeat;-webkit-mask-composite:source-in;mask:radial-gradient(ellipse 17% 8.6% at 61.5% 61.8%,#000 40%,transparent 100%) intersect,var(--isl) 0 0/100% 100% no-repeat}
+.ar-isl .isl-g .wxs-spot>b{transform-origin:61.5% 61.8%;animation:wxsSpot 26s linear infinite}
+.ar-isl.front .isl-g .wxs-star{animation:wxsStar 2.6s ease-in-out infinite}
+.ar-isl.front .isl-g .wxs-scope{transform-origin:34.3% 93.9%;animation:wxsScope 8s ease-in-out infinite}
+.ar-isl .isl-g .fx-tw.wxs-sm{width:4.5%}
+@keyframes wxsSpot{from{transform:scaleY(.55) rotate(0) scaleY(1.8182)}to{transform:scaleY(.55) rotate(-360deg) scaleY(1.8182)}}
+@keyframes wxsStar{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.72) rotate(18deg);opacity:.8}}
+@keyframes wxsScope{0%,100%{transform:rotate(0)}30%,45%{transform:rotate(-6deg)}70%,80%{transform:rotate(3deg)}}
+/* saturn: the gear turns, the bulb glows with its rays, a glint runs along the ring */
+.ar-isl.front .isl-g .wxs-gear{transform-origin:49.3% 46.5%;animation:wxsGear 6s ease-in-out infinite}
+.ar-isl.front .isl-g .wxs-rays{transform-origin:49.2% 59.4%;animation:wxsRays 2.4s ease-in-out infinite}
+.ar-isl .isl-g .wxs-bulb{left:27.6%;top:2.2%;width:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,252,210,.9),rgba(255,220,90,.35) 55%,transparent);mix-blend-mode:screen;animation:wxsGlow 2.4s ease-in-out infinite}
+.ar-isl .isl-g .wxs-ring{inset:0;mix-blend-mode:screen;-webkit-mask:url(img/ar/w/m-saturn-ring.webp?v=1) 0 0/100% 100% no-repeat;mask:url(img/ar/w/m-saturn-ring.webp?v=1) 0 0/100% 100% no-repeat}
+.ar-isl .isl-g .wxs-ring::before{width:26%;animation-duration:5.5s}
+@keyframes wxsGear{0%,100%{transform:rotate(0)}50%{transform:rotate(45deg)}}
+@keyframes wxsRays{0%,100%{transform:scale(.95);opacity:.75}50%{transform:scale(1.08);opacity:1}}
+/* uranus: bubbles rise out of the flasks, the liquids fizz, the molecule model spins, the ice swirl turns */
+.ar-isl.front .isl-g .wxs-bub{transform-origin:50% 100%;animation:wxsBub 3.4s ease-out infinite}
+.ar-isl.front .isl-g .wxs-atom{transform-origin:47.5% 50%;animation:wxsSpinY 10s linear infinite}
+.ar-isl .isl-g .wxs-lq{width:1.5%;aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(circle at 35% 35%,#fff,rgba(255,255,255,.4) 60%,transparent 72%);animation:wxsLq 2.4s ease-in infinite}
+.ar-isl .isl-g .wxs-swirl{-webkit-mask:radial-gradient(ellipse 12% 7.6% at 78.5% 73.5%,#000 30%,transparent 100%),var(--isl) 0 0/100% 100% no-repeat;-webkit-mask-composite:source-in;mask:radial-gradient(ellipse 12% 7.6% at 78.5% 73.5%,#000 30%,transparent 100%) intersect,var(--isl) 0 0/100% 100% no-repeat}
+.ar-isl .isl-g .wxs-swirl>b{transform-origin:78.5% 73.5%;animation:wxsSwirl 22s linear infinite}
+@keyframes wxsBub{0%{opacity:0;transform:translateY(40%) scale(.35)}25%{opacity:1}55%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-55%) scale(1.1)}}
+@keyframes wxsLq{0%{opacity:0;transform:translateY(0) scale(.6)}25%{opacity:.9}100%{opacity:0;transform:translateY(-380%) scale(1)}}
+@keyframes wxsSwirl{from{transform:scaleY(.7) rotate(0) scaleY(1.4286)}to{transform:scaleY(.7) rotate(-360deg) scaleY(1.4286)}}
+/* neptune: the comet glides on its path, the galaxy's arms turn, the dark vortex swirls, its stars twinkle */
+.ar-isl.front .isl-g .wxs-comet{animation:wxsComet 6s linear infinite}
+.ar-isl .isl-g .wxs-gal{left:0;top:-13%;width:62%;aspect-ratio:1;mix-blend-mode:screen;opacity:.6;transform:rotate(-15deg) scaleY(.45)}
+.ar-isl .isl-g .wxs-gal::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(255,190,255,0) 0deg,rgba(255,205,250,.9) 45deg,rgba(255,190,255,0) 100deg,rgba(255,190,255,0) 180deg,rgba(200,210,255,.85) 225deg,rgba(255,190,255,0) 280deg);-webkit-mask:radial-gradient(closest-side,transparent 10%,#000 32%,#000 62%,transparent 100%);mask:radial-gradient(closest-side,transparent 10%,#000 32%,#000 62%,transparent 100%);animation:wxsTurn 12s linear infinite}
+.ar-isl .isl-g .wxs-vtx{-webkit-mask:radial-gradient(ellipse 15.5% 8.6% at 70.5% 49.8%,#000 45%,transparent 100%),var(--isl) 0 0/100% 100% no-repeat;-webkit-mask-composite:source-in;mask:radial-gradient(ellipse 15.5% 8.6% at 70.5% 49.8%,#000 45%,transparent 100%) intersect,var(--isl) 0 0/100% 100% no-repeat}
+.ar-isl .isl-g .wxs-vtx>b{transform-origin:70.5% 49.8%;animation:wxsVtx 18s linear infinite}
+@keyframes wxsComet{0%{opacity:0;transform:translate(16%,-14%)}22%{opacity:1}50%{transform:translate(0,0)}78%{opacity:1}100%{opacity:0;transform:translate(-8%,7%)}}
+@keyframes wxsVtx{from{transform:scaleY(.59) rotate(0) scaleY(1.6949)}to{transform:scaleY(.59) rotate(-360deg) scaleY(1.6949)}}
+@media (prefers-reduced-motion:reduce){.ar-isl .isl-g .wxs,.ar-isl .isl-g .wxs-d>b,.ar-isl .isl-g .wxs-o,.ar-isl .isl-g .wxs-o::before{animation:none!important}.ar-isl .isl-g .wxs-d,.ar-isl .isl-g .wxs-o{display:none}}

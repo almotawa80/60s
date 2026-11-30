@@ -1165,6 +1165,13 @@ const wxS = '<i class="wx-shine"></i>';
 const WXFR = { flags: [223, 115], palm: [184, 148], torch: [107, 167], fountain: [149, 170], pennant: [141, 141] }; /* ChatGPT animation strips: 4 poses, played back and forth */
 const wxF = (n, x, y, w, d) => '<i class="wx-fr" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;aspect-ratio:' + WXFR[n][0] + '/' + WXFR[n][1] + ';background-image:url(img/ar/w/f-fr-' + n + '.webp?v=1);animation-delay:' + (d || 0) + 's"></i>';
 /* v855 (Khalid: motion should be unique per island, no repeated birds/dust): each island has its own */
+/* v873 solar islands (Khalid «الحركات على الجزر مو عاجبتني»): like the Kuwait + curricula islands, the drawn objects themselves move. Pieces are cut out of each island picture (img/ar/w/m-<planet>-<piece>.webp) and the island under them is m-<planet>.webp with those pieces taken out; wxD copies a part of the full picture (--isl) to turn/zoom it in place; wxO is a light/liquid layer on a drawn object. */
+const WXSP = { 'earth-moon': [74.05, 4.75, 23.16, 91, 88], 'earth-smoke': [21.12, .48, 26.21, 103, 64], 'mars-head': [25.19, 14.56, 19.85, 78, 51], 'venus-arrow': [56.89, .48, 34.34, 137, 51], 'venus-cups': [57.14, 12.44, 29.07, 116, 43], 'jupiter-st0': [12.3, 9.38, 13.09, 50, 52], 'jupiter-st1': [23.82, 17.31, 5.76, 22, 24], 'jupiter-st2': [63.35, 3.85, 8.38, 32, 35], 'jupiter-scope': [65.45, 8.41, 29.32, 112, 58], 'saturn-gear': [49.36, 14.87, 23.83, 112, 99], 'saturn-rays': [21.7, .48, 32.34, 152, 109], 'uranus-bblue': [22.46, .48, 9.09, 34, 45], 'uranus-bpurp': [41.44, 2.17, 9.36, 35, 30], 'uranus-atom': [61.76, 10.39, 32.09, 120, 113], 'neptune-comet': [62.47, 5.9, 36.48, 139, 90] };
+const WXS_B = ['earth', 'mars', 'venus', 'jupiter', 'saturn', 'uranus', 'neptune'];
+const wxQ = (k, c, d) => { const m = WXSP[k]; return '<i class="wxs wxs-' + c + '" style="left:' + m[0] + '%;top:' + m[1] + '%;width:' + m[2] + '%;aspect-ratio:' + m[3] + '/' + m[4] + (d ? ';animation-delay:' + d + 's' : '') + '"><img src="img/ar/w/m-' + k + '.webp?v=1" alt="" draggable="false"></i>'; };
+const wxD = c => '<i class="wxs-d wxs-' + c + '"><b></b></i>';
+const wxO = (c, st) => '<i class="wxs-o wxs-' + c + '"' + (st ? ' style="' + st + '"' : '') + '></i>';
+const wxSm = (x, y, d) => wxT(x, y, d).replace('class="fx-tw"', 'class="fx-tw wxs-sm"');
 const WXF = {
   colors: wxP('drop', 'drops', 30, 8, 14) + wxP('drop', 'drops', 44, 14, 10, -1.2) + wxS + wxN(60, 18, 16, 12, .5, 'rgba(255,255,255,.7)'),
   khatt: wxN(66, 6, 20, 22) + wxN(10, 48, 20, 22, 1) + wxP('dust', 'dust', 62, 20, 30),
@@ -1183,16 +1190,16 @@ const WXF = {
   europe: wxP('spin', 'wmill', 41, 32, 26) + wxP('cloud', 'cloud2', 0, 2, 30, -1),
   americas: wxP('flame', 'torch', 6, -4, 10) + wxP('bird', 'toucan', 0, 6, 20),
   oceania: wxP('fish', 'fish', 24, 66, 11) + wxP('bub', 'bubbles', 26, 56, 8) + wxP('bub', 'bubbles', 26, 56, 8, -1.5) + wxP('wave', 'splash', 14, 52, 18),
-  mercury: wxN(46, 0, 40, 30) + wxT(30, 6) + wxT(88, 12, 1.2),
-  venus: wxP('cloud', 'cloud', 0, 4, 34) + wxP('cloud', 'cloud', 0, 30, 24, -3) + wxN(10, 20, 40, 30, 1.1, 'rgba(255,255,255,.8)').replace('class="fx-nur"', 'class="fx-nur wx-flash"'),
-  earth: wxP('smoke', 'smoke', 12, -4, 22) + wxP('smoke', 'smoke', 12, -4, 22, -1.6) + wxN(62, 4, 22, 20),
-  mars: wxN(66, 30, 18, 16),
-  jupiter: wxN(40, 52, 30, 22, 0, 'rgba(255,90,40,.6)') + wxT(18, 14) + wxT(70, 8, .8),
-  saturn: wxN(26, 4, 30, 28) + wxT(60, 12, 1),
-  uranus: wxP('bub', 'bubbles', 14, 8, 13) + wxP('bub', 'bubbles', 14, 8, 13, -1.3) + wxN(70, 12, 26, 22, .4, 'rgba(120,180,255,.5)'),
-  neptune: wxP('comet', 'comet', 55, 0, 36) + wxN(2, 0, 56, 26, .3, 'rgba(160,120,255,.45)') + wxT(40, 2, 1)
+  mercury: wxO('cor') + wxD('sun') + wxO('sunl') + wxD('lens') + wxO('glint'),
+  venus: wxD('cl1') + wxD('cl2') + wxO('merc') + wxQ('venus-arrow', 'vane') + wxQ('venus-cups', 'cups'),
+  earth: wxO('fall') + wxN(28.5, 77, 16, 9, 0, 'rgba(255,255,255,.8)') + wxD('tree') + wxD('globe') + wxO('lava') + wxQ('earth-smoke', 'puff') + wxQ('earth-smoke', 'smk') + wxQ('earth-moon', 'moon'),
+  mars: wxO('pan') + wxO('flame') + wxO('vap', 'left:56%;top:35%') + wxO('vap', 'left:75%;top:35%;animation-delay:-1.6s') + wxQ('mars-head', 'head'),
+  jupiter: wxD('spot') + wxSm(35.3, 9, 0) + wxSm(50.8, 6, .7) + wxSm(53.8, 11.5, 1.4) + wxSm(46.3, 19, 1.9) + wxQ('jupiter-st0', 'star') + wxQ('jupiter-st1', 'star', -.9) + wxQ('jupiter-st2', 'star', -1.7) + wxQ('jupiter-scope', 'scope'),
+  saturn: wxO('ring') + wxO('bulb') + wxQ('saturn-rays', 'rays') + wxQ('saturn-gear', 'gear'),
+  uranus: wxD('swirl') + wxT(15, 45, .4) + wxT(30, 46, 1.5) + wxO('lq', 'left:23.5%;top:32%') + wxO('lq', 'left:28%;top:33%;animation-delay:-.9s') + wxO('lq', 'left:31.5%;top:31%;animation-delay:-1.8s') + wxO('lq', 'left:41.5%;top:29.5%;animation-delay:-.4s') + wxO('lq', 'left:47%;top:31%;animation-delay:-1.4s') + wxQ('uranus-atom', 'atom') + wxQ('uranus-bblue', 'bub') + wxQ('uranus-bpurp', 'bub', -1.7),
+  neptune: wxD('vtx') + wxO('gal') + wxN(24, 9, 14, 14, 0, 'rgba(255,215,240,.75)') + wxT(13.5, 5.7, 0) + wxT(52.5, 17.7, 1.1) + wxQ('neptune-comet', 'comet')
 };
-function wxArt(s){ const m = /^(\w+):(\w+)$/.exec(s || ''), k = m && m[2], im = '<img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">';
+function wxArt(s){ const m = /^(\w+):(\w+)$/.exec(s || ''), k = m && m[2], im = '<img src="' + (WXF[k] && WXS_B.indexOf(k) >= 0 ? 'img/ar/w/m-' + k + '.webp?v=1' : wdSrc(s)) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">';
   return k && WXF[k] ? '<span class="isl-g wx-g" style="aspect-ratio:' + WXF_SZ[k][0] + '/' + WXF_SZ[k][1] + ';--isl:url(' + wdSrc(s) + ')">' + im + WXF[k] + '</span>' : im; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), p = wxProg(w), first = p ? list[p.cur] : list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + (p ? arWxCard(w, p) : '') + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map((s, i) => { const ok = on.indexOf(s) >= 0, d = arSubj(s), lk = ok && p && i > p.cur;
