@@ -7135,3 +7135,4 @@ html body .ps-ov.cur .ps-card{padding-left:150px}html body .ps-ov.cur .ps-host{h
 html body .ps-ov .ps-card,html body .ps-ov.cur .ps-card{padding-left:150px}
 html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{left:6px;width:138px;height:auto;max-height:250px;object-fit:contain;object-position:bottom center}
 @media(max-width:380px){html body .ps-ov .ps-card,html body .ps-ov.cur .ps-card{padding-left:124px}html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{width:112px;max-height:210px}}
+html body .ps-rehi{display:block;margin:0 auto 30px;border:0;background:none;color:#9fc3cc;font:700 14px inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
