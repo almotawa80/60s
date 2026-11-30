@@ -204,7 +204,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero"><img src="img/logo-hero.webp" alt="60s" draggable="false"><h1>اهزم الدقيقة</h1></div>' +
+    '<div class="hero sl-hero"><img src="img/logo-hero.webp" alt="60s" draggable="false"><h1>تحدي الستين</h1></div>' +
     '<div class="pad col">' + profPicker() +
     /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -545,7 +545,7 @@ const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + 
 const pushDone = () => { LS.set('mc_push', '1'); document.querySelectorAll('[data-act="s-push-tab"]').forEach(b => { b.disabled = false; const i = b.querySelector('i'); if (i) i.textContent = '🔔'; const w = b.querySelector('.sw'); if (w) w.classList.add('on'); }); closeModals(); document.querySelectorAll('.sp-bell').forEach(b => b.remove()); toast('تمام! يوصلك التذكير ورسائل معلمك 🔔'); };
 ACTS['s-push'] = async t => {
   if (NP()) { t.disabled = true;
-    try { if (await npSub()) return pushDone(); t.disabled = false; toast('الإشعارات مقفلة: افتحها من إعدادات الآيفون › اهزم الدقيقة'); }
+    try { if (await npSub()) return pushDone(); t.disabled = false; toast('الإشعارات مقفلة: افتحها من إعدادات الآيفون › تحدي الستين'); }
     catch(e){ t.disabled = false; toast('ما قدرنا نفعّل التذكير، جرّب بعدين'); }
     return; }
   if (isApp()) return toast('حدّث التطبيق عشان تفعّل الإشعارات');
@@ -567,7 +567,7 @@ const tPushOn = () => LS.get('mc_tpush') === '1' && (isApp() || (!!window.Notifi
 const tPushCan = () => isApp() ? !!NP() : ('serviceWorker' in navigator && ('PushManager' in window || isIOS()));
 const tPushSave = async sub => { await rpc('teacher_push_sub', { p_sub: sub }); LS.set('mc_tpush', '1'); LS.set('mc_tpush_ep', sub.endpoint || ''); };
 async function tPushSub(){   // returns '' when enabled, else a short reason to show
-  if (NP()) { try { return (await npSub(tPushSave)) ? '' : 'الإشعارات مقفلة: افتحها من إعدادات الآيفون › اهزم الدقيقة'; } catch(e){ return 'ما قدرنا نفعّل الإشعارات، جرّب بعدين'; } }
+  if (NP()) { try { return (await npSub(tPushSave)) ? '' : 'الإشعارات مقفلة: افتحها من إعدادات الآيفون › تحدي الستين'; } catch(e){ return 'ما قدرنا نفعّل الإشعارات، جرّب بعدين'; } }
   if (isApp()) return 'حدّث التطبيق عشان تفعّل الإشعارات';
   if (isIOS() && !isStandalone()) { modal('<div class="s-avs"><h3>🔔 عشان توصلك الإشعارات</h3><p class="sub">على الآيفون لازم تضيف التطبيق للشاشة الرئيسية أول:</p><ol class="push-steps"><li>اضغط زر المشاركة <b>⬆︎</b> تحت</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح التطبيق من الأيقونة، وفعّل الإشعارات من الإعدادات</li></ol><button class="btn" data-act="close-modal">تمام</button></div>'); return '-'; }
   if (!('PushManager' in window) || !window.Notification) return 'جهازك ما يدعم الإشعارات';
@@ -2117,13 +2117,13 @@ async function shDraw(kind, a){
   x.fillStyle = '#F5C542'; x.font = f(800, 66); x.fillText(t1, W / 2, 960, W - 120);
   if (t2) { x.fillStyle = '#C7C7CC'; x.font = f(500, 44); x.fillText(t2, W / 2, 1040, W - 120); }
   x.fillStyle = '#2C2C2E'; x.fillRect(80, 1170, W - 160, 3);
-  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = f(800, 52); x.fillText('اهزم', W - 90, 1250); const w1 = x.measureText('اهزم ').width;
-  x.fillStyle = '#C8102E'; x.fillText('الدقيقة', W - 90 - w1, 1250);
+  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = f(800, 52); x.fillText('تحدي', W - 90, 1250); const w1 = x.measureText('تحدي ').width;
+  x.fillStyle = '#C8102E'; x.fillText('الستين', W - 90 - w1, 1250);
   x.textAlign = 'left'; x.fillStyle = '#C7C7CC'; x.font = f(500, 38); x.fillText(kind === 'pts' ? '👈 شارك الحين' : '👈 جرّبها مع صفك', 90, 1250);
   return { c, t1, me };
 }
 async function shareCard(kind, a){
-  const { c, t1, me } = await shDraw(kind, a), url = shLink(), text = kind === 'pts' ? 'حصلت على ' + a.n + ' نقطة في «اهزم الدقيقة» 🔥 تقدر تفوز علي؟\nشارك الحين 👇' : t1 + ' في «اهزم الدقيقة» 🏆';
+  const { c, t1, me } = await shDraw(kind, a), url = shLink(), text = kind === 'pts' ? 'حصلت على ' + a.n + ' نقطة في «تحدي الستين» 🔥 تقدر تفوز علي؟\nشارك الحين 👇' : t1 + ' في «تحدي الستين» 🏆';
   const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], 'tahaddi.png', { type: 'image/png' });
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: text + '\n' + url }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
   const src = c.toDataURL('image/png');
@@ -2201,7 +2201,7 @@ const certBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
 const certFileName = o => 'شهادة-' + String(o.name || '').replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '-') + '.png';
 async function certShare(list){
   const files = []; for (const o of list) { const b = await certBlob(o.cv); if (b) files.push(new File([b], certFileName(o), { type: 'image/png' })); }
-  const text = list.length === 1 ? 'شهادة ' + CERT_R[list[0].rank - 1] + ' في «' + (list[0].title || 'اهزم الدقيقة') + '» 🏅' : 'شهادات أبطال «' + (list[0].title || 'التحدي') + '» 🏅';
+  const text = list.length === 1 ? 'شهادة ' + CERT_R[list[0].rank - 1] + ' في «' + (list[0].title || 'تحدي الستين') + '» 🏅' : 'شهادات أبطال «' + (list[0].title || 'التحدي') + '» 🏅';
   if (files.length && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files, text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
   list.forEach(o => { const a = document.createElement('a'); a.href = o.cv.toDataURL('image/png'); a.download = certFileName(o); document.body.appendChild(a); a.click(); a.remove(); });
   toast('انحفظت الشهادة ✓');
@@ -2235,7 +2235,7 @@ function shBtn(kind, a, label){ a = a || {}; return '<button class="btn sh-btn" 
 function shLanding(n){
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh pvx"><div class="shl">' +
-    '<div class="shl-m">🏆</div><h2>' + (n ? esc(n) + ' يلعب «اهزم الدقيقة»' : 'صفك كله يتحدى كل يوم') + '</h2>' +
+    '<div class="shl-m">🏆</div><h2>' + (n ? esc(n) + ' يلعب «تحدي الستين»' : 'صفك كله يتحدى كل يوم') + '</h2>' +
     '<p>جولة وحدة باليوم، دقيقة وحدة، أسئلة من المنهج. والصف كله يتنافس على الترتيب.</p>' +
     '<div class="shl-st"><div><b>1</b>المعلم يسوي تحدي من الأسئلة الجاهزة</div><div><b>2</b>يرسل رمز الصف للطلاب</div><div><b>3</b>كل يوم دقيقة لعب ونقاط وشارات</div></div>' +
     '<a class="btn" href="#/t">👨‍🏫 أنت معلم؟ سوّ تحدي لصفك مجاناً</a><a class="shl-s" href="#/s">عندك رمز من معلمك؟ ادخل من هنا</a></div></div>';
@@ -2496,10 +2496,10 @@ function authFormHtml(){
 }
 function teacherAuth(){
   $app.innerHTML = `
-  <div class="ta"><div class="hero"><img class="ta-hero" src="img/logo-hero.webp" alt="" draggable="false"><h1>اهزم الدقيقة</h1><p>منصة تحديات تعليمية للمدارس</p></div>
+  <div class="ta"><div class="hero"><img class="ta-hero" src="img/logo-hero.webp" alt="" draggable="false"><h1>تحدي الستين</h1><p>منصة تحديات تعليمية للمدارس</p></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
-  ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على اهزم الدقيقة ‹</a>'}</div></div>`;
+  ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
 }
 ACTS['t-forgot'] = async () => {
   const cur = (document.getElementById('a-email') || {}).value || '';
@@ -2540,7 +2540,7 @@ ACTS['t-oauth'] = async t => {
 ACTS['t-bio'] = async () => {
   const box = document.getElementById('aerr');
   try {
-    await BIO().verifyIdentity({ reason: 'الدخول إلى اهزم الدقيقة' });
+    await BIO().verifyIdentity({ reason: 'الدخول إلى تحدي الستين' });
     const c = await BIO().getCredentials({ server: BIO_SRV });
     const { error } = await sb.auth.signInWithPassword({ email: c.username, password: c.password });
     if (error) { await bioOff(); teacherAuth(); const b = document.getElementById('aerr'); if (b) b.innerHTML = '<div class="err">تغيّرت كلمة المرور. سجّل دخولك مرة وحدة وفعّل Face ID من جديد.</div>'; return; }
@@ -2553,9 +2553,9 @@ async function lockCheck(){
   if (!lockOn() || document.getElementById('lockov')) return;
   const o = document.createElement('div'); o.id = 'lockov';
   o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:#fff;font-family:inherit';
-  o.innerHTML = '<div style="font-size:64px">🔒</div><b style="font-size:20px">اهزم الدقيقة مقفل</b><button class="btn" data-lk="open" style="max-width:280px;width:100%">افتح بالوجه</button><button class="link" data-lk="out" style="color:#C7C7CC">تسجيل الخروج</button>';
+  o.innerHTML = '<div style="font-size:64px">🔒</div><b style="font-size:20px">تحدي الستين مقفل</b><button class="btn" data-lk="open" style="max-width:280px;width:100%">افتح بالوجه</button><button class="link" data-lk="out" style="color:#C7C7CC">تسجيل الخروج</button>';
   document.body.appendChild(o);
-  const tryOpen = async () => { try { await BIO().verifyIdentity({ reason: 'فتح اهزم الدقيقة' }); o.remove(); } catch(e){} };
+  const tryOpen = async () => { try { await BIO().verifyIdentity({ reason: 'فتح تحدي الستين' }); o.remove(); } catch(e){} };
   o.addEventListener('click', e => { const k = e.target.closest('[data-lk]'); if (!k) return; if (k.dataset.lk === 'open') tryOpen(); else { o.remove(); ACTS['t-logout'](); } });
   tryOpen();
 }
@@ -2674,7 +2674,7 @@ async function rtTeacher(){ if (ADM.st && ADM.st.act) return; if (!rtDue('t') ||
   setTimeout(() => { if (location.hash.indexOf('#/t/home') === 0 && !document.querySelector('.modal-back')) rateAsk('t'); else rtTeacher.on = 0; }, 1500); }
 function rateAsk(k){
   RT.k = k; RT.s = 0; RT.c = ''; RT['a' + k] = 1;
-  modal(`<div class="rt-box"><div class="rt-e">${k === 's' ? '🎮' : '👋'}</div><h3>${k === 's' ? 'عجبتك اللعبة؟' : 'شرايك في اهزم الدقيقة؟'}</h3><p class="sub">${k === 's' ? 'قيّمها بالنجوم' : 'رأيك يساعدنا نطوّرها'}</p>
+  modal(`<div class="rt-box"><div class="rt-e">${k === 's' ? '🎮' : '👋'}</div><h3>${k === 's' ? 'عجبتك اللعبة؟' : 'شرايك في تحدي الستين؟'}</h3><p class="sub">${k === 's' ? 'قيّمها بالنجوم' : 'رأيك يساعدنا نطوّرها'}</p>
     <div class="rt-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="rt-s" data-v="${n}" aria-label="${n} نجوم">★</button>`).join('')}</div>
     <button type="button" class="link rt-cm" data-act="rt-cm">✍️ اكتب تعليق</button><p class="rt-ct" id="rt-ct" hidden></p>
     <div class="col"><button class="btn" id="rt-go" data-act="rt-send" disabled>إرسال</button><button class="btn ghost" data-act="rt-later">لاحقاً</button></div></div>`);
@@ -3079,7 +3079,7 @@ ACTS['stp-join'] = async t => {
   for (const p of j) { if (!p.c.self_join || !p.c.join_code) try { await rpc('set_self_join', { p_class: p.c.id, p_on: true }); } catch(e){} }
   toast('انضمت ✓'); rerender();
 };
-const stpMsg = c => `انضم لتحدي «${c.name}» في «اهزم الدقيقة» 🎯\nاضغط الرابط واختر اسمك:\n${joinLink(c.join_code)}\nأو اكتب رمز الصف: ${fmtCode(c.join_code)}\n\n📲 حمّل التطبيق على الآيفون:\n${APP_STORE}`;
+const stpMsg = c => `انضم لتحدي «${c.name}» في «تحدي الستين» 🎯\nاضغط الرابط واختر اسمك:\n${joinLink(c.join_code)}\nأو اكتب رمز الصف: ${fmtCode(c.join_code)}\n\n📲 حمّل التطبيق على الآيفون:\n${APP_STORE}`;
 ACTS['stp-send'] = () => go('#/t/send');
 async function tSend(){
   const [cl, cp, st] = await Promise.all([sb.from('classes').select('*').eq('archived', false).order('created_at'), sb.from('competitions').select('class_id').eq('status', 'active'), sb.from('students').select('class_id')]);
@@ -3142,10 +3142,10 @@ function obStep(n){
   }
   if (n === 6 && OB.made && OB.made.length > 1) {
     b = `<div class="obr-hero"><div class="obr-big">📲</div><h2>رموز صفوفك</h2><p>أرسل لكل صف رمزه في الواتساب. أول ما يدخلون يطلعون عندك.</p></div>
-      <div class="obr-codes">${OB.made.map(c => { const m = `انضم لتحدي «${c.name}» في «اهزم الدقيقة» 🎯\nرمز الصف: ${fmtCode(c.code)}\nأو اضغط الرابط:\n${joinLink(c.code)}`; return `<div class="obr-cr"><b>${esc(c.name)}</b><span dir="ltr">${esc(fmtCode(c.code))}</span><button class="btn sm" data-act="c-share-wa" data-v="${esc(m)}">شارك</button></div>`; }).join('')}</div>
+      <div class="obr-codes">${OB.made.map(c => { const m = `انضم لتحدي «${c.name}» في «تحدي الستين» 🎯\nرمز الصف: ${fmtCode(c.code)}\nأو اضغط الرابط:\n${joinLink(c.code)}`; return `<div class="obr-cr"><b>${esc(c.name)}</b><span dir="ltr">${esc(fmtCode(c.code))}</span><button class="btn sm" data-act="c-share-wa" data-v="${esc(m)}">شارك</button></div>`; }).join('')}</div>
       <button class="btn soft obr-go" data-act="ob-close">خذني للرئيسية</button>`;
   } else if (n === 6) {
-    const msg = `انضم لتحدي «${OB.cname}» في «اهزم الدقيقة» 🎯\nرمز الصف: ${fmtCode(OB.code)}\nأو اضغط الرابط:\n${joinLink(OB.code)}`;
+    const msg = `انضم لتحدي «${OB.cname}» في «تحدي الستين» 🎯\nرمز الصف: ${fmtCode(OB.code)}\nأو اضغط الرابط:\n${joinLink(OB.code)}`;
     b = `<div class="obr-hero"><div class="obr-big">📲</div><h2>رمز صفك</h2><div class="obr-code" dir="ltr">${esc(fmtCode(OB.code))}</div><p>أرسله لطلابك في الواتساب. أول ما يدخلون يطلعون عندك.</p></div>
       <button class="btn obr-go" data-act="c-share-wa" data-v="${esc(msg)}">شارك الرمز</button><button class="btn soft" data-act="ob-close">خذني للرئيسية</button>`;
   }
@@ -3560,8 +3560,8 @@ ACTS['nw-start'] = async t => {
 /* v501 one invite message for WhatsApp and copy: join link + class code + App Store link (the link preview picture comes from og:image in index.html) */
 const APP_STORE = 'https://apps.apple.com/app/id6837764184';
 const nwMsg = () => { const m = NW.made || [];
-  return (m.length > 1 ? 'انضموا لتحدي «اهزم الدقيقة» 🎯⏱️\nكل صف يدخل من رابطه ويختار اسمه:\n' + m.map(x => `\n${x.c.name}\n${joinLink(x.code)}\nالرمز: ${fmtCode(x.code)}`).join('\n')
-    : m.length ? `انضم لتحدي «${m[0].c.name}» في «اهزم الدقيقة» 🎯⏱️\nاضغط الرابط واختر اسمك:\n${joinLink(m[0].code)}\nأو اكتب رمز الصف: ${fmtCode(m[0].code)}` : '') + `\n\n📲 حمّل التطبيق على الآيفون:\n${APP_STORE}`; };
+  return (m.length > 1 ? 'انضموا لتحدي «تحدي الستين» 🎯⏱️\nكل صف يدخل من رابطه ويختار اسمه:\n' + m.map(x => `\n${x.c.name}\n${joinLink(x.code)}\nالرمز: ${fmtCode(x.code)}`).join('\n')
+    : m.length ? `انضم لتحدي «${m[0].c.name}» في «تحدي الستين» 🎯⏱️\nاضغط الرابط واختر اسمك:\n${joinLink(m[0].code)}\nأو اكتب رمز الصف: ${fmtCode(m[0].code)}` : '') + `\n\n📲 حمّل التطبيق على الآيفون:\n${APP_STORE}`; };
 ACTS['nw-wa'] = () => { open('https://wa.me/?text=' + encodeURIComponent(nwMsg()), '_blank'); };
 ACTS['nw-copy'] = async () => { const v = nwMsg(); try { await navigator.clipboard.writeText(v); toast('انتسخت الرسالة، الصقها وين ما تبي ✅'); } catch(e){ copyBox(v, 'رسالة الدعوة'); } };
 ACTS['nw-show'] = async () => { const x = (NW.made || [])[0]; if (!x) return; let qr = ''; try { await loadJs(QRJS, 'qrcode'); qr = qrSvg(joinLink(x.code)); } catch(e){}
@@ -3805,7 +3805,7 @@ ACTS['w-finish'] = async t => {
       if (p.self && !g.self) { c.join_code = await rpc('set_self_join', { p_class: c.id, p_on: true }); g.self = true; }
       if (W.compNow && !g.comp) {
         const pe = addDays(W.start, 4);
-        const k = await sb.from('competitions').insert({ class_id: c.id, group_id: gid, qtypes: W.qtypes, difficulty: (T.settings || {}).difficulty || 'normal', title: 'تحدي اهزم الدقيقة', start_date: W.start, points_end_date: pe, end_date: addDays(pe, 3), group_size: 6, qualifiers: 8, round_window_hours: 24 });
+        const k = await sb.from('competitions').insert({ class_id: c.id, group_id: gid, qtypes: W.qtypes, difficulty: (T.settings || {}).difficulty || 'normal', title: 'تحدي تحدي الستين', start_date: W.start, points_end_date: pe, end_date: addDays(pe, 3), group_size: 6, qualifiers: 8, round_window_hours: 24 });
         if (k.error) throw k.error;
         g.comp = true;
       }
@@ -3956,12 +3956,12 @@ function chIdleLine(ks, st, ph){ if (ph !== 'points') return ''; const ids = chI
   return `<button class="ch-idle" data-act="ch-idle">⏰ ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'} ما لعبوا من 3 أيام<b>ذكّرهم</b></button>`; }
 ACTS['ch-idle'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
   const ids = chIdleIds(ks, chStudents().filter(x => x.approved !== false)); if (!ids.length) return;
-  CL.remIds = ids; CL.remTxt = `يا أبطال ⏱️ ما لعبتوا من فترة في «${c.title || 'اهزم الدقيقة'}»، ارجعوا ولعبوا دقيقة وحدة اليوم!`;
+  CL.remIds = ids; CL.remTxt = `يا أبطال ⏱️ ما لعبتوا من فترة في «${c.title || 'تحدي الستين'}»، ارجعوا ولعبوا دقيقة وحدة اليوم!`;
   modal(`<div class="s-avs center"><h3>⏰ ذكّر ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">ما لعبوا من 3 أيام أو أكثر. توصلهم رسالة داخل التطبيق.</p>
     <button class="btn" data-act="ch-rem-in">أرسل التذكير</button><button class="btn soft" data-act="ch-rem-wa">أو شارك بقروب الواتساب</button></div>`); };
 ACTS['ch-remind'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
   const cls = ks.map(k => CL.byId[k.class_id]).filter(Boolean), url = location.origin + location.pathname;
-  const txt = `يا أبطال ⏱️ لا تنسون جولة اليوم في «${c.title || 'اهزم الدقيقة'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
+  const txt = `يا أبطال ⏱️ لا تنسون جولة اليوم في «${c.title || 'تحدي الستين'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
   const left = chStudents().filter(x => x.approved !== false && !CST(x.id).today);
   CL.remTxt = txt; CL.remIds = left.map(x => x.id);
   modal(`<div class="s-avs center"><h3>🔔 ذكّر ${left.length} ${left.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">توصلهم رسالة داخل التطبيق، وإشعار للي مفعّل الإشعارات.</p>
@@ -3985,7 +3985,7 @@ ACTS['ch-in'] = async t => { if (t.disabled) return; t.disabled = true;
   if (error) return toast(errMsg(error)); closeModals(); toast(t.dataset.n ? (t.dataset.k === 'praise' ? 'وصل التشجيع لـ ' : 'وصل التذكير لـ ') + t.dataset.n + ' ✓' : 'انرسلت ✓'); };
 ACTS['ch-stu'] = t => { const s = chStudents().find(x => x.id === t.dataset.id); if (!s) return; const k = CST(s.id), url = location.origin + location.pathname;
   const inMsg = k.today ? `أحسنت يا ${s.name.split(' ')[0]} 🌟 لعبت جولة اليوم، استمر!` : `هلا ${s.name.split(' ')[0]} 👋 باقي لك جولة اليوم، دقيقة وحدة بس! ⏱️`;
-  const msg = k.today ? `أحسنت يا ${s.name.split(' ')[0]} 🌟 لعبت جولة اليوم، استمر!` : `هلا ${s.name.split(' ')[0]} 👋 باقي لك جولة اليوم في «اهزم الدقيقة»، دقيقة وحدة بس!\nادخل من هنا:\n${url}#/c/${s.code}`;
+  const msg = k.today ? `أحسنت يا ${s.name.split(' ')[0]} 🌟 لعبت جولة اليوم، استمر!` : `هلا ${s.name.split(' ')[0]} 👋 باقي لك جولة اليوم في «تحدي الستين»، دقيقة وحدة بس!\nادخل من هنا:\n${url}#/c/${s.code}`;
   modal(`<div class="st1"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
     <div class="st1-stats"><div><b>${k.pts}</b><small>نقطة</small></div><div><b>${k.rounds}</b><small>جولات</small></div></div>
     <div class="st1-today ${k.today ? 'on' : ''}">${k.today ? 'لعب اليوم ✓' : 'ما لعب اليوم'}</div>
@@ -4088,7 +4088,7 @@ document.addEventListener('click', e => { const row = e.target.closest && e.targ
   if (a === 'x') return cpExit();
   if (a === 'all') { const rows = [...document.querySelectorAll('.cp-swr')], all = rows.every(r => r.classList.contains('cps-on')); rows.forEach(r => cpMark(r, !all)); if (all) cpExit(); else cpSelBar(); return; }
   const ids = [...CPS.ids], all = Object.values(CL.students).flat(); if (!ids.length) return;
-  if (a === 'wa') { const url = location.origin + location.pathname, txt = ids.map(id => all.find(x => x.id === id)).filter(Boolean).map(x => `${x.name}: ${x.code}\n${url}#/c/${x.code}`).join('\n\n'); window.open('https://wa.me/?text=' + encodeURIComponent('رموز الدخول إلى «اهزم الدقيقة»:\n\n' + txt), '_blank'); return; }
+  if (a === 'wa') { const url = location.origin + location.pathname, txt = ids.map(id => all.find(x => x.id === id)).filter(Boolean).map(x => `${x.name}: ${x.code}\n${url}#/c/${x.code}`).join('\n\n'); window.open('https://wa.me/?text=' + encodeURIComponent('رموز الدخول إلى «تحدي الستين»:\n\n' + txt), '_blank'); return; }
   if (a === 'del') { cpDelSel(ids); } }, true);
 window.addEventListener('hashchange', () => { if (CPS.on) cpExit(); });
 async function cpDelSel(ids){ const cid = (document.querySelector('.cp1') || {}).dataset && document.querySelector('.cp1').dataset.cid, arr = CL.students[cid] || [];
@@ -4113,7 +4113,7 @@ document.addEventListener('input', e => { const q = e.target.closest && e.target
 })();
 ACTS['c-pmore'] = t => { const el = document.querySelector('.cp1[data-cid]'); if (el) ACTS['c-cmore'](el, t && t.closest ? t.closest('button') : null); };
 ACTS['c-share'] = t => { const c = ctx(t); if (!c) return; const link = joinLink(c.join_code);
-  const msg = `انضم لتحدي «${c.name}» في «اهزم الدقيقة» 🎯\nرمز الصف: ${fmtCode(c.join_code || '')}\nأو اضغط الرابط:\n${link}\n\n📲 حمّل التطبيق على الآيفون:\n${APP_STORE}`;
+  const msg = `انضم لتحدي «${c.name}» في «تحدي الستين» 🎯\nرمز الصف: ${fmtCode(c.join_code || '')}\nأو اضغط الرابط:\n${link}\n\n📲 حمّل التطبيق على الآيفون:\n${APP_STORE}`;
   sheet('شارك الرمز', [
     { act: 'c-share-wa', attrs: `data-v="${esc(msg)}"`, icon: 'send', label: 'واتساب' },
     { act: 'm-run', attrs: `data-a="c-poster" data-cid="${c.id}"`, icon: 'image', label: 'بوستر الصف' },
@@ -4133,7 +4133,7 @@ function pstTxt(c){
 }
 function pstMsg(c){ const x = pstTxt(c), code = c.join_code || '';
   return (x.f ? 'السلام عليكم بناتي الحلوات 🌸' : 'السلام عليكم يا أبطال 👋') + '\n\n' +
-    (x.f ? 'استعدوا! ' : 'استعدوا! ') + 'بنبدأ تحدّي «اهزم الدقيقة»' + (x.sj ? ' في ' + x.sj : '') + ' 🏆\nكل يوم جولة سريعة مدتها دقيقة وحدة، واللي ' + (x.f ? 'تجمع' : 'يجمع') + ' أكثر نقاط ' + (x.f ? 'تفوز' : 'يفوز') + ' ✨\n\n' +
+    (x.f ? 'استعدوا! ' : 'استعدوا! ') + 'بنبدأ تحدّي «تحدي الستين»' + (x.sj ? ' في ' + x.sj : '') + ' 🏆\nكل يوم جولة سريعة مدتها دقيقة وحدة، واللي ' + (x.f ? 'تجمع' : 'يجمع') + ' أكثر نقاط ' + (x.f ? 'تفوز' : 'يفوز') + ' ✨\n\n' +
     '📲 ' + (x.f ? 'حمّلي' : 'حمّل') + ' التطبيق (آيفون وآيباد):\n' + IOS_LINK + '\n\n💻 أندرويد أو كمبيوتر: ' + (x.f ? 'ادخلي' : 'ادخل') + ' من هالرابط (الرمز ينكتب لحاله):\nhttps://beat60s.com/#/j/' + code + '\n\n' +
     '🔑 رمز الصف: ' + fmtCode(code) + '\n' + (x.f ? 'بعدها اختاري اسمك من القائمة.' : 'بعدها اختر اسمك من القائمة.') + '\n\n' +
     '💪 ' + (x.f ? 'تقدرين تتدربين' : 'تقدر تتدرب') + ' من الحين بجولات تدريب، عشان ' + (x.f ? 'تكونين جاهزة' : 'تكون جاهز') + ' من أول يوم.\n\nبالتوفيق للجميع 🤍' + (x.who ? '\n' + x.who : ''); }
@@ -4154,7 +4154,7 @@ async function pstDraw(c){
   if (logo) { const lw = 420, lh = lw * logo.height / logo.width; g.drawImage(logo, cx - lw / 2, 40, lw, lh); }
   g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const T = (s, y, sz, w, col, xx) => { g.font = w + ' ' + sz + 'px Cairo, sans-serif'; g.fillStyle = col; g.fillText(s, xx == null ? cx : xx, y); };
-  T('اهزم الدقيقة · ' + c.name, 388, 34, 800, '#F5C542');
+  T('تحدي الستين · ' + c.name, 388, 34, 800, '#F5C542');
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', 492, 88, 900, '#fff'); g.restore();
   T(x.sub, 556, 33, 700, '#E5E5EA');
   const rr = (X, Y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(X, Y, w, h, r) : g.rect(X, Y, w, h); };
@@ -4429,7 +4429,7 @@ ACTS['nm-x'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).find
 ACTS['s-wa'] = t => {
   const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
   const url = location.origin + location.pathname;
-  const msg = `مرحباً ${s.name}\nرمز دخولك إلى «اهزم الدقيقة»: ${s.code}\nللدخول مباشرة اضغط الرابط:\n${url}#/c/${s.code}`;
+  const msg = `مرحباً ${s.name}\nرمز دخولك إلى «تحدي الستين»: ${s.code}\nللدخول مباشرة اضغط الرابط:\n${url}#/c/${s.code}`;
   let ph = (s.phone || '').replace(/[^0-9]/g, '');
   if (ph.length === 8) ph = '965' + ph; else if (ph.startsWith('00')) ph = ph.slice(2);
   window.open('https://wa.me/' + (ph || '') + '?text=' + encodeURIComponent(msg), '_blank');
@@ -4857,8 +4857,8 @@ function rpRadar(les){ const n = les.length, R = 105, cx = 160, cy = 140, ang = 
 function rpPdfHtml(d, note){
   const m = rpSummary(d), les = (d.lessons || []).filter(x => x.t >= 3), today = new Date().toISOString().slice(0, 10), subj = SG('prof_subject').split('|').filter(Boolean)[0] || '';
   const name = fmtStu(d.name || ''), ini = (d.name || '?').trim().charAt(0), acc = m.acc, g0 = RP_GR(acc), ca = d.cls_acc;
-  const head = `<div class="rp4-hd"><img src="icon-192.png?i=11" alt=""><div class="grow"><h1>تقرير أداء الطالب</h1><small>اهزم الدقيقة${d.cls ? ' · الصف ' + esc(d.cls) : ''}${subj ? ' · ' + esc(subj) : ''}</small></div><span class="rp4-dt">${rpDate(today, 1)}</span></div>`;
-  const foot = n => `<div class="rp4-ft"><span>${esc(d.school || 'اهزم الدقيقة')}${d.teacher ? ' · المعلم: ' + esc(d.teacher) : ''}</span><span>${n} / 2</span></div>`;
+  const head = `<div class="rp4-hd"><img src="icon-192.png?i=11" alt=""><div class="grow"><h1>تقرير أداء الطالب</h1><small>تحدي الستين${d.cls ? ' · الصف ' + esc(d.cls) : ''}${subj ? ' · ' + esc(subj) : ''}</small></div><span class="rp4-dt">${rpDate(today, 1)}</span></div>`;
+  const foot = n => `<div class="rp4-ft"><span>${esc(d.school || 'تحدي الستين')}${d.teacher ? ' · المعلم: ' + esc(d.teacher) : ''}</span><span>${n} / 2</span></div>`;
   const diff = (a, b) => b == null ? '' : a >= b ? ` · <b class="g">أعلى بـ ${a - b}</b>` : ` · <b class="r">أقل بـ ${b - a}</b>`;
   const top = les.slice(0, 3), bars = les.slice(0, 8);
   const p1 = `<div class="rp4-pg">${head}<div class="rp4-bd">
@@ -4980,7 +4980,7 @@ function qrSvg(text){ try { const q = qrcode(0, 'M'); q.addData(text); q.make();
 ACTS['t-print-codes'] = async t => { ctx(t);
   const url = location.origin + location.pathname;
   let qr = false; try { await loadJs(QRJS, 'qrcode'); qr = !!window.qrcode; } catch(e){}
-  document.getElementById('print-area').innerHTML = `<h2 style="text-align:center;margin:0 0 10px">${esc(CK.cls.name)} — رموز الدخول إلى «اهزم الدقيقة»</h2><p style="text-align:center;direction:ltr;margin:0 0 12px">${esc(url)}</p>` +
+  document.getElementById('print-area').innerHTML = `<h2 style="text-align:center;margin:0 0 10px">${esc(CK.cls.name)} — رموز الدخول إلى «تحدي الستين»</h2><p style="text-align:center;direction:ltr;margin:0 0 12px">${esc(url)}</p>` +
     `<div class="pcards">${CK.students.map(s => `<div class="pcard${qr ? ' qr' : ''}">${qr ? `<div class="pq">${qrSvg(url + '#/c/' + s.code)}</div>` : ''}<div><b>${esc(s.name)}</b><div class="pc">${esc(s.code)}</div><small>${esc(s.student_no)}</small></div></div>`).join('')}</div>` + (qr ? '<p style="text-align:center;font-size:12px;margin-top:10px">امسح الرمز بكاميرا الجوال للدخول مباشرة، أو اكتب الرمز في الموقع.</p>' : '');
   /* v252: iPhone app can't open the print dialog, so show the cards first; print / share from there */
   const w = document.createElement('div'); w.className = 'pcv'; w.innerHTML = `<div class="pcv-bar"><button class="btn sm soft" data-x>إغلاق</button><b>بطاقات الدخول</b><button class="btn sm" data-p>🖨️ طباعة</button></div><p class="pcv-t">بطاقة لكل طالب فيها اسمه ورمزه وQR. تطبعها وتوزعها، والطالب يمسح الـQR بالجوال ويدخل على طول بدون ما يكتب شي.</p><div class="pcv-in">${document.getElementById('print-area').innerHTML}</div>`;
@@ -5069,7 +5069,7 @@ ACTS['cp-resume'] = async t => {
 ACTS['t-remind'] = t => {
   const s = (T.homeStats || []).find(x => x.c.id === t.dataset.c); if (!s) return;
   const left = s.rs.filter(r => !r.played_today).map(r => r.name);
-  const msg = `تذكير من «اهزم الدقيقة» ⏱️\nجولة اليوم ما زالت مفتوحة لصف ${s.c.name} حتى منتصف الليل.\nلم يلعب بعد (${left.length}): ${left.join('، ')}\nادخلوا من هنا: ${location.origin + location.pathname}`;
+  const msg = `تذكير من «تحدي الستين» ⏱️\nجولة اليوم ما زالت مفتوحة لصف ${s.c.name} حتى منتصف الليل.\nلم يلعب بعد (${left.length}): ${left.join('، ')}\nادخلوا من هنا: ${location.origin + location.pathname}`;
   open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 };
 ACTS['cp-new'] = async () => {
@@ -5201,7 +5201,7 @@ function cfSpan(start, total, q, hours){
   const pts = Math.max(2, total - ko), pe = addDays(start, pts - 1);
   return { points_end_date: pe, end_date: addDays(pe, ko) };
 }
-function cfAutoTitle(){ const cs = CL.classes.filter(c => CC.sel.has(c.id)); return cs.length === 1 ? 'تحدي ' + cs[0].name : 'تحدي اهزم الدقيقة'; }
+function cfAutoTitle(){ const cs = CL.classes.filter(c => CC.sel.has(c.id)); return cs.length === 1 ? 'تحدي ' + cs[0].name : 'تحدي تحدي الستين'; }
 const STAGE_STYLE = { primary: 'kids', middle: 'mid', secondary: 'mid', university: 'uni' };
 function cfAutoStyle(){ const c = CL.classes.find(x => CC.sel.has(x.id)); return (c && STAGE_STYLE[c.stage]) || (c && c.style) || 'mid'; }
 const cfQ = f => CC.ko ? Number(f.qualifiers.value) : 0;
@@ -5372,7 +5372,7 @@ ACTS['cp-save'] = async f => {
   if (CC.cu && CC.qtypes && !CC.qtypes.includes('curriculum')) CC.qtypes = ['curriculum'].concat(CC.qtypes);
   const ids = [...CC.sel];
   if (!ids.length) return toast('اختر صفاً واحداً على الأقل');
-  const p = { title: f.title.value.trim() || 'تحدي اهزم الدقيقة', start_date: f.start_date.value, points_end_date: f.points_end_date.value, end_date: f.end_date.value,
+  const p = { title: f.title.value.trim() || 'تحدي تحدي الستين', start_date: f.start_date.value, points_end_date: f.points_end_date.value, end_date: f.end_date.value,
     group_size: Number(f.group_size.value), qualifiers: Number(f.qualifiers.value), round_window_hours: Number(f.round_window_hours.value),
     curriculum_id: CC.cu || null, difficulty: CC.diff || 'normal', qtypes: CC.qtypes, lessons: CC.cu && CC.lessons && CC.lessons.length ? CC.lessons : null };
   if (CC.cus) { p.curricula = CC.cus.length > 1 ? CC.cus.slice() : null; p.curriculum_id = CC.cus[0] || null; if (CC.cus.length > 1) p.lessons = null; }
@@ -6637,7 +6637,7 @@ async function qShareIds(ids){
   try {
     const code = await rpc('share_questions', { p_ids: ids, p_title: T.name ? 'أسئلة ' + T.name : null });
     const url = location.origin + location.pathname + '#/t/qshare/' + code;
-    const msg = `أشاركك ${ids.length} سؤالاً في «اهزم الدقيقة». افتح الرابط لإضافتها إلى أسئلتك:\n${url}\nأو أدخل الرمز: ${code}`;
+    const msg = `أشاركك ${ids.length} سؤالاً في «تحدي الستين». افتح الرابط لإضافتها إلى أسئلتك:\n${url}\nأو أدخل الرمز: ${code}`;
     modal(`<h3>مشاركة ${ids.length} سؤالاً</h3><p class="sub">أرسل الرمز أو الرابط لزميلك، وتُضاف الأسئلة عنده جاهزة.</p>
       <div class="qs-code">${code}</div>
       <a class="btn wa-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${ic('send')} إرسال عبر واتساب</a>
@@ -7134,7 +7134,7 @@ ACTS['r-report-pdf'] = async t => {
   const wrap = document.createElement('div'); wrap.className = 'rp-pdf-host';
   const page = document.createElement('div'); page.className = 'rp-pdf'; page.dir = 'rtl';
   const body = src.cloneNode(true); body.querySelectorAll('.rp-acts,button').forEach(b => b.remove());
-  page.innerHTML = `<div class="rp-pdf-top"><img src="icon-192.png?i=11" alt=""><div><b>اهزم الدقيقة</b><span>تقرير أداء الطالب</span></div><div class="rp-pdf-meta">${RS.lastCls ? esc(RS.lastCls) + '<br>' : ''}${esc(RS.name || '')}<br>${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>`;
+  page.innerHTML = `<div class="rp-pdf-top"><img src="icon-192.png?i=11" alt=""><div><b>تحدي الستين</b><span>تقرير أداء الطالب</span></div><div class="rp-pdf-meta">${RS.lastCls ? esc(RS.lastCls) + '<br>' : ''}${esc(RS.name || '')}<br>${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>`;
   page.appendChild(body);
   page.insertAdjacentHTML('beforeend', `<div class="rp-pdf-foot">المعلم/ـة: ${esc(T.name || '')} · أُعدّ هذا التقرير آلياً من نتائج الجولات الرسمية</div>`);
   wrap.appendChild(page); document.body.appendChild(wrap); rpSplitWords(page);
@@ -7257,7 +7257,7 @@ async function tSettings(){
       sRow({ act: 'go', attrs: 'data-h="#/t/appear"', icon: 'moon', color: '#5856D6', label: 'المظهر' }),
       sRow({ act: 'go', attrs: 'data-h="#/t/sg/app"', icon: 'gear', color: '#8E8E93', label: 'التطبيق' }),
       ADM.st && ADM.st.is ? sRow({ act: 'go', attrs: 'data-h="#/t/admin"', icon: 'lock', color: '#30B0C7', label: 'المشرف' }) : '']) +
-    `<div class="set-f center">اهزم الدقيقة · الإصدار ${APP_VER}</div>`, 'settings');
+    `<div class="set-f center">تحدي الستين · الإصدار ${APP_VER}</div>`, 'settings');
 }
 function tSetGroup(k){
   const G = {
@@ -7278,7 +7278,7 @@ function tSetGroup(k){
   view(g[0], g[1], 'settings', '', '#/t/settings');
 }
 const APP_VER = '0.3';
-ACTS['st-about'] = () => modal(`<div class="aw-sheet"><h3>اهزم الدقيقة</h3><p class="sub">الإصدار ${APP_VER} · تحديث ${String(document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || '')}</p></div>`);
+ACTS['st-about'] = () => modal(`<div class="aw-sheet"><h3>تحدي الستين</h3><p class="sub">الإصدار ${APP_VER} · تحديث ${String(document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || '')}</p></div>`);
 ACTS['st-feedback'] = () => modal(`<h3>اقتراح أو مشكلة</h3><form class="col" data-form="st-feedback-send"><textarea class="input" name="b" rows="5" maxlength="2000" required placeholder="اكتب اقتراحك أو المشكلة اللي واجهتك..."></textarea><button class="btn" type="submit">${ic('send')} إرسال</button></form>`);
 ACTS['st-feedback-send'] = async f => {
   const { error } = await sb.from('feedback').insert({ body: f.b.value.trim() });
@@ -7676,7 +7676,7 @@ ACTS['ex-go'] = async () => {
 };
 function printTables(title, tables){
   let pa = document.getElementById('print-area'); if (!pa) { pa = document.createElement('div'); pa.id = 'print-area'; document.body.appendChild(pa); }
-  pa.innerHTML = `<div class="pt-doc"><h2>اهزم الدقيقة · ${esc(title)}</h2>${tables.map(t => `<h3>${esc(t[0])}</h3><table class="pt"><thead><tr>${t[1][0].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t[1].slice(1).map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>`;
+  pa.innerHTML = `<div class="pt-doc"><h2>تحدي الستين · ${esc(title)}</h2>${tables.map(t => `<h3>${esc(t[0])}</h3><table class="pt"><thead><tr>${t[1][0].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t[1].slice(1).map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>`;
   setTimeout(() => window.print(), 50);
 }
 async function tArchive(){
@@ -7984,8 +7984,8 @@ async function shareOrCopy(title, text, url){
   if (navigator.share) { try { await navigator.share({ title, text, url }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text + '\n' + url); toast('تم نسخ الرابط'); } catch(e){ copyBox(url); }
 }
-ACTS['st-share-students'] = () => shareOrCopy('اهزم الدقيقة', 'ادخل إلى «اهزم الدقيقة» برمزك:', location.origin + location.pathname);
-ACTS['st-invite'] = () => shareOrCopy('اهزم الدقيقة', 'جرّب «اهزم الدقيقة»: تحديات صفية ممتعة لطلابك، 4 أسئلة في 60 ثانية. سجّل مجاناً:', location.origin + location.pathname + '#/t');
+ACTS['st-share-students'] = () => shareOrCopy('تحدي الستين', 'ادخل إلى «تحدي الستين» برمزك:', location.origin + location.pathname);
+ACTS['st-invite'] = () => shareOrCopy('تحدي الستين', 'جرّب «تحدي الستين»: تحديات صفية ممتعة لطلابك، 4 أسئلة في 60 ثانية. سجّل مجاناً:', location.origin + location.pathname + '#/t');
 ACTS['st-install'] = () => modal(`<h3>تثبيت التطبيق</h3><div class="col"><div class="set-grp">
   <div class="set-row"><span class="set-ic" style="background:#2F80ED">1</span><span class="grow">افتح الرابط في Safari</span></div>
   <div class="set-row"><span class="set-ic" style="background:#2F80ED">2</span><span class="grow">اضغط زر المشاركة ⬆︎</span></div>
@@ -8034,7 +8034,7 @@ async function studentJoin(code){
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
     if (/invalid_join/.test((e && e.message) || '') && code.length === 6) { location.hash = '#/c/' + code; return; }
-    $app.innerHTML = `<div class="hero">${LOGO}<h1>اهزم الدقيقة</h1></div><div class="pad"><div class="err">${esc(errMsg(e))}</div><button class="btn" data-act="go-student" style="margin-top:14px">رجوع</button></div>`;
+    $app.innerHTML = `<div class="hero">${LOGO}<h1>تحدي الستين</h1></div><div class="pad"><div class="err">${esc(errMsg(e))}</div><button class="btn" data-act="go-student" style="margin-top:14px">رجوع</button></div>`;
   }
 }
 function jnRender(step){

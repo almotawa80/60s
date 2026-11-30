@@ -1,4 +1,4 @@
-// E2E for «اهزم الدقيقة»: serves the repo as static files and talks to the real database with test accounts.
+// E2E for «تحدي الستين»: serves the repo as static files and talks to the real database with test accounts.
 const { defineConfig } = require('@playwright/test');
 module.exports = defineConfig({
   testDir: '.',

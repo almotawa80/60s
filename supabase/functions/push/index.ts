@@ -54,18 +54,18 @@ Deno.serve(async (req) => {
   if (body.test) {
     // manual check from SQL (x-cron): one test alert to every iPhone app device
     const { data } = await db.from("push_subs").select("endpoint").like("endpoint", "apns:%");
-    rows = ((data || []) as any[]).map((r) => ({ ...r, title: "اهزم الدقيقة ⏱", body: "تجربة: الإشعارات شغّالة ✅", tag: "mc-test" }));
+    rows = ((data || []) as any[]).map((r) => ({ ...r, title: "تحدي الستين ⏱", body: "تجربة: الإشعارات شغّالة ✅", tag: "mc-test" }));
   } else if (body.direct) {
     // one ready-made notification for a list of teachers and/or students (sql/push_staff.sql, private.push_send)
     const d = body.direct;
     const { data } = await db.rpc("push_direct_targets", { p_teachers: d.t || [], p_students: d.s || [] });
-    rows = ((data || []) as any[]).map((r) => ({ ...r, title: String(d.title || "اهزم الدقيقة ⏱"), body: String(d.body || ""), tag: String(d.tag || "mc-note") }));
+    rows = ((data || []) as any[]).map((r) => ({ ...r, title: String(d.title || "تحدي الستين ⏱"), body: String(d.body || ""), tag: String(d.tag || "mc-note") }));
   } else if (Array.isArray(body.msgs)) {
     const { data } = await db.rpc("push_msg_targets", { p_ids: body.msgs });
     rows = ((data || []) as any[]).map((r) => ({ ...r, tag: "mc-msg" }));
   } else {
     const { data } = await db.rpc("push_targets");
-    rows = ((data || []) as any[]).map((r) => ({ ...r, title: "اهزم الدقيقة ⏱", body: "باقي لك جولة اليوم. دقيقة وحدة بس!", tag: "mc-daily" }));
+    rows = ((data || []) as any[]).map((r) => ({ ...r, title: "تحدي الستين ⏱", body: "باقي لك جولة اليوم. دقيقة وحدة بس!", tag: "mc-daily" }));
   }
   let sent = 0, dropped = 0;
   for (const r of rows) {
