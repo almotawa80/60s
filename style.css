@@ -6075,3 +6075,4 @@ html body .ar-round .ar-clk::before,html body .ar-round .ar-clk .ar-rays{display
 .ar-fly{position:fixed;z-index:80;pointer-events:none;padding:6px}
 .ar-fly svg,.ar-fly img{width:100%;height:100%;display:block}
 .ar-remo.sent{opacity:0;transition:opacity .4s .5s}
+.ar-sea .fl{display:none!important} /* Khalid 2026-11-30: no flags on the sea bar */
