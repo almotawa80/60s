@@ -1911,6 +1911,9 @@ const MG = { tap: null };
 const mgSleep = ms => new Promise(r => setTimeout(r, ms));
 const mgPick = (n, k) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
 const mgGrid = (n, cells) => '<div class="mg-grid" style="--n:' + n + '">' + Array.from({ length: cells || n * n }, (_, i) => '<button type="button" class="mg-c" data-act="mg-c" data-c="' + i + '" aria-label="مربع ' + (i + 1) + '"></button>').join('') + '</div>';
+/* v818 (Khalid's ChatGPT sea-gear icons 2026-11-30): the shape games (pairs / where / diff) show 12 pearl-diving items img/mg/g1..12.webp on glass tiles (.mg-grid.ic) */
+const MG_G = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], mgI = k => '<img class="mg-ic" src="img/mg/g' + k + '.webp?v=1" alt="" draggable="false">';
+const mgGear = k => mgPick(MG_G.length, k).map(i => MG_G[i]);
 function mgSay(t){ const e = $app.querySelector('.qbox > span'); if (e) e.textContent = t; }
 function mgEnd(ok){ if (S.locked) return; if (MG.end) { const f = MG.end; MG.end = null; MG.tap = null; return f(ok); } S.locked = true; MG.tap = null; stopTimer(); submit(ok ? 0 : 1); }
 ACTS['mg-c'] = t => { if (S.locked || !MG.tap) return; haptic(); MG.tap(Number(t.dataset.c), t); };
@@ -1938,10 +1941,10 @@ async function mgStart(st){
   const cell = i => box.querySelector('[data-c="' + i + '"]');
   if (p.g === 'squares') {
     const [n, k] = at([[3, 3], [3, 4], [4, 4], [4, 5], [4, 6], [5, 7]]), lit = mgPick(n * n, k), got = [];
-    box.innerHTML = mgGrid(n); mgSay('احفظ مكان المربعات');
+    box.innerHTML = mgGrid(n); mgSay('احفظ مكان المحار المفتوح');
     await mgSleep(300); if (!live()) return; lit.forEach(i => cell(i).classList.add('lit'));
     await mgSleep(1100 + k * 200); if (!live()) return; lit.forEach(i => cell(i).classList.remove('lit'));
-    mgSay('اضغط أو اسحب على المربعات اللي كانت مضيئة'); box.firstChild.classList.add('drag');
+    mgSay('اضغط أو اسحب على المحار اللي كان مفتوح'); box.firstChild.classList.add('drag');
     MG.tap = i => { if (got.includes(i)) return;
       if (!lit.includes(i)) { cell(i).classList.add('no'); lit.forEach(j => cell(j).classList.add('ok')); return mgEnd(false); }
       got.push(i); cell(i).classList.add('ok'); if (got.length === k) mgEnd(true); };
@@ -1956,30 +1959,30 @@ async function mgStart(st){
       if (i !== s[pos]) { b.classList.add('no'); cell(s[pos]).classList.add('ok'); return mgEnd(false); }
       pos++; b.classList.add('ok'); if (pos === k) return mgEnd(true); setTimeout(() => b.classList.remove('ok'), 200); };
   } else if (p.g === 'pairs') {
-    const E = ['🐪', '🦅', '🌙', '⭐', '🕌', '📚'], np = at([3, 4]), deck = E.slice(0, np).concat(E.slice(0, np));
+    const np = at([3, 4]), E = mgGear(np), deck = E.concat(E);
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     let open = [], found = 0, lock = false;
-    box.innerHTML = mgGrid(np === 3 ? 3 : 4, deck.length); box.firstChild.classList.add('cards'); mgSay('دوّر الأزواج المتشابهة');
-    MG.tap = async i => { const b = cell(i); if (lock || b.textContent) return;
-      b.textContent = deck[i]; b.classList.add('flip'); open.push(i); if (open.length < 2) return;
+    box.innerHTML = mgGrid(np === 3 ? 3 : 4, deck.length); box.firstChild.classList.add('cards', 'ic'); mgSay('دوّر الأزواج المتشابهة');
+    MG.tap = async i => { const b = cell(i); if (lock || b.firstChild) return;
+      b.innerHTML = mgI(deck[i]); b.classList.add('flip'); open.push(i); if (open.length < 2) return;
       const a = open[0], c = open[1]; open = [];
       if (deck[a] === deck[c]) { cell(a).classList.add('ok'); cell(c).classList.add('ok'); found++; if (found === np) mgEnd(true); return; }
-      lock = true; await mgSleep(550); if (!live()) return; [a, c].forEach(x => { cell(x).textContent = ''; cell(x).classList.remove('flip'); }); lock = false; };
+      lock = true; await mgSleep(550); if (!live()) return; [a, c].forEach(x => { cell(x).innerHTML = ''; cell(x).classList.remove('flip'); }); lock = false; };
   } else if (p.g === 'where') {
-    const E = ['⭐', '🌙', '🍎', '⚽', '🚗', '📚'], [n, k] = at([[3, 3], [3, 4], [3, 5], [4, 6]]), pos = mgPick(n * n, k), t = Math.floor(Math.random() * k);
-    box.innerHTML = mgGrid(n); mgSay('احفظ مكان كل شكل');
-    await mgSleep(300); if (!live()) return; pos.forEach((c, i) => { cell(c).textContent = E[i]; });
-    await mgSleep(1300 + k * 350); if (!live()) return; pos.forEach(c => { cell(c).textContent = ''; });
-    mgSay('وين كان ' + E[t] + ' ؟');
-    MG.tap = i => { pos.forEach((c, j) => { cell(c).textContent = E[j]; });
+    const [n, k] = at([[3, 3], [3, 4], [3, 5], [4, 6]]), E = mgGear(k), pos = mgPick(n * n, k), t = Math.floor(Math.random() * k);
+    box.innerHTML = mgGrid(n); box.firstChild.classList.add('ic'); mgSay('احفظ مكان كل شكل');
+    await mgSleep(300); if (!live()) return; pos.forEach((c, i) => { cell(c).innerHTML = mgI(E[i]); });
+    await mgSleep(1300 + k * 350); if (!live()) return; pos.forEach(c => { cell(c).innerHTML = ''; });
+    mgSay('وين كان هذا؟'); { const e = $app.querySelector('.qbox > span'); if (e) e.insertAdjacentHTML('beforeend', ' <span class="mg-ask">' + mgI(E[t]) + '</span>'); }
+    MG.tap = i => { pos.forEach((c, j) => { cell(c).innerHTML = mgI(E[j]); });
       if (i === pos[t]) { cell(i).classList.add('ok'); mgEnd(true); } else { cell(i).classList.add('no'); cell(pos[t]).classList.add('ok'); mgEnd(false); } };
   } else if (p.g === 'diff') {
     /* what changed? shapes show, hide for a moment, come back with one of them replaced */
-    const E = ['🍎', '🚗', '📚', '⚽', '🌙', '⭐', '🐪', '🌴', '🕌', '🎈', '🐟', '🦅'], k = at([3, 4, 5, 6]), pos = mgPick(9, k), em = mgPick(E.length, k + 1).map(i => E[i]), t = Math.floor(Math.random() * k);
-    box.innerHTML = mgGrid(3); mgSay('احفظ الأشكال');
-    await mgSleep(300); if (!live()) return; pos.forEach((c, i) => { cell(c).textContent = em[i]; });
-    await mgSleep(1300 + k * 350); if (!live()) return; pos.forEach(c => { cell(c).textContent = ''; });
-    await mgSleep(450); if (!live()) return; pos.forEach((c, i) => { cell(c).textContent = i === t ? em[k] : em[i]; });
+    const k = at([3, 4, 5, 6]), pos = mgPick(9, k), em = mgGear(k + 1), t = Math.floor(Math.random() * k);
+    box.innerHTML = mgGrid(3); box.firstChild.classList.add('ic'); mgSay('احفظ الأشكال');
+    await mgSleep(300); if (!live()) return; pos.forEach((c, i) => { cell(c).innerHTML = mgI(em[i]); });
+    await mgSleep(1300 + k * 350); if (!live()) return; pos.forEach(c => { cell(c).innerHTML = ''; });
+    await mgSleep(450); if (!live()) return; pos.forEach((c, i) => { cell(c).innerHTML = mgI(i === t ? em[k] : em[i]); });
     mgSay('أي شكل تغيّر؟');
     MG.tap = i => { if (!pos.includes(i)) return;
       if (i === pos[t]) { cell(i).classList.add('ok'); mgEnd(true); } else { cell(i).classList.add('no'); cell(pos[t]).classList.add('ok'); mgEnd(false); } };
