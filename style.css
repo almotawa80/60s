@@ -6506,3 +6506,13 @@ html body.wide:not(.dark):not(#a):not(#b) .tm-pop button{color:#0B1729!important
 html body.wide:not(.dark):not(#a):not(#b) .tm-p-r span .ico,html body.wide:not(.dark):not(#a):not(#b) .tm-p-r span svg{width:22px;height:22px;color:#0E8A92!important;stroke:#0E8A92}
 html body.wide:not(.dark):not(#a):not(#b) .tm-p-r.dng,html body.wide:not(.dark):not(#a):not(#b) .tm-p-r.dng span .ico{color:#B3261E!important;stroke:#B3261E}
 html body.wide:not(.dark):not(#a):not(#b) .tm-ok{color:#0E8A92!important}
+/* v775: settings rows = one icon style (teal line), darker text */
+.set-ic.ln{background:none!important;width:32px;height:32px;display:grid;place-items:center;flex:none}
+.set-ic.ln .ico{width:24px;height:24px;stroke-width:1.9}
+html body.wide.dark:not(#a):not(#b) .set-ic.ln .ico,html body.wide.dark:not(#a):not(#b) .set-ic.ln svg{color:#39C7CF!important;stroke:#39C7CF}
+html body.wide:not(.dark):not(#a):not(#b) .set-ic.ln .ico,html body.wide:not(.dark):not(#a):not(#b) .set-ic.ln svg{color:#0E8A92!important;stroke:#0E8A92}
+html body.wide.dark:not(#a):not(#b) .set-row,html body.wide.dark:not(#a):not(#b) .set-row .grow,html body.wide.dark:not(#a):not(#b) .set-row b{color:#FFFFFF!important;font-weight:700}
+html body.wide.dark:not(#a):not(#b) .set-row small,html body.wide.dark:not(#a):not(#b) .set-row .rl-txt small{color:#B9CDDB!important}
+html body.wide:not(.dark):not(#a):not(#b) .set-row,html body.wide:not(.dark):not(#a):not(#b) .set-row .grow,html body.wide:not(.dark):not(#a):not(#b) .set-row b{color:#0B1729!important;font-weight:700}
+html body.wide:not(.dark):not(#a):not(#b) .set-row small{color:#4A6275!important}
+html body.wide.dark:not(#a):not(#b) .set-row .chev,html body.wide.dark:not(#a):not(#b) .set-row>i{color:#B9CDDB!important}
