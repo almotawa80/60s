@@ -1075,6 +1075,7 @@ ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.contains(t) || performance.now() - (o.__mv || 0) < 250) return;
   const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (!t.classList.contains('front')) { o.__to = i; return; }
   if (o.classList.contains('kw') && AR.h && AR.h.lvl.n <= 60 && i > kwCur(AR.h.lvl.n)) return toast('🔒 تنفتح بعد جزيرة ' + KW[i - 1][0]);
+  if (t.classList.contains('lk')) return toast('🔒 تنفتح بعد جزيرة ' + t.dataset.h);
   const go = document.querySelector('.ar-go:not(.wd)'); if (go) ACTS['ar-play'](go); };
 function arOrb(){
   const o = document.getElementById('ar-orb'); if (!o) return;
@@ -1087,7 +1088,7 @@ function arOrb(){
     els.forEach((e, i) => { const a = ang + (kw || wd ? -i : i) * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = (.38 + .67 * d) * k; /* v723: Kuwait trip runs right to left */
       e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.3 + .7 * d).toFixed(2); e.style.filter = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')'; if (y > best) { best = y; bi = i; } });
     if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
-      nm.querySelector(':scope > b').textContent = f.dataset.n; { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
+      nm.querySelector(':scope > b').textContent = f.dataset.n; { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
     else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !wd && !red && (idle += dt) > 1500) ang += .00016 * dt; }
@@ -1131,12 +1132,22 @@ const wdOpen = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x
 /* v834: islands without their own art yet show the world's planet */
 const WD_ART = ['asia', 'africa', 'europe', 'americas', 'oceania', 'colors', 'khatt', 'arch', 'craft', 'cartoon', 'seerah', 'caliphs', 'states', 'scholars', 'kuwait', 'ancient', 'voyages', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 function wdSrc(s){ const m = /^(\w+):(\w+)$/.exec(s || ''); return m ? (WD_ART.indexOf(m[2]) >= 0 ? 'img/ar/w/c-' + m[2] + '.webp?v=1' : 'img/ar/w/' + m[1] + '.webp?v=1') : AR_IMG[s] ? 'img/ar/' + AR_IMG[s] + '.webp?v=2' : ''; }
-function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), first = list.find(x => on.indexOf(x) >= 0) || list[0];
-  sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map(s => { const ok = on.indexOf(s) >= 0, d = arSubj(s);
-      return '<button class="ar-isl' + (ok ? '' : ' soon') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span><img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">' + (ok ? '' : '<em>قريباً</em>') + '</button>'; }).join('') +
-    '</div><div class="ar-onm" id="ar-onm"><b></b><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' +
+/* v847 (Khalid «العوالم الثانية نفس الكويت»): each world has its own progress from the points earned in it (server arena_home.wpts).
+   3 stations per island, 100 points per station; island i opens after island i-1. Without wpts (older server) every island is open. */
+const WX_ST = 100, WX_PER = 3;
+function wxProg(w){ const h = AR.h || {}; if (!h.wpts) return null; const pts = +h.wpts[w.k] || 0, n = w.isl.length, st = Math.floor(pts / WX_ST), cur = Math.min(n - 1, Math.floor(st / WX_PER)), done = st >= n * WX_PER;
+  return { pts, n, cur, done, inSt: st - cur * WX_PER, left: WX_ST - pts % WX_ST, frac: (pts % WX_ST) / WX_ST }; }
+function arWxCard(w, p){ const h = AR.h || {};
+  return '<div class="ar-me ar-me2 ar-me3 wx-me"><button class="ar-ttb" data-act="s-av" aria-label="شخصيتي">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'sb1') + '</button>' +
+    '<div class="ar-lvb"><span class="r1"><b class="ar-nm">' + esc(arMyName()) + '</b><b>الجزيرة ' + (p.cur + 1) + ' من ' + p.n + '</b></span>' +
+    '<span class="kw-trip">' + w.isl.map((x, i) => '<i class="' + (i < p.cur || p.done ? 'd' : i === p.cur ? 'c' : '') + '"' + (i === p.cur && !p.done ? ' style="--p:' + Math.round((p.inSt + p.frac) / WX_PER * 100) + '%"' : '') + '></i>').join('') + '</span>' +
+    '<span class="r2"><span>' + (p.done ? 'خلّصت كل الجزر ✓' : 'باقي <b>' + p.left + '</b> نقطة للمحطة الجاية') + '</span><small>🏁</small></span></div></div>'; }
+function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), p = wxProg(w), first = p ? list[p.cur] : list.find(x => on.indexOf(x) >= 0) || list[0];
+  sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + (p ? arWxCard(w, p) : '') + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map((s, i) => { const ok = on.indexOf(s) >= 0, d = arSubj(s), lk = ok && p && i > p.cur;
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span><img src="' + wdSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">' + (ok ? lk ? '<em class="kw-lock">🔒</em>' : '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+    '</div><div class="ar-onm" id="ar-onm"><b></b><small class="wx-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' +
     '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(first) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + '</div>');
-  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
+  arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
 function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(x => x.s !== 'عامة' && x.s !== '*').reduce((a, x) => a + (x.now || 0), 0);
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }

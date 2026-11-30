@@ -6841,3 +6841,7 @@ html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 /* v846: island screens show only the island name and one progress line */
 .ar-onm .kw-inf:not(.wd-inf),.ar-onm .kw-st{display:none!important}
 .ar-ttb .avh,.ar-ttb .avs,.ar-ttb img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+/* v847: per-world progress card + hint line (same look as the Kuwait islands) */
+.ar-onm .wx-hint{display:block;margin-top:4px;font-size:14px;color:rgba(230,238,245,.75)}
+.ar-onm .wx-hint b{color:#E3B23C}
+.ar-isl.lk img{filter:grayscale(1) brightness(.75)}
