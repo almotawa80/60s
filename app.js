@@ -831,6 +831,8 @@ const AR_SUBJ = {
   'cont:americas': { n: 'الأمريكتين', c: 'r', b: ['globe', 'pin', 'flag'] }, 'cont:oceania': { n: 'أستراليا', c: 'g', b: ['globe', 'pin', 'flag'] },
   'art:colors': { n: 'الألوان', c: 'r', b: ['star', 'star', 'star'] }, 'art:khatt': { n: 'الخط العربي', c: 'y', b: ['star', 'star', 'star'] }, 'art:arch': { n: 'العمارة', c: 'b', b: ['star', 'star', 'star'] },
   'art:craft': { n: 'الحرف اليدوية', c: 'g', b: ['star', 'star', 'star'] }, 'art:cartoon': { n: 'الرسوم المتحركة', c: 'r', b: ['star', 'star', 'star'] },
+  'hist:seerah': { n: 'السيرة النبوية', c: 'g', b: ['star', 'star', 'star'] }, 'hist:caliphs': { n: 'الخلفاء الراشدون', c: 'y', b: ['star', 'star', 'star'] }, 'hist:states': { n: 'الدول الإسلامية', c: 'b', b: ['star', 'star', 'star'] }, 'hist:scholars': { n: 'العلماء', c: 'r', b: ['star', 'star', 'star'] },
+  'hist:kuwait': { n: 'تاريخ الكويت', c: 'g', b: ['star', 'star', 'star'] }, 'hist:ancient': { n: 'الحضارات القديمة', c: 'y', b: ['star', 'star', 'star'] }, 'hist:voyages': { n: 'الرحلات والاكتشافات', c: 'b', b: ['star', 'star', 'star'] },
   'القرآن الكريم': { n: 'قرآن', c: 'g', b: ['star', 'moon', 'star'] },
   'التربية الإسلامية': { n: 'إسلامية', c: 'g', b: ['moon', 'kaaba', 'dome'] },
   'الاجتماعيات': { n: 'اجتماعيات', c: 'b', b: ['globe', 'pin', 'flag'] },
@@ -1110,7 +1112,8 @@ const WD = [
   { k: 'cur', n: 'المناهج', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
   { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
   { k: 'sol', n: 'المجموعة الشمسية', d: 'كواكب وفضاء وعلوم', mv: 'rocket', c: '#FFB340', open: 0 },
-  { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, isl: ['colors', 'khatt', 'arch', 'craft', 'cartoon'] }];
+  { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, isl: ['colors', 'khatt', 'arch', 'craft', 'cartoon'] },
+  { k: 'hist', n: 'التاريخ', d: 'السيرة والخلفاء والعلماء والحضارات', mv: 'camel', c: '#E0A050', open: 0, isl: ['seerah', 'caliphs', 'states', 'scholars', 'kuwait', 'ancient', 'voyages'] }];
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || '<i></i>') + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
