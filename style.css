@@ -6361,3 +6361,4 @@ html body .ta .ta-hero,html body.wide.dark:not(#a):not(#b) .ta .ta-hero{width:66
 html body .ta .ta-hero,html body.wide.dark:not(#a):not(#b) .ta .ta-hero{mix-blend-mode:lighten;-webkit-mask:none!important;mask:none!important}
 html body .sh.sl .sl-hero img{mix-blend-mode:lighten;-webkit-mask:none;mask:none}
 html body .ta .ta-hero,html body.wide.dark:not(#a):not(#b) .ta .ta-hero,html body .sh.sl .sl-hero img{mix-blend-mode:normal!important;-webkit-mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 68%,transparent 100%)!important;mask:radial-gradient(ellipse 50% 50% at 50% 50%,#000 68%,transparent 100%)!important}
+html body.wide.dark .nw-foot{background:none!important;box-shadow:none!important}
