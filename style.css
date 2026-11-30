@@ -6617,3 +6617,12 @@ html body .sl.sl-red .sl-hero img{-webkit-mask:linear-gradient(90deg,transparent
 /* v794: no white band under student screens in the installed app (dvh shorter than screen) */
 html:has(body:not(.wide)){background:#0B1729}
 html body:not(.wide) .sh.pvx{min-height:max(100vh,100dvh,100lvh)}
+/* v796: teacher login in Night Sea (always dark navy, red only on the main button) */
+html body .ta:not(#z){background:linear-gradient(180deg,#0B1729,#16354D 60%,#1B4A55)!important;color:#fff}
+html body .ta .card:not(#z){background:rgba(16,40,62,.9)!important;border:1px solid rgba(57,199,207,.28)!important;box-shadow:0 8px 30px rgba(0,0,0,.35)!important}
+html body .ta .tabs:not(#z){background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)}
+html body .ta .tabs button.on:not(#z){background:rgba(57,199,207,.18)!important;color:#fff!important;border:1px solid #39C7CF!important;box-shadow:none!important}
+html body .ta .input:not(#z){background:rgba(255,255,255,.07)!important;border:1.5px solid rgba(255,255,255,.16)!important;color:#fff!important}
+html body .ta .link.forgot:not(#z){color:#39C7CF!important;border-color:#39C7CF!important}
+html body .ta .bio-btn:not(#z),html body .ta .btn.ghost:not(#z){background:rgba(255,255,255,.07)!important;color:#fff!important;box-shadow:none!important;border:1px solid rgba(57,199,207,.4)!important}
+html body .ta .ta-stu:not(#z){background:rgba(255,255,255,.06);border-color:#E3B23C;color:#E3B23C}

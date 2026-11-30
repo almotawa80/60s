@@ -2391,7 +2391,7 @@ const MQ = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null
 function applyMode(){
   /* v698: students and game screens stay dark; the teacher chooses فاتح / داكن / تلقائي (default داكن) */
   const wide = document.body.classList.contains('wide'), m = LS.get('mc_mode') || 'dark';
-  const dark = !wide || m === 'dark' || (m === 'auto' && !!(MQ && MQ.matches));
+  const dark = !wide || !!document.querySelector('.ta') || m === 'dark' || (m === 'auto' && !!(MQ && MQ.matches));
   document.body.classList.toggle('dark', dark);
   applyLook();
   const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = dark && document.body.classList.contains('wide') ? '#161112' : '#C8102E';
