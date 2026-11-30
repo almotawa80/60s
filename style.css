@@ -6670,3 +6670,6 @@ html body:not(.wide) #app > .sh.s-tabpg > .s-pgc > :last-child{margin-bottom:0!i
 html body:not(#a) .ar-orb.kw{overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important}
 /* v810: teacher login — page colour under the screen matches the gradient's end (was dark navy strip at the bottom) */
 html:has(.ta),html:has(.ta) body:not(#a):not(#b){background:#1B4A55!important}
+/* v811: icon-only biometric login button */
+.ta .bio-ic{display:flex;align-items:center;justify-content:center;width:68px;height:68px;margin:18px auto 2px;border-radius:50%;background:rgba(57,199,207,.10);border:2px solid #39C7CF;color:#39C7CF;box-shadow:0 0 18px rgba(57,199,207,.25);cursor:pointer;padding:0}
+.ta .bio-ic:active{transform:scale(.94);background:rgba(57,199,207,.2)}

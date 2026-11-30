@@ -515,6 +515,14 @@ const isApp = () => /Beat60sApp/.test(navigator.userAgent);
 const BIO = () => (isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) || null;
 const BIO_SRV = 'beat60s.com';
 const bioOn = () => !!BIO() && LS.get('mc_bio') === '1';
+/* v811 (Khalid): icon-only biometric button under «دخول المعلم»; face or fingerprint glyph by device (biometryType 1/3 = finger, 2/4 = face) */
+const BIO_SVG = d => '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+const BIO_FACE = BIO_SVG('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9 15.5c.9.7 1.900 1 3 1s2.100-.3 3-1"/>');
+const BIO_FING = BIO_SVG('<path d="M12 10a2 2 0 0 0-2 2c0 1.020-.1 2.510-.26 4"/><path d="M14 13.120c0 2.380 0 6.380-1 8.880"/><path d="M17.290 21.020c.12-.6.430-2.300.5-3.020"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.800 16c.2-2 .131-5.354 0-6"/><path d="M5 19.500C5.500 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.650 22c.21-.66.450-1.320.57-2"/><path d="M9 6.800a6 6 0 0 1 9 5.200v2"/>');
+let BIO_KIND = LS.get('mc_biok') || '';
+async function bioIcon(){ const set = () => { const b = document.getElementById('bio-ic'); if (b && BIO_KIND === 'finger') b.innerHTML = BIO_FING; }; set();
+  if (!bioOn() || bioIcon.done) return; bioIcon.done = 1;
+  try { const r = await BIO().isAvailable(), t = Number(r && r.biometryType); BIO_KIND = (t === 1 || t === 3) ? 'finger' : 'face'; LS.set('mc_biok', BIO_KIND); set(); } catch(e){} }
 async function bioAvail(){ try { const r = await BIO().isAvailable(); return !!(r && r.isAvailable); } catch(e){ return false; } }
 async function bioSave(email, password){ try { await BIO().setCredentials({ username: email, password, server: BIO_SRV }); LS.set('mc_bio', '1'); return true; } catch(e){ return false; } }
 async function bioOff(){ try { await BIO().deleteCredentials({ server: BIO_SRV }); } catch(e){} LS.del('mc_bio'); }
@@ -2548,7 +2556,6 @@ function go(h){ if (location.hash === h) route(); else location.hash = h; }
 function authFormHtml(){
   const up = T.authMode === 'up';
   return `<form class="card col" data-form="t-auth" autocomplete="on" method="post" action="#">
-    ${!up && bioOn() ? '<button type="button" class="btn bio-btn" data-act="t-bio">🔓 ادخل بـ Face ID</button>' : ''}
     <div class="tabs"><button type="button" class="${up ? '' : 'on'}" data-act="t-mode" data-mode="in">تسجيل الدخول</button><button type="button" class="${up ? 'on' : ''}" data-act="t-mode" data-mode="up">إنشاء حساب</button></div>
     ${up ? '<div class="field"><label for="a-name">الاسم</label><input class="input" id="a-name" name="name" required></div>' : ''}
     <div class="field"><label for="a-email">البريد الإلكتروني</label><input class="input" id="a-email" name="email" type="email" required dir="ltr" value="${esc(T.authEmail || '')}" placeholder="example@school.edu.kw" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
@@ -2556,6 +2563,7 @@ function authFormHtml(){
     ${up ? '' : '<button type="button" class="link forgot" data-act="t-forgot">نسيت كلمة المرور؟</button>'}
     <div id="aerr"></div>
     <button class="btn" type="submit">${up ? 'إنشاء حساب المعلم' : 'دخول المعلم'}</button>
+    ${!up && bioOn() ? '<button type="button" class="bio-ic" id="bio-ic" data-act="t-bio" aria-label="الدخول بالبصمة">' + BIO_FACE + '</button>' : ''}
     ${cfg.GOOGLE_LOGIN ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="google">المتابعة باستخدام Google</button>' : ''}
     ${cfg.APPLE_LOGIN ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="apple">المتابعة باستخدام Apple</button>' : ''}
   </form>`;
@@ -2567,6 +2575,7 @@ function teacherAuth(){
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
   try { applyMode(); } catch (e) {} /* v805: login is always dark Night Sea, also right after logout */
+  try { bioIcon(); if (bioOn() && !teacherAuth.asked && !T.loggedOut && T.authMode !== 'up') { teacherAuth.asked = 1; setTimeout(() => { if (document.getElementById('bio-ic')) ACTS['t-bio'](); }, 500); } } catch (e) {}
 }
 ACTS['t-forgot'] = async () => {
   const cur = (document.getElementById('a-email') || {}).value || '';
@@ -2598,7 +2607,7 @@ ACTS['t-mode'] = t => {
   const f = document.querySelector('.ta form.card');
   if (!f) return teacherAuth();
   const y = window.scrollY, em = f.querySelector('#a-email'); if (em) T.authEmail = em.value;
-  f.outerHTML = authFormHtml(); window.scrollTo(0, y); /* swap only the form: hero image stays, no flash/jump */
+  f.outerHTML = authFormHtml(); try { bioIcon(); } catch (e) {} window.scrollTo(0, y); /* swap only the form: hero image stays, no flash/jump */
 };
 ACTS['t-oauth'] = async t => {
   const { error } = await sb.auth.signInWithOAuth({ provider: t.dataset.p, options: { redirectTo: location.origin + location.pathname + '#/t/home' } });
@@ -2612,7 +2621,7 @@ ACTS['t-bio'] = async () => {
     const { error } = await sb.auth.signInWithPassword({ email: c.username, password: c.password });
     if (error) { await bioOff(); teacherAuth(); const b = document.getElementById('aerr'); if (b) b.innerHTML = '<div class="err">تغيّرت كلمة المرور. سجّل دخولك مرة وحدة وفعّل Face ID من جديد.</div>'; return; }
     go('#/t/home');
-  } catch(e){ if (box && !/cancel/i.test(String((e && e.message) || ''))) box.innerHTML = '<div class="err">ما تأكد الوجه. جرّب مرة ثانية أو ادخل بكلمة المرور.</div>'; }
+  } catch(e){ if (box && !/cancel/i.test(String((e && e.message) || ''))) box.innerHTML = '<div class="err">ما تأكدت البصمة. جرّب مرة ثانية أو ادخل بكلمة المرور.</div>'; }
 };
 /* v551 teacher lock: Face ID when coming back to the app after a minute (option in «حسابي», app only) */
 const lockOn = () => !!BIO() && LS.get('mc_lock') === '1' && hasTeacher();
@@ -2677,7 +2686,7 @@ ACTS['t-resend'] = async t => { const email = T.authEmail; if (!email || t.disab
   toast('أرسلناها مرة ثانية ✓'); tResendCd(t); };
 function tResendCd(t){ if (!t) return; let n = 60; t.disabled = true; t.textContent = 'أعد الإرسال بعد ' + n + ' ث';
   const iv = setInterval(() => { n--; if (!document.body.contains(t)) return clearInterval(iv); if (n <= 0) { clearInterval(iv); t.disabled = false; t.textContent = 'أعد إرسال الرسالة'; } else t.textContent = 'أعد الإرسال بعد ' + n + ' ث'; }, 1000); }
-ACTS['t-logout'] = async () => { if (LS.get('mc_tpush') === '1') await tPushStop(); LS.del('mc_pc'); Object.keys(PCACHE).forEach(h => delete PCACHE[h]); await sb.auth.signOut(); T.user = null; teacherAuth(); };
+ACTS['t-logout'] = async () => { T.loggedOut = 1; teacherAuth.asked = 1; if (LS.get('mc_tpush') === '1') await tPushStop(); LS.del('mc_pc'); Object.keys(PCACHE).forEach(h => delete PCACHE[h]); await sb.auth.signOut(); T.user = null; teacherAuth(); };
 
 /* ---- admin: dashboard + support access (view only until «تفعيل الدعم») ---- */
 const ADM = { st: null, tab: 'act', d: null };
