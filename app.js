@@ -2668,7 +2668,7 @@ function teacherAuth(){
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
   try { applyMode(); } catch (e) {} /* v805: login is always dark Night Sea, also right after logout */
-  try { bioIcon(); if (bioOn() && !teacherAuth.asked && !T.loggedOut && T.authMode !== 'up') { teacherAuth.asked = 1; setTimeout(() => { if (document.getElementById('bio-ic')) ACTS['t-bio'](); }, 500); } } catch (e) {}
+  try { bioIcon(); } catch (e) {} /* v839 (Khalid): Face ID runs only when the button is tapped, not on app open */
 }
 ACTS['t-forgot'] = async () => {
   const cur = (document.getElementById('a-email') || {}).value || '';
