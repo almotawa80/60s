@@ -1230,11 +1230,11 @@ function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
   const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game');
-  $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة">' + ic('x') + '</button>' + arTugHtml() +
+  $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14"/><path d="M13 12H4.5M8.5 8 4.5 12l4 4"/></svg></button>' + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
     (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
-  { const x = $app.querySelector('.ar-round>.ar-x'), c = document.getElementById('timer'); if (x && c) c.appendChild(x); } /* ✕ sits at the far left of the timer row (Khalid) */
+  /* v814 (Khalid 2026-11-30): exit = a small door button at the top, between the two players, away from the timer and the answers */
   AR.q0 = performance.now(); requestAnimationFrame(() => fitOpts());
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
   MG.end = null; MG.tap = null;
