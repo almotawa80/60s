@@ -7189,3 +7189,18 @@ html body.wide:not(#a):not(#b):not(#c) .hv-list .hc-ring b{font-size:15px}
 html body.wide:not(#a):not(#b):not(#c) .cg-l>.cg-sw{position:relative}
 html body.wide:not(#a):not(#b):not(#c) .cg-l>.cg-sw:not(:last-child)::after{content:"";position:absolute;bottom:0;right:62px;left:16px;height:1px;background:rgba(255,255,255,.12);z-index:4;pointer-events:none}
 html body.wide:not(.dark):not(#a):not(#b):not(#c) .cg-l>.cg-sw:not(:last-child)::after{background:#D5E3EC}
+/* v910 (Khalid screenshots): swipe actions showed through the rows — rows must be opaque; the strip behind them is night sea, not brown */
+html body.wide.dark:not(#a):not(#b):not(#c) .cp-list,html body.wide.dark:not(#a):not(#b):not(#c) .cg-l{background:#12293D!important}
+html body.wide.dark:not(#a):not(#b):not(#c) .cp-swr .sw-main.cp-row,html body.wide.dark:not(#a):not(#b):not(#c) .cg-l .sw-main.cg-r{background:#12293D!important}
+html body.wide.dark:not(#a):not(#b):not(#c) .cp-swr,html body.wide.dark:not(#a):not(#b):not(#c) .cg-sw{background:#0B1729!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-swr .sw-main.cp-row,html body.wide:not(.dark):not(#a):not(#b):not(#c) .cg-l .sw-main.cg-r{background:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-swr,html body.wide:not(.dark):not(#a):not(#b):not(#c) .cg-sw{background:#EEF3F7!important}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-act button i,html body.wide:not(#a):not(#b):not(#c) .cg-sw .sw-act button i{width:32px;height:32px}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-act button i .ico,html body.wide:not(#a):not(#b):not(#c) .cg-sw .sw-act button i .ico{width:16px;height:16px}
+html body.wide:not(#a):not(#b):not(#c) .cp-swr .sw-act button,html body.wide:not(#a):not(#b):not(#c) .cg-sw .sw-act button{font-size:11px!important;gap:2px!important;line-height:1.1}
+html body.wide.dark:not(#a):not(#b):not(#c) .cp-swr .sw-act,html body.wide.dark:not(#a):not(#b):not(#c) .cg-sw .sw-act{background:#0B1729!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .cp-swr .sw-act,html body.wide:not(.dark):not(#a):not(#b):not(#c) .cg-sw .sw-act{background:#EEF3F7!important}
+/* v910 (Khalid «شيل التحديدات من على البطاقة»): class code card and search box without outlines */
+html body.wide:not(#a):not(#b):not(#c) .cp1 .cp-code,html body.wide:not(#a):not(#b):not(#c) .cp1 .cp-q,html body.wide:not(#a):not(#b):not(#c) .cp1 .cp-qi{border:0!important;outline:0;box-shadow:none!important}
+html body.wide.dark:not(#a):not(#b):not(#c) .cp1 .cp-code,html body.wide.dark:not(#a):not(#b):not(#c) .cp1 .cp-qi{background:#12293D!important}
+html body .cp-swr .chev{display:flex;transform:scaleX(-1)}
