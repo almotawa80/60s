@@ -829,6 +829,8 @@ const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD
 const AR_SUBJ = {
   'cont:asia': { n: 'آسيا', c: 'g', b: ['globe', 'pin', 'flag'] }, 'cont:africa': { n: 'أفريقيا', c: 'y', b: ['globe', 'pin', 'flag'] }, 'cont:europe': { n: 'أوروبا', c: 'b', b: ['globe', 'pin', 'flag'] },
   'cont:americas': { n: 'الأمريكتين', c: 'r', b: ['globe', 'pin', 'flag'] }, 'cont:oceania': { n: 'أستراليا', c: 'g', b: ['globe', 'pin', 'flag'] },
+  'art:colors': { n: 'الألوان', c: 'r', b: ['star', 'star', 'star'] }, 'art:khatt': { n: 'الخط العربي', c: 'y', b: ['star', 'star', 'star'] }, 'art:arch': { n: 'العمارة', c: 'b', b: ['star', 'star', 'star'] },
+  'art:craft': { n: 'الحرف اليدوية', c: 'g', b: ['star', 'star', 'star'] }, 'art:cartoon': { n: 'الرسوم المتحركة', c: 'r', b: ['star', 'star', 'star'] },
   'القرآن الكريم': { n: 'قرآن', c: 'g', b: ['star', 'moon', 'star'] },
   'التربية الإسلامية': { n: 'إسلامية', c: 'g', b: ['moon', 'kaaba', 'dome'] },
   'الاجتماعيات': { n: 'اجتماعيات', c: 'b', b: ['globe', 'pin', 'flag'] },
@@ -1078,7 +1080,8 @@ function arOrb(){
     if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
       nm.querySelector(':scope > b').textContent = f.dataset.n; { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
-    if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !wd && !red && (idle += dt) > 1500) ang += .00016 * dt; }
+    if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
+    else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !wd && !red && (idle += dt) > 1500) ang += .00016 * dt; }
     place(); requestAnimationFrame(tick); };
   o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
   o.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) moved = true; ang = drag.a + dx / 140; const dt = e.timeStamp - drag.pt; if (dt > 0) vel = (e.clientX - drag.px) / 140 / dt; drag.px = e.clientX; drag.pt = e.timeStamp; });
@@ -1106,7 +1109,8 @@ const WD = [
   { k: 'isl', n: 'جزر الكويت', d: 'ثقافة عامة وألعاب ذاكرة', mv: 'boat', c: '#39C7CF', open: 1 },
   { k: 'cur', n: 'المناهج', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
   { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
-  { k: 'sol', n: 'المجموعة الشمسية', d: 'كواكب وفضاء وعلوم', mv: 'rocket', c: '#FFB340', open: 0 }];
+  { k: 'sol', n: 'المجموعة الشمسية', d: 'كواكب وفضاء وعلوم', mv: 'rocket', c: '#FFB340', open: 0 },
+  { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, isl: ['colors', 'khatt', 'arch', 'craft', 'cartoon'] }];
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || '<i></i>') + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
@@ -1146,7 +1150,7 @@ function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return 
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
   if (el) el.classList.add('zoom'); a.classList.add('wd-out'); haptic && haptic(); setTimeout(go, 420); }
-ACTS['ar-wd'] = t => arWdGo(+t.dataset.i, t);
+ACTS['ar-wd'] = t => { if (!t.classList.contains('front')) { const o = document.getElementById('ar-orb'); if (o) o.__to = +t.dataset.i; return; } arWdGo(+t.dataset.i, t); }; /* v822: tapping a side world turns it to the front */
 ACTS['ar-wgo'] = () => arWdGo(AR.wf || 0);
 ACTS['ar-wback'] = () => { const a = document.querySelector('.ar'), go = () => { AR.w = null; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-back'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(); a.classList.add('wd-leave'); setTimeout(go, 300); };
