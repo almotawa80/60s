@@ -6918,3 +6918,5 @@ html:has(.ta):not(#z),html:has(.ta) body:not(#a):not(#b):not(#c){background:line
 html body .modal-back:has([data-act="solo-cont"]),html body .modal-back:has(.modal>.so-store),html body .modal-back:has(.modal>.so-sub){align-items:center;padding:20px}
 html body .modal-back:has([data-act="solo-cont"]) .modal,html body .modal-back:has(.modal>.so-store) .modal,html body .modal-back:has(.modal>.so-sub) .modal{border-radius:28px!important;max-width:420px;padding:22px 20px 20px;margin:0}
 html body .modal-back:has([data-act="solo-cont"]) .modal::before,html body .modal-back:has(.modal>.so-store) .modal::before,html body .modal-back:has(.modal>.so-sub) .modal::before{display:none}
+/* v865 (Khalid «نزل الكتابة شوي»): a little more space between the front island and its name on the worlds screens */
+html body:not(#a):not(#b) .ar-orb.wd~.ar-onm,html body:not(#a):not(#b) .ar-orb.wx~.ar-onm{margin-top:14px!important}
