@@ -6316,3 +6316,20 @@ html body.wide.dark:not(#a):not(#b) .t-body .si.s43,html body.wide.dark:not(#a):
 html body.wide.dark:not(#a):not(#b) .t-body .si{color:#B9CDDB}html body.wide.dark:not(#a):not(#b) .ch-a .si{width:26px;height:26px}html body.wide.dark:not(#a):not(#b) .ch-rem .si,html body.wide.dark:not(#a):not(#b) .btn .si{color:#fff}html body.wide.dark:not(#a):not(#b) .stp-b .si,html body.wide.dark:not(#a):not(#b) .ch-mini .si{color:#39C7CF}
 .si.s112{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 5h13l-2.5 4L18 13H5'/%3E%3C/svg%3E")}
 html body.wide.dark:not(#a):not(#b) .t-body .si.s112,html body.wide.dark:not(#a):not(#b) .modal .si.s112{--ln:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 21V4M5 5h13l-2.5 4L18 13H5'/%3E%3C/svg%3E")}
+/* v758 «بحّارتي» (Khalid): free sailors then titles, all in a navy circle with a gold ring */
+.avi.avs{background:none;box-shadow:none}
+.avi.avs img{border-radius:50%}
+html body .av2 .s-avg.s-avf,html body .av2 .s-avg.s-avt2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+html body .av2 .s-avg.s-avf button,html body .av2 .s-avg.s-avt2 button{aspect-ratio:1;width:100%;max-width:96px;margin:0 auto;padding:0;border:0;border-radius:50%;background:none!important;overflow:visible;position:relative;display:block}
+html body .av2 .s-avg.s-avf button .avi,html body .av2 .s-avg.s-avt2 button .avi{width:100%;height:100%;margin:0;display:block}
+html body .av2 .s-avg.s-avf button.on .avi,html body .av2 .s-avg.s-avt2 button.on .avi{box-shadow:0 0 0 3px #39C7CF,0 0 16px #39C7CF!important}
+html body .av2 .s-avt2 .av2-tt{text-align:center;min-width:0}
+html body .av2 .s-avt2 .av2-tt small{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#E6EEF5}
+html body .av2 .s-avt2 .av2-tt.lk small{color:#6B8299}
+html body .av2 .s-avt2 button.lk{opacity:1}
+html body .av2 .s-avt2 button.lk .avi{filter:grayscale(1) brightness(.5)}
+html body .av2 .s-avt2 button.lk em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:22px}
+.av2-lb{display:flex;justify-content:space-between;align-items:center;margin:16px 4px 10px;font-size:14px}
+.av2-lb b{color:#9FB3C8}.av2-lb span{color:#F0C04A;font-weight:800}
+.so-g12 .avi.avs{box-shadow:none}
+html body .av2-big:has(.avs){box-shadow:0 0 24px rgba(240,192,74,.35)}

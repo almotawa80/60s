@@ -258,22 +258,22 @@ ACTS['s-login'] = async () => {
    Steps: boy/girl → character → district → v679: automatic name «beat ###» from the server, no name step → arena. Server: sql/solo_play.sql (solo_signup, solo_me). */
 const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','علي','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
 const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهراء', 'الأحمدي', 'مبارك الكبير'];
-const SO = { st: 1, g: 'b', av: 'p1', d: '', nk: '', gr: 0 };
+const SO = { st: 1, g: 'b', av: 'sb1', d: '', nk: '', gr: 0 };
 const SO_GR = [[6, 'سادس'], [7, 'سابع'], [8, 'ثامن'], [9, 'تاسع']];
 const soRoll = () => { const l = SO_W[SO.g]; SO.nk = l[Math.floor(Math.random() * l.length)]; };
 function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
   const dots = '<div class="so-dots">' + [1, 2, 3].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
   let b = '';
   if (n === 2) b = '<h2>أنت في أي صف؟</h2><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (SO.gr === x[0] ? ' on' : '') + '" data-act="so-gr" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
-  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div>';
+  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + AV_SB.concat(AV_SG).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div>';
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
 ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
-ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'p7' : 'p1'; SO.nk = ''; soRoll(); } soStep(2); };
-ACTS['so-av'] = t => { SO.av = t.dataset.v; SO.g = +SO.av.slice(1) > 6 ? 'g' : 'b'; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(2), 220); };
+ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'sg1' : 'sb1'; SO.nk = ''; soRoll(); } soStep(2); };
+ACTS['so-av'] = t => { SO.av = t.dataset.v; SO.g = SO.av[1] === 'g' ? 'g' : 'b'; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(2), 220); };
 ACTS['so-gr'] = t => { SO.gr = +t.dataset.v; $app.querySelectorAll('.so-gr').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(3), 220); };
 ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
 ACTS['so-nm'] = t => { SO.nk = t.dataset.v; $app.querySelectorAll('.so-nm').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('so-nk'); if (b) b.innerHTML = esc(SO.nk) + ' <i>###</i>'; };
@@ -488,7 +488,9 @@ const AV_HERO = { '🦁': 'g-falcon', '🐯': 'g-horse', '🐢': 'g-camel', '�
 const AV_ANM = ['🦁','🐯','🐢','🐸','🦅','🦊'], AV_ANF = ['🐼','🦉','🐬','🐨','🐉','🦄'];
 const AV_IMG = {}; Object.keys(AV_HERO).forEach(k => { AV_IMG[k] = AV_HERO[k]; }); ['b','g'].forEach(g => { for (let i = 1; i <= 9; i++) AV_IMG['t' + g + i] = '../img/ar/tt/' + g + i; }); /* v728 (Khalid): title characters can be worn once their island is reached */
 for (let i = 1; i <= 12; i++) AV_IMG['p' + i] = 'p' + i;
-function avI(v){ const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
+for (let i = 1; i <= 9; i++) { AV_IMG['tb' + i] = '../img/ar/tt/bs' + i; AV_IMG['tg' + i] = '../img/ar/tt/gs' + i; } /* v758 (Khalid): titles = sailors in a navy circle with a gold ring */
+const AV_SB = [1,2,3,4,5,6].map(i => 'sb' + i), AV_SG = [1,2,3,4,5,6].map(i => 'sg' + i); AV_SB.concat(AV_SG).forEach(k => { AV_IMG[k] = k; }); /* v758 free sailors, open for everyone */
+function avI(v){ const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[st][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
 function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
@@ -1533,22 +1535,20 @@ ACTS['s-logout-ask'] = async () => { const code = LS.get('mc_code');
 const S_AVS = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12','🦁','🐯','🐼','🦊','🐨','🐸','🦉','🦅','🐬','🐢','🦄','🐉'];
 ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 /* v480 (Khalid: the picker was one long page of pictures): big preview on top + 3 small tabs, one screen, no scrolling */
-function avTabs(){ const dl = S.daily || {}, own = dl.stickers || [], pool = dl.pool || [], g = S.home && S.home.student && S.home.student.gender;
-  const ppl = S_AVS.slice(0, 12), kids = g === 'f' ? ppl.slice(6) : g === 'm' ? ppl.slice(0, 6) : ppl; /* v514 (Khalid): a boys' class sees boys only, a girls' class girls only */
-  const t = [{ k: 'p', l: 'شخصيات', a: kids }]; /* v718 (Khalid): animals tab removed; old animal avatars still render */
-  { const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1, tg = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v728 (Khalid): the island titles join the picker; locked ones show as a shadow */
-    t.push({ k: 't', l: '⛵ ألقابي', a: tg.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }); }
-  if (false && pool.length) t.push({ k: 's', l: '🎁 ملصقاتي', a: pool.filter(x => own.indexOf(x) >= 0), n: own.length, of: pool.length }); /* v539 (Khalid): stickers tab hidden until the hero stickers are ready */
-  return t; }
+function avTabs(){ const g = S.home && S.home.student && S.home.student.gender, sx = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v758 (Khalid): one page «بحّارتي»: free sailors first, then the island titles; boys see boys, girls see girls */
+  const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1;
+  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => x === 'b' ? AV_SB : AV_SG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
 function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>'; }
-function avGrid(){ const t = avTabs().find(x => x.k === S.avTab) || avTabs()[0];
-  return (t.a.length ? '<div class="s-avg' + (t.k === 't' ? ' s-avt' : '') + '">' + t.a.map(a => { const lk = t.k === 't' && +a.slice(2) > t.isl;
-      return lk ? '<button class="lk" data-act="s-avlk" data-i="' + (+a.slice(2) - 1) + '">' + avI(a) + '<em>🔒</em></button>' : '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>'; }).join('') + '</div>' : '') +
-    (t.k === 't' ? '<p class="av2-note">كل جزيرة توصلها في «تحدّي الجزر» تفتح لك شخصية جديدة ⛵</p>' : '') +
-    (t.k === 's' ? '<p class="av2-note">' + (t.n ? 'عندك ' + t.n + ' من ' + t.of + '. ' : 'ما عندك ملصقات للحين. ') + 'افتح الصندوق كل يوم وتفوز بملصق جديد 🎁</p>' : ''); }
+function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
+  const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>';
+  return '<div class="s-avg s-avf">' + t.a.map(tile).join('') + '</div>' +
+    '<div class="av2-lb"><b>بالألقاب</b><span>' + got + ' من 9</span></div>' +
+    '<div class="s-avg s-avt2">' + t.t.map(a => { const n = +a.slice(2), lk = n > t.isl, nm = (KT[a[1]] && KT[a[1]][n - 1] || [''])[0];
+      return '<div class="av2-tt' + (lk ? ' lk' : '') + '">' + (lk ? '<button class="lk" data-act="s-avlk" data-i="' + (n - 1) + '">' + avI(a) + '<em>🔒</em></button>' : tile(a)) + '<small>' + esc(nm) + '</small></div>'; }).join('') + '</div>' +
+    '<p class="av2-note">🔒 كل جزيرة توصلها في «تحدّي الجزر» تفتح لك لقب جديد</p>'; }
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
-  return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>اختر شخصيتك</h3>') +
+  return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>بحّارتي</h3>') +
     '<div id="av2-big">' + avBig() + '</div>' +
     (tabs.length < 2 ? '' : '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>') +
     '<div id="av2-grid">' + avGrid() + '</div>' +
@@ -1563,7 +1563,7 @@ ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); haptic(); };
 /* first time a student opens the app: one skippable screen to pick a character, then straight to «العب» */
 function avFirst(){ const h = S.home; if (!h || S.demo || h.student.avatar) return; const k = 'mc_av1_' + String(S.token || '').slice(0, 12); if (LS.get(k) || S.avAsked) return; S.avAsked = true; /* v517 (Khalid): keeps coming back until he picks a character or taps «تخطّي»; a refresh or going back no longer counts as an answer */
-  popQ(1, () => { if (!S.home || S.home.student.avatar) return; S.avPick = (S.home.student.gender === 'f' ? 'p7' : 'p1'); S.avTab = 'p'; modal(avHtml(true)); }); }
+  popQ(1, () => { if (!S.home || S.home.student.avatar) return; S.avPick = (S.home.student.gender === 'f' ? 'sg1' : 'sb1'); S.avTab = 'p'; modal(avHtml(true)); }); }
 ACTS['av-skip'] = () => { LS.set('mc_av1_' + String(S.token || '').slice(0, 12), '1'); closeModals(); };
 ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avPick; if (S.demo) { S.home.student.avatar = v; closeModals(); return ACTS['s-tab']({ dataset: { t: 'me' } }); }
   try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
