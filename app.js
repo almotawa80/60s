@@ -1189,7 +1189,7 @@ const WXF = {
   africa: wxP('moon', 'sun2', 2, -2, 24),
   europe: wxP('spin', 'wmill', 41, 32, 26) + wxP('cloud', 'cloud2', 0, 2, 30, -1),
   americas: wxP('flame', 'torch', 6, -4, 10) + wxP('bird', 'toucan', 0, 6, 20),
-  oceania: wxP('fish', 'fish', 24, 66, 11) + wxP('bub', 'bubbles', 26, 56, 8) + wxP('bub', 'bubbles', 26, 56, 8, -1.5) + wxP('wave', 'splash', 14, 52, 18),
+  oceania: wxP('fish', 'fish', 24, 66, 11) /* v882: f-bubbles.webp is really a galaxy picture, removed from Oceania */ + wxP('wave', 'splash', 14, 52, 18),
   mercury: wxO('cor') + wxD('sun') + wxO('sunl') + wxD('lens') + wxO('glint'),
   venus: wxD('cl1') + wxD('cl2') + wxO('merc') + wxQ('venus-arrow', 'vane') + wxQ('venus-cups', 'cups'),
   earth: wxO('fall') + wxN(28.5, 77, 16, 9, 0, 'rgba(255,255,255,.8)') + wxD('tree') + wxD('globe') + wxO('lava') + wxQ('earth-smoke', 'puff') + wxQ('earth-smoke', 'smk') + wxQ('earth-moon', 'moon'),
