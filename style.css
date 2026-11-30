@@ -6139,3 +6139,18 @@ html body .play.pv.pvx.ar-round.ar-round .opts .opt .txt{font-size:18px!importan
 html body .play.pv.pvx.ar-round.ar-round .opts .opt{min-height:58px!important;padding-block:6px!important}
 html body .ar-round.ar-round .ar-hp{margin:6px 0 0!important}
 }
+/* v751 Night Sea: «أنا» cards navy instead of dark red; island strip fades at its edges instead of a hard box */
+html body .so-rows,html body:not(.wide) .sh.pvx .s-me-l,html body .s-me-l{background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
+html body .so-rows>div+div,html body .so-rows .so-grrow,html body .s-me-l button+button{border-color:rgba(230,238,245,.1)!important}
+html body .so-rows span{color:#9FB3C8!important}
+html body .so-cp{background:#16354D!important;border:1px solid #2A4D66}
+html body .so-me .so-meh{margin-bottom:16px!important}
+html body .so-me .so-meh small{position:relative;z-index:1}
+.ar-orb.kw{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,#000 80%,transparent);mask-composite:intersect}
+/* Night Sea: «المراكز» rows, area chips and the «باقي» bar navy */
+html body:not(.wide) .sh.pvx .lbx .lbx-r:not(.me),html body .lbx .lbx-r:not(.me){background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;border-radius:18px!important}
+html body:not(.wide) .sh.pvx .lbx .lbx-r.me,html body .lbx .lbx-r.me{background:rgba(57,199,207,.12)!important;border:1.5px solid #E8B13A!important;border-radius:18px!important;filter:none}
+html body .lb-area button{background:rgba(16,40,62,.85);color:#9FB3C8;border:1px solid #2A4D66}
+html body .lb-area button.on{background:#16354D;color:#fff;border-color:#39C7CF}
+html body:not(.wide) .lba-me{background:rgba(14,36,56,.94)!important;border:1px solid #2A4D66}
+html body .ar-me.ar-me3{background:rgba(16,40,62,.88)!important;border:1px solid #2A4D66!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important}
