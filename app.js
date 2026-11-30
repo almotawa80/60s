@@ -953,7 +953,7 @@ async function arHome(){
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
   try { AR.h = await rpc('arena_home', { p_token: S.token }); }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', '<div class="s-pgc col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-tab" data-t="ar">إعادة المحاولة</button></div>'); return; }
-  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
+  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); setTimeout(champsPop, 1500); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
@@ -1366,6 +1366,46 @@ function dareAfterHome(){ const c = LS.get('mc_dare'); if (c && S.token) { LS.de
   if (DARE.news || !S.token) return; DARE.news = 1;
   rpc('arena_dare_news', { p_token: S.token }).then(l => { if (!l || !l.length || S.tab !== 'ar') return; const x = l[l.length - 1];
     toast((l.length > 1 ? l.length + ' من ربعك قبلوا تحديك، آخرهم ' : '') + x.nick + ' ' + (x.result === 'win' ? 'غلبك 😮 رد عليه بتحدي!' : x.result === 'draw' ? 'تعادل معك 🤝' : 'قبل تحديك وخسر 😎')); }, () => {}); }
+/* ===== v740 «أبطال الأسبوع» (Khalid «تمام» 2026-11-30): last week's top 3 per district (or Kuwait), card on top of المراكز + certificate, sql/arena_champs.sql ===== */
+const CH = {};
+const chMedal = k => ['🥇', '🥈', '🥉'][k - 1] || '';
+function chImg(r){ const f = r.avatar && AV_IMG[r.avatar]; return f ? 'av/' + f + '.webp' : ktImg(r.gender === 'f' ? 'g' : 'b', kwCur(r.lvl || 1)); }
+function chWeek(d){ try { const a = new Date(d + 'T12:00:00'), b = new Date(a.getTime() + 6 * 864e5), m = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + m[a.getMonth()]) + ' – ' + b.getDate() + ' ' + m[b.getMonth()]; } catch(e){ return ''; } }
+function chWhere(c){ return c.district ? 'منطقة ' + c.district : 'الكويت'; }
+async function champsGet(area){ const k = area || 'mine'; if (CH[k] && Date.now() - CH[k].at < 3e5) return CH[k].d; const d = await rpc('arena_champs', { p_token: S.token, p_area: k }); CH[k] = { d, at: Date.now() }; return d; }
+async function champsInto(tk){ let c; try { c = await champsGet(LB.a === 'mine' ? 'mine' : 'kw'); } catch(e){ return; }
+  const body = document.getElementById('lb-body'); if (!c || !c.rows || !c.rows.length || !body || S.tab !== 'lb' || LB.t !== 'ar' || LB.p !== 'week') return;
+  const order = [2, 1, 3].map(k => c.rows.find(r => r.rank === k)).filter(Boolean);
+  const el = document.createElement('button'); el.className = 'ch-card'; el.dataset.act = 'ch-open'; el.dataset.a = c.area;
+  el.innerHTML = '<b class="ch-h">👑 أبطال الأسبوع الماضي · ' + esc(chWhere(c)) + '</b><span class="ch-pod">' + order.map(r => '<span class="ch-p r' + r.rank + (r.me ? ' me' : '') + '"><span class="ch-av"><img src="' + chImg(r) + '" alt="" draggable="false"></span><em>' + chMedal(r.rank) + '</em><bdi>' + esc(r.name) + '</bdi></span>').join('') + '</span>';
+  body.prepend(el); }
+function chCertHtml(c, r){ return '<div class="ch-cert"><div class="ch-crown">👑</div><h3>' + (r.rank === 1 ? 'بطل ' : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ') + esc(chWhere(c)) + '</h3><p class="ch-wk">أسبوع ' + esc(chWeek(c.week)) + '</p>' +
+  '<span class="ch-av big"><img src="' + chImg(r) + '" alt="" draggable="false"></span><b class="ch-nm"><bdi>' + esc(r.name) + '</bdi></b><p class="ch-wk">' + chMedal(r.rank) + ' ' + r.pts + ' نقطة</p></div>'; }
+ACTS['ch-open'] = async t => { const c = CH[t.dataset.a === 'mine' ? 'mine' : 'kw']; if (!c) return; const d = c.d, me = d.rows.find(r => r.me);
+  modal('<div class="ch-mo">' + (me ? chCertHtml(d, me) + '<button class="btn" data-act="ch-share" data-a="' + esc(d.area) + '">📤 شارك الشهادة</button>' :
+    '<h3 class="sheet-t">👑 أبطال الأسبوع الماضي</h3><p class="ch-wk">' + esc(chWhere(d)) + ' · ' + esc(chWeek(d.week)) + '</p><div class="ch-list">' + d.rows.map(r => '<div class="ch-row"><em>' + chMedal(r.rank) + '</em><span class="ch-av sm"><img src="' + chImg(r) + '" alt="" draggable="false"></span><bdi>' + esc(r.name) + '</bdi><b>' + r.pts + '</b></div>').join('') + '</div><p class="ch-wk">كل أحد نعلن الأبطال الجدد. العب هالأسبوع وخلك منهم!</p>') +
+    '<button class="btn ghost" data-act="close-modal">رجوع</button></div>'); };
+async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const [lg, ch] = await Promise.all([shImg('img/logo-hero.webp'), shImg(chImg(r))]);
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2a00'); g.addColorStop(.55, '#121212'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(30, 30, W - 60, H - 60);
+  x.lineWidth = 8; x.strokeStyle = '#F5B72B'; x.beginPath(); x.roundRect(30, 30, W - 60, H - 60, 50); x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  cvTxt(x, '👑', W / 2, 140, 400, 110, '#fff');
+  cvTxt(x, r.rank === 1 ? 'بطل ' + chWhere(d) : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ' + chWhere(d), W / 2, 280, 900, 76, '#F5B72B', W - 140);
+  cvTxt(x, 'أسبوع ' + chWeek(d.week), W / 2, 370, 700, 42, '#C7C7CC');
+  cvRing(x, ch, W / 2, 610, 190);
+  x.direction = 'ltr'; cvTxt(x, r.name, W / 2, 880, 900, 80, '#fff'); x.direction = 'rtl';
+  cvTxt(x, chMedal(r.rank) + ' ' + r.pts + ' نقطة', W / 2, 980, 800, 50, '#F5B72B');
+  cvLogo(x, lg, W / 2, 1040, 330);
+  return c; }
+ACTS['ch-share'] = async t => { const c = CH[t.dataset.a === 'mine' ? 'mine' : 'kw']; if (!c) return; const me = c.d.rows.find(r => r.me); if (!me) return;
+  try { const cv = await chCertCanvas(c.d, me); await arShareCanvas(cv, (me.rank === 1 ? 'صرت بطل ' : 'خذيت المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][me.rank] + ' في ') + chWhere(c.d) + ' هالأسبوع 👑\n' + location.origin + location.pathname, 'champion.png'); } catch(e){ toast(errMsg(e)); } };
+/* once a week: if I am in last week's top 3 (my district, else Kuwait) the certificate pops up when the arena opens */
+async function champsPop(){ if (CH.pop || !S.token) return; CH.pop = 1; let d; try { d = await champsGet('mine'); } catch(e){ return; }
+  const me = d && d.rows && d.rows.find(r => r.me); if (!me) return; const k = 'mc_champ_' + d.week + '_' + d.area; if (LS.get(k)) return; LS.set(k, '1');
+  if (S.tab !== 'ar' || document.querySelector('.modal')) return;
+  modal('<div class="ch-mo">' + chCertHtml(d, me) + '<button class="btn" data-act="ch-share" data-a="' + esc(d.area) + '">📤 شارك الشهادة</button><button class="btn ghost" data-act="close-modal">رجوع</button></div>'); if (FX.win) FX.win(true); }
 ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
@@ -1411,7 +1451,7 @@ async function lbPage(){ const tk = LB.t + LB.p + (LB.n = (LB.n || 0) + 1);
   sPage('lb', '<div class="s-pgc">' + lbTabs() + '<div id="lb-body"><div class="spin"></div></div></div>');
   const put = html => { const c = document.getElementById('lb-body'); if (c && S.tab === 'lb' && tk === LB.t + LB.p + LB.n) { c.innerHTML = html; return c; } };
   try {
-    if (LB.t === 'ar') { let d; try { if (LB.p === 'day') LB.p = 'week'; d = await rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: LB.a || 'kw' }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } put(lbArHtml(d)); return; }
+    if (LB.t === 'ar') { let d; try { if (LB.p === 'day') LB.p = 'week'; d = await rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: LB.a || 'kw' }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } put(lbArHtml(d)); if (LB.p === 'week') champsInto(tk); return; }
     if (LB.t === 'stg') { const d = await rpc('stage_rank', { p_token: S.token }); if (!d || !d.multi) { lbStgSet(false); LB.t = 'cls'; return lbPage(); } put(lbStgHtml(d)); return; }
     if (!S.demo) rpc('stage_rank', { p_token: S.token }).then(d => { if (lbStgSet(!!(d && d.multi)) && S.tab === 'lb') { const sg = document.querySelector('.s-pgc > .lb-seg'); if (sg) { const t = document.createElement('div'); t.innerHTML = lbTabs(); sg.replaceWith(t.firstChild); } } }).catch(() => {});
     const res = await rpc('class_leaderboard', { p_token: S.token });

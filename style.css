@@ -5964,3 +5964,26 @@ html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
 .ar-round .opt.hp-gone{opacity:.12!important;pointer-events:none}
 @keyframes hpIn{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
 @media (max-height:720px){.ar-hp button{width:50px}.ar-hp button img{width:30px;height:30px}.ar-hp button small{font-size:9.5px}}
+/* v738 أبطال الأسبوع */
+.ch-card{display:block;width:100%;background:linear-gradient(160deg,#3a2a00,#1C1C1E 60%);border:1px solid #6b5300;border-radius:18px;padding:12px 10px;margin:0 0 12px;color:#fff;font:inherit;text-align:center;cursor:pointer}
+.ch-h{display:block;font-size:15px;font-weight:900;color:#F5B72B}
+.ch-pod{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin-top:8px}
+.ch-p{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;min-width:0;max-width:96px}
+.ch-p bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.ch-p em{font-style:normal;font-size:18px;line-height:1}
+.ch-p.me bdi{color:#F5B72B}
+.ch-av{display:block;position:relative;width:58px;height:58px;border-radius:50%;border:3px solid #F5B72B;background:radial-gradient(circle at 50% 40%,#e0303f,#7a0010);overflow:hidden;flex:0 0 auto}
+.ch-av img{position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:92%;max-width:none}
+.ch-p.r1 .ch-av{width:76px;height:76px}
+.ch-av.big{width:120px;height:120px;border-width:5px;margin:6px auto}
+.ch-av.sm{width:40px;height:40px;border-width:2px;flex:0 0 40px}
+.ch-mo{display:flex;flex-direction:column;gap:10px;text-align:center}
+.ch-cert{background:linear-gradient(170deg,#2b2000,#121212 55%);border:2px solid #F5B72B;border-radius:22px;padding:16px 12px}
+.ch-crown{font-size:40px;line-height:1}
+.ch-cert h3{font-size:22px;font-weight:900;color:#F5B72B;margin:6px 0 0}
+.ch-nm{display:block;font-size:22px;font-weight:900}
+.ch-wk{color:#C7C7CC;font-size:14px;margin:2px 0}
+.ch-list{display:flex;flex-direction:column;gap:6px}
+.ch-row{display:flex;align-items:center;gap:8px;background:#1C1C1E;border-radius:12px;padding:6px 10px;font-weight:800}
+.ch-row em{font-style:normal;font-size:20px}
+.ch-row b{margin-inline-start:auto;color:#F5B72B}
