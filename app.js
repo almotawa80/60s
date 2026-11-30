@@ -308,7 +308,7 @@ ACTS['so-dset'] = async t => { const d = t.dataset.v; try { await rpc('solo_set_
 ACTS['so-grset'] = async t => { const g = +t.dataset.v; try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals(); AR.h = null; soloMe(); toast('تم ✓'); } catch(e){ toast(errMsg(e)); } };
 /* after the first round: show the personal code once (it is the only way back to this account) */
 function soloCodeAfter(){ const m = S.home && S.home.me; if (!m || !LS.get('mc_solo_new_' + m.id)) return; LS.del('mc_solo_new_' + m.id);
-  setTimeout(() => modal('<h3 class="sheet-t">أول جولة خلصت! هذا رمزك</h3><div class="so-code" dir="ltr">' + esc(m.code) + '</div><p class="so-sub">صوّره أو احفظه. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p><button class="btn" data-act="copy" data-v="' + esc(m.code) + '">انسخ الرمز</button><button class="btn ghost" data-act="close-modal">تم</button>'), 1800); }
+  setTimeout(() => modal('<h3 class="sheet-t">🔑 هذا مفتاح حسابك</h3><p class="so-sub">درجتك ونقاطك محفوظة فيه. لو غيّرت جوالك أو مسحت التطبيق، تكتبه وترجع بنفس درجتك.</p><div class="so-code" dir="ltr">' + esc(m.code) + '</div><p class="so-sub">صوّر الشاشة أو انسخه واحفظه بالملاحظات.</p><button class="btn" data-act="copy" data-v="' + esc(m.code) + '">📋 انسخه واحفظه</button><button class="btn ghost" data-act="close-modal">تم</button>'), 1800); }
 /* several students on one device: «مين يلعب؟» */
 function profs(){ try { return JSON.parse(LS.get('mc_profiles') || '[]').filter(p => p && p.token); } catch(e){ return []; } }
 function profSave(a){ LS.set('mc_profiles', JSON.stringify(a.slice(0, 8))); }
