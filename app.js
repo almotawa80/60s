@@ -1322,13 +1322,13 @@ ACTS['ps-stamp'] = t => { const n = AR.psNew; if (!n) return psClose(); t.hidden
   haptic && haptic(); FX.tone && FX.tone(523, .12, .3); setTimeout(() => FX.tone && FX.tone(784, .18, .3), 140);
   const o = psGet() || { hi: {} }; o[n.k] = (o[n.k] || []).concat([n.i]); psSave(o); AR.psNew = null;
   setTimeout(() => { if (!n.all) { psClose(); return psCheck(n.k); } const W = n.k === 'isl' ? 'جزر الكويت' : (WD.find(x => x.k === n.k) || {}).n;
-    psOv(psScene(n.k, '', 'خلّصت كل ' + W + '! 🏆', 'هذا ختمك الذهبي، تستاهله. افتح جوازك وشوف كل أختامك.', 'افتح الجواز 🛂', 'ps-open'), 'gold');
+    psOv(psScene(n.k, '', 'خلّصت كل ' + W + '! 🏆', 'هذا ختمك الذهبي، تستاهله. افتح جوازك وشوف كل أختامك.', 'افتح الجواز', 'ps-open'), 'gold');
     const g = document.getElementById('ps-stamp'); if (g) { g.classList.add('gd'); g.innerHTML = '<div><span>★</span>ذهبي</div>'; requestAnimationFrame(() => g.classList.add('hit')); } FX.win && FX.win(true); }, 1400); };
 /* the passport page: one tab per world, 3 stamps a row, tap a stamp to read its fact again */
 function psPage(k){ k = PS_W.indexOf(k) >= 0 ? k : 'isl'; AR.psTab = k; const o = psGet() || {}, d = psDone(k), L = psList(k), got = L.filter((x, i) => d[i]).length, nx = d.indexOf(false), H = psHost(k);
   const tabs = PS_W.map(w => { const W = WD.find(x => x.k === w) || {}, op = w === 'isl' || wdOpen(W); return '<button class="' + (w === k ? 'on' : '') + (op ? '' : ' lk') + '" data-act="ps-tab" data-k="' + w + '">' + esc(w === 'isl' ? 'الكويت' : W.n) + (op ? '' : ' 🔒') + '</button>'; }).join('');
   const rot = [-8, 6, -4, 9, -7, 5, -10, 4, -6];
-  return '<div class="ps-pg"><div class="ps-top"><b>🛂 جواز السفر</b><button class="ps-cl" data-act="ps-x" aria-label="سكّر">✕</button></div><div class="ps-tabs">' + tabs + '</div>' +
+  return '<div class="ps-pg"><div class="ps-top"><b><img class="ps-ti" src="img/ar/pass.webp?v=1" alt="">جواز السفر</b><button class="ps-cl" data-act="ps-x" aria-label="سكّر">✕</button></div><div class="ps-tabs">' + tabs + '</div>' +
     '<div class="ps-book"><div class="ps-bh"><div><h2>' + esc(k === 'isl' ? 'جزر الكويت' : (WD.find(x => x.k === k) || {}).n) + '</h2><small>المضيف: ' + esc(H.n) + '</small></div><b class="ps-cnt">' + got + ' / ' + L.length + '</b></div>' +
     '<div class="ps-bar"><i style="width:' + Math.round(got / Math.max(1, L.length) * 100) + '%"></i></div><div class="ps-grid">' +
     L.map((x, i) => '<button class="ps-st' + (d[i] ? '' : ' off') + (i === nx ? ' nx' : '') + '" data-act="ps-fact" data-k="' + k + '" data-i="' + i + '"><span class="ps-ring" style="--r:' + (d[i] ? rot[i % 9] : 0) + 'deg"><img src="' + x.img + '" alt="" draggable="false" loading="lazy"></span><b>' + esc(x.n) + '</b><em>' + (d[i] ? 'مختوم ✓' : i === nx ? 'التالية' : 'لسه') + '</em></button>').join('') +
@@ -1359,7 +1359,7 @@ ACTS['rv-open'] = () => { const m = AR.rv || [], H = psHost('cur');
     m.map((x, i) => '<div class="rv-c"><small>سؤال ' + (i + 1) + '</small><h3>' + esc(x.b) + '</h3>' + (x.c ? '<p class="no">✗ ' + esc(x.c) + '</p>' : '<p class="no">⏱ ما لحقت تجاوب</p>') + '<p class="ok">✓ ' + esc(x.a) + '</p>' +
       (x.e ? '<p class="ex">💡 ' + esc(x.e) + '</p>' : x.l ? '<p class="ex">📖 راجع درس: <b>' + esc(x.l) + '</b></p>' : '') + '</div>').join('') +
     '<button class="ps-ok" data-act="ps-x" style="display:block;margin:14px auto 30px">فهمت ✓</button></div>', 'pg'); };
-function psBtn(){ return '<button class="ps-btn" data-act="ps-open" aria-label="جواز السفر">🛂</button>'; }
+function psBtn(){ return '<button class="ps-btn" data-act="ps-open" aria-label="جواز السفر"><img src="img/ar/pass.webp?v=1" alt="" draggable="false"></button>'; }
 function arKwDraw(){
   const h = AR.h, l = h.lvl, t = h.tier, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0);
   const stg = ['مبتدئ', 'محترف', 'أسطورة'], si = l.n < 11 ? 0 : l.n < 31 ? 1 : 2;

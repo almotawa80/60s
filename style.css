@@ -7145,3 +7145,4 @@ html body .ps-ov .ps-card{z-index:1}
 html body .ps-ov .ps-stamp{top:auto;bottom:10px;right:auto;left:14px}
 @media(max-width:380px){html body .ps-ov .ps-scene{padding-top:170px}html body .ps-ov .ps-host,html body .ps-ov.cur .ps-host{height:195px}html body .ps-ov .ps-isl{width:125px;top:40px}}
 html body .ps-ov .ps-stamp{top:-140px;bottom:auto;left:auto;right:24px;z-index:2}@media(max-width:380px){html body .ps-ov .ps-stamp{top:-125px;right:12px}}
+html body .ps-btn{background:none;width:44px;height:44px}html body .ps-btn img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}html body .ps-top b{display:flex;align-items:center;gap:8px}html body .ps-ti{width:34px;height:34px;object-fit:contain}
