@@ -269,7 +269,18 @@ function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
-ACTS['solo-go'] = () => { Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
+/* v813 (Khalid «ضيف» 2026-11-30): «العب الحين» offers the last solo player of this device instead of making a new one every time */
+function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); return l && l.token ? l : null; } catch(e){ return null; } }
+ACTS['solo-new'] = () => { closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
+ACTS['solo-cont'] = () => { const l = soLast(); closeModals(); if (!l) return ACTS['solo-new'](); profAdd({ token: l.token, name: l.name, cls: '', code: l.code, solo: true }); loadHome(); };
+/* v813 (Khalid «اي» 2026-11-30): on iPhone/iPad, playing without a code is for the App Store app only (a Safari page loses the account when its data is cleared). Entering with a teacher code still works in any browser. */
+const soWebIOS = () => !isApp() && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && ('ontouchend' in document);
+const SO_STORE = '<a class="btn so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>';
+ACTS['solo-go'] = () => { const l = soLast();
+  if (soWebIOS()) return modal(l ? '<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>. نزّل التطبيق واكتب رمزك فيه عشان ما يضيع حسابك.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><a class="btn ghost so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>'
+    : '<h3 class="sheet-t">العب من التطبيق</h3><p class="so-sub">اللعب بدون رمز من التطبيق، عشان درجتك ونقاطك ما تضيع. عندك رمز من معلمك؟ اكتبه هني وادخل.</p>' + SO_STORE + '<button class="btn ghost" data-act="close-modal">عندي رمز</button>');
+  if (!l) return ACTS['solo-new']();
+  modal('<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>، بنفس درجته ونقاطه.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
 ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'sg1' : 'sb1'; SO.nk = ''; soRoll(); } soStep(2); };
@@ -287,7 +298,7 @@ ACTS['so-go'] = async t => { if (t.disabled || !SO.d) return; t.disabled = true;
 async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); setTheme('mid');
   if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>';
   let r; try { r = await rpc('solo_me', { p_token: S.token }); }
-  catch(e){ if (String(e.message || '').includes('invalid_session')) { profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
+  catch(e){ if (String(e.message || '').includes('invalid_session')) { try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
     $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>'; return; }
   if (r && !r.solo) { const a = profs(), p = a.find(x => x.token === S.token); if (p) { delete p.solo; profSave(a); } S.solo = false; return loadHome(); } /* joined a class meanwhile */
@@ -326,7 +337,7 @@ function profPicker(){
 }
 ACTS['s-pick'] = t => { const p = profs().find(x => x.token === t.dataset.t); if (!p) return; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); loadHome(); };
 ACTS['s-switch'] = () => { closeModals(); LS.del('mc_token'); S.token = null; S.home = null; studentLogin(); };
-ACTS['s-logout'] = () => { profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); try { sessionStorage.removeItem('mc_token'); } catch(e){} S.token = null; S.home = null; studentLogin(); };
+ACTS['s-logout'] = () => { try { const me = profs().find(p => p.token === S.token); if (me && me.solo) LS.set('mc_solo_last', JSON.stringify({ token: me.token, name: me.name, code: me.code })); } catch(e){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); try { sessionStorage.removeItem('mc_token'); } catch(e){} S.token = null; S.home = null; studentLogin(); };
 
 /* v184 stage «tone» from the class name (Kuwait: 1–5 primary, 6–9 intermediate, 10–12 secondary): font size + celebration length */
 function qPer(cls){ const c = ((typeof CL !== 'undefined' && CL.classes) || []).find(x => x.name === cls); return (c ? c.stage === 'primary' : stageOf(cls) === 'p') ? 3 : 4; }
@@ -360,7 +371,7 @@ async function loadHome(){ try { arPre(); } catch(e){}
   $app.innerHTML = '<div class="spin"></div>';
   try { S.home = await rpc('student_home', { p_token: S.token }); }
   catch(e){
-    if (String(e.message || '').includes('invalid_session')) { profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
+    if (String(e.message || '').includes('invalid_session')) { try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
     $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>';
     return;
@@ -1396,7 +1407,7 @@ async function dareLanding(code){ document.body.classList.remove('wide'); $app.i
 ACTS['dr-home'] = () => { location.hash = '#/s'; };
 ACTS['dr-code'] = () => { history.replaceState(null, '', '#/s'); studentLogin(); };
 ACTS['dr-go'] = async t => { const code = t.dataset.c; LS.set('mc_dare', code);
-  if (!S.token) { history.replaceState(null, '', '#/s'); return profs().length ? studentLogin() : ACTS['solo-go'](); }
+  if (!S.token) { history.replaceState(null, '', '#/s'); return (profs().length || soLast() || soWebIOS()) ? studentLogin() : ACTS['solo-new'](); }
   LS.del('mc_dare'); if (AR.busy) return; AR.busy = true; const g = ++AR.gen; t.disabled = true;
   try { if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token });
     const r = await rpc('arena_dare_start', { p_token: S.token, p_code: code }); if (AR.gen !== g) return;
@@ -2518,12 +2529,14 @@ function viewRaw(title, body, active, top, back){
   let drag = null;
   const items = nav => [...nav.querySelectorAll(':scope > a, :scope > button')];
   const idxAt = (nav, x) => { const n = items(nav).length, r = nav.getBoundingClientRect(), w = r.width / n; return Math.max(0, Math.min(n - 1, Math.floor((r.right - x) / w))); };
-  const reset = () => { if (drag && drag.lens) drag.lens.classList.remove('drag'); if (drag) items(drag.nav).forEach(el => el.classList.remove('hover')); drag = null; };
+  /* v813: a cancelled touch (iOS turns it into a scroll) left the lens under the touched tab while another tab stayed marked → two highlighted tabs. Put the lens back under the real tab. */
+  const back = d => { if (!d || !d.lens || !d.nav.isConnected) return; const k = items(d.nav).findIndex(el => el.classList.contains('on')); if (k >= 0) { d.lens.style.setProperty('--i', k); d.nav.dataset.cur = String(k); } };
+  const reset = () => { if (drag && drag.lens) { drag.lens.classList.remove('drag', 'live'); back(drag); } if (drag) items(drag.nav).forEach(el => el.classList.remove('hover')); drag = null; };
   document.addEventListener('touchcancel', reset, { passive: true });
   document.addEventListener('touchstart', e => {
     reset();
     const nav = e.target.closest && e.target.closest('.t-nav,.s-nav'); if (!nav || e.touches.length > 1) return;
-    drag = { nav, lens: nav.querySelector('.lens'), x0: e.touches[0].clientX, moved: false };
+    drag = { nav, lens: nav.querySelector('.lens'), x0: e.touches[0].clientX, y0: e.touches[0].clientY, moved: false };
     if (drag.lens) { const k = idxAt(nav, e.touches[0].clientX); drag.lens.classList.add('drag'); drag.lens.style.setProperty('--i', k); items(nav).forEach((el, j) => el.classList.toggle('hover', j === k)); }
   }, { passive: true });
   document.addEventListener('touchmove', e => {
@@ -2540,6 +2553,7 @@ function viewRaw(title, body, active, top, back){
     const d = drag; drag = null;
     if (d.lens) setTimeout(() => d.lens.classList.remove('drag', 'live'), d.moved ? 0 : 70);
     items(d.nav).forEach(el => el.classList.remove('hover'));
+    if (!d.moved && d.lens && Math.abs(e.changedTouches[0].clientY - d.y0) > 12) { back(d); return; } /* v813: finger slid up/down = no tap, no click follows */
     if (!d.moved && d.lens) { /* v257: tap → mark the tab at once, don't wait for the page to load */
       const k = idxAt(d.nav, e.changedTouches[0].clientX); d.nav.dataset.cur = String(k); if (d.nav.classList.contains('t-nav')) NAVI.prev = k; else S.navPrev = k;
       items(d.nav).forEach((el, j) => el.classList.toggle('on', j === k)); return; }

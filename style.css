@@ -6679,3 +6679,6 @@ html body.wide.dark:not(#a):not(#b):not(:has(.ta)){background-color:#105762!impo
 /* v812: teacher light — same rule (colour under the fixed gradient = its end colour) */
 html:has(body.wide:not(.dark)):not(:has(.ta)){background:#CFE3EA!important}
 html body.wide:not(.dark):not(#a):not(#b):not(:has(.ta)){background-color:#CFE3EA!important}
+
+/* v813: store link button inside the solo sheets */
+html body .modal a.btn.so-store{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
