@@ -1993,14 +1993,15 @@ async function mgStart(st){
       while (pt.length < k) { const c = pt[pt.length - 1], x = c % n, y = (c - x) / n;
         const nb = [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => b * n + a).filter(v => !pt.includes(v));
         if (!nb.length) break; pt.push(nb[Math.floor(Math.random() * nb.length)]); } }
-    box.innerHTML = mgGrid(n); mgSay('تابع الطريق');
+    box.innerHTML = mgGrid(n); box.firstChild.classList.add('ic', 'pth'); mgSay('تابع طريق البوم');
+    const boat = c => { box.querySelectorAll('.mg-ic').forEach(e => e.remove()); if (c != null) cell(c).innerHTML = mgI(1); }; /* v819: the dhow sails along the path */
     await mgSleep(400);
-    for (const c of pt) { if (!live()) return; cell(c).classList.add('lit'); FX.tick(); await mgSleep(330); }
-    await mgSleep(500); if (!live()) return; pt.forEach(c => cell(c).classList.remove('lit'));
+    for (const c of pt) { if (!live()) return; cell(c).classList.add('lit'); boat(c); FX.tick(); await mgSleep(330); }
+    await mgSleep(500); if (!live()) return; pt.forEach(c => cell(c).classList.remove('lit')); boat(null);
     mgSay('امشِ نفس الطريق بالضغط أو السحب'); box.firstChild.classList.add('drag');
     MG.tap = i => { if (cell(i).classList.contains('ok')) return;
       if (i !== pt[pos]) { cell(i).classList.add('no'); pt.forEach(c => { if (c !== i) cell(c).classList.add('lit'); }); return mgEnd(false); }
-      cell(i).classList.add('ok'); pos++; if (pos === pt.length) mgEnd(true); };
+      cell(i).classList.add('ok'); boat(i); pos++; if (pos === pt.length) mgEnd(true); };
   } else if (p.g === 'digits') {
     /* digits flash one at a time; type them back in order on a keypad */
     const k = at([3, 4, 5, 6]), d = []; let typed = '';

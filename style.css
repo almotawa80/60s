@@ -6709,3 +6709,12 @@ html body .mg-grid.ic:not(#a) .mg-c.no{background-image:url(img/mg/t-no.webp?v=1
 html body .mg-grid .mg-c .mg-ic{width:74%;height:74%;object-fit:contain;display:block;margin:-4% auto 0;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 html body .qbox .mg-ask{display:inline-block;vertical-align:middle;width:44px;height:44px}
 html body .qbox .mg-ask .mg-ic{width:100%;height:100%;object-fit:contain;display:block}
+/* v819: path game = dhow sailing over glass tiles; digits game = number inside a pearl, keypad in Night Sea colours */
+html body .mg-grid.ic:not(#a) .mg-c.lit{background-image:url(img/mg/t-lit.webp?v=1)!important;filter:drop-shadow(0 0 8px rgba(57,199,207,.7))}
+html body .mg-grid.pth .mg-c .mg-ic{width:82%;height:82%}
+html body .mg:not(#a) .mg-big{background:url(img/mg/pearl-lg.webp?v=1) center/contain no-repeat!important;box-shadow:none!important;border-radius:50%!important;color:#0B1729!important;text-shadow:0 2px 0 rgba(255,255,255,.7);filter:drop-shadow(0 0 16px rgba(57,199,207,.45))}
+html body .mg:not(#a) .mg-k{background:linear-gradient(180deg,#1E4863,#16354D)!important;border:1px solid #2A5B77!important;box-shadow:0 4px 0 #0B1F30!important;color:#E6EEF5!important}
+html body .mg:not(#a) .mg-k:active{transform:translateY(3px);box-shadow:0 1px 0 #0B1F30!important;border-color:#39C7CF!important;color:#39C7CF!important}
+html body .mg:not(#a) .mg-typed{color:#E6EEF5}
+html body .mg:not(#a) .mg-typed.ok{color:#3DDC84}html body .mg:not(#a) .mg-typed.no{color:#E5404F}
+html body .mg:not(#a) .mg-k{font-size:26px!important;font-weight:800!important;line-height:1!important}
