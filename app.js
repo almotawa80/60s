@@ -1217,14 +1217,14 @@ function arQ(){
 }
 /* v737 (Khalid «تمام خوش فكرة»): sea-heritage helps, one per round, each opens on an island (server arena_help) */
 const HP = [['fanar', 'الفنار', 'يشيل جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
-function arHpHtml(isGame){ const r = AR.r, isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1, a = HP.filter(x => x[3] <= isl);
+function arHpHtml(isGame){ const r = AR.r, isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1, a = HP.filter(x => x[3] <= isl && !(isGame && x[0] === 'fanar'));
   if (!a.length) return '';
-  return '<div class="ar-hp" id="ar-hp">' + a.map(x => { const used = r.help && r.help.k === x[0], off = !!r.help || (isGame && x[0] === 'fanar');
-    return '<button class="' + (used ? 'on' : '') + '" data-act="ar-hp" data-k="' + x[0] + '"' + (off ? ' disabled' : '') + ' aria-label="' + x[1] + ': ' + x[2] + '"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><small>' + x[1] + '</small></button>'; }).join('') + '</div>'; }
+  return '<div class="ar-hp" id="ar-hp">' + a.map(x => { const used = r.help && r.help.k === x[0], off = !!r.help;
+    return '<button class="' + (used ? 'used' : '') + '" data-act="ar-hp" data-k="' + x[0] + '"' + (off ? ' disabled' : '') + ' aria-label="' + x[1] + ': ' + x[2] + '"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><small>' + x[1] + '</small></button>'; }).join('') + '</div>'; }
 ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = r && r.pos; if (!r || r.help || AR.lock || r.hpBusy) return;
   const x = HP.find(y => y[0] === k); r.hpBusy = true; document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = true; });
   try { const res = await rpc('arena_help', { p_token: S.token, p_round: r.round, p_kind: k });
-    if (AR.gen !== g || AR.r !== r || r.pos !== pos) return; r.help = { k, pos }; t.classList.add('on'); toast(x[1] + ': ' + x[2]);
+    if (AR.gen !== g || AR.r !== r || r.pos !== pos) return; r.help = { k, pos }; t.classList.add('used'); toast(x[1] + ': ' + x[2]);
     if (k === 'fanar') (res.hide || []).forEach(i => { const b = $app.querySelector('.opt[data-idx="' + i + '"]'); if (b) { b.disabled = true; b.classList.add('hp-gone'); } });
     else if (k === 'shiraa') { if (AR.tm && AR.tm.add) AR.tm.add(5); }
     else if (k === 'seeb') { if (res.question) { r.q = res.question; arQ(); } }

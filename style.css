@@ -5987,3 +5987,5 @@ html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
 .ch-row{display:flex;align-items:center;gap:8px;background:#1C1C1E;border-radius:12px;padding:6px 10px;font-weight:800}
 .ch-row em{font-style:normal;font-size:20px}
 .ch-row b{margin-inline-start:auto;color:#F5B72B}
+.ar-hp button.used{position:relative;opacity:.45;filter:grayscale(1)}
+.ar-hp button.used::after{content:'✓';position:absolute;top:-6px;inset-inline-end:-6px;width:20px;height:20px;border-radius:50%;background:#3A3A3C;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center}
