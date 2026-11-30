@@ -1,0 +1,6 @@
+-- v736 sea helps (APPLIED 2026-11-30 as migrations arena_helps + arena_helps_fix_ans; this file is a note, see the DB for full bodies)
+-- arena_rounds.help jsonb {k,pos[,hide]}; private.arena_help_isl(k): fanar 1, shiraa 2, seeb 4, dana 6, gargoor 8 (island from private.arena_island)
+-- public.arena_help(p_token,p_round,p_kind): one per round ('help_used'), 'locked' below the island.
+--   fanar -> {hide:[2 wrong display indices]} (not on game questions); seeb -> new question at the current position (served_at reset);
+--   shiraa: arena_answer subtracts 5 s from the elapsed time at that position; answer entries carry 'h'.
+--   dana: arena_finish adds +10 if that answer was right; gargoor: if right and the opponent was right there, opponent score -1.

@@ -1198,23 +1198,40 @@ function arQ(){
   $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة">' + ic('x') + '</button>' + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + r.secs + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div><div class="ar-qn">السؤال ' + (r.pos + 1) + ' من ' + r.nq + '</div>' +
     '<div class="pv-panel"><div class="qbox"><span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
-    (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arEmoHtml() + '</div>';
+    (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '"><span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame) + arEmoHtml() + '</div>';
   AR.q0 = performance.now(); requestAnimationFrame(() => fitOpts());
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
   MG.end = null; MG.tap = null;
   if (isGame) { S.locked = false; MG.end = ok => { if (AR.lock || AR.gen !== g || AR.r !== r) return; AR.lock = true; AR.tm = null; arSubmit(ok ? 0 : 1); }; mgStart({ question: q, arena: true }); }
   (r.opp.emo || []).forEach(e => { if (e.pos === r.pos) setTimeout(() => { if (AR.gen !== g || AR.r !== r || r.pos !== e.pos || arMuted()) return; arBubble('ar-oav', e.k); }, Math.max(700, (e.t || 1) * 1000)); });
   rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
-  const st = AR.tm = {}, end = performance.now() + r.secs * 1000, num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'); let shown = -1;
-  const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left);
+  const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'); let shown = -1;
+  const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
     if (sec !== shown) { shown = sec; num.textContent = sec; if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } }
-    { const fr = Math.max(0, Math.min(1, left / r.secs)), h = Math.round(120 * fr); fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); box.style.setProperty('--hc', `hsl(${h},78%,46%)`); fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important'); fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important'); }
+    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); box.style.setProperty('--hc', `hsl(${h},78%,46%)`); fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important'); fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important'); }
     if (left <= 0) { AR.tm = null; if (!AR.lock) { AR.lock = true; MG.end = null; MG.tap = null; arSubmit(null); } return; }
     requestAnimationFrame(tick); };
   tick();
   /* the recorded opponent answers at the moment they really answered */
   const oa = (r.opp.ans || [])[r.pos]; if (oa) AR.ot = setTimeout(() => { if (AR.gen !== g || r.op[r.pos] !== undefined) return; r.op[r.pos] = !!oa.ok; arTug(); }, Math.max(800, oa.t * 1000));
 }
+/* v736 (Khalid «تمام خوش فكرة»): sea-heritage helps, one per round, each opens on an island (server arena_help) */
+const HP = [['fanar', 'الفنار', 'يشيل جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
+function arHpHtml(isGame){ const r = AR.r, isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1, a = HP.filter(x => x[3] <= isl);
+  if (!a.length) return '';
+  return '<div class="ar-hp" id="ar-hp">' + a.map(x => { const used = r.help && r.help.k === x[0], off = !!r.help || (isGame && x[0] === 'fanar');
+    return '<button class="' + (used ? 'on' : '') + '" data-act="ar-hp" data-k="' + x[0] + '"' + (off ? ' disabled' : '') + ' aria-label="' + x[1] + ': ' + x[2] + '"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><small>' + x[1] + '</small></button>'; }).join('') + '</div>'; }
+ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = r && r.pos; if (!r || r.help || AR.lock || r.hpBusy) return;
+  const x = HP.find(y => y[0] === k); r.hpBusy = true; document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = true; });
+  try { const res = await rpc('arena_help', { p_token: S.token, p_round: r.round, p_kind: k });
+    if (AR.gen !== g || AR.r !== r || r.pos !== pos) return; r.help = { k, pos }; t.classList.add('on'); toast(x[1] + ': ' + x[2]);
+    if (k === 'fanar') (res.hide || []).forEach(i => { const b = $app.querySelector('.opt[data-idx="' + i + '"]'); if (b) { b.disabled = true; b.classList.add('hp-gone'); } });
+    else if (k === 'shiraa') { if (AR.tm && AR.tm.add) AR.tm.add(5); }
+    else if (k === 'seeb') { if (res.question) { r.q = res.question; arQ(); } }
+    else { const qb = $app.querySelector('.qbox'); if (qb) qb.insertAdjacentHTML('beforeend', '<img class="hp-badge" src="img/ar/hp-' + k + '.webp?v=1" alt="">'); }
+  } catch(e){ if (AR.gen !== g) return; const m = String(e && e.message || ''); toast(m.includes('locked') ? 'هذي المساعدة تنفتح بجزيرة ' + x[3] + ' 🔒' : m.includes('help_used') ? 'مساعدة وحدة بس بالجولة' : errMsg(e));
+    if (!r.help && !m.includes('help_used')) document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = false; }); }
+  finally { r.hpBusy = false; } };
 ACTS['ar-ans'] = t => { if (AR.lock) return; AR.lock = true; AR.tm = null; arSubmit(Number(t.dataset.idx)); };
 ACTS['ar-now'] = t => { AR.now = true; t.disabled = true; };
 ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_token: S.token, p_round: null }).catch(() => {}); arHome(); };

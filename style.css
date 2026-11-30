@@ -5951,3 +5951,16 @@ html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
 .dr-land .btn{width:100%;max-width:360px}
 .dr-go{margin-top:10px}
 .dr-hint{color:#8E8E93;font-size:13px;margin:0}
+/* v736 sea helps */
+.ar-hp{display:flex;justify-content:center;gap:8px;flex:none;margin:2px 0 6px}
+.ar-hp button{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px;padding:4px 0 3px;border-radius:14px;background:#1C1C1E;border:1px solid #2C2C2E;color:#C7C7CC;font:inherit;cursor:pointer}
+.ar-hp button img{width:36px;height:36px;object-fit:contain;display:block}
+.ar-hp button small{font-size:10.5px;font-weight:700;line-height:1.2}
+.ar-hp button:active:not(:disabled){transform:scale(.9)}
+.ar-hp button:disabled{opacity:.35}
+.ar-hp button.on{opacity:1;border-color:#F5B72B;box-shadow:0 0 12px rgba(245,183,43,.45);color:#F5B72B}
+.ar-round .qbox{position:relative}
+.ar-round .hp-badge{position:absolute;top:-14px;inset-inline-start:-8px;width:40px;height:40px;object-fit:contain;animation:hpIn .5s cubic-bezier(.3,1.6,.5,1)}
+.ar-round .opt.hp-gone{opacity:.12!important;pointer-events:none}
+@keyframes hpIn{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
+@media (max-height:720px){.ar-hp button{width:50px}.ar-hp button img{width:30px;height:30px}.ar-hp button small{font-size:9.5px}}
