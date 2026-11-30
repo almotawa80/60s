@@ -6682,9 +6682,9 @@ html body.wide:not(.dark):not(#a):not(#b):not(:has(.ta)){background-color:#CFE3E
 
 /* v813: store link button inside the solo sheets */
 html body .modal a.btn.so-store{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
-/* v814 (Khalid 2026-11-30, reference: glossy round exit button): round exit = glossy teal button at the top centre, between the players; timer row takes the full width again */
+/* v814 (Khalid 2026-11-30, reference: glossy round exit button): round exit = glossy teal button at the bottom left corner (Khalid: «تحت ع اليمين او الشمال»); timer row takes the full width again */
 html body .play.pv.pvx.ar-round:not(#a) .ar-clk{margin-left:0!important}
-html body .play.pv.pvx.ar-round:not(#a)>.ar-x{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:44px!important;height:44px!important;border-radius:50%!important;opacity:1!important;z-index:5;padding:0!important;display:grid!important;place-items:center!important;color:#fff!important;border:3px solid #CFEFF2!important;background:radial-gradient(circle at 35% 28%,#7FE3E9 0,#39C7CF 38%,#178A94 100%)!important;box-shadow:0 4px 0 #0C5961,0 8px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.45)!important}
+html body .play.pv.pvx.ar-round:not(#a)>.ar-x{position:absolute!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;left:18px!important;right:auto!important;transform:none!important;width:44px!important;height:44px!important;border-radius:50%!important;opacity:1!important;z-index:5;padding:0!important;display:grid!important;place-items:center!important;color:#fff!important;border:3px solid #CFEFF2!important;background:radial-gradient(circle at 35% 28%,#7FE3E9 0,#39C7CF 38%,#178A94 100%)!important;box-shadow:0 4px 0 #0C5961,0 8px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.45)!important}
 html body .play.pv.pvx.ar-round:not(#a)>.ar-x svg{width:22px!important;height:22px!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
-html body .play.pv.pvx.ar-round:not(#a)>.ar-x:active{transform:translateX(-50%) translateY(3px)!important;box-shadow:0 1px 0 #0C5961,inset 0 2px 0 rgba(255,255,255,.45)!important}
-html body .play.pv.pvx.ar-round:not(#a) .ar-tgm .ar-vsx{visibility:hidden!important}
+html body .play.pv.pvx.ar-round:not(#a)>.ar-x:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0C5961,inset 0 2px 0 rgba(255,255,255,.45)!important}
+html body .play.pv.pvx.ar-round:not(#a) .ar-tgm .ar-vsx{display:none!important}
