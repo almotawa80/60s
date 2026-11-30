@@ -2199,16 +2199,16 @@ async function certDraw(o){
   x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 200, 445); x.lineTo(cx - 32, 445); x.moveTo(cx + 32, 445); x.lineTo(cx + 200, 445); x.stroke();
   dia(cx, 445, 10, '#16354D'); dia(cx - 18, 445, 6, g2); dia(cx + 18, 445, 6, g2);
   /* message: mixed colours, laid out right to left by hand */
-  const seg = [[o.f ? 'لحصولها على ' : 'لحصوله على ', '#0B1729', 600], [CERT_R[o.rank - 1], '#16354D', 800], [' في تحدي الصف، تقديرًا ' + (o.f ? 'لتميّزها والتزامها.' : 'لتميّزه والتزامه.'), '#0B1729', 600]];
+  const seg = [[o.f ? 'لحصولها على ' : 'لحصوله على ', '#16354D', 600], [CERT_R[o.rank - 1], '#16354D', 800], [' في تحدي الصف، تقديرًا ' + (o.f ? 'لتميّزها والتزامها.' : 'لتميّزه والتزامه.'), '#16354D', 600]];
   x.textAlign = 'right'; let tw = 0; seg.forEach(s => { x.font = CA(s[2], 21); tw += x.measureText(s[0]).width; });
   let sx = cx + tw / 2; seg.forEach(s => { x.font = CA(s[2], 21); x.fillStyle = s[1]; x.fillText(s[0], sx, 494); sx -= x.measureText(s[0]).width; });
-  x.textAlign = 'center'; x.fillStyle = '#0B1729'; x.font = CA(600, 21); x.fillText(o.f ? 'واصلي تألقك، فالقمة تليق بك.' : 'واصل تألقك، فالقمة تليق بك.', cx, 533);
+  x.textAlign = 'center'; x.fillStyle = '#16354D'; x.font = CA(600, 21); x.fillText(o.f ? 'واصلي تألقك، فالقمة تليق بك.' : 'واصل تألقك، فالقمة تليق بك.', cx, 533);
   const chip = [o.title, o.cls].filter(Boolean).join('  |  ');
   if (chip) { x.font = CA(700, 16); const cw = Math.min(640, x.measureText(chip).width + 40), ch = 38, cy = 592;
     x.fillStyle = 'rgba(22,53,77,.08)'; x.strokeStyle = 'rgba(22,53,77,.25)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 19); else x.rect(cx - cw / 2, cy - ch / 2, cw, ch); x.fill(); x.stroke();
     x.fillStyle = '#16354D'; x.fillText(chip, cx, cy + 1, cw - 30); }
   /* footer: teacher (right), date (left), logo + link (centre) */
-  const sig = (sx2, v, l) => { x.fillStyle = '#0B1729'; x.font = CA(800, 19); x.fillText(v, sx2, 733, 230); x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx2 - 105, 757); x.lineTo(sx2 + 105, 757); x.stroke(); x.fillStyle = '#5A7387'; x.font = CA(600, 14); x.fillText(l, sx2, 776); };
+  const sig = (sx2, v, l) => { x.fillStyle = '#16354D'; x.font = CA(800, 19); x.fillText(v, sx2, 733, 230); x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx2 - 105, 757); x.lineTo(sx2 + 105, 757); x.stroke(); x.fillStyle = '#5A7387'; x.font = CA(600, 14); x.fillText(l, sx2, 776); };
   sig(655, o.teacher || ' ', o.tf ? 'توقيع المعلمة' : 'توقيع المعلم');
   sig(215, o.date ? arD(String(o.date).slice(0, 10).split('-').reverse().join(' / ')) : ' ', 'التاريخ');
   if (logo) { const lw = 86, lh = lw * logo.height / logo.width; x.save(); x.globalAlpha = .85; x.drawImage(logo, cx - lw / 2, 790 - lh, lw, lh); x.restore(); }
