@@ -8529,7 +8529,9 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
         'doc scrollW ' + de.scrollWidth + ' scrollH ' + de.scrollHeight + ' bodyH ' + document.body.offsetHeight,
         'html bg ' + getComputedStyle(de).backgroundColor + ' body bg ' + getComputedStyle(document.body).backgroundColor,
         'first ' + (k ? String(k.className).slice(0, 40) + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' w' + Math.round(r.width) : '-'),
-        'bottom-5: ' + at(innerWidth / 2, innerHeight - 5), 'cls ' + de.className + ' | ' + document.body.className].join('\n'); };
+        'bottom-5: ' + at(innerWidth / 2, innerHeight - 5),
+        (() => { const n = document.querySelector('.s-nav,.t-nav'); if (!n) return 'nav none'; const q = n.getBoundingClientRect(), cs = getComputedStyle(n); let bad = []; for (let e = n.parentElement; e; e = e.parentElement) { const c = getComputedStyle(e); if (c.transform !== 'none' || c.filter !== 'none' || (c.backdropFilter && c.backdropFilter !== 'none') || c.perspective !== 'none' || /transform|filter/.test(c.willChange) || (c.contain && c.contain !== 'none')) bad.push(e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 20)); } return 'nav ' + cs.position + ' ' + Math.round(q.top) + '..' + Math.round(q.bottom) + ' b=' + cs.bottom + ' scrollY ' + Math.round(scrollY) + ' trap[' + bad.join(',') + ']'; })(),
+        'smartbanner ' + !!document.querySelector('meta[name=apple-itunes-app]') + ' appbar ' + !!document.getElementById('appbar'), 'cls ' + de.className + ' | ' + document.body.className].join('\n'); };
     box.addEventListener('click', run); document.body.appendChild(box); setInterval(run, 1500); run();
   } catch (e) {}
 })();
