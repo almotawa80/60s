@@ -1215,7 +1215,7 @@ function arQ(){
   /* the recorded opponent answers at the moment they really answered */
   const oa = (r.opp.ans || [])[r.pos]; if (oa) AR.ot = setTimeout(() => { if (AR.gen !== g || r.op[r.pos] !== undefined) return; r.op[r.pos] = !!oa.ok; arTug(); }, Math.max(800, oa.t * 1000));
 }
-/* v736 (Khalid «تمام خوش فكرة»): sea-heritage helps, one per round, each opens on an island (server arena_help) */
+/* v737 (Khalid «تمام خوش فكرة»): sea-heritage helps, one per round, each opens on an island (server arena_help) */
 const HP = [['fanar', 'الفنار', 'يشيل جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
 function arHpHtml(isGame){ const r = AR.r, isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1, a = HP.filter(x => x[3] <= isl);
   if (!a.length) return '';

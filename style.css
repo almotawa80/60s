@@ -5951,7 +5951,7 @@ html body:not(.wide) .sh.pvx .ar-rbtns .ar-shr .ar-sto{flex:0 0 38%}
 .dr-land .btn{width:100%;max-width:360px}
 .dr-go{margin-top:10px}
 .dr-hint{color:#8E8E93;font-size:13px;margin:0}
-/* v736 sea helps */
+/* v737 sea helps */
 .ar-hp{display:flex;justify-content:center;gap:8px;flex:none;margin:2px 0 6px}
 .ar-hp button{display:flex;flex-direction:column;align-items:center;gap:1px;width:58px;padding:4px 0 3px;border-radius:14px;background:#1C1C1E;border:1px solid #2C2C2E;color:#C7C7CC;font:inherit;cursor:pointer}
 .ar-hp button img{width:36px;height:36px;object-fit:contain;display:block}
