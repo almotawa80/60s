@@ -1493,10 +1493,12 @@ function arTug(){ { const md = document.getElementById('ar-md'), od = document.g
   const cr = document.getElementById('ar-crown'); if (cr) cr.style.right = arCrown(s) + '%';
   document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; }
 /* v631: face-off bar = gold (you) vs red (opponent), score pills under the pictures, a crown over whoever leads */
+/* v926 (Khalid: long host name cut in the score box): short names in the score box; the full name stays on the face-off screen */
+function arShort(n){ const m = { 'النوخذة علي ناصر النجدي': 'النوخذة', 'عباس بن فرناس': 'ابن فرناس', 'المعمار سنان': 'سنان' }; if (m[n]) return m[n]; const w = String(n).trim().split(/\s+/); return n.length > 11 && w.length > 2 ? w.slice(0, 2).join(' ') : n; }
 function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
   return '<div class="ar-tug ar-tg2' + (r.prac ? ' prac' : '') + '"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span><span class="ar-dots" id="ar-md">' + arDots(r.me) + '</span></div>' +
     '<div class="ar-tgm"><span class="ar-vsx">ضد</span></div>' +
-    '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(r.opp.name || '') + '<b id="ar-o">' + s.o + '</b></span><span class="ar-dots" id="ar-od">' + arDots(r.op) + '</span></div></div>'; }
+    '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(arShort(r.opp.name || '')) + '<b id="ar-o">' + s.o + '</b></span><span class="ar-dots" id="ar-od">' + arDots(r.op) + '</span></div></div>'; }
 /* v714 (Khalid): shrink each answer's text until it fits inside the cream face of its tile (long answers used to overflow) */
 function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .opt').forEach(b => { const t = b.querySelector('.txt'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 19, n = 0; /* at most 3 lines; shrink the font down to 12px to get there */ const ln = b.closest('.ar-round') ? 2 : 3; while (t.scrollHeight > fs * 1.65 * ln && fs > 12 && n++ < 10) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } }); } catch (e) {} }
 /* v925 (Khalid «ثبّت بطاقات الأسئلة والأجوبة بحجم واحد»): the question card has a fixed height; a long question shrinks its font to fit instead of growing the card */
