@@ -6820,3 +6820,15 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta{display:flex!important;flex-direct
 html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg{width:48%!important;max-width:200px!important}
 html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg-wm{width:64%!important;max-width:280px!important}
+/* v841 (Khalid «ألوان الخلفية للطالب والمعلم وحدها»): student login = same sea, glow, logo size and borderless buttons as the teacher login */
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{background:radial-gradient(circle at 50% 14%,rgba(57,199,207,.45) 0,rgba(57,199,207,.2) 22%,rgba(57,199,207,.06) 45%,transparent 70%),linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%)!important;background-attachment:fixed!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .lg-rays{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important;margin:0!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .lg-rays img.lg{width:48%!important;max-width:200px!important;margin-top:0!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .lg-rays img.lg-wm{width:64%!important;max-width:280px!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .sl1{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .sl-hc,html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .sl1-t{background:rgba(255,255,255,.07)!important;border:0!important;box-shadow:none!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .code-box{border-color:rgba(255,255,255,.14)!important;background:rgba(255,255,255,.07)!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .code-box{border:0!important;box-shadow:none!important;background:rgba(255,255,255,.08)!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .code-box.on{background:rgba(57,199,207,.25)!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .sl1-go{background:rgba(57,199,207,.22)!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .btn,html body:not(#a):not(#b):not(#c):not(#d) .sh.sl button{outline:0}
