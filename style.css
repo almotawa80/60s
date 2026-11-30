@@ -6092,3 +6092,4 @@ html body .ar-round .ar-clk::before,html body .ar-round .ar-clk .ar-rays{display
 .ar-tg2 .ar-tgm{display:flex;align-items:center;justify-content:center}
 html body .ar-round .ar-hp{margin:32px 0 10px}
 @media (max-height:720px){html body .ar-round .ar-hp{margin:12px 0 6px}}
+html body .ar-round .ar-scp b{display:none!important} /* Khalid: dots only, no score number */
