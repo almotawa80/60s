@@ -1477,7 +1477,7 @@ function avGrid(){ const t = avTabs().find(x => x.k === S.avTab) || avTabs()[0];
     (t.k === 's' ? '<p class="av2-note">' + (t.n ? 'عندك ' + t.n + ' من ' + t.of + '. ' : 'ما عندك ملصقات للحين. ') + 'افتح الصندوق كل يوم وتفوز بملصق جديد 🎁</p>' : ''); }
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
-  return '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>اختر شخصيتك</h3>') +
+  return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>اختر شخصيتك</h3>') +
     '<div id="av2-big">' + avBig() + '</div>' +
     (tabs.length < 2 ? '' : '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>') +
     '<div id="av2-grid">' + avGrid() + '</div>' +
