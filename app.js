@@ -262,10 +262,10 @@ const SO = { st: 1, g: 'b', av: 'sb1', d: '', nk: '', gr: 0 };
 const SO_GR = [[6, 'سادس'], [7, 'سابع'], [8, 'ثامن'], [9, 'تاسع']];
 const soRoll = () => { const l = SO_W[SO.g]; SO.nk = l[Math.floor(Math.random() * l.length)]; };
 function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
-  const dots = '<div class="so-dots">' + [1, 2, 3].map(i => '<i class="' + (i === n ? 'on' : '') + '"></i>').join('') + '</div>', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
+  const dots = '', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
   let b = '';
   if (n === 2) b = '<h2>أنت في أي صف؟</h2><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (SO.gr === x[0] ? ' on' : '') + '" data-act="so-gr" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
-  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + ['sb1'].concat(AV_WB, ['sg1'], AV_WG).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div>';
+  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + ['sb1'].concat(AV_WB, ['sg1'], AV_WG).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.av ? '' : ' disabled') + '>يلا نلعب</button>'; /* v826 (Khalid): signup = character only; grade is asked when entering المناهج, no district */
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
@@ -284,12 +284,12 @@ ACTS['solo-go'] = () => { const l = soLast();
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
 ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'sg1' : 'sb1'; SO.nk = ''; soRoll(); } soStep(2); };
-ACTS['so-av'] = t => { SO.av = t.dataset.v; SO.g = SO.av[1] === 'g' ? 'g' : 'b'; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(2), 220); };
+ACTS['so-av'] = t => { SO.av = t.dataset.v; SO.g = SO.av[1] === 'g' ? 'g' : 'b'; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
 ACTS['so-gr'] = t => { SO.gr = +t.dataset.v; $app.querySelectorAll('.so-gr').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(3), 220); };
 ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
 ACTS['so-nm'] = t => { SO.nk = t.dataset.v; $app.querySelectorAll('.so-nm').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('so-nk'); if (b) b.innerHTML = esc(SO.nk) + ' <i>###</i>'; };
-ACTS['so-go'] = async t => { if (t.disabled || !SO.d) return; t.disabled = true; const lbl = t.textContent; t.textContent = 'لحظة…';
-  try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d, p_nick: 'beat', p_device: devId(), p_grade: SO.gr || null });
+ACTS['so-go'] = async t => { if (t.disabled || !SO.av) return; t.disabled = true; const lbl = t.textContent; t.textContent = 'لحظة…';
+  try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d || null, p_nick: 'beat', p_device: devId(), p_grade: SO.gr || null });
     if (r && r._err === 'not_kw') return soNotKw();
     if (r && r._err) throw new Error(r._err);
     profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1');
@@ -1100,7 +1100,7 @@ function arCapLine(n){ return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">'
 /* v729 (Khalid): the island screen never scrolls; on short phones the islands shrink to fit */
 function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw|wd|sb)\b/.test(o.className)) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0);
   o.style.height = ''; AR.k = 1; const H = o.offsetHeight, nav = document.querySelector('.s-nav'), bot = nav ? nav.getBoundingClientRect().top - 8 : innerHeight, end = [].slice.call(o.parentElement.children).pop().getBoundingClientRect().bottom, over = end - bot;
-  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(o.classList.contains('sb') ? 1.15 : 1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
+  if (Math.abs(over) > 4) { const k = Math.max(.55, Math.min(o.classList.contains('sb') ? 1.15 : o.classList.contains('wd') ? 1.3 : 1.8, (H - over) / H)); o.style.height = Math.round(H * k) + 'px'; AR.k = k; } /* v729 (Khalid): tall screens grow the islands into the empty space */
   if (!AR.fitOn) { AR.fitOn = 1; let tm = 0; const re = () => { clearTimeout(tm); tm = setTimeout(() => { if (!document.hidden && S.tab === 'ar' && document.body.classList.contains('ar-lock')) arFit(); }, 250); };
     /* returning to the home-screen web app, iOS reports a short viewport for a moment: refit after it settles (Khalid: islands shrank after switching apps) */
     addEventListener('resize', re); addEventListener('pageshow', re); document.addEventListener('visibilitychange', () => { if (!document.hidden) { re(); setTimeout(re, 600); } }); } }
