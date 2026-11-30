@@ -6611,3 +6611,9 @@ html body:not(.wide) .kw-g .kw-ok{background:#E3B23C!important;color:#0B1729!imp
 
 /* v792 login: keep the hero below the status bar now that the page extends under it */
 html body:not(.wide) .sh.sl.sl-red{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important}
+
+/* v793 login hero: sharp logo edges (the old round mask blurred the 6 and the S); fade only the outer few percent */
+html body .sl.sl-red .sl-hero img{-webkit-mask:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 88%,transparent 100%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 88%,transparent 100%);mask-composite:intersect}
+/* v794: no white band under student screens in the installed app (dvh shorter than screen) */
+html:has(body:not(.wide)){background:#0B1729}
+html body:not(.wide) .sh.pvx{min-height:max(100vh,100dvh,100lvh)}
