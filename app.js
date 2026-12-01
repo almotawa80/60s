@@ -1284,7 +1284,7 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="img/ar/w/' + w.k + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span></span>' + (wdOpen(w) ? '' : wdHas(w) ? '<em class="wd-lk">🔒</em>' : '<em>قريباً</em>') + '</button>').join('') +
+  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="img/ar/w/' + w.k + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + (!wdOpen(w) && wdHas(w) ? '<img class="wd-ch" src="img/ar/w/lk-chain.webp?v=1" alt="" draggable="false">' : '') + '</span>' + (wdOpen(w) || wdHas(w) ? '' : '<em>قريباً</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
@@ -1293,14 +1293,18 @@ function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
 function wdLkAsk(w){ const n = wdNeed(w), m = WD_LOCK[w.k], d = m - n;
-  modal('<div class="wd-lkm"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""><h3>🔒 ' + esc(w.n) + '</h3><p>' + esc(wdLkTxt(n)) + ' في جزر الكويت أو التاريخ وينفتح لك.</p><div class="wd-lkb"><i style="width:' + Math.round(100 * d / m) + '%"></i></div><small>' + d + ' من ' + m + '</small><button class="btn" data-act="close-modal">تمام</button></div>'); }
+  modal('<div class="wd-lkm"><span class="wd-lkw"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""><img class="wd-ch" src="img/ar/w/lk-chain.webp?v=1" alt=""></span><h3>🔒 ' + esc(w.n) + '</h3><p>' + esc(wdLkTxt(n)) + ' في جزر الكويت أو التاريخ وينفتح لك.</p><div class="wd-lkb"><i style="width:' + Math.round(100 * d / m) + '%"></i></div><small>' + d + ' من ' + m + '</small><button class="btn" data-act="close-modal">تمام</button></div>'); }
 /* the unlock moment: remembered per player in LS mc_wu_<token tail>; the first check only records (no popup for worlds that were already open) */
 function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key = 'mc_wu_' + String(S.token).slice(-8), open = Object.keys(WD_LOCK).filter(k => { const w = WD.find(x => x.k === k); return w && wdOpen(w); });
   let old = null; try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
   try { localStorage.setItem(key, JSON.stringify(open)); } catch(e){}
   if (!Array.isArray(old)) return; const nw = open.filter(k => old.indexOf(k) < 0); if (!nw.length) return;
-  const i = WD.findIndex(x => x.k === nw[0]), w = WD[i]; haptic && haptic();
-  modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""><h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>'); }
+  const i = WD.findIndex(x => x.k === nw[0]), w = WD[i]; haptic && haptic(); setTimeout(() => { try { FX.win(); } catch(e){} haptic && haptic(); }, 1250);
+  modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>'); }
+/* v981 (Khalid «سلاسل» 2026-12-01): locked worlds wear chains; the unlock popup breaks them (shake → pieces fly and fall, open padlock drops, planet regains colour) */
+const LK_P = [[20,22,-110,-60,-200],[72,22,110,-70,220],[30,38,-150,10,-160],[62,38,150,0,180],[12,66,-120,60,-260],[76,66,120,70,240],[36,55,-60,90,140],[52,55,60,80,-120]]; /* start left%, top% on the chain, fly x, y, turn */
+function wdBreakHtml(w){ return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""><img class="wd-ch" src="img/ar/w/lk-chain.webp?v=1" alt=""><img class="wd-op" src="img/ar/w/lk-open.webp?v=1" alt="">' +
+  LK_P.map((p, i) => '<img class="wd-pc" src="img/ar/w/lk-p' + (i + 1) + '.webp?v=1" alt="" style="left:' + p[0] + '%;top:' + p[1] + '%;--x:' + p[2] + 'px;--y:' + p[3] + 'px;--r:' + p[4] + 'deg">').join('') + '</span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
 function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700);
   sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
