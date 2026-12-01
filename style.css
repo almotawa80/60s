@@ -7423,3 +7423,16 @@ body.chx-on #fx{z-index:9500}
 @keyframes ktHset{0%,8%,16%,24%,32%{transform:translateY(-22%) rotate(-6deg)}4%,12%,20%,28%{transform:translateY(-10%) rotate(6deg)}36%,100%{transform:translateY(0) rotate(0)}}
 @keyframes ktFly{0%{transform:translate(0,0) rotate(0);opacity:1}30%{transform:translate(70%,-90%) rotate(-12deg)}55%{transform:translate(160%,-40%) rotate(8deg);opacity:1}62%{opacity:0;transform:translate(190%,-20%)}63%{transform:translate(-60%,30%);opacity:0}75%{opacity:1}100%{transform:translate(0,0);opacity:1}}
 @media (prefers-reduced-motion:reduce){.ar-isl .isl-g .kt,.ar-isl .isl-g .wxs img.kt-scn{animation:none!important}}
+
+/* v943 Earth kit animals */
+.ar-isl.front .isl-g .kt-tree{transform-origin:50% 100%;animation:ktTree 4s ease-in-out infinite}
+.ar-isl.front .isl-g .kt-tree2{transform-origin:50% 100%;animation:ktTree 4.6s ease-in-out -1.5s infinite}
+.ar-isl.front .isl-g .kt-nod{transform-origin:45% 100%;animation:ktNod 4s ease-in-out infinite}
+.ar-isl.front .isl-g .kt-walk{animation:ktWalk 3.2s ease-in-out infinite}
+.ar-isl.front .isl-g .kt-swim{animation:ktSwim 5s ease-in-out infinite}
+.ar-isl.front .isl-g .kt-breathe{transform-origin:50% 100%;animation:ktBreathe 2.4s ease-in-out infinite}
+@keyframes ktTree{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes ktNod{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(-5deg)}75%{transform:rotate(2deg)}85%{transform:rotate(-3deg)}}
+@keyframes ktWalk{0%,100%{transform:translateX(0) translateY(0)}25%{transform:translateX(-4%) translateY(-2%)}50%{transform:translateX(-8%) translateY(0)}75%{transform:translateX(-4%) translateY(-2%)}}
+@keyframes ktSwim{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-14%,6%) rotate(-4deg)}50%{transform:translate(-26%,12%) rotate(0)}75%{transform:translate(-12%,5%) rotate(4deg)}}
+@keyframes ktBreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,1.05)}}
