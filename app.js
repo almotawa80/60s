@@ -5152,7 +5152,7 @@ function ncHtml(){
   const name = ncName(), mix = SG('def_gender') === 'mix';
   const gd = `<div class="nc2-s"><div class="nc2-l">الطلبة</div><div class="nc2-g3">${[['m', 'بنين'], ['f', 'بنات'], ['mix', 'مختلط']].map(x => chip('nc2-gd', x[0], x[1], x[0] === NC.g, 1)).join('')}</div></div>`;
   return `<div class="nc2"><h3>صف جديد</h3>
-    ${myStages().length && !NC.allSt ? `<button type="button" class="link nc2-all" data-act="nc2-all">مرحلة ثانية؟</button>` : ''}${sts.length > 1 ? `<div class="nc2-s"><div class="nc2-l">المرحلة ${last && last === NC.stage ? '<small>✓ آخر مرحلة اخترتها</small>' : ''}</div><div class="nc2-g4">${sts.map(x => chip('nc2-st', x[0], x[1], x[0] === NC.stage, 1)).join('')}</div></div>` : ''}
+    ${sts.length ? `<div class="nc2-s"><div class="nc2-l">المرحلة</div><div class="nc2-g4">${sts.map(x => chip('nc2-st', x[0], x[1], x[0] === NC.stage, 1)).join('')}${myStages().length && !NC.allSt ? `<button type="button" class="nc2-c big nc2-more" data-act="nc2-all">＋ مرحلة ثانية</button>` : ''}</div></div>` : ''}
     ${st ? `<div class="nc2-s"><div class="nc2-l">${NC.stage === 'university' ? 'السنة' : 'الصف'}</div><div class="nc2-gr" style="--n:${st[2].length > 5 ? 5 : st[2].length}">${st[2].map((g, k) => chip('nc2-gr', g, NC.stage === 'university' ? UNI_Y[k] : GRADES[g - 1], g === NC.grade)).join('')}</div></div>` : ''}
     ${mix ? gd : ''}
     <details class="nc2-det"${NC.det || NC.sec || (NC.g && !schG() && !mix) ? ' open' : ''}><summary>تفاصيل الصف <small class="sub">${[NC.sec ? 'الشعبة ' + esc(NC.sec) : '', NC.g && !mix ? { m: 'بنين', f: 'بنات', mix: 'مختلط' }[NC.g] : ''].filter(Boolean).join(' · ') || (schG() || mix ? 'الشعبة (اختياري)' : 'الشعبة ونوع الصف (اختياري)')}</small></summary>
