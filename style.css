@@ -7450,6 +7450,7 @@ body.chx-on #fx{z-index:9500}
 .wq-n{margin:0 0 10px;text-align:center}
 .ad-bt small.wq-lv{font-size:11px;letter-spacing:-.2px}.wq-bts .ad-bt{min-width:0}
 .ad-bt small.wq-lv{display:flex;gap:5px;margin-top:2px}.wq-leg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:12px;font-size:12px;color:var(--muted)}
+<<<<<<< Updated upstream
 .wq-stat{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
 .wq-tot{display:flex;align-items:baseline;gap:8px}.wq-tot b{font-size:30px;font-weight:900}.wq-tot span{color:var(--muted);font-weight:700;font-size:13px}
 .wq-lv3,.wq-ty{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -7458,3 +7459,8 @@ body.chx-on #fx{z-index:9500}
 .wq-lv3 .easy{color:#1FA971;background:rgba(48,209,88,.13)}.wq-lv3 .medium{color:#C99A00;background:rgba(255,204,0,.14)}.wq-lv3 .hard{color:#E0352B;background:rgba(255,69,58,.12)}
 .wq-ty span{color:var(--muted)}.wq-ty b{color:var(--ink)}
 .wq-bw{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);font-weight:700}.wq-bw b{color:var(--ink)}
+=======
+
+/* v950: short viewports (laptop zoom / small windows): drop the online pill above the level card so the islands get the room */
+.ar.ar-short .ar-on{display:none!important}
+>>>>>>> Stashed changes
