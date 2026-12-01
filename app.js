@@ -3086,6 +3086,7 @@ async function tAdmin(p){
   if (sub === 'rate') return admRate(p[1] === 's' ? 's' : 't');
   if (sub === 'met') { V('القياس', '<div id="ad-met"></div>', '#/t/admin/more'); return admMetrics(); }
   if (sub === 'arena') { V('التحدي العام', '<div class="spin"></div>'); return admArena(); }
+  if (sub === 'wq') return admWq(p[1] || null, p[2] || null);
   if (!ADM.d) { V(sub === 'acc' ? 'الحسابات' : 'لوحة المشرف', '<div class="spin"></div>'); try { ADM.d = await rpc('admin_overview'); } catch(e){ return V('لوحة المشرف', `<p class="sub center">${esc(errMsg(e))}</p>`); } }
   if (sub === 'acc') return admAcc();
   admRender();
@@ -3248,7 +3249,7 @@ ACTS['adm-qsave'] = async f => { const r = (ADM.rep || []).find(x => x.id === f.
   const opts = r.options.map((_, j) => f['o' + j].value.trim()), ci = r.payload && r.payload.kind === 'order' ? 0 : +f.c.value;
   if (opts.some(o => !o) || new Set(opts).size < opts.length) return toast('الإجابات لازم تكون مكتوبة ومختلفة');
   try { await rpc('admin_question_set', { p_q: r.id, p_body: f.b.value.trim(), p_options: opts, p_correct: ci }); } catch(e){ return toast(errMsg(e)); }
-  closeModals(); toast('انحفظ للجميع ✓'); ADM.bq = null; ADM.bank = null; if (location.hash.indexOf('#/t/admin/bank') === 0) teacherRoute(); else admReports(true);
+  closeModals(); toast('انحفظ للجميع ✓'); ADM.bq = null; ADM.bank = null; if (location.hash.indexOf('#/t/admin/wq/') === 0 && ADM.wqs) { NS.keepY = scrollY; const w = ADM.wqs.find(x => x.id === r.id); if (w) { w.body = f.b.value.trim(); w.options = opts; w.correct_index = ci; } return wqList(); } if (location.hash.indexOf('#/t/admin/bank') === 0) teacherRoute(); else admReports(true);
 };
 ACTS['adm-qdel'] = async t => {
   if (!await ask('ينحذف من البنك عند كل المعلمين، وما يرجع.', { title: 'حذف للجميع؟', ok: 'حذف', danger: true })) return;
@@ -3285,6 +3286,7 @@ async function admArena(){
   const sj = (m.subj || []).map(x => `<div class="ad-hb"><span>${esc((AR_SUBJ[x.s] || {}).n || x.s)}</span><i><u style="width:${x.q ? Math.round(x.ok / x.q * 100) : 0}%"></u></i><b>${pc(x.ok, x.q)}</b><small>${x.n} جولة</small></div>`).join('') || '<p class="sub center">ما فيه جولات آخر 7 أيام</p>';
   const top = (m.top || []).map((x, i) => `<div class="ad-tr"><span class="ad-av">${i + 1}</span><span class="grow"><b>${esc(x.nick || '')}</b><small>${x.g ? 'الصف ' + x.g + ' · ' : ''}${x.solo ? 'بدون رمز' : 'طالب صف'} · ${x.n} جولة</small></span><b>${nf(x.pts)}</b></div>`).join('') || '<p class="sub center">ما فيه أحد هالأسبوع</p>';
   view('التحدي العام', `
+    <button class="btn soft wq-go" data-act="go" data-h="#/t/admin/wq">📝 أسئلة التحدي: راجع وعدّل</button>
     <div class="ad-h">الحين</div>
     <div class="ad-k4">${k(nf((m.now || {}).here), 'موجودين باللعبة')}${k(nf((m.now || {}).playing), 'يلعبون جولة')}</div>
     <div class="ad-h">اليوم</div>
@@ -3304,6 +3306,53 @@ async function admArena(){
     <div class="ad-h">أفضل 10 هالأسبوع</div>
     <div class="ad-rows">${top}</div>`, 'admin/arena');
 }
+/* v944 (Khalid «صفحة داخل التطبيق»): admin «أسئلة التحدي» = world chips → island tiles → questions; tap a question to edit, stop/start, change level or delete */
+const WQ_LV = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
+const wqName = (w, i) => { if (w === 'isl') { const j = KW_K.indexOf(i); return j >= 0 ? KW[j][0] + ' · ' + KW_T[j].replace(/^\S+\s/, '') : i; } return (AR_SUBJ[w + ':' + i] || {}).n || i; };
+const wqWorlds = () => WD.filter(w => w.k !== 'cur');
+async function admWq(w, isl){
+  const back = isl ? '#/t/admin/wq/' + w : w ? '#/t/admin/wq' : '#/t/admin/arena';
+  if (!isl) {
+    if (!ADM.wq) { view('أسئلة التحدي', '<div class="spin"></div>', 'admin/arena', '', back); try { ADM.wq = await rpc('admin_wq') || []; } catch(e){ return view('أسئلة التحدي', `<p class="sub center">${esc(/function|not find/i.test(String(e.message)) ? 'شغّل ملف admin_world_questions.sql أول' : errMsg(e))}</p>`, 'admin/arena', '', '#/t/admin/arena'); } }
+    const W = wqWorlds(), cur = w || W[0].k, wd = W.find(x => x.k === cur) || W[0];
+    const chips = `<div class="ad-segs wq-segs">${W.map(x => `<button data-act="go" data-h="#/t/admin/wq/${x.k}" class="${x.k === wd.k ? 'on' : ''}">${esc(x.n)}</button>`).join('')}</div>`;
+    const keys = wd.k === 'isl' ? KW_K : (wd.isl || []);
+    const R = keys.map(k => ADM.wq.find(r => r.w === wd.k && r.isl === k) || { w: wd.k, isl: k, on: 0, off: 0, e: 0, m: 0, h: 0 });
+    const tot = R.reduce((a, r) => a + r.on, 0), offT = R.reduce((a, r) => a + r.off, 0);
+    const tile = r => `<button class="ad-bt ${Math.min(r.e, r.m, r.h) < 20 ? 'warn' : 'full'}" data-act="go" data-h="#/t/admin/wq/${wd.k}/${r.isl}"><i></i><b>${esc(wqName(wd.k, r.isl))}</b><strong>${nf(r.on)}</strong><small class="wq-lv"><em class="wq-l easy">${r.e}</em><em class="wq-l medium">${r.m}</em><em class="wq-l hard">${r.h}</em></small>${r.off ? `<small class="wq-off">${r.off} موقوف</small>` : ''}</button>`;
+    return view('أسئلة التحدي', `${chips}<div class="ad-btot"><b>${nf(tot)}</b><span>سؤال شغّال في ${esc(wd.n)}${offT ? ` · ${offT} موقوف` : ''}</span></div><div class="ad-bts wq-bts">${R.map(tile).join('')}</div><p class="ad-bleg wq-leg"><em class="wq-l easy">سهل</em><em class="wq-l medium">متوسط</em><em class="wq-l hard">صعب</em> · النقطة الصفرا = مستوى فيه أقل من 20</p>`, 'admin/arena', '', back);
+  }
+  view(wqName(w, isl), '<div class="spin"></div>', 'admin/arena', '', back);
+  let Q; try { Q = await rpc('admin_wq', { p_w: w, p_isl: isl }) || []; } catch(e){ return view(wqName(w, isl), `<p class="sub center">${esc(errMsg(e))}</p>`, 'admin/arena', '', back); }
+  ADM.wqs = Q; ADM.wqk = [w, isl]; wqList();
+}
+function wqList(){
+  const Q = ADM.wqs || [], [w, isl] = ADM.wqk, f = ADM.wqf || 'all';
+  const F = [['all', 'الكل'], ['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'صعب'], ['off', 'موقوف']];
+  const L = Q.map((q, i) => [q, i]).filter(([q]) => f === 'all' ? true : f === 'off' ? !q.on : q.on && q.level === f);
+  const cnt = k => k === 'all' ? Q.length : k === 'off' ? Q.filter(q => !q.on).length : Q.filter(q => q.on && q.level === k).length;
+  const st = q => q.n ? `لعبوه ${q.n} · صح ${Math.round(q.ok / q.n * 100)}%` : 'ما انلعب بعد';
+  const row = ([q, i]) => `<button class="ad-tr wq-r${q.on ? '' : ' off'}" data-act="wq-q" data-i="${i}"><span class="ad-qi">${i + 1}</span><span class="grow"><b>${q.image ? '🖼 ' : ''}${esc(q.body)}</b><small>✓ ${esc((q.options || [])[q.correct_index] || '')}</small><small class="wq-st"><em class="wq-l ${q.level}">${WQ_LV[q.level] || q.level}</em>${q.on ? '' : '<em class="wq-l off">موقوف</em>'}${st(q)}${q.n >= 5 && q.ok / q.n < .25 ? ' ⚠️' : ''}</small></span></button>`;
+  view(wqName(w, isl), `<div class="ad-segs wq-f">${F.map(x => `<button data-act="wq-f" data-v="${x[0]}" class="${f === x[0] ? 'on' : ''}">${x[1]} <small>${cnt(x[0])}</small></button>`).join('')}</div>
+    ${L.length ? `<div class="ad-rows">${L.map(row).join('')}</div>` : '<div class="ad-empty"><b>📭</b><p>ما فيه أسئلة هني</p></div>'}<p class="sub center">⚠️ = أغلب اللاعبين يغلطون فيه</p>`, 'admin/arena', '', '#/t/admin/wq/' + w);
+}
+ACTS['wq-f'] = t => { ADM.wqf = t.dataset.v; wqList(); };
+ACTS['wq-q'] = t => { const i = +t.dataset.i, q = (ADM.wqs || [])[i]; if (!q) return;
+  modal(`<div class="wq-sh"><p class="ad-qb">${esc(q.body)}</p>${q.image ? `<img class="wq-img" src="${esc(q.image)}" alt="">` : ''}
+    <div class="ad-qo">${(q.options || []).map((o, j) => `<span class="${j === q.correct_index ? 'ok' : ''}">${j === q.correct_index ? '✓ ' : ''}${esc(o)}</span>`).join('')}</div>
+    <p class="sub wq-n">${q.n ? `لعبوه ${q.n} مرة · جاوبوه صح ${Math.round(q.ok / q.n * 100)}%` : 'ما انلعب بعد'}</p>
+    <div class="ad-segs">${Object.keys(WQ_LV).map(k => `<button data-act="wq-lv" data-i="${i}" data-v="${k}" class="${q.level === k ? 'on' : ''}">${WQ_LV[k]}</button>`).join('')}</div>
+    <div class="col"><button class="btn" data-act="wq-ed" data-i="${i}">✏ تعديل</button>
+    <div class="ad-2b"><button class="btn ghost" data-act="wq-on" data-i="${i}">${q.on ? 'أوقفه' : 'فعّله'}</button><button class="btn ghost ad-del2" data-act="wq-del" data-i="${i}">🗑 حذف</button></div></div></div>`); };
+const wqSet = async (i, a, msg) => { const q = ADM.wqs[i]; try { await rpc('admin_wq_set', Object.assign({ p_q: q.id }, a)); } catch(e){ return toast(errMsg(e)); }
+  if ('p_on' in a) q.on = a.p_on; if (a.p_level) q.level = a.p_level; ADM.wq = null; NS.keepY = scrollY; closeModals(); toast(msg); wqList(); };
+ACTS['wq-lv'] = t => { const q = ADM.wqs[+t.dataset.i]; if (q && q.level !== t.dataset.v) wqSet(+t.dataset.i, { p_level: t.dataset.v }, 'صار ' + WQ_LV[t.dataset.v] + ' ✓'); };
+ACTS['wq-on'] = t => { const q = ADM.wqs[+t.dataset.i]; if (q) wqSet(+t.dataset.i, { p_on: !q.on }, q.on ? 'انوقف' : 'رجع يشتغل ✓'); };
+ACTS['wq-ed'] = t => { const q = ADM.wqs[+t.dataset.i]; if (!q) return; ADM.rep = [q].concat((ADM.rep || []).filter(r => r.id !== q.id)); ADM.wqEd = 1; ACTS['adm-qed']({ dataset: { i: '0' } }); };
+ACTS['wq-del'] = async t => { const i = +t.dataset.i, q = ADM.wqs[i]; if (!q) return;
+  if (!await ask('ينحذف نهائياً وما يرجع. إذا تبي ترجعه بعدين خلّه «موقوف».', { title: 'حذف السؤال؟', ok: 'حذف', danger: true })) return;
+  try { await rpc('admin_question_delete', { p_q: q.id }); } catch(e){ return toast(errMsg(e)); }
+  ADM.wqs.splice(i, 1); ADM.wq = null; closeModals(); toast('انحذف'); wqList(); };
 /* v617 (Khalid 👍): teacher sheet = avatar + name + email + one status line, 3 numbers, non-zero extras only, main enter button + two small (message / delete) */
 ACTS['adm-one'] = t => {
   const x = (ADM.d.list || []).find(r => r.id === t.dataset.id); if (!x) return;
