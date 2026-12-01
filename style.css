@@ -7521,12 +7521,16 @@ html body .ar-bossr small{font-size:13px;color:#C7C7CC}
 
 /* v959 laptop login screens (Khalid MacBook Air 13"): the teacher login filled a 980px panel whose edges and dark card box showed against the rays,
    and the student first screen had the teacher button pinned far below the buttons. On wide windows: teacher login = full-width page with a 480px form
-   and no card box; student first screen = one centred group. Phones/tablets in portrait (<760px) unchanged. */
+   and no card box; student first screen keeps the logo at the top (same spot and size as teacher login) with the teacher button right under the buttons. Phones/tablets in portrait (<760px) unchanged. */
 @media (min-width:760px){
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(> .ta){max-width:none}
 html body:not(#a):not(#b):not(#c):not(#d):not(#e) .ta .pad:not(#z){width:100%;max-width:480px;margin-inline:auto;box-sizing:border-box}
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ta .card:not(#z):not(#y){background:transparent!important;border:0!important;box-shadow:none!important}
-html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sh.sl.sl-red{justify-content:center!important}
 html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sh.sl.sl-red>.pad{flex:0 0 auto!important}
 html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sl.sl-red .sl-t{margin-top:12px;padding-top:0}
+}
+
+/* v961 laptop: teacher settings list was a 1000px strip with labels far from their arrows; keep it a readable 640px column (title and list together) */
+@media (min-width:760px){
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile){max-width:640px}
 }
