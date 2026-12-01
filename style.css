@@ -7462,3 +7462,8 @@ body.chx-on #fx{z-index:9500}
 /* v950: short viewports (laptop zoom / small windows): drop the online pill above the level card so the islands get the room */
 .ar.ar-short .ar-on{display:none!important}
 html body .play.pv.pvx.ar-round.ar-round .opts.tf .opt{min-height:clamp(110px,18dvh,170px)!important}html body .play.pv.pvx.ar-round .opts.tf .opt .shp{position:static!important;width:auto!important;height:auto!important;background:none!important;border:0!important;font-size:28px!important;font-weight:900;margin-bottom:2px}html body .play.pv.pvx.ar-round .opts.tf .opt .txt{font-size:22px;font-weight:900}
+/* v952 (Khalid 2026-12-01 موافق): classes top row = shorter red «صف جديد» + «تحديد» as plain text */
+html body .cl-toprow:not(#a){align-items:center;justify-content:space-between}
+html body .cl-toprow:not(#a) .btn.cp-newc{flex:none;width:auto;min-height:48px!important;padding:0 22px;font-size:17px!important}
+html body .cl-toprow:not(#a):not(#b) .btn.ghost.cl-selb,html body.wide:not(.dark):not(#a):not(#b) .cl-toprow .btn.ghost.cl-selb,html body.wide.dark:not(#a):not(#b) .cl-toprow .cl-selb{background:none!important;border:0!important;box-shadow:none!important;min-height:44px;padding:0 6px;font-size:17px!important;font-weight:800!important;color:#39C7CF!important}
+html body.wide:not(.dark):not(#a):not(#b) .cl-toprow .cl-selb{color:#0E8A92!important}
