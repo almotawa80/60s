@@ -7604,3 +7604,8 @@ html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw .ce1-ch{color:#0E8A92!impo
 html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-one .nw-tile:not(.on){background:#fff!important;border:1.5px solid #C5D6E2!important;box-shadow:none!important}
 html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-one .nw-gen .nw-tile:not(.on){border-style:dashed!important;background:transparent!important}
 html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-opts .nw-days button:not(.on){border:1.5px solid #C5D6E2!important;box-shadow:none!important}
+/* v972 (Khalid «ليش الأزرار مو كحلي»): «تم» in the lessons / subjects sheets is navy (red stays for «ابدأ التحدي» only), ticks are teal */
+html body:not(#a):not(#b):not(#c) :is(.nw-pk,.nw-ls,.q5-sjs) .btn{background:#16354D!important;color:#fff!important;box-shadow:0 4px 0 #0B1729!important;border:0!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) :is(.nw-pk,.nw-ls,.q5-sjs) .btn{background:#0B1729!important;box-shadow:0 4px 0 #000!important}
+html body:not(#a):not(#b):not(#c) .nw-pk .q4-ck.added{background:#39C7CF!important;border-color:#39C7CF!important;color:#0B1729!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-pk .q4-ck.added{background:#0E8A92!important;border-color:#0E8A92!important;color:#fff!important}
