@@ -1137,7 +1137,7 @@ function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw
      The name sits at the same height on every screen (where the worlds screen had it, ~110px above the tab bar), the front island
      ends 14px above it, and the island size k comes only from the screen size (the band between the tallest header — title, online
      pill and level card — and the name), so islands, spacing and the ellipse are the same on every orbit. */
-  const nav = document.querySelector('.s-nav'), nr = nav && nav.getBoundingClientRect(), bot = (nr && nr.height ? nr.top : innerHeight - 80) - 8, nameTop = bot - 101, GAP = 14, top = ar.getBoundingClientRect().top + 200;
+  const nav = document.querySelector('.s-nav'), nr = nav && nav.getBoundingClientRect(), bot = (nr && nr.height ? nr.top : innerHeight - 80) - 8, nameTop = bot - 101, GAP = 14, sh = innerHeight < 600 && !!ar.querySelector('.ar-me'); ar.classList.toggle('ar-short', sh); /* v950: short laptop windows (zoom 110%+, toolbars) squeezed the islands into the level card; hide the online pill there (-48px) and give its room to the islands */ const top = ar.getBoundingClientRect().top + (sh ? 152 : 200);
   const k = Math.max(.5, Math.min(1.6, (nameTop - GAP - top) / 260)); /* islands span 256k from the back island top to the front island bottom */
   o.style.height = Math.round(320 * k) + 'px'; AR.k = k;
   const isl = o.querySelector('.ar-isl'); if (isl) { const fb = isl.offsetTop + isl.offsetHeight / 2 + 64 * k + isl.offsetHeight / 2 * 1.05 * k; /* front island: centre + RY, scale 1.05k (see place in arOrb) */

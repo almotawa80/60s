@@ -7458,3 +7458,6 @@ body.chx-on #fx{z-index:9500}
 .wq-lv3 .easy{color:#1FA971;background:rgba(48,209,88,.13)}.wq-lv3 .medium{color:#C99A00;background:rgba(255,204,0,.14)}.wq-lv3 .hard{color:#E0352B;background:rgba(255,69,58,.12)}
 .wq-ty span{color:var(--muted)}.wq-ty b{color:var(--ink)}
 .wq-bw{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted);font-weight:700}.wq-bw b{color:var(--ink)}
+
+/* v950: short viewports (laptop zoom / small windows): drop the online pill above the level card so the islands get the room */
+.ar.ar-short .ar-on{display:none!important}
