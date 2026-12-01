@@ -3358,13 +3358,17 @@ async function admWq(w, isl){
   ADM.wqs = Q; ADM.wqk = [w, isl]; ADM.wqW = w; wqList();
 }
 function wqList(){
-  const Q = ADM.wqs || [], [w, isl] = ADM.wqk, f = ADM.wqf || 'all';
+  const Q0 = ADM.wqs || [], [w, isl] = ADM.wqk, f = ADM.wqf || 'all', ty = ADM.wqt || 'all';
+  /* v956 (Khalid): filter by kind too: نصية / مصورة / ذاكرة / صح وخطأ / رتّب */
+  const kd = q => { const pl = q.payload || {}; return pl.kind === 'game' ? 'game' : pl.kind === 'order' ? 'ord' : q.image ? 'img' : (q.options || []).length === 2 ? 'tf' : 'txt'; };
+  const T = [['all', 'كل الأنواع'], ['txt', 'نصّية'], ['img', 'مصوّرة'], ['game', 'ذاكرة'], ['tf', 'صح وخطأ'], ['ord', 'رتّب']].filter(x => x[0] === 'all' || Q0.some(q => kd(q) === x[0]));
+  const Q = ty === 'all' ? Q0 : Q0.filter(q => kd(q) === ty);
   const F = [['all', 'الكل'], ['easy', 'سهل'], ['medium', 'متوسط'], ['hard', 'صعب'], ['off', 'موقوف']];
-  const L = Q.map((q, i) => [q, i]).filter(([q]) => f === 'all' ? true : f === 'off' ? !q.on : q.on && q.level === f);
+  const L = Q0.map((q, i) => [q, i]).filter(([q]) => ty === 'all' || kd(q) === ty).filter(([q]) => f === 'all' ? true : f === 'off' ? !q.on : q.on && q.level === f);
   const cnt = k => k === 'all' ? Q.length : k === 'off' ? Q.filter(q => !q.on).length : Q.filter(q => q.on && q.level === k).length;
   const st = q => q.n ? `لعبوه ${q.n} · صح ${Math.round(q.ok / q.n * 100)}%` : 'ما انلعب بعد';
   const row = ([q, i]) => `<button class="ad-tr wq-r${q.on ? '' : ' off'}" data-act="wq-q" data-i="${i}"><span class="ad-qi">${i + 1}</span><span class="grow"><b>${q.image ? '🖼 ' : ''}${esc(q.body)}</b><small>✓ ${esc((q.options || [])[q.correct_index] || '')}</small><small class="wq-st"><em class="wq-l ${q.level}">${WQ_LV[q.level] || q.level}</em>${q.on ? '' : '<em class="wq-l off">موقوف</em>'}${st(q)}${q.n >= 5 && q.ok / q.n < .25 ? ' ⚠️' : ''}</small></span></button>`;
-  view(wqName(w, isl), `<div class="ad-segs wq-f">${F.map(x => `<button data-act="wq-f" data-v="${x[0]}" class="${f === x[0] ? 'on' : ''}">${x[1]} <small>${cnt(x[0])}</small></button>`).join('')}</div>
+  view(wqName(w, isl), `${T.length > 2 ? `<div class="ad-segs wq-f wq-t">${T.map(x => `<button data-act="wq-t" data-v="${x[0]}" class="${ty === x[0] ? 'on' : ''}">${x[1]} <small>${x[0] === 'all' ? Q0.length : Q0.filter(q => kd(q) === x[0]).length}</small></button>`).join('')}</div>` : ''}<div class="ad-segs wq-f">${F.map(x => `<button data-act="wq-f" data-v="${x[0]}" class="${f === x[0] ? 'on' : ''}">${x[1]} <small>${cnt(x[0])}</small></button>`).join('')}</div>
     ${L.length ? `<div class="ad-rows">${L.map(row).join('')}</div>` : '<div class="ad-empty"><b>📭</b><p>ما فيه أسئلة هني</p></div>'}<p class="sub center">⚠️ = أغلب اللاعبين يغلطون فيه</p>`, 'admin/arena', '', '#/t/admin/wq');
 }
 ACTS['wq-w'] = t => { ADM.wqW = t.dataset.v; NS.keepY = scrollY; admWq(t.dataset.v); };
@@ -3386,6 +3390,7 @@ function arPvEnd(now){ const i = ADM.wqTry; const back = () => { document.body.c
   modal('<h3>انتهت التجربة</h3><p class="sub">هذا شكل السؤال عند اللاعب.</p><div class="col"><button class="btn" data-act="wq-try" data-i="' + i + '">جرّبه مرة ثانية</button><button class="btn ghost" data-act="wq-pvx">رجوع للأسئلة</button></div>'); }
 ACTS['wq-pvx'] = () => { closeModals(); arPvEnd(1); };
 ACTS['wq-f'] = t => { ADM.wqf = t.dataset.v; wqList(); };
+ACTS['wq-t'] = t => { ADM.wqt = t.dataset.v; wqList(); };
 ACTS['wq-q'] = t => { const i = +t.dataset.i, q = (ADM.wqs || [])[i]; if (!q) return;
   modal(`<div class="wq-sh"><p class="ad-qb">${esc(q.body)}</p>${q.image ? `<img class="wq-img" src="${esc(q.image)}" alt="">` : ''}
     <div class="ad-qo">${(q.options || []).map((o, j) => `<span class="${j === q.correct_index ? 'ok' : ''}">${j === q.correct_index ? '✓ ' : ''}${esc(o)}</span>`).join('')}</div>

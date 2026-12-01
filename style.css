@@ -7492,3 +7492,5 @@ html body .ar-bossr span{font-size:46px;line-height:1.1}
 html body .ar-bossr b{font-size:20px;font-weight:800;color:#F5C451}
 html body .ar-bossr.lose b{color:#F5F5F7}
 html body .ar-bossr small{font-size:13px;color:#C7C7CC}
+/* v956 admin world questions: kind filter row */
+.wq-t{margin-bottom:6px;overflow-x:auto;scrollbar-width:none}.wq-t::-webkit-scrollbar{display:none}.wq-t button{flex:1 0 auto;padding:0 8px;white-space:nowrap}
