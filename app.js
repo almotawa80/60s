@@ -1723,22 +1723,43 @@ async function champsInto(tk){ let c; try { c = await champsGet('month'); } catc
   body.prepend(el); }
 function chCertHtml(c, r){ return '<div class="ch-cert"><div class="ch-crown">👑</div><h3>' + (r.rank === 1 ? 'بطل ' : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ') + esc(chWhere(c)) + '</h3><p class="ch-wk">' + esc(chMon(c.week)) + '</p>' +
   '<span class="ch-av big"><img src="' + chImg(r) + '" alt="" draggable="false"></span><b class="ch-nm"><bdi>' + esc(r.name) + '</bdi></b><p class="ch-wk">' + chMedal(r.rank) + ' ' + r.pts + ' نقطة</p></div>'; }
-ACTS['ch-open'] = async t => { const c = CH.month; if (!c) return; const d = c.d, me = d.rows.find(r => r.me);
+
+/* v934 (Khalid «تمام» preview https://claude.ai/artifact/GWfw4cs7YN3sLGS5pviF1v): the monthly champion certificate is a full-screen ceremony:
+   podium rises, the player lands on his step with his medal and confetti, then the scroll (Khalid's ChatGPT art img/cert/scroll.webp)
+   opens: both rods start at the top and the bottom rod rolls down. Tap skips to the open scroll. */
+function chCeremony(d, me){ const old = document.getElementById('chx'); if (old) old.remove();
+  const rk = ['', 'الأول', 'الثاني', 'الثالث'], title = me.rank === 1 ? 'بطل ' + chWhere(d) : 'المركز ' + rk[me.rank] + ' في ' + chWhere(d);
+  const step = k => { const r = d.rows.find(x => x.rank === k); if (!r) return '<div class="chx-st chx-s' + k + ' none"><div class="chx-blk">' + k + '</div></div>';
+    return '<div class="chx-st chx-s' + k + (r.me ? ' me' : '') + '">' + (r.me ? '<span class="chx-md">' + chMedal(k) + '</span>' : '') + '<span class="chx-av"><img src="' + chImg(r) + '" alt="" draggable="false"></span><div class="chx-blk">' + k + '</div><bdi class="chx-nm">' + esc(r.name) + '</bdi></div>'; };
+  const el = document.createElement('div'); el.id = 'chx'; el.className = 'chx';
+  el.innerHTML = '<div class="chx-dim"></div><div class="chx-beam"></div><div class="chx-hd"><small>' + esc(chMon(d.week)) + '</small><b>👑 أبطال ' + esc(chWhere(d)) + '</b></div>' +
+    '<div class="chx-pod">' + step(2) + step(1) + step(3) + '</div>' +
+    '<div class="chx-sc"><div class="chx-scroll"><img class="chx-bg" src="img/cert/scroll.webp?v=1" alt="" draggable="false"><span class="chx-rodb"></span><div class="chx-txt">' +
+      '<h2>شهادة تفوّق</h2><p class="t">' + esc(title) + '</p><p class="m">' + esc(chMon(d.week)) + '</p><span class="chx-pa"><img src="' + chImg(me) + '" alt="" draggable="false"></span>' +
+      '<b class="n"><bdi>' + esc(me.name) + '</bdi></b><p class="p">' + chMedal(me.rank) + ' ' + me.pts + ' نقطة</p></div></div></div>' +
+    '<div class="chx-bt"><button class="btn" data-act="ch-share" data-a="' + esc(d.area) + '">شارك الشهادة</button><button class="chx-back" data-act="chx-close">رجوع</button></div><p class="chx-skip">اضغط للتخطي</p>';
+  document.body.appendChild(el); document.body.classList.add('chx-on'); const tm = [];
+  const open = () => { tm.forEach(clearTimeout); el.classList.add('go', 'cert'); };
+  el.addEventListener('click', e => { if (!e.target.closest('.chx-bt')) open(); });
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')));
+  tm.push(setTimeout(() => { if (FX.win) FX.win(true); }, 1800), setTimeout(open, 3000)); }
+ACTS['chx-close'] = () => { const el = document.getElementById('chx'); document.body.classList.remove('chx-on'); if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 250); } };
+ACTS['ch-open'] = async t => { const c = CH.month; if (!c) return; const d = c.d, me = d.rows.find(r => r.me); if (me) return chCeremony(d, me);
   modal('<div class="ch-mo">' + (me ? chCertHtml(d, me) + '<button class="btn" data-act="ch-share" data-a="' + esc(d.area) + '">📤 شارك الشهادة</button>' :
     '<h3 class="sheet-t">👑 أبطال الشهر الماضي</h3><p class="ch-wk">الكويت · ' + esc(chMon(d.week)) + '</p><div class="ch-list">' + d.rows.map(r => '<div class="ch-row"><em>' + chMedal(r.rank) + '</em><span class="ch-av sm"><img src="' + chImg(r) + '" alt="" draggable="false"></span><bdi>' + esc(r.name) + '</bdi><b>' + r.pts + '</b></div>').join('') + '</div><p class="ch-wk">أول كل شهر نعلن الأبطال الجدد. العب هالشهر وخلك منهم!</p>') +
     '<button class="btn ghost" data-act="close-modal">رجوع</button></div>'); };
 async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch] = await Promise.all([shImg('img/logo-hero.webp'), shImg(chImg(r))]);
-  cvSea(x, W, H); x.fillStyle = 'rgba(11,23,41,.55)'; x.fillRect(30, 30, W - 60, H - 60);
-  x.lineWidth = 8; x.strokeStyle = '#F5B72B'; x.beginPath(); x.roundRect(30, 30, W - 60, H - 60, 50); x.stroke();
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  cvTxt(x, '👑', W / 2, 140, 400, 110, '#fff');
-  cvTxt(x, r.rank === 1 ? 'بطل ' + chWhere(d) : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ' + chWhere(d), W / 2, 280, 900, 76, '#F5B72B', W - 140);
-  cvTxt(x, chMon(d.week), W / 2, 370, 700, 42, '#C7C7CC');
-  cvRing(x, ch, W / 2, 610, 190);
-  x.direction = 'ltr'; cvTxt(x, r.name, W / 2, 880, 900, 80, '#fff'); x.direction = 'rtl';
-  cvTxt(x, chMedal(r.rank) + ' ' + r.pts + ' نقطة', W / 2, 980, 800, 50, '#F5B72B');
-  cvLogo(x, lg, W / 2, 1040, 330);
+  const [lg, ch, sc] = await Promise.all([shImg('img/logo-hero.webp'), shImg(chImg(r)), shImg('img/cert/scroll.webp?v=1')]);
+  cvSea(x, W, H); /* v934: the same scroll as the ceremony */
+  const sw = 900, sh = sc ? sw * sc.height / sc.width : 1088, sx = (W - sw) / 2, sy = 40; if (sc) x.drawImage(sc, sx, sy, sw, sh);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; const cx = W / 2, top = sy + sh * .17;
+  cvTxt(x, 'شهادة تفوّق', cx, top + 60, 900, 72, '#8A5A0B');
+  cvTxt(x, r.rank === 1 ? 'بطل ' + chWhere(d) : 'المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][r.rank] + ' في ' + chWhere(d), cx, top + 150, 900, 58, '#2B1D0E', sw * .7);
+  cvTxt(x, chMon(d.week), cx, top + 215, 600, 36, '#7A6548');
+  cvRing(x, ch, cx, top + 390, 130);
+  x.direction = 'ltr'; cvTxt(x, r.name, cx, top + 580, 900, 60, '#2B1D0E', sw * .7); x.direction = 'rtl';
+  cvTxt(x, chMedal(r.rank) + ' ' + r.pts + ' نقطة', cx, top + 655, 800, 44, '#8A5A0B');
+  cvLogo(x, lg, cx, sy + sh + 20, 230);
   return c; }
 ACTS['ch-share'] = async t => { const c = CH.month; if (!c) return; const me = c.d.rows.find(r => r.me); if (!me) return;
   try { const cv = await chCertCanvas(c.d, me); await arShareCanvas(cv, (me.rank === 1 ? 'صرت بطل ' : 'خذيت المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][me.rank] + ' في ') + 'الكويت الشهر الماضي 👑\n' + location.origin + location.pathname, 'champion.png'); } catch(e){ toast(errMsg(e)); } };
@@ -1746,7 +1767,7 @@ ACTS['ch-share'] = async t => { const c = CH.month; if (!c) return; const me = c
 async function champsPop(){ if (CH.pop || !S.token) return; CH.pop = 1; let d; try { d = await champsGet('month'); } catch(e){ return; }
   const me = d && d.rows && d.rows.find(r => r.me); if (!me) return; const k = 'mc_champ_' + d.week + '_' + d.area; if (LS.get(k)) return; LS.set(k, '1');
   if (S.tab !== 'ar' || document.querySelector('.modal')) return;
-  modal('<div class="ch-mo">' + chCertHtml(d, me) + '<button class="btn" data-act="ch-share" data-a="' + esc(d.area) + '">📤 شارك الشهادة</button><button class="btn ghost" data-act="close-modal">رجوع</button></div>'); if (FX.win) FX.win(true); }
+  chCeremony(d, me); }
 ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
