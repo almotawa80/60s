@@ -7501,3 +7501,20 @@ html body .ar-bossr small{font-size:13px;color:#C7C7CC}
 .wq-chips{display:flex;flex-wrap:wrap;gap:6px}.wq-chips button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line,#2A4D66);background:var(--card);color:var(--muted);font:800 13px 'Cairo',system-ui,sans-serif;cursor:pointer}.wq-chips button.on{background:#39C7CF;border-color:#39C7CF;color:#0B1729}
 .wq-fn{margin:14px 2px 8px;font-size:14px;color:var(--muted)}.wq-fn b{color:var(--ink,#F5F5F7);font-size:18px}
 .wq-wi{display:block;font-size:11px;font-weight:800;color:#39C7CF;margin-bottom:2px}
+/* v958 admin «أسئلة التحدي»: search + filter button + smart cards, grouped results, filter sheet */
+.wq-top{display:flex;gap:8px;margin-bottom:10px}.wq-sb{flex:1;min-width:0;margin:0}.wq-sb input{width:100%;box-sizing:border-box;height:46px;border-radius:14px;border:1px solid #2A4D66;background:rgba(16,40,62,.85);color:inherit;padding:0 12px;font:600 15px 'Cairo',system-ui,sans-serif}
+.wq-fb{width:46px;height:46px;flex:none;border-radius:14px;background:rgba(57,199,207,.12);border:1px solid #2A4D66;color:#39C7CF;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}.wq-fb.on{border-color:#39C7CF}
+.wq-fb i{position:absolute;top:-6px;left:-6px;background:#39C7CF;color:#0B1729;font:800 11px 'Cairo',system-ui;width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.wq-qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.wq-qc{border-radius:14px;padding:10px 12px;background:rgba(16,40,62,.85);border:1px solid #2A4D66;color:#F5F5F7;text-align:right;font-family:'Cairo',system-ui,sans-serif;cursor:pointer}
+.wq-qc b{display:block;font-size:22px;font-weight:800;line-height:1.2}.wq-qc span{font-size:12px;color:#C7C7CC;font-weight:700}.wq-qc.w b{color:#FF8A80}.wq-qc.on{border-color:#39C7CF;box-shadow:inset 0 0 0 1px #39C7CF}
+.wq-fn2{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 4px;font-size:13px;color:#C7C7CC}.wq-fn2 b{color:#F5F5F7;font-size:17px}.wq-fn2 button{background:none;border:0;color:#39C7CF;font:800 13px 'Cairo',system-ui;cursor:pointer}
+.wq-gh{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 6px;font-size:13px;font-weight:800;color:#39C7CF}.wq-gh small{color:#8E9BA8}
+.wq-r2{align-items:center}.wq-ic{width:34px;height:34px;border-radius:10px;background:rgba(57,199,207,.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;color:#39C7CF;font-weight:800}
+.wq-pc{margin-inline-start:auto;text-align:center;flex:none;min-width:44px}.wq-pc b{display:block;font-size:15px}.wq-pc small{font-size:10px;color:#8E9BA8}.wq-pc.bad b{color:#FF8A80}
+.modal.wq-fm{max-height:92vh;overflow:auto}
+.wq-fsh{display:flex;justify-content:space-between;align-items:center}.wq-fsh b{font-size:20px}.wq-fsh button{background:none;border:0;color:#39C7CF;font:800 14px 'Cairo',system-ui;cursor:pointer}
+.wq-fg{margin-top:14px}.wq-fg p{margin:0 0 8px;font-size:13px;color:#8E9BA8;font-weight:800}
+.wq-seg{display:flex;background:rgba(16,40,62,.85);border-radius:12px;padding:3px;gap:3px}.wq-seg button{flex:1;min-width:0;padding:8px 0;border-radius:10px;border:0;background:none;font:800 13px 'Cairo',system-ui;color:#C7C7CC;cursor:pointer;white-space:nowrap}.wq-seg button.on{background:#39C7CF;color:#0B1729}
+.wq-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wq-g3 button{border:1px solid #2A4D66;border-radius:12px;padding:10px 4px;background:none;color:#F5F5F7;font:800 13px 'Cairo',system-ui;cursor:pointer}.wq-g3 button em{display:block;font-style:normal;font-size:18px}.wq-g3 button.on{border-color:#39C7CF;background:rgba(57,199,207,.15)}
+.wq-fgo{width:100%;margin-top:18px}
