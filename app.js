@@ -6439,7 +6439,7 @@ function q3Home(){
     ${total ? `<button class="emp-add q3-add" data-act="q3-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف سؤال</button><div class="q3-cap${days >= 7 ? '' : ' low'}">أسئلتك تكفي ${daysAr(days)}${days >= 7 ? '' : ' · الأفضل أسبوع'}</div>` : ''}
     <div class="q5-lbl q5-lr"><span>موادي</span></div>
     <div class="q5-sq${sqMine.length === 1 ? ' one' : ''}">${sqMine.join('')}</div>
-    <details class="q5-od"><summary class="q5-orow"><span class="grow">مواد أخرى${sqOther.length ? ' (' + sqOther.length + ')' : ''}</span><span class="q4-chev">‹</span></summary>${sqOther.length ? `<div class="q5-sq">${sqOther.join('')}</div>` : ''}<button class="q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button></details>
+    <button class="q5-newl q5-sj2" data-act="q5-mysj">تدرّس مادة ثانية؟</button>
     ${ADM.st && ADM.st.is ? `<div class="q5-lbl">أسئلة منوّعة <small>تظهر لك بس كمشرف</small></div><div class="q5-sq q5-g3">${gen}</div>` : ''}
     </div>`;
 }
@@ -6843,6 +6843,9 @@ function q3Where(s){
 /* v381: general / quick / memory questions on the questions page (read-only, play when picked in a new challenge) */
 const qGenQs = k => (QS.glob || []).filter(q => q.qtype === k && !q.curriculum_id);
 ACTS['q5-gen'] = t => q5GenSheet(t.dataset.t);
+/* v972 (Khalid «تمام»): «مواد أخرى» removed; a teacher with a second subject adds it to his profile once and it joins «موادي» */
+ACTS['q5-mysj'] = () => modal(`<div class="aw-sheet q5-sjs"><h3>المواد اللي تدرّسها</h3><p class="sub">اختر كل مادة تدرّسها، وتطلع لك مع موادي في الأسئلة والتحدي.</p>${acPanel('sj')}<button class="link q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button><button class="btn" data-act="q5-sjdone">تم</button></div>`);
+ACTS['q5-sjdone'] = () => { closeModals(); renderQuestions(); };
 ACTS['q5-genb'] = () => q5GenSheet(QS.genT);
 function q5GenSheet(k){
   const g = NW_GEN.find(x => x[0] === k); if (!g) return; QS.genT = k; const qs = qGenQs(k);
