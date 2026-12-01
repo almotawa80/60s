@@ -7474,3 +7474,21 @@ html body .play.pv.pvx.ar-round .opts.ord .opt .shp{position:static!important;fl
 html body .play.pv.pvx.ar-round .opts.ord .opt.picked .shp{background:#C8102E!important;color:#fff!important;border:0!important}
 html body .play.pv.pvx.ar-round .opts.ord .opt.picked:not(.good):not(.bad){box-shadow:inset 0 0 0 3px #C8102E,0 5px 0 #8E0B21!important}
 html body[data-theme] .play.pv.pvx.ar-round .opts.ord .opt.picked:not(.good):not(.bad){background:linear-gradient(180deg,#FFF8EC,#F4DFBC)!important;color:#5A0A14!important;box-shadow:inset 0 0 0 3px #C8102E,0 5px 0 #8E0B21!important;outline:0!important}
+/* v955 boss round «الزعيم» */
+html body .ar-boss{display:flex;align-items:center;gap:10px;margin:2px auto 8px;padding:8px 14px;max-width:320px;width:calc(100% - 32px);border-radius:16px;background:linear-gradient(180deg,rgba(245,183,43,.18),rgba(16,40,62,.9));border:1.5px solid #E3B23C;color:#F5F5F7;text-align:right;font:inherit;cursor:pointer;box-shadow:0 0 18px rgba(245,183,43,.25)}
+html body .ar-boss .bi{font-size:28px;line-height:1;flex:none}
+html body .ar-boss b{display:block;font-size:15px;font-weight:800;color:#F5C451}
+html body .ar-boss small{display:block;font-size:12px;color:#C7C7CC;margin-top:2px}
+html body .ar-boss.off{opacity:.6;box-shadow:none}
+html body .ar-bossm{text-align:center}
+html body .ar-bossm > img{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:top;background:#16354D;box-shadow:0 0 0 3px #E3B23C;margin:4px auto 6px;display:block}
+html body .ar-bossm h3{margin:4px 0;color:#F5C451;font-size:20px}
+html body .ar-bossm ul{list-style:none;padding:0;margin:8px 0 14px;text-align:right;font-size:14px;line-height:1.9;color:#F5F5F7}
+html body .ar-bossm ul li::before{content:'✦ ';color:#E3B23C}
+html body .ar-bossm .btn{width:100%}
+html body .ar-bossm .ar-back{display:block;margin:10px auto 0;background:none;border:0;color:#C7C7CC;font:inherit;font-size:14px}
+html body .ar-bossr{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px auto 4px}
+html body .ar-bossr span{font-size:46px;line-height:1.1}
+html body .ar-bossr b{font-size:20px;font-weight:800;color:#F5C451}
+html body .ar-bossr.lose b{color:#F5F5F7}
+html body .ar-bossr small{font-size:13px;color:#C7C7CC}
