@@ -7537,3 +7537,9 @@ html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile){ma
 
 /* v962 laptop: the «how do you add…» sheet had a square gradient box behind its rounded panels (the dark wide-mode modal background leaked through); the sheet itself is transparent */
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back.asx .modal:not(#z):not(#y){background:transparent!important;background-image:none!important}
+
+/* v963 laptop: bottom-sheet popups float in the middle of a wide window, so give them all four rounded corners and no drag handle (they had a flat bottom edge) */
+@media (min-width:760px){
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back:not(.asx) .modal:not(#z){border-radius:24px!important}
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back:not(.asx) .modal:not(#z)::before{display:none!important}
+}
