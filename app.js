@@ -6440,7 +6440,7 @@ function q3Home(){
     <div class="q5-lbl q5-lr"><span>موادي</span></div>
     <div class="q5-sq${sqMine.length === 1 ? ' one' : ''}">${sqMine.join('')}</div>
     <details class="q5-od"><summary class="q5-orow"><span class="grow">مواد أخرى${sqOther.length ? ' (' + sqOther.length + ')' : ''}</span><span class="q4-chev">‹</span></summary>${sqOther.length ? `<div class="q5-sq">${sqOther.join('')}</div>` : ''}<button class="q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button></details>
-    <div class="q5-lbl">أسئلة منوّعة</div><div class="q5-sq q5-g3">${gen}</div>
+    ${ADM.st && ADM.st.is ? `<div class="q5-lbl">أسئلة منوّعة <small>تظهر لك بس كمشرف</small></div><div class="q5-sq q5-g3">${gen}</div>` : ''}
     </div>`;
 }
 ACTS['q5-oth'] = () => modal(`<div class="aw-sheet q5-osh"><h3>مواد أخرى</h3>${(QS.oth || []).length ? `<div class="q5-sq">${QS.oth.join('')}</div>` : ''}<button class="q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button></div>`);

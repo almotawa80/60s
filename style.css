@@ -7591,3 +7591,4 @@ html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-one .nw-tile.on{border-col
 html body:not(#a):not(#b) .nw-gen .nw-tile:not(.on) b::before{content:'＋ ';color:#39C7CF}
 html body.wide:not(.dark):not(#a):not(#b) .nw-gen .nw-tile:not(.on) b::before{color:#0E8A92}
 html body:not(#a):not(#b):not(#c) .nw-one .nw-gen .nw-tile:not(.on){border:1.5px dashed rgba(127,152,172,.55)!important;background:transparent!important;box-shadow:none!important}
+html body .q5-lbl small{font-weight:600;opacity:.7;margin-inline-start:6px;font-size:12px}
