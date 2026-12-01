@@ -1530,7 +1530,7 @@ function arQ(){
   if (isGame) { S.locked = false; MG.end = ok => { if (AR.lock || AR.gen !== g || AR.r !== r) return; AR.lock = true; AR.tm = null; arSubmit(ok ? 0 : 1); }; mgStart({ question: q, arena: true }); }
   (r.opp.emo || []).forEach(e => { if (e.pos === r.pos) setTimeout(() => { if (AR.gen !== g || AR.r !== r || r.pos !== e.pos || arMuted()) return; arBubble('ar-oav', e.k); }, Math.max(700, (e.t || 1) * 1000)); });
   const begin = () => { if (AR.gen !== g || AR.r !== r) return;
-  rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
+  if (!r.pv) rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
   const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'), qi = document.querySelector('#ar-qimg.blur'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
     if (sec !== shown) { shown = sec; num.textContent = arD(sec); if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } } /* v876 (Khalid): clock sound only in the last 5 seconds; the world music fills the rest */ /* v869 (Khalid «صوت عداد الوقت ما يظهر في بعض الجزر»): the clock ticks softly every second, not only in the last 5 (20/15 s islands were silent until the answer); a memory game's show phase keeps its own ticks */
@@ -1583,12 +1583,12 @@ ACTS['ar-ord'] = t => { if (AR.lock || !AR.r || !AR.r.q) return; const i = +t.da
   if (AR.ord.length === n) { AR.lock = true; AR.tm = null; let code = Math.pow(10, n); AR.ord.forEach((d, k) => { code += d * Math.pow(10, n - 1 - k); }); arSubmit(code); } };
 ACTS['ar-now'] = t => { AR.now = true; t.disabled = true; };
 ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_token: S.token, p_round: null }).catch(() => {}); arHome(); };
-ACTS['ar-quit'] = async () => { if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
+ACTS['ar-quit'] = async () => { if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
 async function arSubmit(idx){
   const r = AR.r, g = AR.gen, pos = r.pos; AR.tm = null; MG.end = null; MG.tap = null;
   const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; }); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
   try {
-    const res = await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx });
+    const res = r.pv ? arPvRes(r, idx) : await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx });
     if (AR.gen !== g) return;
     const ci = res.correct_index;
     if (res.order) { const mine = AR.ord || []; btns.forEach((b, i) => { const k = res.order.indexOf(i), sh = b.querySelector('.shp'); if (sh) sh.textContent = String(k + 1); b.classList.add(mine[k] === i ? 'good' : 'bad'); }); }
@@ -1602,7 +1602,7 @@ async function arSubmit(idx){
     else if (res.correct) FX.correct(btns[ci], 10 + (res.speed || 0), 1); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
     const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? '+' + (10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
     if (res.correct) { const mv = document.getElementById('ar-mav'); if (mv) { const c = document.createElement('i'); c.className = 'ar-coins'; mv.appendChild(c); setTimeout(() => c.remove(), 1300); } }
-    setTimeout(() => { if (AR.gen !== g) return; if (res.summary) return arResult(res.summary); if (res.wait) return arWait(); r.pos = pos + 1; r.q = res.question; arQ(); }, res.correct ? 1200 : 2500);
+    setTimeout(() => { if (AR.gen !== g) return; if (r.pv) return arPvEnd(); if (res.summary) return arResult(res.summary); if (res.wait) return arWait(); r.pos = pos + 1; r.q = res.question; arQ(); }, res.correct ? 1200 : 2500);
   } catch(e){ if (AR.gen !== g) return; toast(errMsg(e)); arHome(); }
 }
 /* live rounds: the opponent's answers and reactions arrive by polling; the result waits until both have finished */
@@ -3352,13 +3352,30 @@ function wqList(){
     ${L.length ? `<div class="ad-rows">${L.map(row).join('')}</div>` : '<div class="ad-empty"><b>📭</b><p>ما فيه أسئلة هني</p></div>'}<p class="sub center">⚠️ = أغلب اللاعبين يغلطون فيه</p>`, 'admin/arena', '', '#/t/admin/wq');
 }
 ACTS['wq-w'] = t => { ADM.wqW = t.dataset.v; NS.keepY = scrollY; admWq(t.dataset.v); };
+/* v954 (Khalid): «جرّبه» plays one admin question in the real arena round screen, locally (no server, no points) */
+ACTS['wq-try'] = t => { const i = +t.dataset.i, q = (ADM.wqs || [])[i]; if (!q) return; closeModals(); ADM.wqTry = i;
+  const pl = q.payload || {}, game = pl.kind === 'game', ord = pl.kind === 'order', tf = !game && (q.options || []).length === 2, n = (q.options || []).length;
+  const perm = game || tf ? [...Array(n).keys()] : [...Array(n).keys()].sort(() => Math.random() - .5);
+  const lv = { easy: 20, medium: 15, hard: 10 }[q.level] || 15;
+  const qq = { body: q.body, options: game ? q.options : perm.map(k => q.options[k]), image: q.image || null, reveal: pl.reveal, tf: tf || undefined, ord: ord || undefined, payload: game ? pl : undefined, exp: pl.exp || pl.fact };
+  const wk = (ADM.wqk || [])[0] || 'isl';
+  AR.gen = (AR.gen || 0) + 1; AR.r = { pv: { perm, ci: q.correct_index, ord, game, tf, n }, round: 'pv', secs: lv, nq: 1, pos: 0, me: [], op: [], opp: { bot: true, name: (AR_HOST[wk] || AR_HOST.isl)[0], av: 'bot:' + (AR_HOST[wk] ? wk : 'isl') }, q: qq };
+  document.body.classList.add('wq-pv'); document.body.classList.remove('wide'); scrollTo(0, 0); arQ(); };
+function arPvRes(r, idx){ const v = r.pv;
+  if (v.game) return { correct: idx === 0, correct_index: 0, speed: 0 };
+  if (v.ord) { const order = [...Array(v.n).keys()].map(g => v.perm.indexOf(g)); let ok = false; if (idx != null) { const d = String(idx).slice(1).split('').map(Number); ok = d.length === v.n && d.every((x, k) => v.perm[x] === k); } return { correct: ok, correct_index: null, order, speed: 0 }; }
+  const ci = v.perm.indexOf(v.ci); return { correct: idx === ci, correct_index: ci, speed: 0 }; }
+function arPvEnd(now){ const i = ADM.wqTry; const back = () => { document.body.classList.remove('wq-pv'); AR.r = null; teacherRoute(); };
+  if (now) return back();
+  modal('<h3>انتهت التجربة</h3><p class="sub">هذا شكل السؤال عند اللاعب.</p><div class="col"><button class="btn" data-act="wq-try" data-i="' + i + '">جرّبه مرة ثانية</button><button class="btn ghost" data-act="wq-pvx">رجوع للأسئلة</button></div>'); }
+ACTS['wq-pvx'] = () => { closeModals(); arPvEnd(1); };
 ACTS['wq-f'] = t => { ADM.wqf = t.dataset.v; wqList(); };
 ACTS['wq-q'] = t => { const i = +t.dataset.i, q = (ADM.wqs || [])[i]; if (!q) return;
   modal(`<div class="wq-sh"><p class="ad-qb">${esc(q.body)}</p>${q.image ? `<img class="wq-img" src="${esc(q.image)}" alt="">` : ''}
     <div class="ad-qo">${(q.options || []).map((o, j) => `<span class="${j === q.correct_index ? 'ok' : ''}">${j === q.correct_index ? '✓ ' : ''}${esc(o)}</span>`).join('')}</div>
     <p class="sub wq-n">${q.n ? `لعبوه ${q.n} مرة · جاوبوه صح ${Math.round(q.ok / q.n * 100)}%` : 'ما انلعب بعد'}</p>
     <div class="ad-segs">${Object.keys(WQ_LV).map(k => `<button data-act="wq-lv" data-i="${i}" data-v="${k}" class="${q.level === k ? 'on' : ''}">${WQ_LV[k]}</button>`).join('')}</div>
-    <div class="col"><button class="btn" data-act="wq-ed" data-i="${i}">✏ تعديل</button>
+    <div class="col"><button class="btn" data-act="wq-try" data-i="${i}">🎮 جرّبه</button><button class="btn soft" data-act="wq-ed" data-i="${i}">✏ تعديل</button>
     <div class="ad-2b"><button class="btn ghost" data-act="wq-on" data-i="${i}">${q.on ? 'أوقفه' : 'فعّله'}</button><button class="btn ghost ad-del2" data-act="wq-del" data-i="${i}">🗑 حذف</button></div></div></div>`); };
 const wqSet = async (i, a, msg) => { const q = ADM.wqs[i]; try { await rpc('admin_wq_set', Object.assign({ p_q: q.id }, a)); } catch(e){ return toast(errMsg(e)); }
   if ('p_on' in a) q.on = a.p_on; if (a.p_level) q.level = a.p_level; ADM.wq = null; NS.keepY = scrollY; closeModals(); toast(msg); wqList(); };
