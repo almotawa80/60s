@@ -3315,7 +3315,7 @@ async function admWq(w, isl){
   const back = isl ? '#/t/admin/wq/' + w : w ? '#/t/admin/wq' : '#/t/admin/arena';
   if (!isl) {
     if (!ADM.wq) { view('أسئلة التحدي', '<div class="spin"></div>', 'admin/arena', '', back); try { ADM.wq = await rpc('admin_wq') || []; } catch(e){ return view('أسئلة التحدي', `<p class="sub center">${esc(/function|not find/i.test(String(e.message)) ? 'شغّل ملف admin_world_questions.sql أول' : errMsg(e))}</p>`, 'admin/arena', '', '#/t/admin/arena'); } }
-    const W = wqWorlds(), cur = w || W[0].k, wd = W.find(x => x.k === cur) || W[0];
+    const W = wqWorlds(); if (w) ADM.wqW = w; const cur = w || ADM.wqW || W[0].k, wd = W.find(x => x.k === cur) || W[0];
     const chips = `<div class="ad-segs wq-segs">${W.map(x => `<button data-act="go" data-h="#/t/admin/wq/${x.k}" class="${x.k === wd.k ? 'on' : ''}">${esc(x.n)}</button>`).join('')}</div>`;
     const keys = wd.k === 'isl' ? KW_K : (wd.isl || []);
     const R = keys.map(k => ADM.wq.find(r => r.w === wd.k && r.isl === k) || { w: wd.k, isl: k, on: 0, off: 0, e: 0, m: 0, h: 0 });
@@ -3325,7 +3325,7 @@ async function admWq(w, isl){
   }
   view(wqName(w, isl), '<div class="spin"></div>', 'admin/arena', '', back);
   let Q; try { Q = await rpc('admin_wq', { p_w: w, p_isl: isl }) || []; } catch(e){ return view(wqName(w, isl), `<p class="sub center">${esc(errMsg(e))}</p>`, 'admin/arena', '', back); }
-  ADM.wqs = Q; ADM.wqk = [w, isl]; wqList();
+  ADM.wqs = Q; ADM.wqk = [w, isl]; ADM.wqW = w; wqList();
 }
 function wqList(){
   const Q = ADM.wqs || [], [w, isl] = ADM.wqk, f = ADM.wqf || 'all';
