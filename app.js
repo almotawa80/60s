@@ -3770,7 +3770,7 @@ ACTS['ob-finish'] = async t => {
     OB.made = [];
     for (const c of obClasses()) {
       const style = c.st === 'primary' ? 'kids' : c.st === 'university' ? 'uni' : 'mid';
-      const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name: c.name, stage: c.st, style, gender: schG() }).select().single();
+      const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name: c.name, stage: c.st, style, gender: schG(), grade: clsGr(c.name, c.st) }).select().single();
       if (error) throw error;
       const code = await rpc('set_self_join', { p_class: data.id, p_on: true });
       OB.made.push({ name: c.name, code: typeof code === 'string' ? code : (data.join_code || '') });
@@ -3858,12 +3858,14 @@ const OB_SUBJ = { 'ابتدائي': ['التربية الإسلامية', 'ال�
 /* v411 (Khalid): only the subjects that have ready bank questions + «أخرى» */
 const OB_BANK = ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات'];
 const obSubjList = () => { const out = []; (OB.st.size ? [...OB.st] : ['متوسط']).forEach(st => (OB_SUBJ[st] || []).forEach(x => { if (out.indexOf(x) < 0) out.push(x); })); [...OB.sj].forEach(x => { if (out.indexOf(x) < 0) out.push(x); }); return out; };
-function nwGrade(c){ const n = (c && c.name) || ''; let g = null; for (let i = GRADES.length - 1; i >= 0; i--) if (n.indexOf(GRADES[i]) >= 0) { g = i + 1; break; }
+function nwGrade(c){ if (c && c.grade) return Number(c.grade); const n = (c && c.name) || ''; let g = null; for (let i = GRADES.length - 1; i >= 0; i--) if (n.indexOf(GRADES[i]) >= 0) { g = i + 1; break; }
   if (!g) { const m = n.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+/); if (m) g = Number(m[0]); }
   if (!g) { const k = ['أول', 'ثاني', 'ثالث', 'رابع'].findIndex(w => new RegExp('(^|\\s|ال)' + w + '(\\s|$|/)').test(n)); if (k >= 0) g = k + 1; }
   /* v967 (Khalid named a secondary class «ثالث»): «أول/ثاني/ثالث» inside a stage = that stage's year (ثالث ثانوي = 12, ثاني متوسط = 7) */
   if (g && c.stage === 'secondary' && g <= 3) g += 9; else if (g && c.stage === 'middle' && g <= 4) g += 5;
   return g; }
+/* v968 (Khalid chose «نحفظ الصف مع الصف نفسه»): classes.grade; for names we can read, the grade is saved on insert */
+const clsGr = (name, stage) => stage === 'university' ? null : nwGrade({ name, stage }) || null;
 async function qCounts(){
   const or = 'owner_id.is.null,owner_id.eq.' + T.user.id;
   const [rg, r] = await Promise.all([sb.from('questions').select('qtype').or(or).eq('status', 'approved').in('qtype', ['general', 'quick', 'memory']).order('id').range(0, 999),
@@ -3935,7 +3937,10 @@ function nwOne(){
   if (!NW.cls.length && !NW.clsTouched) { let last = ''; try { last = localStorage.getItem('mc_nw_cls') || ''; } catch(_){} const c0 = free.find(c => c.id === last) || free[0]; if (c0) NW.cls = [c0.id]; }
   const c = NW.classes.find(x => x.id === NW.cls[0]);
   let subj = '', ready = false;
+  if (c && !c.grade && c.stage !== 'university') { const g = nwGrade(c); if (g) { c.grade = g; sb.from('classes').update({ grade: g }).eq('id', c.id).then(() => {}, () => {}); } }
+  const st0 = c && !c.grade && NC_ST.find(x => x[0] === (c.stage || 'primary'));
   if (!c) subj = '<p class="nw-note">اختر الصف عشان تطلع مواده</p>';
+  else if (st0) subj = `<div class="nw-lbl">«${esc(c.name)}» أي صف؟ <small>نسألك مرة وحدة بس</small></div><div class="nw-days nw-grs">${st0[2].map(g => `<button data-act="nw-setgr" data-g="${g}">${GRADES[g - 1]}</button>`).join('')}</div>`;
   else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (NW.step === 2 && !NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
   else {
     if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
@@ -4049,6 +4054,8 @@ ACTS['nw-subj-next'] = () => { const sel = NW.sel || []; if (!sel.length) return
   { const z = QS.glob && QS.pick ? cus.find(cu => Object.keys(q4By(cu)).length && !nwPkOn(cu)) : null; if (z) { toast('شغّل درس واحد على الأقل'); return nwPkSheet(z); } }
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; if (NW.board && NW.phones !== false) return liveStart(); NW.step = 3; nwRender(); };
+ACTS['nw-setgr'] = async t => { const c = NW.classes.find(x => x.id === NW.cls[0]), g = Number(t.dataset.g); if (!c || !g) return;
+  const r = await sb.from('classes').update({ grade: g }).eq('id', c.id); if (r.error) return toast(errMsg(r.error)); c.grade = g; NW.sel = null; nwRender(); };
 ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !sel.length || NW.saving) return;
   const cus = nwLesCus(sel), back = () => { t.removeAttribute('aria-busy'); t.textContent = 'ابدأ التحدي 🚀'; };
   if (cus.length) { t.setAttribute('aria-busy', 'true'); t.textContent = 'لحظة…';
@@ -4147,7 +4154,7 @@ ACTS['nw-cls'] = async f => {
   const name = f.n.value.replace(/\s+/g, ' ').trim(), stg = (f.querySelector('[name=st]:checked') || f.querySelector('[name=st]') || {}).value || defStage(f.n.value);
   if (name.length < 2) return toast('اكتب اسم الصف');
   const style = stg === 'primary' ? 'kids' : stg === 'university' ? 'uni' : 'mid';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: stg, style, gender: schG() }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: stg, style, gender: schG(), grade: clsGr(name, stg) }).select().single();
   if (error) return toast(errMsg(error));
   learnStage(stg); NW.classes = [data]; NW.cls = [data.id]; NW.step = 2; NW.skip1 = false; nwRender();
 };
@@ -4429,7 +4436,7 @@ ACTS['w-finish'] = async t => {
   try {
     for (const p of plan) {
       const g = P.by[p.name] = P.by[p.name] || { c: null, batches: 0, added: 0, self: false, comp: false };
-      if (!g.c) { const r = await sb.from('classes').insert(Object.assign({ name: p.name }, base)).select().single(); if (r.error) throw r.error; g.c = r.data; }
+      if (!g.c) { const r = await sb.from('classes').insert(Object.assign({ name: p.name, grade: clsGr(p.name, base.stage) }, base)).select().single(); if (r.error) throw r.error; g.c = r.data; }
       const c = g.c;
       for (let i = g.batches * 150; i < p.rows.length; i += 150) { const x = await rpc('add_students', { p_class: c.id, p_rows: p.rows.slice(i, i + 150) }); g.added += x.added.length; g.batches++; }
       added += g.added;
@@ -5152,10 +5159,11 @@ function ncHtml(){
     <div class="nc2-s"><div class="nc2-l">الشعبة</div><div class="nc2-gr" style="--n:${Math.min(5, secList().length)}">${secList().map(x => chip('nc2-sec', x, x, x === NC.sec)).join('')}</div></div>
     ${schG() || mix ? '' : gd}</details>
     <label class="nc2-name"><div class="grow"><small>اسم الصف</small><input class="nc2-inp" id="nc2-in" value="${esc(name)}" maxlength="60" placeholder="اختر الصف أو اكتب اسمه" autocomplete="off" enterkeyhint="done"></div></label>
-    <button class="btn" data-act="nc2-save" ${name ? '' : 'disabled'}>إنشاء الصف</button></div>`;
+    ${ncNeedG() ? '<p class="nc2-need">اختر الصف عشان تطلع أسئلته الصح</p>' : ''}<button class="btn" data-act="nc2-save" ${name && !ncNeedG() ? '' : 'disabled'}>إنشاء الصف</button></div>`;
 }
+const ncNeedG = () => NC.stage !== 'university' && NC_ST.some(x => x[0] === NC.stage) && !NC.grade;
 function ncRender(){ const m = document.querySelector('.nc2'); if (m) { m.outerHTML = ncHtml(); if (NC.editing) { const i = document.getElementById('nc2-in'); if (i) { i.focus(); i.select(); } } } }
-document.addEventListener('input', e => { if (e.target.id !== 'nc2-in') return; NC.custom = e.target.value.replace(/\s+/g, ' ').trim(); const b = document.querySelector('[data-act="nc2-save"]'); if (b) b.disabled = NC.custom.length < 2; });
+document.addEventListener('input', e => { if (e.target.id !== 'nc2-in') return; NC.custom = e.target.value.replace(/\s+/g, ' ').trim(); const b = document.querySelector('[data-act="nc2-save"]'); if (b) b.disabled = NC.custom.length < 2 || ncNeedG(); });
 document.addEventListener('keydown', e => { if (e.target.id === 'nc2-in' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 /* iPad/tablet: scale the page up to fill the screen (student layout 540 wide, teacher .wide 720 wide) */
 (() => {
@@ -5192,11 +5200,11 @@ ACTS['nc2-edit'] = () => { NC.editing = true; ncRender(); };
 ACTS['nc2-all'] = () => { NC.allSt = true; ncRender(); };
 ACTS['nc2-save'] = async t => {
   const inp = document.getElementById('nc2-in'); if (inp) NC.custom = inp.value.replace(/\s+/g, ' ').trim();
-  const name = ncName(); if (name.length < 2) return toast('اختر الصف أو اكتب اسمه');
+  const name = ncName(); if (name.length < 2) return toast('اختر الصف أو اكتب اسمه'); if (ncNeedG()) return toast('اختر الصف');
   if (CL.classes.some(c => c.name.trim() === name)) return toast('يوجد صف بنفس الاسم');
   t.disabled = true; t.textContent = 'جارٍ الإنشاء…';
   const style = NC.stage === 'primary' ? 'kids' : NC.stage === 'university' ? 'uni' : 'mid';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: NC.stage, style, gender: NC.g || null }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: NC.stage, style, gender: NC.g || null, grade: NC.stage === 'university' ? null : NC.grade || clsGr(name, NC.stage) }).select().single();
   if (error) { t.disabled = false; t.textContent = 'إنشاء الصف'; return toast(errMsg(error)); }
   if ((T.settings || {}).lastStage !== NC.stage) saveSettings({ lastStage: NC.stage });
   learnStage(NC.stage);
@@ -5215,7 +5223,7 @@ ACTS['t-save-class'] = async f => {
   if (m === 'file') { const file = f.file.files[0]; if (!file) return toast('اختر ملف الأسماء'); try { rows = parseStudents(await readRows(file)); } catch(e){ return toast('تعذّرت قراءة الملف'); } }
   if (g === 'm' || g === 'f') rows.forEach(r => { if (!r.gender) r.gender = g; });
   const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, style: 'mid', gender: g }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, style: 'mid', gender: g, grade: clsGr(name, defStage(name)) }).select().single();
   if (error) { btn.disabled = false; btn.textContent = 'إنشاء الصف'; return toast(errMsg(error)); }
   let added = 0;
   try { for (let i = 0; i < rows.length; i += 150) { const r = await rpc('add_students', { p_class: data.id, p_rows: rows.slice(i, i + 150) }); added += r.added.length; } } catch(e){ toast(errMsg(e)); }
@@ -5275,7 +5283,7 @@ ACTS['t-multi-confirm'] = async t => {
     for (const name of Object.keys(CK.multi)) {
       let id = byName[name];
       if (!id) {
-        const r = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG() }).select().single();
+        const r = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG(), grade: clsGr(name, defStage(name)) }).select().single();
         if (r.error) throw r.error;
         id = r.data.id; made++;
       }
@@ -7530,7 +7538,7 @@ ACTS['aw-newcls'] = async t => {
   const v = await ask('اكتب اسم الصف', { title: 'صف جديد', input: '', placeholder: 'مثال: السادس / أ', ok: 'إنشاء' });
   const name = (v || '').trim(); if (name.length < 2) return;
   if (CL.classes.some(c => c.name.trim() === name)) return toast('يوجد صف بنفس الاسم');
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG() }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG(), grade: clsGr(name, defStage(name)) }).select().single();
   if (error) return toast(errMsg(error));
   CL.classes.push(data); CL.byId[data.id] = data; CL.students[data.id] = []; AW.pick = data.id; awPick(!!t.dataset.self);
 };
