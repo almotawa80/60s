@@ -7530,7 +7530,16 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sh.sl.sl-red>.pad{flex:0 0 au
 html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sl.sl-red .sl-t{margin-top:12px;padding-top:0}
 }
 
-/* v961 laptop: teacher settings list was a 1000px strip with labels far from their arrows; keep it a readable 640px column (title and list together) */
+/* v961 laptop: teacher settings, account and rules lists were a 1000px strip with labels far from their arrows; keep it a readable 640px column (title and list together) */
 @media (min-width:760px){
-html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile){max-width:640px}
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile,.set-grp){max-width:640px}
+}
+
+/* v962 laptop: the «how do you add…» sheet had a square gradient box behind its rounded panels (the dark wide-mode modal background leaked through); the sheet itself is transparent */
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back.asx .modal:not(#z):not(#y){background:transparent!important;background-image:none!important}
+
+/* v963 laptop: bottom-sheet popups float in the middle of a wide window, so give them all four rounded corners and no drag handle (they had a flat bottom edge) */
+@media (min-width:760px){
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back:not(.asx) .modal:not(#z){border-radius:24px!important}
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back:not(.asx) .modal:not(#z)::before{display:none!important}
 }
