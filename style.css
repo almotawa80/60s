@@ -7532,7 +7532,7 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sl.sl-red .sl-t{margin-top:12
 
 /* v961 laptop: teacher settings, account and rules lists were a 1000px strip with labels far from their arrows; keep it a readable 640px column (title and list together) */
 @media (min-width:760px){
-html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile,.set-grp){max-width:640px}
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile,.set-grp){max-width:760px}
 }
 
 /* v962 laptop: the «how do you add…» sheet had a square gradient box behind its rounded panels (the dark wide-mode modal background leaked through); the sheet itself is transparent */
@@ -7543,3 +7543,28 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back.asx .mod
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back:not(.asx) .modal:not(#z){border-radius:24px!important}
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back:not(.asx) .modal:not(#z)::before{display:none!important}
 }
+/* v966 (Khalid «مو ماشية مع الثيم»): leftovers of the old maroon-black theme in sheets and chips → Night Sea navy; a picked chip is teal (red only for the main button) */
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e),html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e){--ns-f:#10283E;--ns-l:#3F6580;--ns-t:#39C7CF}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) :is(.nc2-c,.nc2-name,.aw-as .cancel,.cp-qi,.emp-add,.nw-in,.cf-chip,.cf-th,.tb-row,.qs-stage,.qf-tile,.q-search,.q-selbar,.pick,.sw-list,.rs-sum),
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) :is(.nc2-c,.nc2-name,.aw-as .cancel,.cp-qi,.emp-add,.nw-in){background:var(--ns-f)!important;border-color:var(--ns-l)!important;color:#F4F7FA}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .nc2-c.on,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .nc2-c.on{background:rgba(57,199,207,.14)!important;border-color:var(--ns-t)!important;color:var(--ns-t)!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .nc2-name:focus-within,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .nc2-name:focus-within{border-color:var(--ns-t)!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .aw-as .grp,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .aw-as .grp{background:var(--ns-f)!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .emp-add,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .emp-add{color:var(--ns-t)!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .nc2 .btn:disabled,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .nc2 .btn:disabled{background:var(--ns-f)!important;color:#7F98AC!important;box-shadow:none!important;opacity:1!important}
+/* v966 (Khalid «الإعدادات صغيرة على الماك»): wider column and bigger rows on laptop */
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile,.set-grp) .set-row:not(#z){font-size:18px;min-height:64px}
+/* v967 one-screen new challenge: summary line that unfolds the options */
+.nw .nw-l1{margin-top:6px}
+.nw-sum1{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:15px;padding:10px;cursor:pointer;border-radius:14px}
+.nw-sum1 i{font-style:normal;font-size:18px;line-height:1}
+.nw-sum1:active{background:rgba(127,152,172,.12)}
+.nw-opts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.nw-opts .nw-lbl{margin:4px 4px 0}
+.nw-opts .nw-grp{margin:0}
+html body:not(#a):not(#b) .nw-opts .nw-days button.on{border-color:#39C7CF!important;color:#39C7CF!important;background:rgba(57,199,207,.14)!important}
+html body.wide:not(.dark):not(#a):not(#b) .nw-opts .nw-days button.on{border-color:#0E8A92!important;color:#0E8A92!important}
+/* v968 grade required */
+.nc2-need{margin:10px 2px 0;color:var(--muted);font-size:13.5px;text-align:center}
+.nw-grs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.nw-lbl small{font-weight:600;opacity:.8;margin-inline-start:6px}

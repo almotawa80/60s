@@ -3643,7 +3643,7 @@ async function joinPrep(k){ const kc = (STP.classes || CL.classes || []).find(x 
   if (Object.keys(up).length) { const u = k.group_id ? await sb.from('competitions').update(up).eq('group_id', gid) : await sb.from('competitions').update(up).eq('id', k.id); if (u.error) throw u.error; }
   return { gid, title }; }
 ACTS['stp-new'] = () => { const ids = (STP.grp || []).map(c => c.id);
-  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null }); NW.keep = true; go('#/t/new'); };
+  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
 ACTS['stp-join'] = async t => {
   const j = (STP.plan || []).filter(p => p.t), rest = (STP.plan || []).filter(p => !p.t); if (!j.length) return go('#/t/new');
   const by = {}; j.forEach(p => { const k = STP.classes.find(x => x.id === p.t.class_id); (by[k.name] = by[k.name] || []).push(p.c.name); });
@@ -3770,7 +3770,7 @@ ACTS['ob-finish'] = async t => {
     OB.made = [];
     for (const c of obClasses()) {
       const style = c.st === 'primary' ? 'kids' : c.st === 'university' ? 'uni' : 'mid';
-      const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name: c.name, stage: c.st, style, gender: schG() }).select().single();
+      const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name: c.name, stage: c.st, style, gender: schG(), grade: clsGr(c.name, c.st) }).select().single();
       if (error) throw error;
       const code = await rpc('set_self_join', { p_class: data.id, p_on: true });
       OB.made.push({ name: c.name, code: typeof code === 'string' ? code : (data.join_code || '') });
@@ -3858,7 +3858,14 @@ const OB_SUBJ = { 'ابتدائي': ['التربية الإسلامية', 'ال�
 /* v411 (Khalid): only the subjects that have ready bank questions + «أخرى» */
 const OB_BANK = ['التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات'];
 const obSubjList = () => { const out = []; (OB.st.size ? [...OB.st] : ['متوسط']).forEach(st => (OB_SUBJ[st] || []).forEach(x => { if (out.indexOf(x) < 0) out.push(x); })); [...OB.sj].forEach(x => { if (out.indexOf(x) < 0) out.push(x); }); return out; };
-function nwGrade(c){ const n = (c && c.name) || ''; for (let i = GRADES.length - 1; i >= 0; i--) if (n.indexOf(GRADES[i]) >= 0) return i + 1; const m = n.match(/\d+/); return m ? Number(m[0]) : null; }
+function nwGrade(c){ if (c && c.grade) return Number(c.grade); const n = (c && c.name) || ''; let g = null; for (let i = GRADES.length - 1; i >= 0; i--) if (n.indexOf(GRADES[i]) >= 0) { g = i + 1; break; }
+  if (!g) { const m = n.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d+/); if (m) g = Number(m[0]); }
+  if (!g) { const k = ['أول', 'ثاني', 'ثالث', 'رابع'].findIndex(w => new RegExp('(^|\\s|ال)' + w + '(\\s|$|/)').test(n)); if (k >= 0) g = k + 1; }
+  /* v967 (Khalid named a secondary class «ثالث»): «أول/ثاني/ثالث» inside a stage = that stage's year (ثالث ثانوي = 12, ثاني متوسط = 7) */
+  if (g && c.stage === 'secondary' && g <= 3) g += 9; else if (g && c.stage === 'middle' && g <= 4) g += 5;
+  return g; }
+/* v968 (Khalid chose «نحفظ الصف مع الصف نفسه»): classes.grade; for names we can read, the grade is saved on insert */
+const clsGr = (name, stage) => stage === 'university' ? null : nwGrade({ name, stage }) || null;
 async function qCounts(){
   const or = 'owner_id.is.null,owner_id.eq.' + T.user.id;
   const [rg, r] = await Promise.all([sb.from('questions').select('qtype').or(or).eq('status', 'approved').in('qtype', ['general', 'quick', 'memory']).order('id').range(0, 999),
@@ -3902,7 +3909,7 @@ async function tNew(fresh){
   const brd = location.hash.indexOf('#/t/new/board') === 0;
   /* v380 (Khalid): coming back within 10 minutes continues from the same step */
   const resume = NW.ts && Date.now() - NW.ts < 600000 && NW.step > 1 && NW.step < 4 && (NW.board === brd || !brd); /* v530: «تحدي مباشر» picked by the switch on #/t/new survives a swipe back from the lessons page */
-  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null }); NW.keep = false;
+  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
   /* v423 (Khalid: ＋ تحدي slow): subjects/question counts load in the background; only step 2 waits for them */
   const prep = Promise.all([loadCurricula().catch(() => {}), qCounts().catch(() => {})]);
   NW.prepP = prep; prep.then(() => { if (NW.prepP === prep) NW.prepP = null; });
@@ -3910,7 +3917,8 @@ async function tNew(fresh){
   if (cl.error) throw cl.error;
   NW.classes = cl.data; NW.busy = new Set((cp.data || []).map(c => c.class_id));
   const free = NW.classes.filter(c => !NW.busy.has(c.id));
-  if (NW.step === 1 && NW.classes.length === 1 && free.length === 1) { NW.cls = [free[0].id]; NW.step = 2; NW.skip1 = true; } else NW.skip1 = false;
+  if (!NW.board) { NW.skip1 = false; if (NW.classes.length && (NW.step === 1 || NW.step === 3)) NW.step = 2; } /* v967 (Khalid «نفذ المقترح»): a daily challenge is ONE screen: class + subject preselected, options folded, «ابدأ التحدي» */
+  else if (NW.step === 1 && NW.classes.length === 1 && free.length === 1) { NW.cls = [free[0].id]; NW.step = 2; NW.skip1 = true; } else NW.skip1 = false;
   nwRender();
 }
 const EMP_IC = {cls: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.2.1 3.7 1.5 4.1 3.9"/>', clock: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.5M9.5 3h5M12 3v3.5"/>'};
@@ -3918,20 +3926,59 @@ const empNoCls = (ic, t, sm, act) => `<div class="emp"><div class="emp-r"><svg v
 const WB_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 9h6M7 12h9"/><path d="M8 20l1.5-4M16 20l-1.5-4"/></svg>';
 const nwModes = () => NW.board ? `<div class="nw-modes"><button class="${NW.phones !== false ? 'on' : ''}" data-act="nw-ph" data-v="1"><span class="e">📱</span><b>بجوالات الطلاب</b><small>السؤال على السبورة والجواب من جوالاتهم</small></button><button class="${NW.phones === false ? 'on' : ''}" data-act="nw-ph" data-v="0"><span class="e">🖥</span><b>بدون جوالات</b><small>فرق على السبورة والمعلم يضغط</small></button></div>` : '';
 const nwMode = () => `<div class="nw-mode" role="tablist"><button class="${NW.board ? '' : 'on'}" data-act="nw-mode" data-b="0">تحدي يومي</button><button class="${NW.board ? 'on' : ''}" data-act="nw-mode" data-b="1">${WB_IC}<span>تحدي مباشر</span></button></div>` + nwModes();
+const nwClsTiles = () => (gs => gs.map(g => (gs.length > 1 ? `<div class="cp-gh nw-gh"><b>${g.label}</b></div>` : '') + `<div class="nw-tiles">${g.items.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><span class="nw-e">👥</span><b>${esc(c.name)}</b><small>${busy ? 'عنده تحدي الحين' : STAGE_AR[c.stage] || ''}</small></button>`; }).join('')}</div>`).join(''))(clsGroups(NW.classes));
+const nwDaysTxt = d => d === 14 ? '14 يوم' : d + ' أيام';
+function nwLesTxt(sel){ const cus = nwLesCus(sel); if (!cus.length || !QS.glob || !QS.pick) return 'كل الدروس';
+  const p = cus.map(cu => { const by = q4By(cu), ls = q4VisLes(cu, by), on = ls.filter(l => by[l].some(q4On)).length; return on && on < ls.length ? [on, ls.length] : null; }).filter(Boolean);
+  return !p.length ? 'كل الدروس' : cus.length === 1 ? p[0][0] + ' من ' + p[0][1] + ' دروس' : 'دروس مختارة'; }
+/* v967: daily challenge on one screen (Khalid approved preview https://claude.ai/artifact/KjbJD13YqDV9RZQpNTujUp) */
+function nwOne(){
+  const free = NW.classes.filter(c => !NW.busy.has(c.id));
+  if (!NW.cls.length && !NW.clsTouched) { let last = ''; try { last = localStorage.getItem('mc_nw_cls') || ''; } catch(_){} const c0 = free.find(c => c.id === last) || free[0]; if (c0) NW.cls = [c0.id]; }
+  const c = NW.classes.find(x => x.id === NW.cls[0]);
+  let subj = '', ready = false;
+  if (c && !c.grade && c.stage !== 'university') { const g = nwGrade(c); if (g) { c.grade = g; sb.from('classes').update({ grade: g }).eq('id', c.id).then(() => {}, () => {}); } }
+  const st0 = c && !c.grade && NC_ST.find(x => x[0] === (c.stage || 'primary'));
+  if (!c) subj = '<p class="nw-note">اختر الصف عشان تطلع مواده</p>';
+  else if (st0) subj = `<div class="nw-lbl">«${esc(c.name)}» أي صف؟ <small>نسألك مرة وحدة بس</small></div><div class="nw-days nw-grs">${st0[2].map(g => `<button data-act="nw-setgr" data-g="${g}">${GRADES[g - 1]}</button>`).join('')}</div>`;
+  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (NW.step === 2 && !NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
+  else {
+    if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
+    if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = mySubjects(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
+      const ok = new Set(sl.map(y => y[0].id).concat(NW_GEN.filter(o => gen[o[0]]).map(o => o[0]))), keep = last.filter(k => ok.has(k));
+      const m = sl.find(([x]) => !my.length || my.includes(x.subject) || x.owner_id);
+      NW.sel = keep.length ? keep : m ? [m[0].id] : []; }
+    const sel = NW.sel || (NW.sel = []);
+    subj = subjTiles(c, sel, 'nw-subj', undefined, ''); ready = sel.length > 0;
+  }
+  const sel = NW.sel || [], sum = [nwDaysTxt(NW.days || 7), nwLesTxt(sel), nwDiffTxt()].join(' · ');
+  const opts = NW.more ? `<div class="nw-opts"><div class="nw-lbl">المدة</div><div class="nw-days">${[3, 7, 14].map(d => `<button class="${NW.days === d ? 'on' : ''}" data-act="nw-days" data-d="${d}">${nwDaysTxt(d)}</button>`).join('')}</div><p class="nw-note">${esc(nwEndTxt())}</p>
+      ${ready ? nwLesRow(sel, 1) : ''}
+      <div class="nw-grp">
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-ko"><span class="ce1-e">⚔️</span><span class="grow"><b>مواجهة في النهاية</b><small>${NW.koQ ? 'يتأهل ' + NW.koQ + ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام' : 'الأوائل يتنافسون وجهاً لوجه'}</small></span><span class="ios-sw ${NW.koQ ? 'on' : ''}"><i></i></span></button>
+        ${pzRow(NW.prizes, 'nw')}
+      </div></div>` : '';
+  return nwMode() + `<div class="nw-lbl nw-l1">الصف</div>${nwClsTiles()}${subj}
+    <button type="button" class="nw-sum1" data-act="nw-more" aria-expanded="${!!NW.more}"><span>${esc(sum)}</span><i>${NW.more ? '⌃' : '‹'}</i></button>${opts}
+    <div class="nw-sp"></div><button class="btn nw-go" data-act="nw-go1" ${ready && NW.cls.length ? '' : 'disabled'}>ابدأ التحدي 🚀</button>`;
+}
 function nwRender(){
   clearInterval(NW.poll);
   NW.ts = Date.now();
   /* v475: a half-loaded render (spinner / lessons row still loading) is short, so the browser drops the scroll to 0; remember where the teacher was and put it back once the full step is drawn */
   const popE = NS.stack[NS.stack.length - 1], popY = popE && popE.h === location.hash && NS.cur !== location.hash ? popE.y || 0 : 0;
   const sameSt = NW.rSt === NW.step, wantY = sameSt ? Math.max(scrollY, NW.yKeep || 0, popY) : 0; NW.rSt = NW.step;
-  const st = NW.step, dots = st < 4 && NW.classes.length ? `<div class="nw-dots">${[1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}${i < st ? ' done' : ''}"></i>`).join('')}</div>` : '';
+  const st = NW.step, dots = st < 4 && NW.board && NW.classes.length ? `<div class="nw-dots">${[1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}${i < st ? ' done' : ''}"></i>`).join('')}</div>` : '';
   let b = '';
   if (st === 1) {
     if (!NW.classes.length) b = empNoCls('clock', 'تحتاج صف عشان تبدأ', 'أضف صفك، وبترجع هنا تكمل التحدي مباشرة.', 'nw-addcls');
     else b = nwMode() + `<h2 class="nw-q">لمين التحدي؟</h2>${!NW.board && NW.classes.length > 1 ? '<p class="nw-hint">اختر صف أو أكثر من نفس المرحلة</p>' : ''}${(gs => gs.map(g => (gs.length > 1 ? `<div class="cp-gh nw-gh"><b>${g.label}</b></div>` : '') + `<div class="nw-tiles">${g.items.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><span class="nw-e">👥</span><b>${esc(c.name)}</b><small>${busy ? 'عنده تحدي الحين' : STAGE_AR[c.stage] || ''}</small></button>`; }).join('')}</div>`).join(''))(clsGroups(NW.classes))}
       ${NW.multi || (!NW.board && NW.classes.length > 1) || NW.cls.length ? `<button class="btn nw-go" data-act="nw-next" ${NW.cls.length ? '' : 'disabled'}>${NW.cls.length > 1 ? 'التالي · ' + NW.cls.length + ' صفوف' : 'التالي'}</button>` : ''}`;
   }
-  if (st === 2 && NW.prepP) { const p = NW.prepP; p.then(() => { if (NW.step === 2 && location.hash.indexOf('#/t/new') === 0) nwRender(); }); b = (NW.skip1 ? nwMode() : '') + '<div class="spin"></div>'; }
+  if (st === 2 && !NW.board && NW.classes.length) b = nwOne();
+  else if (st === 2 && NW.prepP) { const p = NW.prepP; p.then(() => { if (NW.step === 2 && location.hash.indexOf('#/t/new') === 0) nwRender(); }); b = (NW.skip1 ? nwMode() : '') + '<div class="spin"></div>'; }
   else if (st === 2) {
     /* v161: pick one or more: the teacher's subjects + general categories (Khalid) */
     const c = NW.classes.find(x => x.id === NW.cls[0]) || {};
@@ -3966,7 +4013,7 @@ function nwRender(){
       <button class="btn nw-go nw-wa" data-act="nw-wa">أرسل للطلاب في واتساب</button><div class="nw-2"><button class="btn soft" data-act="nw-copy">📋 نسخ الرسالة</button><button class="btn soft" data-act="nw-show">📺 اعرض الرمز</button></div>
       <div class="nw-live" id="nw-live"></div><a class="link nw-link" href="#/t/home">تم ‹</a>`;
   }
-  const canBack = st > 1 && st < 4 && !(st === 2 && NW.skip1);
+  const canBack = st > 1 && st < 4 && !(st === 2 && (NW.skip1 || !NW.board));
   /* v361 (Khalid): main button pinned at the bottom, small back arrow on its right; top arrow hidden (still there for swipe back) */
   if (st < 4) b = b.replace(/<button class="btn nw-go"[^>]*>[^<]*<\/button>(?![\s\S]*nw-go)/, m => `<div class="nw-foot">${canBack ? `<button type="button" class="nw-bk" data-act="nw-back" aria-label="رجوع">${ic('back')}</button>` : ''}${m}</div>`);
   view(NW.board ? 'العب في الصف' : 'تحدي جديد', `<div class="nw${NW.board ? ' nw-brd' : ''}">${dots}${b}</div>`, 'new', '', canBack ? 'act:nw-back' : '');
@@ -3981,8 +4028,8 @@ async function nwLive(){
   const xs = r.data || [];
   el.innerHTML = `<div class="nw-lh"><b>دخلوا الحين</b><em>${xs.length}</em></div>${xs.length ? xs.map(x => `<div class="nw-lr">${esc(x.name)}<span>جديد</span></div>`).join('') : '<div class="nw-lr nw-wait">ننتظر أول طالب… تتحدث القائمة لحالها</div>'}`;
 }
-ACTS['nw-back'] = () => { if (NW.step > 1 && !(NW.step === 2 && NW.skip1)) { NW.step--; nwRender(); } else go('#/t/home'); };
-ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id;
+ACTS['nw-back'] = () => { if (!NW.board && NW.step === 2) return go('#/t/home'); if (NW.step > 1 && !(NW.step === 2 && NW.skip1)) { NW.step--; nwRender(); } else go('#/t/home'); };
+ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id; NW.clsTouched = true;
   /* v362 (Khalid): confirm before replacing a running challenge */
   if (!NW.board && NW.busy.has(id) && !NW.cls.includes(id)) { const c = NW.classes.find(x => x.id === id) || {}; if (!await ask('الجديد يوقف القديم، ونقاطه تنحفظ في «التحديات السابقة».', { title: (c.name || 'هذا الصف') + ' عنده تحدي شغّال', cancel: 'رجوع', ok: 'كمّل', danger: false })) return; }
   /* v525 (Khalid: «ما في خيار أختار أكثر من صف»): with several classes a tap ticks the class, «التالي» moves on; one challenge = one grade */
@@ -3992,12 +4039,13 @@ ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id;
     return nwRender(); }
   NW.cls = [id]; NW.step = 2; nwRender(); };
 ACTS['nw-ph'] = t => { NW.phones = t.dataset.v === '1'; nwRender(); };
-ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 7; NW.cls = NW.skip1 ? NW.cls : []; NW.multi = false; { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
+ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 7; NW.multi = false; NW.more = false;
+  if (b) { NW.cls = NW.skip1 ? NW.cls : []; if (!NW.skip1) NW.step = 1; } else { NW.skip1 = false; NW.step = NW.classes.length ? 2 : 1; } /* v967: daily = one screen */ { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
 ACTS['nw-multi'] = () => { NW.multi = true; NW.cls = []; nwRender(); };
 ACTS['nw-next'] = () => { if (NW.cls.length) { NW.step = 2; nwRender(); } };
 const NW_GEN = [['general', SI(21), 'ثقافة عامة'], ['quick', SI(22), 'سرعة بديهة'], ['memory', SI(23), 'ذاكرة']];
 function nwName(k){ const o = NW_GEN.find(x => x[0] === k); if (o) return o[2]; const cu = CU.list.find(x => x.id === k); return cu ? String(cu.subject).replace(/^(اللغة|التربية) /, '') : ''; }
-ACTS['nw-subj'] = async t => { const k = t.dataset.k, sel = NW.sel || (NW.sel = []), add = !sel.includes(k); NW.sel = add ? sel.concat(k) : sel.filter(x => x !== k); nwRender();
+ACTS['nw-subj'] = async t => { NW.selTouched = true; const k = t.dataset.k, sel = NW.sel || (NW.sel = []), add = !sel.includes(k); NW.sel = add ? sel.concat(k) : sel.filter(x => x !== k); nwRender();
   if (!add || NW_GEN.some(o => o[0] === k)) return; if (!QS.glob || !QS.pick) { try { await qsLoad(); } catch(e){ return; } nwRender(); }
   /* v965 (Khalid): choosing a subject no longer jumps to the question bank; its lessons show under the tiles with every lesson on by default */
   if ((NW.sel || []).includes(k) && Object.keys(q4By(k)).length && !nwPkOn(k)) { const qs = q4VisLes(k).flatMap(l => q4LesQs(k, l)); if (qs.length) await q4Fast(qs, true, () => nwRender()); } };
@@ -4006,6 +4054,18 @@ ACTS['nw-subj-next'] = () => { const sel = NW.sel || []; if (!sel.length) return
   { const z = QS.glob && QS.pick ? cus.find(cu => Object.keys(q4By(cu)).length && !nwPkOn(cu)) : null; if (z) { toast('شغّل درس واحد على الأقل'); return nwPkSheet(z); } }
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; if (NW.board && NW.phones !== false) return liveStart(); NW.step = 3; nwRender(); };
+ACTS['nw-setgr'] = async t => { const c = NW.classes.find(x => x.id === NW.cls[0]), g = Number(t.dataset.g); if (!c || !g) return;
+  const r = await sb.from('classes').update({ grade: g }).eq('id', c.id); if (r.error) return toast(errMsg(r.error)); c.grade = g; NW.sel = null; nwRender(); };
+ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !sel.length || NW.saving) return;
+  const cus = nwLesCus(sel), back = () => { t.removeAttribute('aria-busy'); t.textContent = 'ابدأ التحدي 🚀'; };
+  if (cus.length) { t.setAttribute('aria-busy', 'true'); t.textContent = 'لحظة…';
+    if (!QS.glob || !QS.pick) { try { await qsLoad(); } catch(e){} }
+    /* no lesson on yet = all lessons (the summary says «كل الدروس») */
+    if (QS.glob && QS.pick) for (const cu of cus) if (Object.keys(q4By(cu)).length && !nwPkOn(cu)) { const qs = q4VisLes(cu).flatMap(l => q4LesQs(cu, l)); if (qs.length && !(await q4Fast(qs, true, () => {}))) return back(); } }
+  NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
+  NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة';
+  try { localStorage.setItem('mc_nw_cls', NW.cls[0]); localStorage.setItem('mc_nw_sel', JSON.stringify(sel)); } catch(_){}
+  back(); return ACTS['nw-start'](t); };
 /* v233 (Khalid): pick lessons (one subject) + start / difficulty / knockout rows on the last step */
 function nwLesCus(sel){ return (sel || []).filter(k => !NW_GEN.some(o => o[0] === k)); }
 /* chosen lessons per subject: null = all */
@@ -4015,11 +4075,11 @@ function nwLesGet(cu){ const ls = (CFL[cu] || []).map(x => x[0]); NW.les = NW.le
   return null; }
 /* v379 (Khalid): lessons are chosen ONLY on the questions page (✓ = plays in every challenge). The challenge just shows
    how many are on and «📚 غيّر الدروس» opens the same ✓ list. */
-function nwLesRow(sel){ const cus = nwLesCus(sel); if (!cus.length) return '';
+function nwLesRow(sel, one){ const cus = nwLesCus(sel); if (!cus.length) return '';
   if (!QS.glob || !QS.pick) { qsLoad().then(() => { if (NW.step === 2 && location.hash.indexOf('#/t/new') === 0) nwRender(); }, () => {}); return ''; }
   const rows = cus.map(cu => { const by = q4By(cu), ls = q4VisLes(cu, by), on = ls.filter(l => by[l].some(q4On)), qn = on.reduce((n, l) => n + by[l].filter(q4On).length, 0);
     if (!ls.length) return '';
-    return `<button type="button" class="ce1-row nw-pk-row${on.length ? '' : ' none'}" data-act="nw-pk" data-cu="${cu}"><span class="ce1-e">📚</span><span class="grow"><b>${cus.length > 1 ? 'دروس ' + esc(nwName(cu)) + ' · ' + esc(q4Gr(CU.list.find(x => x.id === cu) || {})) : 'الدروس'}</b><small>${on.length ? on.length + ' من ' + ls.length + ' شغّالة · ' + qn + ' سؤال' : 'ما فيه ولا درس شغّال'}</small></span><em class="nw-v">غيّر ←</em></button>`; }).join('');
+    return `<button type="button" class="ce1-row nw-pk-row${on.length || one ? '' : ' none'}" data-act="nw-pk" data-cu="${cu}"><span class="ce1-e">📚</span><span class="grow"><b>${cus.length > 1 ? 'دروس ' + esc(nwName(cu)) + ' · ' + esc(q4Gr(CU.list.find(x => x.id === cu) || {})) : 'الدروس'}</b><small>${on.length ? on.length + ' من ' + ls.length + ' شغّالة · ' + qn + ' سؤال' : one ? 'كل الدروس (' + ls.length + ')' : 'ما فيه ولا درس شغّال'}</small></span><em class="nw-v">غيّر ←</em></button>`; }).join('');
   return rows ? `<div class="nw-grp">${rows}</div>` : ''; }
 /* v390: official lessons only (same rule as the questions page) */
 function q4VisLes(cu, by){ by = by || q4By(cu); const M = (QS.cl || {})[cu] || {}, c = CU.list.find(x => x.id === cu) || {}; let ls = Object.keys(by);
@@ -4074,7 +4134,7 @@ const nwStartTxt = () => NW.startOff === 7 ? 'الأحد الجاي' : NW.startO
 const nwDiffTxt = () => { const k = NW.diff || (T.settings || {}).difficulty || 'normal', d = DIFF.find(x => x[0] === k); return d ? (k === 'adaptive' ? 'حسب الطالب' : d[1]) : 'متوسط'; };
 function nwEndTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24); return 'من ' + (NW.startOff ? fmtDay(st) : 'اليوم') + ' لين ' + fmtDay(sp.end_date); }
 function nwSumTxt(){ const pz = NW.prizes && NW.prizes.some(Boolean); return [nwStartTxt() === 'اليوم' ? 'يبدأ اليوم' : 'يبدأ ' + nwStartTxt(), nwDiffTxt(), NW.koQ ? 'مواجهة' : 'بدون مواجهة', pz ? 'فيه جائزة' : 'بدون جائزة'].join(' · '); }
-ACTS['nw-more'] = () => { NW.more = !NW.more; nwRender(); };
+ACTS['nw-more'] = () => { NW.more = !NW.more; nwRender(); if (NW.more && !NW.board) { const e = document.querySelector('.nw-sum1'); if (e) window.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'smooth' }); } };
 function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24);
   return 'من ' + fmtDay(st) + ' إلى ' + fmtDay(sp.end_date) + (NW.koQ ? ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام مواجهات' : ''); }
 ACTS['nw-opt'] = t => { const k = t.dataset.k;
@@ -4094,7 +4154,7 @@ ACTS['nw-cls'] = async f => {
   const name = f.n.value.replace(/\s+/g, ' ').trim(), stg = (f.querySelector('[name=st]:checked') || f.querySelector('[name=st]') || {}).value || defStage(f.n.value);
   if (name.length < 2) return toast('اكتب اسم الصف');
   const style = stg === 'primary' ? 'kids' : stg === 'university' ? 'uni' : 'mid';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: stg, style, gender: schG() }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: stg, style, gender: schG(), grade: clsGr(name, stg) }).select().single();
   if (error) return toast(errMsg(error));
   learnStage(stg); NW.classes = [data]; NW.cls = [data.id]; NW.step = 2; NW.skip1 = false; nwRender();
 };
@@ -4376,7 +4436,7 @@ ACTS['w-finish'] = async t => {
   try {
     for (const p of plan) {
       const g = P.by[p.name] = P.by[p.name] || { c: null, batches: 0, added: 0, self: false, comp: false };
-      if (!g.c) { const r = await sb.from('classes').insert(Object.assign({ name: p.name }, base)).select().single(); if (r.error) throw r.error; g.c = r.data; }
+      if (!g.c) { const r = await sb.from('classes').insert(Object.assign({ name: p.name, grade: clsGr(p.name, base.stage) }, base)).select().single(); if (r.error) throw r.error; g.c = r.data; }
       const c = g.c;
       for (let i = g.batches * 150; i < p.rows.length; i += 150) { const x = await rpc('add_students', { p_class: c.id, p_rows: p.rows.slice(i, i + 150) }); g.added += x.added.length; g.batches++; }
       added += g.added;
@@ -5099,10 +5159,11 @@ function ncHtml(){
     <div class="nc2-s"><div class="nc2-l">الشعبة</div><div class="nc2-gr" style="--n:${Math.min(5, secList().length)}">${secList().map(x => chip('nc2-sec', x, x, x === NC.sec)).join('')}</div></div>
     ${schG() || mix ? '' : gd}</details>
     <label class="nc2-name"><div class="grow"><small>اسم الصف</small><input class="nc2-inp" id="nc2-in" value="${esc(name)}" maxlength="60" placeholder="اختر الصف أو اكتب اسمه" autocomplete="off" enterkeyhint="done"></div></label>
-    <button class="btn" data-act="nc2-save" ${name ? '' : 'disabled'}>إنشاء الصف</button></div>`;
+    ${ncNeedG() ? '<p class="nc2-need">اختر الصف عشان تطلع أسئلته الصح</p>' : ''}<button class="btn" data-act="nc2-save" ${name && !ncNeedG() ? '' : 'disabled'}>إنشاء الصف</button></div>`;
 }
+const ncNeedG = () => NC.stage !== 'university' && NC_ST.some(x => x[0] === NC.stage) && !NC.grade;
 function ncRender(){ const m = document.querySelector('.nc2'); if (m) { m.outerHTML = ncHtml(); if (NC.editing) { const i = document.getElementById('nc2-in'); if (i) { i.focus(); i.select(); } } } }
-document.addEventListener('input', e => { if (e.target.id !== 'nc2-in') return; NC.custom = e.target.value.replace(/\s+/g, ' ').trim(); const b = document.querySelector('[data-act="nc2-save"]'); if (b) b.disabled = NC.custom.length < 2; });
+document.addEventListener('input', e => { if (e.target.id !== 'nc2-in') return; NC.custom = e.target.value.replace(/\s+/g, ' ').trim(); const b = document.querySelector('[data-act="nc2-save"]'); if (b) b.disabled = NC.custom.length < 2 || ncNeedG(); });
 document.addEventListener('keydown', e => { if (e.target.id === 'nc2-in' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 /* iPad/tablet: scale the page up to fill the screen (student layout 540 wide, teacher .wide 720 wide) */
 (() => {
@@ -5139,11 +5200,11 @@ ACTS['nc2-edit'] = () => { NC.editing = true; ncRender(); };
 ACTS['nc2-all'] = () => { NC.allSt = true; ncRender(); };
 ACTS['nc2-save'] = async t => {
   const inp = document.getElementById('nc2-in'); if (inp) NC.custom = inp.value.replace(/\s+/g, ' ').trim();
-  const name = ncName(); if (name.length < 2) return toast('اختر الصف أو اكتب اسمه');
+  const name = ncName(); if (name.length < 2) return toast('اختر الصف أو اكتب اسمه'); if (ncNeedG()) return toast('اختر الصف');
   if (CL.classes.some(c => c.name.trim() === name)) return toast('يوجد صف بنفس الاسم');
   t.disabled = true; t.textContent = 'جارٍ الإنشاء…';
   const style = NC.stage === 'primary' ? 'kids' : NC.stage === 'university' ? 'uni' : 'mid';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: NC.stage, style, gender: NC.g || null }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: NC.stage, style, gender: NC.g || null, grade: NC.stage === 'university' ? null : NC.grade || clsGr(name, NC.stage) }).select().single();
   if (error) { t.disabled = false; t.textContent = 'إنشاء الصف'; return toast(errMsg(error)); }
   if ((T.settings || {}).lastStage !== NC.stage) saveSettings({ lastStage: NC.stage });
   learnStage(NC.stage);
@@ -5162,7 +5223,7 @@ ACTS['t-save-class'] = async f => {
   if (m === 'file') { const file = f.file.files[0]; if (!file) return toast('اختر ملف الأسماء'); try { rows = parseStudents(await readRows(file)); } catch(e){ return toast('تعذّرت قراءة الملف'); } }
   if (g === 'm' || g === 'f') rows.forEach(r => { if (!r.gender) r.gender = g; });
   const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, style: 'mid', gender: g }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, style: 'mid', gender: g, grade: clsGr(name, defStage(name)) }).select().single();
   if (error) { btn.disabled = false; btn.textContent = 'إنشاء الصف'; return toast(errMsg(error)); }
   let added = 0;
   try { for (let i = 0; i < rows.length; i += 150) { const r = await rpc('add_students', { p_class: data.id, p_rows: rows.slice(i, i + 150) }); added += r.added.length; } } catch(e){ toast(errMsg(e)); }
@@ -5222,7 +5283,7 @@ ACTS['t-multi-confirm'] = async t => {
     for (const name of Object.keys(CK.multi)) {
       let id = byName[name];
       if (!id) {
-        const r = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG() }).select().single();
+        const r = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG(), grade: clsGr(name, defStage(name)) }).select().single();
         if (r.error) throw r.error;
         id = r.data.id; made++;
       }
@@ -7477,7 +7538,7 @@ ACTS['aw-newcls'] = async t => {
   const v = await ask('اكتب اسم الصف', { title: 'صف جديد', input: '', placeholder: 'مثال: السادس / أ', ok: 'إنشاء' });
   const name = (v || '').trim(); if (name.length < 2) return;
   if (CL.classes.some(c => c.name.trim() === name)) return toast('يوجد صف بنفس الاسم');
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG() }).select().single();
+  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: defStage(name), style: 'mid', gender: schG(), grade: clsGr(name, defStage(name)) }).select().single();
   if (error) return toast(errMsg(error));
   CL.classes.push(data); CL.byId[data.id] = data; CL.students[data.id] = []; AW.pick = data.id; awPick(!!t.dataset.self);
 };
@@ -7609,8 +7670,9 @@ ACTS['r-again'] = async () => {
   const k = RS.k; if (!k) return;
   const { data } = await sb.from('competitions').select('class_id').eq('group_id', k.group_id);
   const days = cfDays(k.start_date, k.end_date) + 1;
-  Object.assign(NW, { keep: true, step: 3, multi: false, cls: [...new Set((data || []).map(x => x.class_id))], cu: k.curriculum_id || null, cus: k.curricula && k.curricula.length ? k.curricula.slice() : k.curriculum_id ? [k.curriculum_id] : [], gtypes: (k.qtypes || ['general', 'quick']).filter(x => x !== 'curriculum'),
+  Object.assign(NW, { keep: true, step: 2, clsTouched: true, selTouched: true, more: false, multi: false, cls: [...new Set((data || []).map(x => x.class_id))], cu: k.curriculum_id || null, cus: k.curricula && k.curricula.length ? k.curricula.slice() : k.curriculum_id ? [k.curriculum_id] : [], gtypes: (k.qtypes || ['general', 'quick']).filter(x => x !== 'curriculum'),
     subj: String(k.title || '').split('·').pop().trim() || 'منوعة', days: days > 21 ? 30 : days > 10 ? 14 : 7, made: null, prizes: k.prizes && k.prizes.length ? k.prizes.slice() : null, lessons: k.lessons && k.lessons.length ? k.lessons : null, les: {}, diff: k.difficulty || null });
+  NW.sel = NW.cus.concat(NW.gtypes); NW.board = false;
   go('#/t/new');
 };
 ACTS['r-retry'] = t => { t.setAttribute('aria-busy', 'true'); t.textContent = 'جارٍ التحميل…'; tResults.apply(null, RS.args || [RS.id, RS.comp]).catch(() => renderResults()); };
