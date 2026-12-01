@@ -205,7 +205,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero lg-rays"><img class="lg" src="img/intro-a.webp?v=1" decoding="sync" alt="60s" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
+    '<div class="hero sl-hero lg-rays"><img class="lg" src="img/intro-a.webp?v=2" decoding="sync" alt="60s" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
     '<div class="pad col">' + profPicker() +
     /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -1729,7 +1729,7 @@ function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.
   y2.globalCompositeOperation = 'destination-in'; y2.translate(w / 2, h / 2); y2.scale(1, h / w); const m = y2.createRadialGradient(0, 0, w * .33, 0, 0, w * .5); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); y2.fillStyle = m; y2.fillRect(-w / 2, -w / 2, w, w); x.drawImage(c2, cx - w / 2, y); x.restore(); }
 function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
 async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, isl, ch, gull] = await Promise.all([shImg('img/logo-hero.webp'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
+  const [lg, isl, ch, gull] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
   cvBg(x, W, H, 760); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   cvLogo(x, lg, W / 2, 30, 420);
   if (gull) { x.save(); x.translate(290, 0); x.scale(-1, 1); x.drawImage(gull, 0, 400, 170, 170 * gull.height / gull.width); x.restore(); }
@@ -1744,7 +1744,7 @@ async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 108
   x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#C8102E', '#8E0B21');
   return c; }
 async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, boom] = await Promise.all([shImg('img/logo-hero.webp'), shImg(m.ch), shImg('img/ar/boom.webp?v=1')]);
+  const [lg, ch, boom] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg(m.ch), shImg('img/ar/boom.webp?v=1')]);
   cvBg(x, W, H, 540); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   cvLogo(x, lg, W / 2, 0, 320);
   cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 300, 900, 74, '#F5B72B', W - 80);
@@ -1770,7 +1770,7 @@ async function dareLanding(code){ document.body.classList.remove('wide'); $app.i
   let d = null; try { d = await rpc('arena_dare_peek', { p_code: code }); } catch(e){}
   if (!d) { LS.del('mc_dare'); $app.innerHTML = '<div class="sh pvx dr-land"><p class="muted center">الرابط انتهى أو غلط.</p><button class="btn" data-act="dr-home">ادخل اللعبة</button></div>'; return; }
   const g = d.gender === 'f' ? 'g' : 'b', k = kwCur(d.lvl || 1);
-  $app.innerHTML = '<div class="sh pvx dr-land"><img class="dr-lg" src="img/logo-hero.webp" alt="" draggable="false">' +
+  $app.innerHTML = '<div class="sh pvx dr-land"><img class="dr-lg" src="img/logo-hero.webp?v=2" alt="" draggable="false">' +
     '<div class="dr-vs"><span class="dr-av"><img src="' + ktImg(g, k) + '" alt="" draggable="false"></span><img class="dr-boom" src="img/ar/boom.webp?v=1" alt="" draggable="false"><span class="dr-av dr-q">؟</span></div>' +
     '<h2><bdi>' + esc(d.nick) + '</bdi> يتحداك!</h2><p class="dr-sub">جاب <b>' + d.me + ' من ' + d.nq + '</b>' + (d.t ? ' بـ<b>' + d.t + ' ثانية</b>' : '') + '.<br>جاوب نفس أسئلته وحاول تغلبه.</p>' +
     '<button class="btn dr-go" data-act="dr-go" data-c="' + esc(code) + '">اقبل التحدي</button>' +
@@ -1835,7 +1835,7 @@ ACTS['ch-open'] = async t => { const c = CH.month; if (!c) return; const d = c.d
     '<h3 class="sheet-t">👑 أبطال الشهر الماضي</h3><p class="ch-wk">الكويت · ' + esc(chMon(d.week)) + '</p><div class="ch-list">' + d.rows.map(r => '<div class="ch-row"><em>' + chMedal(r.rank) + '</em><span class="ch-av sm"><img src="' + chImg(r) + '" alt="" draggable="false"></span><bdi>' + esc(r.name) + '</bdi><b>' + r.pts + '</b></div>').join('') + '</div><p class="ch-wk">أول كل شهر نعلن الأبطال الجدد. العب هالشهر وخلك منهم!</p>') +
     '<button class="btn ghost" data-act="close-modal">رجوع</button></div>'); };
 async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, sc] = await Promise.all([shImg('img/logo-hero.webp'), shImg(chImg(r)), shImg('img/cert/scroll.webp?v=1')]);
+  const [lg, ch, sc] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg(chImg(r)), shImg('img/cert/scroll.webp?v=1')]);
   cvSea(x, W, H); /* v934: the same scroll as the ceremony */
   const sw = 900, sh = sc ? sw * sc.height / sc.width : 1088, sx = (W - sw) / 2, sy = 40; if (sc) x.drawImage(sc, sx, sy, sw, sh);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; const cx = W / 2, top = sy + sh * .17;
@@ -3003,7 +3003,7 @@ function authFormHtml(){
 function teacherAuth(){
   document.body.classList.remove('ar-lock');
   $app.innerHTML = `
-  <div class="ta"><div class="hero lg-rays"><img class="ta-hero lg" src="img/intro-a.webp?v=1" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
+  <div class="ta"><div class="hero lg-rays"><img class="ta-hero lg" src="img/intro-a.webp?v=2" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
