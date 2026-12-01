@@ -3900,7 +3900,7 @@ function subjTiles(c, sel, act, extra, afterMine){
     + none.map(s => tile('x:' + s, SUBJ_EMOJI[s] || '📚', String(s).replace(/^(اللغة|التربية) /, ''), 'ما فيها أسئلة بعد', true)).join('');
   if (none.length) afterMine = (afterMine || '') + `<button type="button" class="link nw-link" data-act="nw-goq">＋ أضف أسئلة ${esc(none[0])}</button>`;
   const gt = NW_GEN.filter(o => gen[o[0]] || sel.includes(o[0])).map(o => tile(o[0], o[1], o[2], gen[o[0]] ? gen[o[0]] + ' سؤال' : '', false)).join('');
-  return (mt || ot ? `${mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>` : ''}${afterMine || ''}${ot ? `<div class="nw-lbl">مواد أخرى</div><div class="nw-tiles">${ot}</div>` : ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : sl.less ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-mysubj">موادي بس</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة عامة</div><div class="nw-tiles">${gt}</div>` : '');
+  return (mt || ot ? `${mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>` : ''}${afterMine || ''}${ot ? `<div class="nw-lbl">مواد أخرى</div><div class="nw-tiles">${ot}</div>` : ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : sl.less ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-mysubj">موادي بس</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة إضافية <small>اختياري · تنخلط مع أسئلة المادة</small></div><div class="nw-tiles nw-gen">${gt}</div>` : '');
 }
 ACTS['nw-goq'] = () => go('#/t/questions');
 async function tNew(fresh){

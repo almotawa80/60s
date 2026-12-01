@@ -7587,3 +7587,7 @@ html body:not(#a):not(#b) .nw-one .nw-tile.on::after{display:none!important}
 html body:not(#a):not(#b) .nw-one .nw-tile:not(.busy) small{display:none}
 html body:not(#a):not(#b):not(#c) .nw-one .nw-tile.on{border:2px solid #39C7CF!important;background:rgba(57,199,207,.12)!important}
 html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-one .nw-tile.on{border-color:#0E8A92!important;background:rgba(14,138,146,.08)!important}
+/* v972: extra question types read as «add to the challenge»: ＋ before the name until picked, dashed border */
+html body:not(#a):not(#b) .nw-gen .nw-tile:not(.on) b::before{content:'＋ ';color:#39C7CF}
+html body.wide:not(.dark):not(#a):not(#b) .nw-gen .nw-tile:not(.on) b::before{color:#0E8A92}
+html body:not(#a):not(#b):not(#c) .nw-one .nw-gen .nw-tile:not(.on){border:1.5px dashed rgba(127,152,172,.55)!important;background:transparent!important;box-shadow:none!important}
