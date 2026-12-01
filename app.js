@@ -3880,7 +3880,7 @@ function subjList(c, extra){
   let cus = CU.list.filter(x => !x.owner_id && x.stage === (c.stage || 'primary') && glob[x.id]);
   if (g) { const exact = cus.filter(x => x.grade === g); if (exact.length) cus = exact; }
   /* v239 (Khalid): only the teacher's own subjects (profile), others behind «مادة ثانية؟» */
-  let hid = 0, less = 0; { const my = mySubjects(); if (my.length && NW.allSubj) less = 1; if (my.length && !NW.allSubj) { const f = cus.filter(x => my.includes(x.subject) || (extra || []).includes(x.id)); hid = new Set(cus.map(x => x.subject)).size - new Set(f.map(x => x.subject)).size; cus = f; } }
+  let hid = 0, less = 0; { const my = myBankSubj(); if (my.length && NW.allSubj) less = 1; if (my.length && !NW.allSubj) { const f = cus.filter(x => my.includes(x.subject) || (extra || []).includes(x.id)); hid = new Set(cus.map(x => x.subject)).size - new Set(f.map(x => x.subject)).size; cus = f; } }
   const bySub = {}; cus.forEach(x => { (bySub[x.subject] = bySub[x.subject] || []).push(x); });
   const list = []; Object.keys(bySub).forEach(sb2 => { const xs = bySub[sb2]; (xs.length === 1 || g ? [xs[0]] : xs).forEach(x => list.push([x, xs.length === 1 || g ? (x.grade ? gradeAr(x) + ' · ' : '') + glob[x.id] + ' سؤال' : gradeAr(x)])); });
   mine.forEach(x => list.push([x, glob[x.id] + ' سؤال']));
@@ -3894,7 +3894,7 @@ function subjTiles(c, sel, act, extra, afterMine){
   const sl = subjList(c, extra);
   /* v384 (Khalid): a subject he teaches with no questions yet shows greyed, never another teacher's subject in its place */
   const none = mySubjects().filter(s => !sl.some(([x]) => x.subject === s));
-  const myS = mySubjects(), isMine = x => !myS.length || myS.includes(x.subject) || !!x.owner_id;
+  const myS = myBankSubj(), isMine = x => !myS.length || myS.includes(x.subject) || !!x.owner_id;
   const ot = sl.filter(([x]) => !isMine(x)).map(([x, sm]) => tile(x.id, SUBJ_EMOJI[x.subject] || '📚', String(x.subject).replace(/^(اللغة|التربية) /, ''), sm)).join('');
   const mt = sl.filter(([x]) => isMine(x)).map(([x, sm]) => tile(x.id, SUBJ_EMOJI[x.subject] || '📚', String(x.subject).replace(/^(اللغة|التربية) /, ''), sm)).join('')
     + none.map(s => tile('x:' + s, SUBJ_EMOJI[s] || '📚', String(s).replace(/^(اللغة|التربية) /, ''), 'ما فيها أسئلة بعد', true)).join('');
@@ -3944,9 +3944,9 @@ function nwOne(){
   else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (NW.step === 2 && !NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
   else {
     if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
-    if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = mySubjects(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
+    if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = myBankSubj(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
       const ok = new Set(sl.map(y => y[0].id).concat(NW_GEN.filter(o => gen[o[0]]).map(o => o[0]))), keep = last.filter(k => ok.has(k));
-      const m = sl.find(([x]) => !my.length || my.includes(x.subject) || x.owner_id);
+      const my0 = mySubjects(), m = sl.find(([x]) => my0.includes(x.subject)) || sl.find(([x]) => !my.length || my.includes(x.subject) || x.owner_id);
       NW.sel = keep.length ? keep : m ? [m[0].id] : []; }
     const sel = NW.sel || (NW.sel = []);
     subj = subjTiles(c, sel, 'nw-subj', undefined, ''); ready = sel.length > 0;
@@ -6220,7 +6220,7 @@ const qGlobSubj = q => { const c = qGlobCu(q); return c ? c.subject : 'مناه�
 function qGroups(){
   if (!QS.glob.length) return '<div class="card center muted">بنك الأسئلة فاضي حالياً.</div>';
   const cnt = {}; QS.glob.filter(q => q.qtype === 'curriculum').forEach(q => { const s = qGlobSubj(q); cnt[s] = (cnt[s] || 0) + 1; });
-  const all = [...new Set(SUBJ_MAIN.concat(Object.keys(cnt)))].filter(s => cnt[s]), my = mySubjects();
+  const all = [...new Set(SUBJ_MAIN.concat(Object.keys(cnt)))].filter(s => cnt[s]), my = myBankSubj();
   const subs = my.length ? all.filter(s => my.includes(s)) : all, other = my.length ? all.filter(s => !my.includes(s)) : [];
   const kinds = QG.filter(g => g[0] !== 'curriculum').map(g => [g, QS.glob.filter(q => q.qtype === g[0]).length]).filter(x => x[1]);
   const stages = s => [...new Set(QS.glob.filter(q => qGlobSubj(q) === s).map(q => { const c = qGlobCu(q); return c ? STAGE_AR[c.stage] : ''; }).filter(Boolean))].join('، ');
@@ -6421,7 +6421,7 @@ function q3Home(){
   const st = {}; mine.forEach(g => { const sj = cuOf(g.cu).subject; (st[sj] = st[sj] || { l: 0, n: 0 }); st[sj].l++; st[sj].n += g.n; });
   const sq = subs.sort((x, y) => (!!st[y.s]) - (!!st[x.s])).map(x => { const m = st[x.s]; return `<button class="q5-sb${m ? ' on' : ''}" data-act="q4-subj" data-s="${esc(x.s)}"><span class="e">${SUBJ_EMOJI[x.s] || '📘'}</span><b>${esc(x.s)}</b><small>${m ? `${m.l} ${m.l === 1 ? 'درس' : 'دروس'} · ${m.n} سؤال` : x.n + ' درس'}</small></button>`; });
   /* v261 (Khalid): «موادي» (profile subjects + ones with active lessons + own) first, then «مواد أخرى» */
-  const myS = new Set(mySubjects()); if (!myS.size) Object.keys(st).forEach(k => myS.add(k)); /* v384 (Khalid): «موادي» = subjects in his account only; a ✓ subject outside them sits in «مواد أخرى», still green */ const keyOf = h => (h.match(/data-s="([^"]*)"/) || [])[1];
+  const myS = new Set(myBankSubj()); if (!myS.size) Object.keys(st).forEach(k => myS.add(k)); /* v384 (Khalid): «موادي» = subjects in his account only; a ✓ subject outside them sits in «مواد أخرى», still green */ const keyOf = h => (h.match(/data-s="([^"]*)"/) || [])[1];
   let sqMine = sq.filter(h => myS.has(keyOf(h)) || (!myS.size && st[keyOf(h)])), sqOther = sq.filter(h => !sqMine.includes(h));
   /* v381 (UX review): a new teacher with no subjects of his own sees the bank subjects as «موادي», no empty section */
   /* v382 (Khalid): subjects in his account always sit in «موادي», even when the bank has nothing for them yet */
@@ -6829,7 +6829,7 @@ ACTS['q3-ws'] = t => q3Where(t.dataset.s);
 ACTS['q3-wl'] = t => { const l = (QS.les3 || [])[+t.dataset.i]; if (l == null) return; QS.led = l; const v = QS.via; QS.via = null; if (v === 'img') { q4File('q4ximg', 'image/*', 'q4-img'); return document.getElementById('q4ximg').click(); } if (v === 'xl') { q4File('q4xxl', '.xlsx,.xls,.csv', 'q4-xl'); return document.getElementById('q4xxl').click(); } q4QForm(''); };
 ACTS['q3-wcu'] = t => { QS.subjCu = t.dataset.id; q3Where(QS.subj3); };
 function q3Where(s){
-  const subs = q4Subjects(), myS = new Set(mySubjects());
+  const subs = q4Subjects(), myS = new Set(myBankSubj());
   if (!s && subs.length === 1) s = subs[0].s;
   if (!s) return q4Open(`<div class="q4-sh"><div class="q4-shh"><button class="q4-x" data-act="close-modal" aria-label="إغلاق">✕</button><h3>السؤال لأي مادة؟</h3></div>
     <div class="q4-rows">${subs.sort((a, b) => myS.has(b.s) - myS.has(a.s)).map(x => `<button class="q4-rt q3-wr" data-act="q3-ws" data-s="${esc(x.s)}"><span class="e">${SUBJ_EMOJI[x.s] || '📘'}</span><span class="grow"><b>${esc(x.s)}</b></span><span class="q4-chev">‹</span></button>`).join('')}</div></div>`);
@@ -7882,6 +7882,8 @@ const OPTS = {
 };
 const optGet = k => OPTS[k].get ? OPTS[k].get() : String(SG(k));
 const mySubjects = () => String(SG('prof_subject') || '').split('|').filter(Boolean);
+/* v972 (Khalid): القرآن الكريم counts as part of التربية الإسلامية, so an Islamic teacher sees it with his subjects (bank, new challenge) */
+const myBankSubj = () => { const m = mySubjects(); return m.includes('التربية الإسلامية') && !m.includes('القرآن الكريم') ? m.concat('القرآن الكريم') : m; };
 const optLabel = k => { if (OPTS[k].multi) { const v = String(SG(k) || '').split('|').filter(Boolean); return v.length ? v.join('، ') : 'بدون'; } const x = OPTS[k].o().find(o => o[0] === optGet(k)); return x ? x[1] : ''; };
 const optRow = (k, label, extra) => sRow(Object.assign({ act: 'go', attrs: `data-h="#/t/opt/${k}"`, label, val: esc(optLabel(k)) }, extra || {}));
 ACTS['go'] = t => go(t.dataset.h);
