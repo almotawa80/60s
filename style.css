@@ -7609,3 +7609,17 @@ html body:not(#a):not(#b):not(#c) :is(.nw-pk,.nw-ls,.q5-sjs) .btn{background:#16
 html body.wide:not(.dark):not(#a):not(#b):not(#c) :is(.nw-pk,.nw-ls,.q5-sjs) .btn{background:#0B1729!important;box-shadow:0 4px 0 #000!important}
 html body:not(#a):not(#b):not(#c) .nw-pk .q4-ck.added{background:#39C7CF!important;border-color:#39C7CF!important;color:#0B1729!important}
 html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-pk .q4-ck.added{background:#0E8A92!important;border-color:#0E8A92!important;color:#fff!important}
+/* v973 (Khalid «ما أبي أحمر»): teacher screens have no red; main buttons are navy, and a lighter navy in dark mode so they stand out */
+html body.wide:not(.dark):not(#a):not(#b){--primary:#16354D;--primary-dark:#0B1729;--primary-ink:#fff}
+html body.wide.dark:not(#a):not(#b){--primary:#2B6390;--primary-dark:#16354D;--primary-ink:#fff}
+/* v973 (Khalid «ما نبي حدود على البطاقات»): no borders on the mode switch and the new-challenge chips; picked = filled */
+html body.wide:not(#a):not(#b):not(#c) .nw-mode,html body.wide:not(#a):not(#b):not(#c) .nw-mode button,html body.wide:not(#a):not(#b):not(#c) .nw-mode .on{border:0!important;box-shadow:none!important}
+html body.wide.dark:not(#a):not(#b):not(#c) .nw-mode .on{background:#2B6390!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-mode button.on{background:#16354D!important;color:#fff!important}
+html body.wide:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile,html body.wide:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-gen .nw-tile:not(.on),html body.wide:not(#a):not(#b):not(#c):not(#d) .nw-opts .nw-days button{border:0!important;box-shadow:none!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile:not(.on),html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .nw-opts .nw-days button:not(.on){background:#16354D!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile:not(.on),html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .nw-opts .nw-days button:not(.on){background:#fff!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.on,html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .nw-opts .nw-days button.on{background:#2B6390!important;color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.on,html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .nw-opts .nw-days button.on{background:#16354D!important;color:#fff!important}
+html body.wide:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.on b,html body.wide:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.on b::before{color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b) .stp-b{background:#16354D!important;background-image:none!important;color:#fff!important}
