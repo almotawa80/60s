@@ -3321,7 +3321,13 @@ async function admWq(w, isl){
     const R = keys.map(k => ADM.wq.find(r => r.w === wd.k && r.isl === k) || { w: wd.k, isl: k, on: 0, off: 0, e: 0, m: 0, h: 0 });
     const tot = R.reduce((a, r) => a + r.on, 0), offT = R.reduce((a, r) => a + r.off, 0);
     const tile = r => `<button class="ad-bt ${Math.min(r.e, r.m, r.h) < 20 ? 'warn' : 'full'}" data-act="go" data-h="#/t/admin/wq/${wd.k}/${r.isl}"><i></i><b>${esc(wqName(wd.k, r.isl))}</b><strong>${nf(r.on)}</strong><small class="wq-lv"><em class="wq-l easy">${r.e}</em><em class="wq-l medium">${r.m}</em><em class="wq-l hard">${r.h}</em></small>${r.off ? `<small class="wq-off">${r.off} موقوف</small>` : ''}</button>`;
-    return view('أسئلة التحدي', `${chips}<div class="ad-btot"><b>${nf(tot)}</b><span>سؤال شغّال في ${esc(wd.n)}${offT ? ` · ${offT} موقوف` : ''}</span></div><div class="ad-bts wq-bts">${R.map(tile).join('')}</div><p class="ad-bleg wq-leg"><em class="wq-l easy">سهل</em><em class="wq-l medium">متوسط</em><em class="wq-l hard">صعب</em> · النقطة الصفرا = مستوى فيه أقل من 20</p>`, 'admin/arena', '', back);
+    const A = ADM.wq, sm = k => A.reduce((a, r) => a + (+r[k] || 0), 0), allOn = sm('on'), hasT = A.some(r => 'img' in r);
+    const byW = W.map(x => [x.n, A.filter(r => r.w === x.k).reduce((a, r) => a + r.on, 0)]);
+    const stat = `<div class="wq-stat"><div class="wq-tot"><b>${nf(allOn)}</b><span>سؤال شغّال بالتحدي${sm('off') ? ` · ${nf(sm('off'))} موقوف` : ''}</span></div>
+      <div class="wq-lv3"><span class="easy"><b>${nf(sm('e'))}</b>سهل</span><span class="medium"><b>${nf(sm('m'))}</b>متوسط</span><span class="hard"><b>${nf(sm('h'))}</b>صعب</span></div>
+      ${hasT ? `<div class="wq-ty"><span><b>${nf(allOn - sm('img') - sm('game'))}</b>نصّية</span><span><b>${nf(sm('img'))}</b>بالصور</span><span><b>${nf(sm('game'))}</b>ألعاب ذاكرة</span></div>` : ''}
+      <div class="wq-bw">${byW.map(x => `<span>${esc(x[0])} <b>${nf(x[1])}</b></span>`).join('')}</div></div>`;
+    return view('أسئلة التحدي', `${stat}${chips}<div class="ad-btot"><b>${nf(tot)}</b><span>سؤال شغّال في ${esc(wd.n)}${offT ? ` · ${offT} موقوف` : ''}</span></div><div class="ad-bts wq-bts">${R.map(tile).join('')}</div><p class="ad-bleg wq-leg"><em class="wq-l easy">سهل</em><em class="wq-l medium">متوسط</em><em class="wq-l hard">صعب</em> · النقطة الصفرا = مستوى فيه أقل من 20</p>`, 'admin/arena', '', back);
   }
   view(wqName(w, isl), '<div class="spin"></div>', 'admin/arena', '', back);
   let Q; try { Q = await rpc('admin_wq', { p_w: w, p_isl: isl }) || []; } catch(e){ return view(wqName(w, isl), `<p class="sub center">${esc(errMsg(e))}</p>`, 'admin/arena', '', back); }
