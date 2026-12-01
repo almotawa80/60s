@@ -3960,7 +3960,7 @@ function nwOne(){
         <button type="button" class="ce1-row" data-act="nw-ko"><span class="ce1-e">⚔️</span><span class="grow"><b>مواجهة في النهاية</b><small>${NW.koQ ? 'يتأهل ' + NW.koQ + ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام' : 'الأوائل يتنافسون وجهاً لوجه'}</small></span><span class="ios-sw ${NW.koQ ? 'on' : ''}"><i></i></span></button>
         ${pzRow(NW.prizes, 'nw')}
       </div></div>` : '';
-  return nwMode() + `<div class="nw-lbl nw-l1">الصف</div>${nwClsTiles()}${subj}
+  return nwMode() + `<div class="nw-one"><div class="nw-lbl nw-l1">الصف</div><div class="nw-tiles">${NW.classes.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><b>${esc(c.name)}</b>${busy ? '<small>عنده تحدي</small>' : ''}</button>`; }).join('')}</div>${subj}</div>
     <button type="button" class="nw-sum1" data-act="nw-more" aria-expanded="${!!NW.more}"><span>${esc(sum)}</span><i>${NW.more ? '⌃' : '‹'}</i></button>${opts}
     <div class="nw-sp"></div><button class="btn nw-go" data-act="nw-go1" ${ready && NW.cls.length ? '' : 'disabled'}>ابدأ التحدي 🚀</button>`;
 }
