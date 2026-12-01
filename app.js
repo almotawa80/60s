@@ -15,7 +15,7 @@ const LS = {
 const ERR = {
   dare_not_found: 'الرابط انتهى أو غلط', dare_own: 'هذا تحديك أنت، أرسله لربعك 😄', dare_done: 'لعبت هالتحدي قبل',
   no_questions: 'ما في أسئلة كافية بهالمادة الحين، جرّب مادة ثانية',
-  bad_nick: 'اختر اسم من القائمة', bad_grade: 'اختر صفك', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'سوّيت حسابات كثيرة من هالجهاز اليوم. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
+  bad_nick: 'اختر اسم من القائمة', bad_grade: 'اختر صفك', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'هالجهاز وصل حده من الحسابات. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
   round_not_found: 'الجولة انتهت، ابدأ جولة جديدة',
   name_taken: 'هذا الاسم مسجّل من جهاز ثاني. إذا هو اسمك قول لمعلمك.',
   bad_name: 'اكتب اسمك الأول واسم العائلة بالعربي',
@@ -272,16 +272,20 @@ function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
 /* v813 (Khalid «ضيف» 2026-11-30): «العب الحين» offers the last solo player of this device instead of making a new one every time */
 function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); return l && l.token ? l : null; } catch(e){ return null; } }
-ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
+ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } if (NAT() && !S.gcFind) { closeModals(); if (!$app.children.length) $app.innerHTML = '<div class="spin"></div>'; return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
 ACTS['solo-cont'] = () => { const l = soLast(); closeModals(); if (!l) return ACTS['solo-new'](); profAdd({ token: l.token, name: l.name, cls: '', code: l.code, solo: true }); loadHome(); };
 /* v813 (Khalid «اي» 2026-11-30): on iPhone/iPad, playing without a code is for the App Store app only (a Safari page loses the account when its data is cleared). Entering with a teacher code still works in any browser. */
 const soWebIOS = () => !isApp(); /* v960 (Khalid card 2026-12-01 «الكل بلا استثناء»): every browser, Android too; new no-code players only from the app */
 const SO_STORE = '<a class="btn so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>';
-ACTS['solo-go'] = () => { const l = soLast();
+ACTS['solo-go'] = async t => { if (NAT() && !S.gcFind) { S.gcFind = 1;
+    if (t) t.setAttribute('aria-busy', 'true'); const r = await gcCall('find'); if (t) t.removeAttribute('aria-busy');
+    if (r && r.found) { if ($app.querySelector(':scope > .spin')) studentLogin(); return modal('<h3 class="sheet-t">لقينا حسابك 🎮</h3><p class="so-sub">حسابك المحفوظ في Game Center: <b dir="ltr">' + esc(r.name || '') + '</b>، بنفس درجته ونقاطه.</p><button class="btn" data-act="gc-cont" data-t="' + esc(r.token) + '" data-c="' + esc(r.code || '') + '" data-n="' + esc(r.name || '') + '">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); } }
+  const l = soLast();
   if (soWebIOS()) return modal(l ? '<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>. نزّل التطبيق واكتب رمزك فيه عشان ما يضيع حسابك.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><a class="btn ghost so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>'
     : '<h3 class="sheet-t">العب من التطبيق</h3><p class="so-sub">اللعب بدون رمز من التطبيق، عشان درجتك ونقاطك ما تضيع. عندك رمز من معلمك؟ اكتبه هني وادخل.</p>' + SO_STORE + '<button class="btn ghost" data-act="close-modal">عندي رمز</button>');
   if (!l) return ACTS['solo-new']();
   modal('<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>، بنفس مستواه ونقاطه.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); };
+ACTS['gc-cont'] = t => { closeModals(); profAdd({ token: t.dataset.t, name: t.dataset.n, cls: '', code: t.dataset.c, solo: true }); loadHome(); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
 ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'sg1' : 'sb1'; SO.nk = ''; soRoll(); } soStep(2); };
@@ -305,7 +309,7 @@ async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); 
   if (r && !r.solo) { const a = profs(), p = a.find(x => x.token === S.token); if (p) { delete p.solo; profSave(a); } S.solo = false; return loadHome(); } /* joined a class meanwhile */
   S.home = { solo: true, tok: S.token, me: r, student: { id: r.id, name: r.nick || r.name, avatar: r.avatar, gender: r.gender }, class: null, phase: 'none' };
   { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].name = r.nick || r.name; a[i].code = r.code; profSave(a); } LS.set('mc_code', r.code); }
-  LB.t = 'ar'; arHome(); }
+  LB.t = 'ar'; arHome(); gcSync(); }
 function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvl || {};
   sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small></div>' +
     '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>درجتك</span><b>' + (l.n || 1) + '</b></div><button class="so-grrow" data-act="so-dch"><span>منطقتك</span><b>' + esc(m.district || 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button><button class="so-grrow" data-act="so-grch"><span>صفّك</span><b>' + (m.grade ? (SO_GR.find(x => x[0] === m.grade) || [0, m.grade])[1] : 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
@@ -526,6 +530,20 @@ const isApp = () => /Beat60sApp/.test(navigator.userAgent);
   try { A.addListener('appUrlOpen', e => open(e && e.url)); A.getLaunchUrl().then(r => open(r && r.url), () => {}); } catch(e){} })();
 /* v550 Face ID / Touch ID login (native plugin NativeBiometric, credentials in the iPhone Keychain; app only) */
 const BIO = () => (isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) || null;
+/* v980 local native plugin (mobile/ios/App/App/SceneDelegate.swift): Game Center, Sign in with Apple, secure web login. Missing in app builds before v980. */
+const NAT = () => (isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Beat60s) || null;
+const withTO = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(() => r(null), ms))]);
+async function gcCall(mode, token){
+  const n = NAT(); if (!n) return null;
+  const g = await withTO(n.gameCenter({}).catch(() => null), 6000);
+  if (!g || !g.ok) return null;
+  try { const r = await withTO(fetch(cfg.SUPABASE_URL + '/functions/v1/gc', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_KEY },
+      body: JSON.stringify({ mode, token: token || null, gc: g }) }).then(x => x.json()), 8000);
+    return r && !r._err ? r : null; } catch(e){ return null; }
+}
+/* a no-code player in the app: link the account to Game Center once per app open (silent) */
+async function gcSync(){ if (!NAT() || S.gcSync === S.token || !S.token) return; S.gcSync = S.token;
+  const r = await gcCall('sync', S.token); if (r && r.new) toast('✓ حسابك انحفظ في Game Center'); }
 const BIO_SRV = 'beat60s.com';
 const bioOn = () => !!BIO() && LS.get('mc_bio') === '1';
 /* v811 (Khalid): icon-only biometric button under «دخول المعلم»; face or fingerprint glyph by device (biometryType 1/3 = finger, 2/4 = face) */
@@ -2976,8 +2994,8 @@ function authFormHtml(){
     <div id="aerr"></div>
     <button class="btn" type="submit">${up ? 'إنشاء حساب المعلم' : 'دخول المعلم'}</button>
     ${!up && bioOn() ? '<button type="button" class="bio-ic" id="bio-ic" data-act="t-bio" aria-label="الدخول بالبصمة">' + BIO_FACE + '</button>' : ''}
-    ${cfg.GOOGLE_LOGIN ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="google">المتابعة باستخدام Google</button>' : ''}
-    ${cfg.APPLE_LOGIN ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="apple">المتابعة باستخدام Apple</button>' : ''}
+    ${cfg.GOOGLE_LOGIN && (!isApp() || NAT()) ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="google">المتابعة باستخدام Google</button>' : ''}
+    ${cfg.APPLE_LOGIN && (!isApp() || NAT()) ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="apple">المتابعة باستخدام Apple</button>' : ''}
   </form>`;
 }
 function teacherAuth(){
@@ -3023,9 +3041,37 @@ ACTS['t-mode'] = t => {
   f.outerHTML = authFormHtml(); try { bioIcon(); } catch (e) {} window.scrollTo(0, y); /* swap only the form: hero image stays, no flash/jump */
 };
 ACTS['t-oauth'] = async t => {
-  const { error } = await sb.auth.signInWithOAuth({ provider: t.dataset.p, options: { redirectTo: location.origin + location.pathname + '#/t/home' } });
+  const p = t.dataset.p;
+  if (NAT()) return natOauth(p, t); /* v980: inside the iPhone app, Apple's own sheet / a secure Google page (Google refuses logins inside an app's web view) */
+  const { error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname + '#/t/home' } });
   if (error) toast(errMsg(error));
 };
+async function natOauth(p, btn){
+  const box = document.getElementById('aerr'), err = m => { if (box) box.innerHTML = '<div class="err" role="alert">' + esc(m) + '</div>'; else toast(m); };
+  if (btn) btn.setAttribute('aria-busy', 'true');
+  try {
+    if (p === 'apple') {
+      const raw = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
+      const r = await NAT().appleSignIn({ nonce: h });
+      if (!r || !r.ok) { if (r && r.err !== 'cancel') err('ما تم الدخول بـ Apple. جرّب مرة ثانية.'); return; }
+      const { error } = await sb.auth.signInWithIdToken({ provider: 'apple', token: r.token, nonce: raw });
+      if (error) throw error;
+      if (r.name) { try { await sb.auth.updateUser({ data: { full_name: r.name } }); } catch(e){} }
+    } else {
+      const { data, error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: 'beat60s://auth', skipBrowserRedirect: true } });
+      if (error) throw error;
+      const r = await NAT().webAuth({ url: data.url });
+      if (!r || !r.ok) { if (r && r.err !== 'cancel') err('ما تم الدخول. جرّب مرة ثانية.'); return; }
+      const u = new URL(r.url), q = new URLSearchParams((u.hash || '').slice(1)), code = u.searchParams.get('code');
+      if (q.get('access_token')) { const { error: e2 } = await sb.auth.setSession({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token') }); if (e2) throw e2; }
+      else if (code) { const { error: e2 } = await sb.auth.exchangeCodeForSession(code); if (e2) throw e2; }
+      else throw new Error(q.get('error_description') || u.searchParams.get('error_description') || 'oauth_fail');
+    }
+    go('#/t/home');
+  } catch(e){ err(errMsg(e)); }
+  finally { if (btn && document.contains(btn)) btn.removeAttribute('aria-busy'); }
+}
 ACTS['t-bio'] = async () => {
   const box = document.getElementById('aerr');
   try {
