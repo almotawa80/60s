@@ -272,10 +272,10 @@ function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
 /* v813 (Khalid «ضيف» 2026-11-30): «العب الحين» offers the last solo player of this device instead of making a new one every time */
 function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); return l && l.token ? l : null; } catch(e){ return null; } }
-ACTS['solo-new'] = () => { closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
+ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
 ACTS['solo-cont'] = () => { const l = soLast(); closeModals(); if (!l) return ACTS['solo-new'](); profAdd({ token: l.token, name: l.name, cls: '', code: l.code, solo: true }); loadHome(); };
 /* v813 (Khalid «اي» 2026-11-30): on iPhone/iPad, playing without a code is for the App Store app only (a Safari page loses the account when its data is cleared). Entering with a teacher code still works in any browser. */
-const soWebIOS = () => !isApp() && /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && ('ontouchend' in document);
+const soWebIOS = () => !isApp(); /* v960 (Khalid card 2026-12-01 «الكل بلا استثناء»): every browser, Android too; new no-code players only from the app */
 const SO_STORE = '<a class="btn so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>';
 ACTS['solo-go'] = () => { const l = soLast();
   if (soWebIOS()) return modal(l ? '<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>. نزّل التطبيق واكتب رمزك فيه عشان ما يضيع حسابك.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><a class="btn ghost so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>'
