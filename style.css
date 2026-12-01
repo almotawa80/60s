@@ -7633,6 +7633,10 @@ html body.wide.dark:not(#a):not(#b):not(#c) .modal .link{color:#39C7CF!important
 html body.wide:not(#a):not(#b):not(#c) .modal-back .modal{border-bottom:0!important}
 html body.wide:not(#a):not(#b):not(#c) :is(.dlg button.pri,button.pri,a.stp-b){box-shadow:none!important;border-bottom:0!important}
 html body.wide:not(#a):not(#b):not(#c) button.pri{background:var(--primary)!important;color:#fff!important}
+/* v975 (Khalid, iPhone Duo landscape): one-screen new challenge: «ابدأ التحدي» sits right under the summary line (not pinned over the content); while subjects load only the spinner shows, so nothing jumps */
+html body:not(#a):not(#b) .nw:has(.nw-one) .nw-foot{position:static!important;transform:none!important;width:100%!important;max-width:none!important;padding:8px 0 0!important;margin:0!important;background:none!important}
+html body:not(#a):not(#b) .nw:has(.nw-one){padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 110px)!important}
+html body:not(#a):not(#b) .nw:has(.nw-one .spin) :is(.nw-sum1,.nw-foot,.nw-opts){visibility:hidden}
 /* v976 locked worlds + unlock moment */
 .ar-isl em.wd-lk{font-size:22px;padding:4px 10px;background:rgba(0,0,0,.55)}
 .wd-lkm{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
