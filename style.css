@@ -7534,3 +7534,6 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sl.sl-red .sl-t{margin-top:12
 @media (min-width:760px){
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile){max-width:640px}
 }
+
+/* v962 laptop: the «how do you add…» sheet had a square gradient box behind its rounded panels (the dark wide-mode modal background leaked through); the sheet itself is transparent */
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .modal-back.asx .modal:not(#z):not(#y){background:transparent!important;background-image:none!important}
