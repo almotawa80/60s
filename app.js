@@ -1352,7 +1352,15 @@ function psGet(){ try { return JSON.parse(LS.get(psKey()) || 'null'); } catch(e)
 function psSave(o){ LS.set(psKey(), JSON.stringify(o)); }
 function psHost(k){ const H = AR_HOST[psHostK(k)]; return { n: H[0], img: 'img/ar/h/' + psHostK(k) + '.webp?v=2', e: H[2] }; }
 function psClose(){ document.querySelectorAll('.ps-ov').forEach(x => x.remove()); }
-function psOv(html, cls){ psClose(); const d = document.createElement('div'); d.className = 'ps-ov ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d); return d; }
+function psOv(html, cls){ psClose(); const d = document.createElement('div'); d.className = 'ps-ov ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d); psType(d); return d; }
+/* v977 (Khalid): the host's words appear one word at a time; the box keeps its full height, a tap shows the rest at once */
+function psType(d){ const p = d.querySelector('.ps-card > p:not(.ps-who)'); if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const words = p.textContent.split(/(\s+)/), b = d.querySelector('.ps-ok'); p.style.minHeight = p.offsetHeight + 'px'; p.textContent = ''; if (b) b.classList.add('ps-wait');
+  let i = 0, t = null; const done = () => { clearTimeout(t); p.textContent = words.join(''); if (b) b.classList.remove('ps-wait'); d.removeEventListener('pointerdown', skip, true); };
+  const skip = e => { if (i < words.length && !(e.target.closest && e.target.closest('.ps-ok:not(.ps-wait)'))) { e.stopPropagation(); e.preventDefault(); done(); i = words.length; } };
+  d.addEventListener('pointerdown', skip, true);
+  const step = () => { if (!document.body.contains(p)) return; i += 2; p.textContent = words.slice(0, i).join(''); if (i >= words.length) return done(); t = setTimeout(step, 110); };
+  t = setTimeout(step, 350); }
 function psScene(k, island, title, text, btn, act){ const H = psHost(k);
   return '<div class="ps-scene">' + (island ? '<img class="ps-isl" src="' + island + '" alt="" draggable="false">' : '') + '<div class="ps-card"><div class="ps-stamp" id="ps-stamp"></div>' +
     '<img class="ps-host" src="' + H.img + '" alt="" draggable="false"><p class="ps-who">' + esc(H.n) + ' يقول:</p><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +

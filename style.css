@@ -7658,3 +7658,5 @@ html body.wide:not(#a):not(#b):not(#c) button.pri{background:var(--primary)!impo
 .wt-card.gold b{color:#F5B72B}
 .wt-card p{margin:2px 0 10px;color:var(--muted);line-height:1.5}
 .wt-card .btn{width:100%}
+/* v977 host words type in */
+.ps-ok{transition:opacity .25s}.ps-ok.ps-wait{opacity:0;pointer-events:none}
