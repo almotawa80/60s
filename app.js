@@ -938,7 +938,7 @@ const AR_W = { b: ['صقر','فهد','نجم','بطل','ذيب','فارس','بر
 const AR_EMI = { wow: 100, clap: 101, fire: 102, strong: 103, cry: 104, laugh: 105 };
 function arEm(k){ return AR_EMI[k] ? '<img class="ar-emi" src="img/ic/' + AR_EMI[k] + '.png" alt="" draggable="false" decoding="sync">' : '<svg viewBox="0 0 40 40" aria-hidden="true">' + AR_EM[k] + '</svg>'; }
 /* v877 (Khalid «في كل العوالم يطلع النوخذة»): each world's bot opponent is its own host */
-const AR_HOST = { isl: ['النوخذة علي ناصر النجدي', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=2', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=2', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=2', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=2', '📜'] };
+const AR_HOST = { isl: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=2', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=2', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=2', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=2', '📜'] };
 function arHostK(subj){ const m = /^(\w+):/.exec(subj || ''); return m && AR_HOST[m[1]] ? m[1] : (typeof AR !== 'undefined' && AR.w === 'cur' && subj && subj !== '*') ? 'cur' : 'isl'; }
 function arAv(av, name, cls, dr){ if (dr && String(dr).indexOf('bot') === 0) return '<span class="ar-av ar-bot' + (cls ? ' ' + cls : '') + '"><span class="avi"><img src="' + (AR_HOST[String(dr).slice(4)] || AR_HOST.isl)[1] + '" alt="" draggable="false"></span></span>';
   if (/^[bg][1-4]$/.test(dr || '') && !AV_IMG[av]) av = 'p' + ((dr.charAt(0) === 'g' ? 6 : 0) + +dr.charAt(1));
@@ -1292,7 +1292,7 @@ function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCu
 const PS_W = ['isl', 'cont', 'sol', 'art', 'hist'];
 const PS_GO = { isl: '⛵ يلا نبحر', cont: '✈️ يلا نسافر', sol: '🚀 يلا ننطلق للفضاء', art: '🎨 يلا نرسم', hist: '📜 يلا نرجع بالزمن', cur: '📚 يلا نذاكر' };
 const PS_HI = {
-  isl: 'هلا وغلا! أنا النوخذة علي ناصر النجدي. عندنا ٩ جزر، كل جزيرة لها موضوع عن ديرتنا، وكل جزيرة تخلصها أختم لك جوازك.',
+  isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٩ جزر، كل جزيرة لها موضوع عن ديرتنا، وكل جزيرة تخلصها أختم لك جوازك.',
   cont: 'يا هلا ومسهلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نزور القارات، وكل قارة تخلصها لها ختم.',
   sol: 'أهلاً وسهلاً! أنا عباس بن فرناس، أول واحد حاول يطير. اليوم نطير في مجرّة المنوعات: كل كوكب له نوع أسئلة مكتوب تحته، وكل كوكب له ختم.',
   art: 'حياك الله! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٤ جزر من الفن، وكل جزيرة لها ختم.',
@@ -1521,7 +1521,7 @@ function arTug(){ { const md = document.getElementById('ar-md'), od = document.g
   document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; }
 /* v631: face-off bar = gold (you) vs red (opponent), score pills under the pictures, a crown over whoever leads */
 /* v926 (Khalid: long host name cut in the score box): short names in the score box; the full name stays on the face-off screen */
-function arShort(n){ const m = { 'النوخذة علي ناصر النجدي': 'النوخذة', 'عباس بن فرناس': 'ابن فرناس', 'المعمار سنان': 'سنان' }; if (m[n]) return m[n]; const w = String(n).trim().split(/\s+/); return n.length > 11 && w.length > 2 ? w.slice(0, 2).join(' ') : n; }
+function arShort(n){ const m = { 'عباس بن فرناس': 'ابن فرناس', 'المعمار سنان': 'سنان' }; if (m[n]) return m[n]; const w = String(n).trim().split(/\s+/); return n.length > 11 && w.length > 2 ? w.slice(0, 2).join(' ') : n; }
 function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
   return '<div class="ar-tug ar-tg2' + (r.prac ? ' prac' : '') + '"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span><span class="ar-dots" id="ar-md">' + arDots(r.me) + '</span></div>' +
     '<div class="ar-tgm"><span class="ar-vsx">ضد</span></div>' +
