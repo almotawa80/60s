@@ -1518,11 +1518,11 @@ function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .
 function arFitQ(){ try { const b = document.querySelector('.ar-round .qbox'), t = b && b.querySelector(':scope > span'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 20, n = 0; const room = () => b.clientHeight - (b.querySelector('.ar-qimg') ? b.querySelector('.ar-qimg').offsetHeight + 6 : 0) - 20; while (t.scrollHeight > room() && fs > 13 && n++ < 12) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } } catch (e) {} }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
-  const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); /* v950 batch 3: true/false inside arena rounds */
+  const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); const isOrd = !isGame && !!q.ord; AR.ord = []; /* v950 batch 3: true/false inside arena rounds */
   $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14"/><path d="M13 12H4.5M8.5 8 4.5 12l4 4"/></svg></button>' + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
-    (isGame ? '<div class="mg" id="mg"></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="ar-ans" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : '') + '<span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame || isTf) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
+    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
   /* v814 (Khalid 2026-11-30): exit = a small door button at the top, between the two players, away from the timer and the answers */
   AR.q0 = performance.now(); requestAnimationFrame(() => { fitOpts(); arFitQ(); });
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
@@ -1575,6 +1575,12 @@ ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = 
     if (!r.help && !m.includes('help_used')) document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = false; }); }
   finally { r.hpBusy = false; } };
 ACTS['ar-ans'] = t => { if (AR.lock) return; AR.lock = true; AR.tm = null; arSubmit(Number(t.dataset.idx)); };
+/* v953 batch 3: «رتّب» in the arena — tap in order (tap again to undo from that one); the server gets 10^n + display indices like the class round */
+ACTS['ar-ord'] = t => { if (AR.lock || !AR.r || !AR.r.q) return; const i = +t.dataset.idx, n = AR.r.q.options.length, at = AR.ord.indexOf(i);
+  if (at >= 0) AR.ord.splice(at); else AR.ord.push(i);
+  $app.querySelectorAll('.opts.ord .opt').forEach(b => { const k = AR.ord.indexOf(+b.dataset.idx); b.classList.toggle('picked', k >= 0); b.querySelector('.shp').textContent = k >= 0 ? String(k + 1) : ''; });
+  haptic();
+  if (AR.ord.length === n) { AR.lock = true; AR.tm = null; let code = Math.pow(10, n); AR.ord.forEach((d, k) => { code += d * Math.pow(10, n - 1 - k); }); arSubmit(code); } };
 ACTS['ar-now'] = t => { AR.now = true; t.disabled = true; };
 ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_token: S.token, p_round: null }).catch(() => {}); arHome(); };
 ACTS['ar-quit'] = async () => { if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
@@ -1585,12 +1591,14 @@ async function arSubmit(idx){
     const res = await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx });
     if (AR.gen !== g) return;
     const ci = res.correct_index;
-    btns.forEach((b, i) => { if (i === ci) { b.classList.add('good'); optMark(b, '✓', 'الإجابة الصحيحة'); } else if (i === idx) { b.classList.add('bad'); optMark(b, '✗', 'إجابتك، غير صحيحة'); } else b.classList.add('dim'); });
+    if (res.order) { const mine = AR.ord || []; btns.forEach((b, i) => { const k = res.order.indexOf(i), sh = b.querySelector('.shp'); if (sh) sh.textContent = String(k + 1); b.classList.add(mine[k] === i ? 'good' : 'bad'); }); }
+    else btns.forEach((b, i) => { if (i === ci) { b.classList.add('good'); optMark(b, '✓', 'الإجابة الصحيحة'); } else if (i === idx) { b.classList.add('bad'); optMark(b, '✗', 'إجابتك، غير صحيحة'); } else b.classList.add('dim'); });
     r.me[pos] = !!res.correct; clearTimeout(AR.ot);
     if (!res.correct && !mgEl && r.q && Array.isArray(r.q.options) && ci != null) (r.miss = r.miss || []).push({ b: r.q.body, a: String(r.q.options[ci]), c: idx != null ? String(r.q.options[idx]) : '', l: r.q.lesson || '', e: r.q.exp || r.q.fact || '' }); /* v900 مراجعة ابن سينا */
     if (!r.live && r.op[pos] === undefined) { const oa = (r.opp.ans || [])[pos]; r.op[pos] = !!(oa && oa.ok); }
     arTug();
     if (mgEl) { mgEl.classList.add(res.correct ? 'won' : 'lost'); if (res.correct) FX.correct(mgEl, 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
+    else if (res.order) { if (res.correct) FX.correct($app.querySelector('.opts.ord'), 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
     else if (res.correct) FX.correct(btns[ci], 10 + (res.speed || 0), 1); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
     const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? '+' + (10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
     if (res.correct) { const mv = document.getElementById('ar-mav'); if (mv) { const c = document.createElement('i'); c.className = 'ar-coins'; mv.appendChild(c); setTimeout(() => c.remove(), 1300); } }

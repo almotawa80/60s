@@ -7467,3 +7467,10 @@ html body .cl-toprow:not(#a){align-items:center;justify-content:space-between}
 html body .cl-toprow:not(#a) .btn.cp-newc{flex:none;width:auto;min-height:48px!important;padding:0 22px;font-size:17px!important}
 html body .cl-toprow:not(#a):not(#b) .btn.ghost.cl-selb,html body.wide:not(.dark):not(#a):not(#b) .cl-toprow .btn.ghost.cl-selb,html body.wide.dark:not(#a):not(#b) .cl-toprow .cl-selb{background:none!important;border:0!important;box-shadow:none!important;min-height:44px;padding:0 6px;font-size:17px!important;font-weight:800!important;color:#39C7CF!important}
 html body.wide:not(.dark):not(#a):not(#b) .cl-toprow .cl-selb{color:#0E8A92!important}
+/* v953 arena «رتّب» */
+.ar-ordh{margin:4px 0 8px;text-align:center;font-size:14px;font-weight:800;color:#F5B72B}
+html body .play.pv.pvx.ar-round .opts.ord .opt{display:flex;align-items:center;gap:10px;justify-content:flex-start}
+html body .play.pv.pvx.ar-round .opts.ord .opt .shp{position:static!important;flex:none;width:34px!important;height:34px!important;min-width:34px;border-radius:50%!important;display:grid;place-items:center;background:rgba(142,11,33,.14)!important;color:#8E0B21!important;border:2px dashed rgba(142,11,33,.45)!important;font-size:18px!important;font-weight:900}
+html body .play.pv.pvx.ar-round .opts.ord .opt.picked .shp{background:#C8102E!important;color:#fff!important;border:0!important}
+html body .play.pv.pvx.ar-round .opts.ord .opt.picked:not(.good):not(.bad){box-shadow:inset 0 0 0 3px #C8102E,0 5px 0 #8E0B21!important}
+html body[data-theme] .play.pv.pvx.ar-round .opts.ord .opt.picked:not(.good):not(.bad){background:linear-gradient(180deg,#FFF8EC,#F4DFBC)!important;color:#5A0A14!important;box-shadow:inset 0 0 0 3px #C8102E,0 5px 0 #8E0B21!important;outline:0!important}
