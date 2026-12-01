@@ -1212,13 +1212,13 @@ const WXF = {
   europe: wxP('spin', 'wmill', 41, 32, 26) + wxP('cloud', 'cloud2', 0, 2, 30, -1),
   americas: wxP('flame', 'torch', 6, -4, 10) + wxP('bird', 'toucan', 0, 6, 20),
   oceania: wxP('fish', 'fish', 24, 66, 11) /* v882: f-bubbles.webp is really a galaxy picture, removed from Oceania */ + wxP('wave', 'splash', 14, 52, 18),
-  mercury: wxG('glow', 52, 22, 34, 'rgba(200,120,255,.55)') + wxR('pulse', 52, 22, 15, 21) + wxR('tick', 33, 44, 13, 13) + wxG('flash', 73, 30, 30, 'rgba(255,240,140,.9)', .6) + wxR('wig', 64, 55, 11, 10, .3) + wxT(80, 14, .2) + wxT(22, 20, 1.3),
-  venus: wxR('wig', 59, 11, 12, 11) + wxG('glow', 59, 11, 30, 'rgba(255,225,120,.6)') + wxG('flash', 15, 24, 24, 'rgba(255,250,220,.95)') + wxG('flash', 86, 26, 24, 'rgba(255,250,220,.95)', 1.1) + wxR('wig', 33, 21, 8, 13, .7) + wxT(46, 4, .4) + wxT(72, 6, 1.4),
-  earth: wxR('sway', 20, 12, 18, 13) + wxR('sway', 79, 18, 12, 10, .8) + wxR('nod', 61, 10, 7, 8, .4) + wxR('pulse', 64, 55, 10, 7, 1) + wxO('fall', 'left:30%;top:63%;width:8.5%;height:15%') + wxN(34, 80, 14, 8, 0, 'rgba(255,255,255,.8)') + wxR('pulse', 23, 51, 5, 5, .5) + wxR('pulse', 86, 46, 5, 5, 1.5),
-  mars: wxR('spin', 33.8, 41.8, 8, 8) + wxR('pulse', 57, 47, 10, 10, .3) + wxG('glow', 51, 16, 30, 'rgba(255,215,90,.55)') + wxR('wig', 73, 27, 10, 14, .5) + wxR('pulse', 76, 47, 5, 5, .2) + wxT(42, 6, .3) + wxT(66, 10, 1.2),
+  mercury: wxG('glow', 52, 22, 34, 'rgba(200,120,255,.55)') + wxG('flash', 73, 30, 30, 'rgba(255,240,140,.9)', .6) + wxT(80, 14, .2) + wxT(22, 20, 1.3),
+  venus: wxG('glow', 59, 11, 30, 'rgba(255,225,120,.6)') + wxG('flash', 15, 24, 24, 'rgba(255,250,220,.95)') + wxG('flash', 86, 26, 24, 'rgba(255,250,220,.95)', 1.1) + wxT(46, 4, .4) + wxT(72, 6, 1.4),
+  earth: wxO('fall', 'left:30%;top:63%;width:8.5%;height:15%') + wxN(34, 80, 14, 8, 0, 'rgba(255,255,255,.8)'),
+  mars: wxG('glow', 51, 16, 30, 'rgba(255,215,90,.55)') + wxT(42, 6, .3) + wxT(66, 10, 1.2),
   jupiter: wxD('spot') + wxSm(35.3, 9, 0) + wxSm(50.8, 6, .7) + wxSm(53.8, 11.5, 1.4) + wxSm(46.3, 19, 1.9) + wxQ('jupiter-st0', 'star') + wxQ('jupiter-st1', 'star', -.9) + wxQ('jupiter-st2', 'star', -1.7) + wxQ('jupiter-scope', 'scope'),
-  saturn: wxR('spin', 69.5, 43.7, 9.6, 9.3) + wxR('flick', 62, 21, 13, 11) + wxR('wig', 63, 3, 8, 5, .4) + wxR('pulse', 49, 39, 9, 9, .9) + wxR('wig', 28, 31, 11, 9, 1.3) + wxT(40, 6, .2) + wxT(84, 30, 1.1),
-  uranus: wxG('glow', 45, 20, 40, 'rgba(255,235,120,.65)') + wxR('pulse', 45, 21, 13, 14) + wxR('spin', 60.1, 39.2, 10, 9.8) + wxR('spinr', 68.7, 45.5, 6.6, 6.6) + wxR('ring', 22, 34, 14, 11, .6) + wxR('wig', 37, 47, 9, 7, 1.2) + wxT(80, 18, .5),
+  saturn: wxT(40, 6, .2) + wxT(84, 30, 1.1),
+  uranus: wxG('glow', 45, 20, 40, 'rgba(255,235,120,.65)') + wxT(80, 18, .5),
   neptune: wxD('vtx') + wxO('gal') + wxN(24, 9, 14, 14, 0, 'rgba(255,215,240,.75)') + wxT(13.5, 5.7, 0) + wxT(52.5, 17.7, 1.1) + wxQ('neptune-comet', 'comet')
 };
 function wxArt(s){ const m = /^(\w+):(\w+)$/.exec(s || ''), k = m && m[2], im = '<img src="' + (WXF[k] && WXS_B.indexOf(k) >= 0 ? 'img/ar/w/m-' + k + '.webp?v=1' : wdSrc(s)) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">';
