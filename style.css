@@ -7596,3 +7596,11 @@ html body:not(#a):not(#b) .q5-sj2{margin-top:14px;color:#39C7CF;border-color:rgb
 html body.wide:not(.dark):not(#a):not(#b) .q5-sj2{color:#0E8A92;border-color:rgba(14,138,146,.4)}
 .q5-sjs .ac-g{margin:12px 0}
 .q5-sjs .q5-newl{margin:4px 0 12px}
+/* v972 (Khalid «الألوان مو على الثيم»): values in the new-challenge rows are teal, not red (red is only the main button) */
+html body:not(#a):not(#b):not(#c) .nw .nw-v{color:#39C7CF!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw .nw-v{color:#0E8A92!important}
+html body:not(#a):not(#b):not(#c) .nw .ce1-ch{color:#39C7CF!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw .ce1-ch{color:#0E8A92!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-one .nw-tile:not(.on){background:#fff!important;border:1.5px solid #C5D6E2!important;box-shadow:none!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-one .nw-gen .nw-tile:not(.on){border-style:dashed!important;background:transparent!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-opts .nw-days button:not(.on){border:1.5px solid #C5D6E2!important;box-shadow:none!important}
