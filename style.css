@@ -7554,3 +7554,13 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .emp-add,html body:n
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .nc2 .btn:disabled,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .nc2 .btn:disabled{background:var(--ns-f)!important;color:#7F98AC!important;box-shadow:none!important;opacity:1!important}
 /* v966 (Khalid «الإعدادات صغيرة على الماك»): wider column and bigger rows on laptop */
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile,.set-grp) .set-row:not(#z){font-size:18px;min-height:64px}
+/* v967 one-screen new challenge: summary line that unfolds the options */
+.nw .nw-l1{margin-top:6px}
+.nw-sum1{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:15px;padding:10px;cursor:pointer;border-radius:14px}
+.nw-sum1 i{font-style:normal;font-size:18px;line-height:1}
+.nw-sum1:active{background:rgba(127,152,172,.12)}
+.nw-opts{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.nw-opts .nw-lbl{margin:4px 4px 0}
+.nw-opts .nw-grp{margin:0}
+html body:not(#a):not(#b) .nw-opts .nw-days button.on{border-color:#39C7CF!important;color:#39C7CF!important;background:rgba(57,199,207,.14)!important}
+html body.wide:not(.dark):not(#a):not(#b) .nw-opts .nw-days button.on{border-color:#0E8A92!important;color:#0E8A92!important}
