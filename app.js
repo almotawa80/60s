@@ -5152,14 +5152,15 @@ function ncHtml(){
   const name = ncName(), mix = SG('def_gender') === 'mix';
   const gd = `<div class="nc2-s"><div class="nc2-l">الطلبة</div><div class="nc2-g3">${[['m', 'بنين'], ['f', 'بنات'], ['mix', 'مختلط']].map(x => chip('nc2-gd', x[0], x[1], x[0] === NC.g, 1)).join('')}</div></div>`;
   return `<div class="nc2"><h3>صف جديد</h3>
-    ${myStages().length && !NC.allSt ? `<button type="button" class="link nc2-all" data-act="nc2-all">مرحلة ثانية؟</button>` : ''}${sts.length > 1 ? `<div class="nc2-s"><div class="nc2-l">المرحلة ${last && last === NC.stage ? '<small>✓ آخر مرحلة اخترتها</small>' : ''}</div><div class="nc2-g4">${sts.map(x => chip('nc2-st', x[0], x[1], x[0] === NC.stage, 1)).join('')}</div></div>` : ''}
+    ${sts.length ? `<div class="nc2-s"><div class="nc2-l">المرحلة</div><div class="nc2-g4">${sts.map(x => chip('nc2-st', x[0], x[1], x[0] === NC.stage, 1)).join('')}${myStages().length && !NC.allSt ? `<button type="button" class="nc2-c big nc2-more" data-act="nc2-all">＋ مرحلة ثانية</button>` : ''}</div></div>` : ''}
     ${st ? `<div class="nc2-s"><div class="nc2-l">${NC.stage === 'university' ? 'السنة' : 'الصف'}</div><div class="nc2-gr" style="--n:${st[2].length > 5 ? 5 : st[2].length}">${st[2].map((g, k) => chip('nc2-gr', g, NC.stage === 'university' ? UNI_Y[k] : GRADES[g - 1], g === NC.grade)).join('')}</div></div>` : ''}
     ${mix ? gd : ''}
     <details class="nc2-det"${NC.det || NC.sec || (NC.g && !schG() && !mix) ? ' open' : ''}><summary>تفاصيل الصف <small class="sub">${[NC.sec ? 'الشعبة ' + esc(NC.sec) : '', NC.g && !mix ? { m: 'بنين', f: 'بنات', mix: 'مختلط' }[NC.g] : ''].filter(Boolean).join(' · ') || (schG() || mix ? 'الشعبة (اختياري)' : 'الشعبة ونوع الصف (اختياري)')}</small></summary>
     <div class="nc2-s"><div class="nc2-l">الشعبة</div><div class="nc2-gr" style="--n:${Math.min(5, secList().length)}">${secList().map(x => chip('nc2-sec', x, x, x === NC.sec)).join('')}</div></div>
     ${schG() || mix ? '' : gd}</details>
+    <div class="nc2-s"><div class="nc2-l">الطلاب</div><div class="nc2-g3">${[['photo', '📷 صوّر الكشف'], ['xl', '📄 من Excel'], ['later', '✍️ بعدين']].map(x => chip('nc2-stu', x[0], x[1], x[0] === (NC.stu || 'later'), 1)).join('')}</div></div>
     <label class="nc2-name"><div class="grow"><small>اسم الصف</small><input class="nc2-inp" id="nc2-in" value="${esc(name)}" maxlength="60" placeholder="اختر الصف أو اكتب اسمه" autocomplete="off" enterkeyhint="done"></div></label>
-    ${ncNeedG() ? '<p class="nc2-need">اختر الصف عشان تطلع أسئلته الصح</p>' : ''}<button class="btn" data-act="nc2-save" ${name && !ncNeedG() ? '' : 'disabled'}>إنشاء الصف</button></div>`;
+    ${ncNeedG() ? '<p class="nc2-need">اختر الصف عشان تطلع أسئلته الصح</p>' : ''}<button class="btn" data-act="nc2-save" ${name && !ncNeedG() ? '' : 'disabled'}>${NC.stu === 'photo' ? 'إنشاء الصف وتصوير الكشف' : NC.stu === 'xl' ? 'إنشاء الصف واختيار الملف' : 'إنشاء الصف'}</button></div>`;
 }
 const ncNeedG = () => NC.stage !== 'university' && NC_ST.some(x => x[0] === NC.stage) && !NC.grade;
 function ncRender(){ const m = document.querySelector('.nc2'); if (m) { m.outerHTML = ncHtml(); if (NC.editing) { const i = document.getElementById('nc2-in'); if (i) { i.focus(); i.select(); } } } }
@@ -5189,10 +5190,11 @@ if (window.visualViewport) { const kb = () => { const v = visualViewport, h = Ma
 /* v698: some phones report a 0 status-bar inset inside the app (content slid under the clock); then keep a fixed gap */
 (() => { const chk = () => { const p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;visibility:hidden;padding-top:env(safe-area-inset-top)'; document.body.appendChild(p); const v = parseFloat(getComputedStyle(p).paddingTop) || 0; p.remove(); document.documentElement.classList.toggle('nosat', isApp() && v < 1 && innerHeight > innerWidth && /iPhone/.test(navigator.userAgent)); }; if (document.body) chk(); else addEventListener('DOMContentLoaded', chk); addEventListener('resize', chk); addEventListener('orientationchange', chk); })();
 document.addEventListener('focusin', e => { const m = e.target.closest && e.target.closest('.modal'); if (m && /INPUT|TEXTAREA/.test(e.target.tagName)) setTimeout(() => e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300); });
-ACTS['t-add-class'] = () => { closeModals(); Object.assign(NC, { allSt: false, det: false, stage: (() => { const m = myStages(), c = SG('def_stage') || (T.settings || {}).lastStage || 'primary'; return !m.length || m.includes(c) ? c : m[0]; })(), grade: null, sec: '', g: schG() || '', custom: '', editing: false }); modal(ncHtml()); };
+ACTS['t-add-class'] = () => { closeModals(); Object.assign(NC, { allSt: false, det: false, stage: (() => { const m = myStages(), c = SG('def_stage') || (T.settings || {}).lastStage || 'primary'; return !m.length || m.includes(c) ? c : m[0]; })(), grade: null, sec: '', g: schG() || '', custom: '', editing: false, stu: 'later' }); modal(ncHtml()); };
 ACTS['nc2-st'] = t => { if (NC.stage !== t.dataset.v) NC.grade = null; NC.stage = t.dataset.v; NC.custom = ''; ncRender(); };
 ACTS['nc2-gr'] = t => { NC.grade = Number(t.dataset.v); NC.custom = ''; ncRender(); };
 ACTS['nc2-sec'] = t => { NC.sec = NC.sec === t.dataset.v ? '' : t.dataset.v; NC.custom = ''; ncRender(); };
+ACTS['nc2-stu'] = t => { NC.stu = t.dataset.v; ncRender(); };
 ACTS['nc2-gd'] = t => { NC.g = NC.g === t.dataset.v ? '' : t.dataset.v; ncRender(); };
 document.addEventListener('change', e => { if (e.target.name !== 'start_date') return; const f = e.target.form, b = f && f.querySelector('.cf2-go'); if (b && /ابدأ التحدي|جدولة التحدي/.test(b.textContent)) b.textContent = e.target.value > todayKW() ? 'جدولة التحدي' : 'ابدأ التحدي'; });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nc2-det')) NC.det = e.target.open; }, true);
@@ -5202,15 +5204,27 @@ ACTS['nc2-save'] = async t => {
   const inp = document.getElementById('nc2-in'); if (inp) NC.custom = inp.value.replace(/\s+/g, ' ').trim();
   const name = ncName(); if (name.length < 2) return toast('اختر الصف أو اكتب اسمه'); if (ncNeedG()) return toast('اختر الصف');
   if (CL.classes.some(c => c.name.trim() === name)) return toast('يوجد صف بنفس الاسم');
-  t.disabled = true; t.textContent = 'جارٍ الإنشاء…';
+  /* photo / Excel: the file picker must open inside this tap; the class is made once a file is chosen */
+  if (NC.stu === 'photo' || NC.stu === 'xl') { NC.pendName = name; const ph = NC.stu === 'photo'; awInput(ph ? 'ncimg' : 'ncxl', ph ? 'image/*' : '.xlsx,.xls,.csv', 'nc2-file').click(); return; }
+  const data = await ncCreate(name, t); if (!data) return;
+  if (NWRET.on) { NWRET.on = false; if (location.hash === '#/t/new') tNew(); else location.hash = '#/t/new'; } else { CL.last = data.id; if (location.hash === '#/t/class/' + data.id) await tClasses(); else location.hash = '#/t/class/' + data.id; }
+};
+ACTS['nc2-file'] = async t => { const file = t.files && t.files[0], name = NC.pendName; if (!file || !name) return;
+  const b = document.querySelector('[data-act="nc2-save"]'); const data = await ncCreate(name, b); if (!data) { t.value = ''; return; }
+  if (!CL.classes.some(c => c.id === data.id)) CL.classes.push(data);
+  NWRET.on = false; CL.last = data.id; if (location.hash !== '#/t/class/' + data.id) location.hash = '#/t/class/' + data.id; else await tClasses();
+  await new Promise(r => setTimeout(r, 700));
+  AW.cid = data.id; AW.pick = null; AW.detect = null; ACTS[t.id === 'ncimg' ? 'aw-img' : 'aw-xl'](t); };
+async function ncCreate(name, t){
+  if (t) { t.disabled = true; t.textContent = 'جارٍ الإنشاء…'; }
   const style = NC.stage === 'primary' ? 'kids' : NC.stage === 'university' ? 'uni' : 'mid';
   const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: NC.stage, style, gender: NC.g || null, grade: NC.stage === 'university' ? null : NC.grade || clsGr(name, NC.stage) }).select().single();
-  if (error) { t.disabled = false; t.textContent = 'إنشاء الصف'; return toast(errMsg(error)); }
+  if (error) { if (t) { t.disabled = false; t.textContent = 'إنشاء الصف'; } toast(errMsg(error)); return null; }
   if ((T.settings || {}).lastStage !== NC.stage) saveSettings({ lastStage: NC.stage });
   learnStage(NC.stage);
   closeModals(); CL.open.add(data.id); CL.tab = 'classes';
-  if (NWRET.on) { NWRET.on = false; if (location.hash === '#/t/new') tNew(); else location.hash = '#/t/new'; } else { CL.last = data.id; if (location.hash === '#/t/class/' + data.id) await tClasses(); else location.hash = '#/t/class/' + data.id; }
-};
+  return data;
+}
 ACTS['nc-name'] = t => { const f = t.closest('form'); const sec = (f.querySelector('.nc-secs .on') || {}).dataset; f.name.value = f.g.value ? f.g.value + (sec && sec.v ? ' / ' + sec.v : '') : f.name.value; };
 ACTS['nc-sec'] = t => { const on = t.classList.contains('on'); t.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on')); if (!on) t.classList.add('on'); const f = t.closest('form'); if (f.g.value) ACTS['nc-name'](f.g); else if (!on) f.name.value = (f.name.value.split('/')[0].trim() ? f.name.value.split('/')[0].trim() + ' / ' : '') + t.dataset.v; };
 ACTS['nc-m'] = t => { const f = t.closest('form'); f.m.value = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); f.querySelectorAll('.nc-p').forEach(p => p.classList.toggle('hide', p.dataset.m !== t.dataset.v)); };
@@ -7383,7 +7397,7 @@ ACTS['aw-start'] = t => {
 const NWRET = { on: false };
 window.addEventListener('hashchange', () => { if (location.hash.indexOf('#/t/new') !== 0) NWRET.on = false; });
 ACTS['nw-addcls'] = () => { NWRET.on = true; ACTS['c-addsheet'](); };
-ACTS['c-addsheet'] = () => asSheet('كيف تضيف الصفوف؟', [['t-add-class', AS_IC.pen, 'أضيف صفاً بنفسي'], ['c-photo', AS_IC.cam, 'أصوّر الكشف'], ['c-xl', AS_IC.up, 'من ملف Excel']]);
+ACTS['c-addsheet'] = () => ACTS['t-add-class'](); /* v969 (Khalid «نفذ»): one screen: stage, grade, and how to add the students (photo / Excel / later) */
 ACTS['c-photo'] = () => { AW.cid = null; AW.pick = null; AW.detect = null; closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
 /* v163: the file pickers may not be on the page (class page), so make them when needed */
 function awInput(id, accept, act){ let i = document.getElementById(id); if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = id; i.accept = accept; i.className = 'hide'; i.dataset.change = act; document.body.appendChild(i); } return i; }
