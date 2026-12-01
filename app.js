@@ -3000,8 +3000,8 @@ function authFormHtml(){
     <div id="aerr"></div>
     <button class="btn" type="submit">${up ? 'إنشاء حساب المعلم' : 'دخول المعلم'}</button>
     ${!up && bioOn() ? '<button type="button" class="bio-ic" id="bio-ic" data-act="t-bio" aria-label="الدخول بالبصمة">' + BIO_FACE + '</button>' : ''}
-    ${cfg.GOOGLE_LOGIN && (!isApp() || NAT()) ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="google">المتابعة باستخدام Google</button>' : ''}
-    ${cfg.APPLE_LOGIN && (!isApp() || NAT()) ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="apple">المتابعة باستخدام Apple</button>' : ''}
+    ${cfg.GOOGLE_LOGIN && NAT() ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="google">المتابعة باستخدام Google</button>' : ''}
+    ${cfg.APPLE_LOGIN && NAT() ? '<button type="button" class="btn ghost" data-act="t-oauth" data-p="apple">المتابعة باستخدام Apple</button>' : ''}
   </form>`;
 }
 function teacherAuth(){
