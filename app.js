@@ -3970,7 +3970,7 @@ function nwRender(){
   /* v361 (Khalid): main button pinned at the bottom, small back arrow on its right; top arrow hidden (still there for swipe back) */
   if (st < 4) b = b.replace(/<button class="btn nw-go"[^>]*>[^<]*<\/button>(?![\s\S]*nw-go)/, m => `<div class="nw-foot">${canBack ? `<button type="button" class="nw-bk" data-act="nw-back" aria-label="رجوع">${ic('back')}</button>` : ''}${m}</div>`);
   view(NW.board ? 'العب في الصف' : 'تحدي جديد', `<div class="nw${NW.board ? ' nw-brd' : ''}">${dots}${b}</div>`, 'new', '', canBack ? 'act:nw-back' : '');
-  { const half = st === 2 && (!!NW.prepP || !QS.glob || !QS.pick); if (wantY > 0) window.scrollTo(0, wantY); NW.yKeep = half ? wantY : 0; }
+  { const half = st === 2 && (!!NW.prepP || !QS.glob || !QS.pick); if (wantY > 0) window.scrollTo(0, wantY); else if (!sameSt) window.scrollTo(0, 0); /* v965: a new step opens at the top, not where «التالي» was */ NW.yKeep = half ? wantY : 0; }
   if (st === 4) { nwQr(); nwLive(); NW.poll = setInterval(() => { if (location.hash.indexOf('#/t/new') !== 0 || NW.step !== 4) return clearInterval(NW.poll); nwLive(); }, 5000); }
 }
 const fmtCode = c => String(c || '');
@@ -3999,7 +3999,8 @@ const NW_GEN = [['general', SI(21), 'ثقافة عامة'], ['quick', SI(22), '�
 function nwName(k){ const o = NW_GEN.find(x => x[0] === k); if (o) return o[2]; const cu = CU.list.find(x => x.id === k); return cu ? String(cu.subject).replace(/^(اللغة|التربية) /, '') : ''; }
 ACTS['nw-subj'] = async t => { const k = t.dataset.k, sel = NW.sel || (NW.sel = []), add = !sel.includes(k); NW.sel = add ? sel.concat(k) : sel.filter(x => x !== k); nwRender();
   if (!add || NW_GEN.some(o => o[0] === k)) return; if (!QS.glob || !QS.pick) { try { await qsLoad(); } catch(e){ return; } nwRender(); }
-  if ((NW.sel || []).includes(k) && Object.keys(q4By(k)).length && !nwPkOn(k)) ACTS["nw-pk"]({ dataset: { cu: k } }); };
+  /* v965 (Khalid): choosing a subject no longer jumps to the question bank; its lessons show under the tiles with every lesson on by default */
+  if ((NW.sel || []).includes(k) && Object.keys(q4By(k)).length && !nwPkOn(k)) { const qs = q4VisLes(k).flatMap(l => q4LesQs(k, l)); if (qs.length) await q4Fast(qs, true, () => nwRender()); } };
 ACTS['nw-subj-next'] = () => { const sel = NW.sel || []; if (!sel.length) return;
   const cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
   { const z = QS.glob && QS.pick ? cus.find(cu => Object.keys(q4By(cu)).length && !nwPkOn(cu)) : null; if (z) { toast('شغّل درس واحد على الأقل'); return nwPkSheet(z); } }
@@ -4036,7 +4037,7 @@ function nwPkSheet(cu){ const by = q4By(cu), c = CU.list.find(x => x.id === cu) 
     <button class="btn" data-act="nw-pk-done">تم</button></div>`;
   const open = document.querySelector('.modal .nw-pk'); if (open) { const mo = open.closest('.modal'), y = mo.scrollTop; open.outerHTML = html; mo.scrollTop = y; } else modal(html); }
 /* v390 (Khalid «التصميم مختلف»): «غيّر الدروس» in a new challenge opens the very same subject page (tabs, sections, ✓); back returns to the challenge */
-ACTS['nw-pk'] = t => { const cu = t.dataset.cu, c = CU.list.find(x => x.id === cu); if (!c) return; QS.subj3 = c.subject; QS.subjCu = cu; SJ.back = NW.board ? '#/t/new/board' : '#/t/new'; go('#/t/subj/' + encodeURIComponent(c.subject)); };
+ACTS['nw-pk'] = t => { const cu = t.dataset.cu; if (!CU.list.find(x => x.id === cu)) return; nwPkSheet(cu); }; /* v965: the lessons row opens the lessons sheet right here (no jump to the bank, no other grades) */
 ACTS['nw-pk-t'] = async t => { const l = (NW.pkLs || [])[+t.dataset.i]; if (l == null) return; const qs = q4LesQs(NW.pkCu, l); if (!qs.length) return;
   const on = !qs.some(q4On); haptic(); q4Fast(qs, on, () => nwPkSheet(NW.pkCu)); };
 ACTS['nw-pk-done'] = () => { closeModals(); nwRender(); };
