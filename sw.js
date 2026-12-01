@@ -1,6 +1,6 @@
 // fast start: versioned files (?v=) and CDN libraries come from cache instantly;
 // pages are network-first with a short timeout, falling back to cache when slow or offline
-const CACHE = 'tahaddi-v958';
+const CACHE = 'tahaddi-v959';
 const IMG = 'tahaddi-img1'; /* v896: pictures live in their own cache that survives new versions, so islands don't load again one by one after an update */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
