@@ -7637,3 +7637,37 @@ html body.wide:not(#a):not(#b):not(#c) button.pri{background:var(--primary)!impo
 html body:not(#a):not(#b) .nw:has(.nw-one) .nw-foot{position:static!important;transform:none!important;width:100%!important;max-width:none!important;padding:8px 0 0!important;margin:0!important;background:none!important}
 html body:not(#a):not(#b) .nw:has(.nw-one){padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 110px)!important}
 html body:not(#a):not(#b) .nw:has(.nw-one .spin) :is(.nw-sum1,.nw-foot,.nw-opts){visibility:hidden}
+/* v976 locked worlds + unlock moment */
+.ar-isl em.wd-lk{font-size:22px;padding:4px 10px;background:rgba(0,0,0,.55)}
+.wd-lkm{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.wd-lkm img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
+.wd-lkm:not(.wd-new) img{filter:grayscale(.85) brightness(.75)!important}
+.wd-lkm h3{margin:0;font-size:22px}
+.wd-lkm p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.wd-lkb{width:80%;height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.wd-lkb i{display:block;height:100%;background:#F5B72B;border-radius:6px}
+.wd-lkm small{color:var(--muted);margin-bottom:6px}
+.wd-lkm .btn{width:100%}
+.wd-nb{background:#F5B72B;color:#1a1200;font-weight:800;padding:6px 14px;border-radius:999px;font-size:15px}
+.wd-new img{animation:wdPop .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes wdPop{from{transform:scale(.3) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+/* v976 one title per world */
+.ar-lvb .wt-t{display:block;font-size:12.5px;font-weight:700;color:#BFE9EC;margin:1px 0 2px;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-lvb .wt-t.gold{color:#F5B72B}
+.wt-card{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.wt-card img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #39C7CF}
+.wt-card.gold img{border-color:#F5B72B;box-shadow:0 0 24px rgba(245,183,43,.55)}
+.wt-card small{color:var(--muted);font-size:14px}
+.wt-card b{font-size:24px;font-weight:800}
+.wt-card.gold b{color:#F5B72B}
+.wt-card p{margin:2px 0 10px;color:var(--muted);line-height:1.5}
+.wt-card .btn{width:100%}
+/* v977 host words type in */
+.ps-ok{transition:opacity .25s}.ps-ok.ps-wait{opacity:0;pointer-events:none}
+/* v979 Mars «جسم الإنسان والصحة»: heart beats, toothbrush brushes, first-aid lid opens */
+.ar-isl.front .isl-g .kt-beat{transform-origin:50% 60%;animation:ktBeat 1.1s ease-in-out infinite}
+.ar-isl.front .isl-g .kt-brush{animation:ktBrush .9s ease-in-out infinite}
+.ar-isl.front .isl-g .kt-lid{transform-origin:4% 95%;animation:ktLid 3.2s ease-in-out infinite}
+@keyframes ktBeat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.08)}28%{transform:scale(.98)}}
+@keyframes ktBrush{0%,100%{transform:translateX(0)}50%{transform:translateX(-7%)}}
+@keyframes ktLid{0%,45%,100%{transform:rotate(0)}60%,80%{transform:rotate(-28deg) translateY(-6%)}}
