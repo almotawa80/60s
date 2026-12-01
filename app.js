@@ -3312,11 +3312,11 @@ const WQ_LV = { easy: 'سهل', medium: 'متوسط', hard: 'صعب' };
 const wqName = (w, i) => { if (w === 'isl') { const j = KW_K.indexOf(i); return j >= 0 ? KW[j][0] + ' · ' + KW_T[j].replace(/^\S+\s/, '') : i; } return (AR_SUBJ[w + ':' + i] || {}).n || i; };
 const wqWorlds = () => WD.filter(w => w.k !== 'cur');
 async function admWq(w, isl){
-  const back = isl ? '#/t/admin/wq/' + w : w ? '#/t/admin/wq' : '#/t/admin/arena';
+  const back = isl ? '#/t/admin/wq' : '#/t/admin/arena';
   if (!isl) {
     if (!ADM.wq) { view('أسئلة التحدي', '<div class="spin"></div>', 'admin/arena', '', back); try { ADM.wq = await rpc('admin_wq') || []; } catch(e){ return view('أسئلة التحدي', `<p class="sub center">${esc(/function|not find/i.test(String(e.message)) ? 'شغّل ملف admin_world_questions.sql أول' : errMsg(e))}</p>`, 'admin/arena', '', '#/t/admin/arena'); } }
     const W = wqWorlds(); if (w) ADM.wqW = w; const cur = w || ADM.wqW || W[0].k, wd = W.find(x => x.k === cur) || W[0];
-    const chips = `<div class="ad-segs wq-segs">${W.map(x => `<button data-act="go" data-h="#/t/admin/wq/${x.k}" class="${x.k === wd.k ? 'on' : ''}">${esc(x.n)}</button>`).join('')}</div>`;
+    const chips = `<div class="ad-segs wq-segs">${W.map(x => `<button data-act="wq-w" data-v="${x.k}" class="${x.k === wd.k ? 'on' : ''}">${esc(x.n)}</button>`).join('')}</div>`;
     const keys = wd.k === 'isl' ? KW_K : (wd.isl || []);
     const R = keys.map(k => ADM.wq.find(r => r.w === wd.k && r.isl === k) || { w: wd.k, isl: k, on: 0, off: 0, e: 0, m: 0, h: 0 });
     const tot = R.reduce((a, r) => a + r.on, 0), offT = R.reduce((a, r) => a + r.off, 0);
@@ -3341,8 +3341,9 @@ function wqList(){
   const st = q => q.n ? `لعبوه ${q.n} · صح ${Math.round(q.ok / q.n * 100)}%` : 'ما انلعب بعد';
   const row = ([q, i]) => `<button class="ad-tr wq-r${q.on ? '' : ' off'}" data-act="wq-q" data-i="${i}"><span class="ad-qi">${i + 1}</span><span class="grow"><b>${q.image ? '🖼 ' : ''}${esc(q.body)}</b><small>✓ ${esc((q.options || [])[q.correct_index] || '')}</small><small class="wq-st"><em class="wq-l ${q.level}">${WQ_LV[q.level] || q.level}</em>${q.on ? '' : '<em class="wq-l off">موقوف</em>'}${st(q)}${q.n >= 5 && q.ok / q.n < .25 ? ' ⚠️' : ''}</small></span></button>`;
   view(wqName(w, isl), `<div class="ad-segs wq-f">${F.map(x => `<button data-act="wq-f" data-v="${x[0]}" class="${f === x[0] ? 'on' : ''}">${x[1]} <small>${cnt(x[0])}</small></button>`).join('')}</div>
-    ${L.length ? `<div class="ad-rows">${L.map(row).join('')}</div>` : '<div class="ad-empty"><b>📭</b><p>ما فيه أسئلة هني</p></div>'}<p class="sub center">⚠️ = أغلب اللاعبين يغلطون فيه</p>`, 'admin/arena', '', '#/t/admin/wq/' + w);
+    ${L.length ? `<div class="ad-rows">${L.map(row).join('')}</div>` : '<div class="ad-empty"><b>📭</b><p>ما فيه أسئلة هني</p></div>'}<p class="sub center">⚠️ = أغلب اللاعبين يغلطون فيه</p>`, 'admin/arena', '', '#/t/admin/wq');
 }
+ACTS['wq-w'] = t => { ADM.wqW = t.dataset.v; NS.keepY = scrollY; admWq(t.dataset.v); };
 ACTS['wq-f'] = t => { ADM.wqf = t.dataset.v; wqList(); };
 ACTS['wq-q'] = t => { const i = +t.dataset.i, q = (ADM.wqs || [])[i]; if (!q) return;
   modal(`<div class="wq-sh"><p class="ad-qb">${esc(q.body)}</p>${q.image ? `<img class="wq-img" src="${esc(q.image)}" alt="">` : ''}
