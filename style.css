@@ -7353,3 +7353,28 @@ body.chx-on .s-nav,body.chx-on .t-nav{visibility:hidden}
 .chx.cert .chx-skip{opacity:0}
 body.chx-on #fx{z-index:9500}
 .chx-pod{direction:ltr;transition:opacity .4s}.chx.cert .chx-pod{opacity:.18}
+
+/* v940 new solar topic art: pieces move in place (wxR) + glows (wxG) */
+.ar-isl.front .isl-g .wxr>b{animation:var(--wa) var(--wd,3s) ease-in-out infinite}
+.ar-isl.front .isl-g .wxr-spin>b{--wa:wxsTurn;--wd:5s;animation-timing-function:linear}
+.ar-isl.front .isl-g .wxr-spinr>b{--wa:wxrTurnR;--wd:6s;animation-timing-function:linear}
+.ar-isl.front .isl-g .wxr-pulse>b{--wa:wxrPulse;--wd:2.4s}
+.ar-isl.front .isl-g .wxr-wig>b{--wa:wxrWig;--wd:3.2s}
+.ar-isl.front .isl-g .wxr-sway>b{--wa:wxrSway;--wd:4s}
+.ar-isl.front .isl-g .wxr-nod>b{--wa:wxrNod;--wd:4.5s}
+.ar-isl.front .isl-g .wxr-tick>b{--wa:wxrTick;--wd:1s;animation-timing-function:steps(1)}
+.ar-isl.front .isl-g .wxr-ring>b{--wa:wxrRing;--wd:3.6s}
+.ar-isl.front .isl-g .wxr-flick>b{--wa:wxrFlick;--wd:2.8s}
+.ar-isl .isl-g .wxg{aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);mix-blend-mode:screen;opacity:0}
+.ar-isl.front .isl-g .wxg-glow{animation:wxsGlow 2.6s ease-in-out infinite}
+.ar-isl.front .isl-g .wxg-flash{animation:wxrFlash 3.4s ease-out infinite}
+@keyframes wxrTurnR{to{transform:rotate(-360deg)}}
+@keyframes wxrPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes wxrWig{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg)}80%{transform:rotate(5deg)}90%{transform:rotate(-3deg)}}
+@keyframes wxrSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes wxrNod{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-8deg)}90%{transform:rotate(4deg)}}
+@keyframes wxrTick{0%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes wxrRing{0%,70%,100%{transform:rotate(0)}72%,76%,80%,84%{transform:rotate(-5deg)}74%,78%,82%,86%{transform:rotate(5deg)}}
+@keyframes wxrFlick{0%,100%{transform:scale(1);filter:brightness(1)}48%{filter:brightness(1)}50%{filter:brightness(1.35)}52%{filter:brightness(.9)}54%{filter:brightness(1.2)}}
+@keyframes wxrFlash{0%,62%{opacity:0;transform:translate(-50%,-50%) scale(.6)}66%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}80%,100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.ar-isl.front .isl-g .wxr>b,.ar-isl.front .isl-g .wxg{animation:none!important}}
