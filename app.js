@@ -9280,7 +9280,7 @@ ACTS['bd-go'] = async t => {
   } catch(e){ toast(errMsg(e)); }
   finally { BD.busy = false; t.removeAttribute('aria-busy'); }
 };
-function bdTop(){ return `<div class="bd-top">${BD.teams.map((t, i) => `<div class="bd-sc${BD.st === 'q' && i === bdNow() ? ' turn' : ''}" style="--c:${t.c}"><span>${t.n}</span><em data-i="${i}">${(BD.shown || [])[i] != null ? BD.shown[i] : t.s}</em></div>`).join('')}</div>`; }
+function bdTop(){ return `<div class="bd-top">${BD.teams.map((t, i) => `<div class="bd-sc${i < Math.floor(BD.T / 2) || (BD.T === 3 && i === 0) ? ' r' : ''}${BD.st === 'q' && i === bdNow() ? ' turn' : ''}" style="--c:${t.c}"><span>${t.n}</span><em data-i="${i}">${(BD.shown || [])[i] != null ? BD.shown[i] : t.s}</em></div>`).join('')}</div>`; }
 /* v1048 (Khalid «الدرجة مفاجأة بدون موشن»): scores count up with a pop instead of jumping */
 function bdRoll(){ BD.shown = BD.shown || []; document.querySelectorAll('.bd-sc em[data-i]').forEach(e => { const i = Number(e.dataset.i), to = BD.teams[i] ? BD.teams[i].s : 0, from = BD.shown[i] != null ? BD.shown[i] : to; BD.shown[i] = to; if (from === to) return;
   const sc = e.closest('.bd-sc'); sc && sc.classList.remove('gain'); void e.offsetWidth; sc && sc.classList.add('gain'); const t0 = performance.now(), d = 900;
