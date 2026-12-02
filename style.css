@@ -7728,3 +7728,64 @@ html body:not(#a):not(#b):not(#c) .lbx-pod{margin-top:34px!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .icon-btn.s-back{box-shadow:none!important;border:0!important;background:rgba(255,255,255,.08)!important;color:#fff!important;transform:none}
 /* v997: note under extra types (one extra question per round) */
 .nw-mixn{margin:8px 4px 0;font-size:13.5px;line-height:1.6;color:var(--muted);text-align:center}.nw-mixn b{color:var(--ink);font-weight:800}
+/* ===== v998 (Khalid «ما أبي لون أحمر»): student screens without red. Buttons navy, cards navy, gold only for rewards ===== */
+html body:not(.wide)[data-theme]:not(#a){--primary:#2B6390;--primary-dark:#16354D;--accent:#39C7CF}
+html body:not(.wide):not(#a):not(#b) .btn:not(.ghost):not(.soft):not(.danger):not(.s-del){background:#2B6390!important;background-image:none!important;color:#fff!important;box-shadow:0 5px 0 #16354D!important;border:0!important}
+html body:not(.wide):not(#a):not(#b) .btn:not(.ghost):not(.soft):not(.danger):not(.s-del):active{box-shadow:0 2px 0 #16354D!important}
+html body:not(.wide):not(#a):not(#b) .btn.s-me-t{background:#2B6390!important;box-shadow:0 5px 0 #16354D!important}
+html body:not(.wide):not(#a) .s-nav button.on{color:#fff}
+/* result */
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result.rs3{padding-top:max(28px,env(safe-area-inset-top))}
+.rs3-av{width:132px;height:132px;margin:8px auto 10px;border-radius:50%;background:#13283C;box-shadow:0 0 0 5px #F5C451,0 10px 30px rgba(0,0,0,.35);display:grid;place-items:center;overflow:hidden;animation:rs3in .5s cubic-bezier(.2,1.4,.4,1) both}
+.rs3-av img{width:100%;height:100%;object-fit:cover}.rs3-av span{font-size:72px;line-height:1}
+@keyframes rs3in{from{transform:scale(.6);opacity:0}}
+html body:not(.wide):not(#a) .sh.pvx .result .rs3-h{font-size:34px;font-weight:800;color:#fff;margin:4px 0 2px;text-shadow:none;-webkit-text-stroke:0}
+.rs3-ok{font-size:16px;color:#C9D8E4;margin:0 0 6px}.rs3-ok b{color:#fff}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on){color:#2B6390!important;filter:none!important}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on) svg{fill:#2B6390!important;stroke:#2B6390!important}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .rs-st2.rs3-pts{background:none!important;box-shadow:none!important;border:0!important;margin:6px auto 2px!important}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .rs3-pts .big{color:#F5C451!important;text-shadow:none!important}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .rs-st3{background:#13283C!important;border:0!important;box-shadow:none!important}
+html body:not(.wide):not(#a) .sh.pvx .result .rs-st3 .up{color:#5FD08A}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .rays{display:none!important}
+.rv3,.rv3-all{margin:14px 0 0;background:#13283C;border-radius:18px;text-align:right}
+.rv3-all{padding:14px 16px;color:#C9D8E4;font-weight:700;text-align:center}
+.rv3 summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;font-weight:800;font-size:16px;color:#fff;cursor:pointer;min-height:52px}
+.rv3 summary::-webkit-details-marker{display:none}
+.rv3 summary span{flex:1}.rv3 summary em{font-style:normal;background:#2B6390;color:#fff;border-radius:12px;min-width:26px;height:26px;display:grid;place-items:center;font-size:14px}
+.rv3-ch{display:grid;transform:rotate(-90deg);transition:transform .2s;color:#9FB3C8}.rv3-ch .ico{width:18px;height:18px}
+.rv3[open] .rv3-ch{transform:rotate(90deg)}
+.rv3-w{margin:0 12px 10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05)}
+.rv3-w p{margin:0 0 8px;font-weight:700;color:#fff;line-height:1.6}
+.rv3-l{display:flex;align-items:baseline;gap:8px;padding:4px 0}.rv3-l small{color:#9FB3C8;min-width:52px}
+.rv3-l.rv3-n b{color:#C9D8E4;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}.rv3-l.rv3-y b{color:#5FD08A}
+.rv3-dr{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 24px);margin:2px 12px 12px;min-height:48px;border:1.5px solid #39C7CF;border-radius:14px;background:none;color:#39C7CF;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.rv3-dr .ico{width:18px;height:18px}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .rv2-done{background:#2B6390!important;background-image:none!important;box-shadow:0 5px 0 #16354D!important;margin-top:16px}
+/* after-play card */
+.sp-hg{width:64px;height:64px;display:block;margin:0 auto}
+.sp-pi{display:inline-grid;place-items:center}.sp-pi .ico{width:20px;height:20px;color:#39C7CF}
+/* me page: line icons */
+.s-me-li{display:grid;place-items:center;font-style:normal}.s-me-li .ico{width:30px;height:30px;color:#39C7CF;stroke-width:1.8}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .s-me,html body:not(.wide):not(#a):not(#b) .sh.pvx .s-me-o.s-me-3>button,html body:not(.wide):not(#a):not(#b) .s-me-l,html body:not(.wide):not(#a):not(#b) .s-me-st span{background:#13283C!important;border:0!important;box-shadow:none!important}
+html body:not(.wide):not(#a) .sh.pvx .s-me::before{display:none}
+html body:not(.wide):not(#a) .s-me-l .sw.on{background:#39C7CF;box-shadow:none}
+html body:not(.wide):not(#a) .s-av-ed{background:#2B6390}
+/* profile page */
+html body:not(.wide):not(#a):not(#b) .s-prof,html body:not(.wide):not(#a):not(#b) .s-prof .sp-rows{background:#13283C!important;border:0!important;box-shadow:none!important}
+/* level: centred card, navy circle with gold number, gold bar */
+.lvl-c{width:96px;height:96px;margin:4px auto 10px;border-radius:50%;background:#16354D;box-shadow:0 0 0 4px #F5C451;display:grid;place-items:center}
+.lvl-c b{font-size:44px;font-weight:800;color:#F5C451;line-height:1}
+html body:not(.wide):not(#a):not(#b) .lvl-bar{background:#16354D!important}html body:not(.wide):not(#a):not(#b) .lvl-bar i{background:#F5C451!important}
+html body:not(.wide):not(#a):not(#b) .modal-back:has(.s-lvlm){align-items:center!important;justify-content:center!important;padding:16px}
+html body:not(.wide):not(#a):not(#b) .modal:has(.s-lvlm){border-radius:24px!important;width:min(360px,100%)!important;max-width:360px!important;margin:auto!important;background:#13283C!important;border:0!important;animation:rs3in .25s ease-out both}
+html body:not(.wide):not(#a):not(#b) .s-lvlm .lvl-bar{background:#0B1729!important;border:0!important}
+html body:not(.wide):not(#a):not(#b) .s-lvlm .lvl-bar i{background:#F5C451!important;box-shadow:none!important}
+/* v998: student cards navy glass, no red border or glow; after-play rays removed */
+html body:not(.wide) .sh.pvx:not(.ar-find):not(.ar-res):not(#z):not(#y):not(#x) :is(.card,.comp,.rows.card,.bdg,.bg2,.bg2.on,.bg2-next,.goal,.wk-star,.sp-done,.sp-prize,.rv2-w,.rv2-all,.rv2-ok,.rv2-dr,.ms-r,.code-pill){background:rgba(19,40,60,.88)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important}
+html body:not(.wide):not(#a) .sh.sp.pvx .sp-done::before{display:none}
+html body:not(.wide):not(#a) .sh.sp.pvx .sp-done .sp-emo{filter:none}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .sp-one .sp-prac span.sp-pi{display:inline-grid;margin-inline-end:8px}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on){background:none!important;width:46px;height:44px}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on) .ico{display:block!important;width:44px;height:44px;fill:#2B6390;stroke:#2B6390;color:#2B6390}
+html body:not(.wide):not(#a):not(#b) .sh.pvx .result .cr-rk{background:#16354D;border-radius:50%;width:36px;height:36px;box-shadow:0 0 0 2px #F5C451;color:#F5C451;font-weight:800}

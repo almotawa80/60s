@@ -468,9 +468,9 @@ function renderHomeP(){
   if (sh.saved && !S.demo) { const k = 'mc_saved_' + (h.student.id || ''); if (LS.get(k) !== sh.saved) { LS.set(k, sh.saved); setTimeout(() => toast('🛡 درعك حمى سلسلتك!'), 600); } }
   let mid;
   /* v369 (Khalid): one card after playing = headline + countdown + ONE new-thing slot + practice */
-  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo">🎉</div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
+  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo">' + HG_SVG + '</div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
     '<div class="sp-cd"><small>الجولة الجاية بعد</small><b id="cd">' + cdText() + '</b></div><div id="bx-act" class="sp-slot" hidden></div>' +
-    '<button class="sp-prac" data-act="s-start" data-kind="practice"><span><i class="si s35"></i></span>تدرّب بدون نقاط</button></div>';
+    '<button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>';
   else {
     /* v183: one line above «العب», rotating daily between what applies (rival / leader, prize, streak) */
     const ln = [];
@@ -484,7 +484,7 @@ function renderHomeP(){
     '<div class="s-head s-head2">' + (h.student.avatar ? '<button class="s-hav" data-act="s-tab" data-t="me" aria-label="أنا">' + avI(h.student.avatar) + '</button>' : '') + '<div class="who"><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
     '</div>' +
     pills + '<div id="lv-slot"></div><div class="sp-mid">' + mid + '</div><div id="my-subj"></div>' +
-    (h.played_today ? '' : '<div class="sp-low"><button class="sp-prac" data-act="s-start" data-kind="practice"><span><i class="si s35"></i></span>تدرّب بدون نقاط</button></div>') +
+    (h.played_today ? '' : '<div class="sp-low"><button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>') +
     '</div>' + sNav('home'));
   startCountdown();
   if (!S.demo) { loadDaily(); subjLoad(); avFirst(); }
@@ -510,17 +510,19 @@ const AV_SB = [1,2,3,4,5,6].map(i => 'sb' + i), AV_SG = [1,2,3,4,5,6].map(i => '
 const AV_WB = ['cb1','eb1','ab1','pb1','hb1'], AV_WG = ['cg1','eg1','ag1','pg1','hg1']; AV_WB.concat(AV_WG).forEach(k => { AV_IMG[k] = k; }); /* v824 (Khalid): one free character per world (student, explorer, astronaut, painter, history) */
 /* v759 (Khalid): old avatars (p1-12 people, animals) render as the new sailors; DB value untouched */
 const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV_OLD['p' + (i + 6)] = 'sg' + i; AV_OLD[AV_ANM[i - 1]] = 'sb' + i; AV_OLD[AV_ANF[i - 1]] = 'sg' + i; }
+/* v998 (Khalid «بدل الإيموجي»): gold line hourglass on the after-play card */
+const HG_SVG = '<svg class="sp-hg" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h24M12 43h24M15 5c0 10 9 13 9 19s-9 9-9 19M33 5c0 10-9 13-9 19s9 9 9 19" fill="none" stroke="#F5C451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 39c1.5-3.5 3.5-5 5-5s3.5 1.5 5 5z" fill="#F5C451"/></svg>';
 function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
 function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
   if (el) { el.hidden = false; el.textContent = '⚡ مستوى ' + L.n; }
   const k = 'mc_lvl_' + (S.home && S.home.student.id || ''), was = Number(LS.get(k) || 0);
-  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-up lvl-sh"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">صرت «' + L.name + '». كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'صار «' + L.name + '»' }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
+  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">صرت «' + L.name + '». كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'صار «' + L.name + '»' }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
   LS.set(k, String(L.n));
 }
 ACTS['s-lvl'] = () => { const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
-  modal('<div class="s-avs center s-lvlm"><div class="lvl-up lvl-sh"><b>' + L.n + '</b></div><h3>مستوى ' + L.n + ' · ' + L.name + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
+  modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>مستوى ' + L.n + ' · ' + L.name + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
 /* v175 daily reminder at 4 PM (web push, sql/push.sql + edge function «push») */
 /* v318 App Store wrapper (mobile/, UA Beat60sApp): no web push / add-to-home prompts inside the native app */
 const isApp = () => /Beat60sApp/.test(navigator.userAgent);
@@ -1874,8 +1876,8 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'home') return renderHome();
   if (k === 'bd') return sPage('bd', '<div class="s-pgc">' + badgesHtml() + '</div>');
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
-    return sPage('me', '<div class="s-pgc"><h3>👤 أنا</h3><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + '</small>' + '<div class="s-me-st">' + (h.rank ? '<span><small>🏆 الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>⭐ النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span>' + (S.daily && S.daily.xp != null ? '<span><small>⚡ المستوى</small><b>' + lvlOf(S.daily.xp).n + '</b></span>' : '') + '</div></div>' +
-      '<div class="s-me-o s-me-3">' + [['s-rep-me', '📊', 'تقريري'], ['s-lvl', '⚡', 'مستواي'], ['s-profile', '🪪', 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i>' + o[2] + '</button>').join('') + '</div>' +
+    return sPage('me', '<div class="s-pgc"><h3>أنا</h3><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + '</small>' + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span>' + (S.daily && S.daily.xp != null ? '<span><small>المستوى</small><b>' + lvlOf(S.daily.xp).n + '</b></span>' : '') + '</div></div>' +
+      '<div class="s-me-o s-me-3">' + [['s-rep-me', 'chart', 'تقريري'], ['s-lvl', 'layers', 'مستواي'], ['s-profile', 'user', 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li">' + ic(o[1]) + '</i>' + o[2] + '</button>').join('') + '</div>' +
       '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
       '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div>' +
@@ -1998,7 +2000,7 @@ ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avP
 ACTS['s-profile'] = () => { closeModals();
   const h = S.home;
   const code = LS.get('mc_code');
-  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>🪪 ملفي</h3></div><div class="s-prof s-prof-pg"><div class="sp-rows">' +
+  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>ملفي</h3></div><div class="s-prof s-prof-pg"><div class="sp-rows">' +
     '<div class="r"><span>الاسم</span><b>' + esc(h.student.name) + '</b></div>' +
     '<div class="r"><span>الصف</span><b>' + esc(h.class.name) + '</b></div>' +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.name ? '<div class="r"><span>المعلم</span><b>' + esc([S.prefs.teacher.title, S.prefs.teacher.name].filter(Boolean).join(' ')) + '</b></div>' : '') +
@@ -2560,15 +2562,15 @@ function ordMark(btns, seq, order, ok){
 }
 function optMark(b, sym, sr){ if (b.querySelector('.opt-mk')) return; const m = document.createElement('span'); m.className = 'opt-mk'; m.textContent = sym; m.setAttribute('aria-hidden', 'true'); b.appendChild(m); b.setAttribute('aria-label', (b.querySelector('.txt') || b).textContent + '، ' + sr); }
 function reviewHtml(){
-  const L = (S.log || []).slice(-4); if (!L.length) return '';
-  const bad = L.filter(x => !x.ok), good = L.filter(x => x.ok), ans = x => Array.isArray(x.o) && x.c != null ? esc(x.o[x.c]) : '';
-  return (bad.length ? '<div class="rv2-h">راجع أخطاءك <span>' + bad.length + '</span></div>' +
-    bad.map(x => '<div class="rv2-w"><p>' + esc(x.q) + '</p>' +
-      '<div class="rv2-l no"><i>✕</i>' + (x.x == null ? '<b class="nt">خلص الوقت</b>' : '<b>' + esc(x.o[x.x]) + '</b>') + '<small>إجابتك</small></div>' +
-      (ans(x) ? '<div class="rv2-l ok"><i>✓</i><b>' + ans(x) + '</b><small>الصحيحة</small></div>' : '') + '</div>').join('') +
-    '<button class="rv2-dr" data-act="s-start" data-kind="review">🔁 تدرّب على أخطائك</button>'
-    : '<div class="rv2-all">ما غلطت في ولا سؤال 👏<small>كمّل كذا وتتصدر الترتيب</small></div>') +
-    (good.length && bad.length ? '<details class="rv2-ok"><summary><i>✓</i>جاوبت ' + good.length + ' صح<em>‹</em></summary>' + good.map(x => '<div class="rv2-g">' + esc(x.q) + '<small>' + ans(x) + '</small></div>').join('') + '</details>' : '');
+  /* v998 (Khalid): one folded row «راجع أخطاءك», memory games (نجحت/ما نجحت) left out, correct answers not listed */
+  const L = (S.log || []).slice(-4).filter(x => !(Array.isArray(x.o) && x.o[0] === 'نجحت')); if (!L.length) return '';
+  const bad = L.filter(x => !x.ok), ans = x => Array.isArray(x.o) && x.c != null ? esc(x.o[x.c]) : '';
+  if (!bad.length) return '<div class="rv3-all">ما غلطت في ولا سؤال</div>';
+  return '<details class="rv3"><summary><span>راجع أخطاءك</span><em>' + bad.length + '</em><i class="rv3-ch">' + ic('back') + '</i></summary>' +
+    bad.map(x => '<div class="rv3-w"><p>' + esc(x.q) + '</p>' +
+      '<div class="rv3-l rv3-n"><small>إجابتك</small>' + (x.x == null ? '<b>خلص الوقت</b>' : '<b>' + esc(x.o[x.x]) + '</b>') + '</div>' +
+      (ans(x) ? '<div class="rv3-l rv3-y"><small>الصحيحة</small><b>' + ans(x) + '</b></div>' : '') + '</div>').join('') +
+    '<button class="rv3-dr" data-act="s-start" data-kind="review">' + ic('refresh') + ' تدرّب على أخطائك</button></details>';
 }
 async function showResult(sm){
   LS.del('mc_prac');
@@ -2583,23 +2585,23 @@ async function showResult(sm){
   let rankRow = '';
   if (sm && sm.kind === 'official' && sm.rank_after) {
     const d = sm.rank_before - sm.rank_after;
-    const delta = d > 0 ? '<span class="up"><img class="cr-upi" src="img/ar/cr-up.webp?v=1" alt="">صعدت ' + d + '</span>' : d < 0 ? '<span class="down">▼ نزلت ' + (-d) + '</span>' : '<span class="muted">بلا تغيير</span>';
+    const delta = d > 0 ? '<span class="up">▲ صعدت ' + d + '</span>' : d < 0 ? '<span class="down">▼ نزلت ' + (-d) + '</span>' : '<span class="muted">بلا تغيير</span>';
     rankRow = '<div class="r"><span>ترتيبي الجديد</span><b><span class="cr-rk">' + sm.rank_after + '</span> ' + delta + '</b></div>';
     if (d > 0) S.upMsg = '⬆ صعدت ' + (d === 1 ? 'مركز' : d === 2 ? 'مركزين' : d + ' مراكز') + '!';
   }
  const L4 = (S.log || []).slice(-qn), answered = L4.length ? L4.filter(x => x.x != null).length : (sm ? sm.correct_count : 0);
   const toAr = n => String(n);
   const th = document.body.dataset.theme || 'mid';
+  const me = shMe(), word = perfect ? 'ممتاز!' : cc * 2 >= qn ? 'زين!' : 'حاول بكرة';
   $app.innerHTML = '<div class="sh pvx">' +
-    '<div class="result ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="medal-wrap">' + (win ? '<div class="rays"></div>' : '') + '<img class="cr-rico" src="img/ar/rs-' + (win ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false"></div>' +
-    '<div class="ar-rbn cr-rbn"><h2 class="center res-h">' + head + '</h2></div><p class="center muted" style="margin-top:-8px">' + sub + (sm && sm.kind === 'practice' ? ' · تدريب' : sm && sm.kind === 'knockout' ? ' · مواجهة التصفيات' : '') + '</p>' +
+    '<div class="result rs3 ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="rs3-av">' + (me.img ? '<img src="' + me.img + '" alt="" draggable="false">' : '<span>' + esc(me.av) + '</span>') + '</div>' +
+    '<h2 class="center res-h rs3-h">' + word + '</h2>' +
+    (sm ? '<p class="center rs3-ok">جاوبت صح على <b>' + (sm.correct_count || 0) + ' من ' + qn + '</b>' + (sm.kind === 'practice' ? ' · تدريب' : sm.kind === 'knockout' ? ' · مواجهة التصفيات' : '') + '</p>' : '') +
     (sm && sm.kind === 'knockout' ? '<p class="center sub">تُحسم المواجهة بعدد الإجابات الصحيحة ثم السرعة، وتظهر النتيجة في الرئيسية عندما ينهي منافسك.</p>' : '') +
-    (sm ? '<div class="rs-ok">جاوبت صح على <b>' + (sm.correct_count || 0) + ' من ' + qn + '</b></div>' : '') +
     '<div class="stars-row">' + stars + '</div>' +
-    '<div class="center rs-st2"><img class="cr-chest" src="img/ar/cr-chest.webp?v=1" alt="" draggable="false"><div class="big" id="bigpts">0</div><div class="muted">' + (sm && sm.kind === 'practice' ? 'نقاط تدريب · ما تنحسب' : 'نقاط هذه الجولة') + '</div></div>' +
+    '<div class="center rs-st2 rs3-pts"><div class="big" id="bigpts">0</div><div class="muted">' + (sm && sm.kind === 'practice' ? 'نقاط تدريب · ما تنحسب' : 'نقاط هذه الجولة') + '</div></div>' +
     (rankRow ? '<div class="rows card rs-st3">' + rankRow + '</div>' : '') +
     (S.upMsg ? '<div class="s-up">' + S.upMsg + '</div>' : '') +
-    (sm && sm.kind !== 'practice' && sm.total_points > 0 ? shBtn('pts', { n: toAr(sm.total_points), p: perfect }, '📤 تحدّى أصحابك') : '') +
     reviewHtml() +
     '<button class="btn rv2-done" data-act="s-reload">تم</button></div></div>';
   const target = sm ? sm.total_points : 0, el = document.getElementById('bigpts'), t0 = performance.now();
