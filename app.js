@@ -9239,7 +9239,9 @@ if ('serviceWorker' in navigator) {
     if (!had) { had = true; return; }
     if (reloaded) return;
     if (document.getElementById('app').querySelector('.play, .qbox, .timer')) return;
-    reloaded = true; try { if (!document.body.classList.contains('wide') && S.token && S.tab) sessionStorage.setItem('mc_stab', S.tab); } catch(e){} location.reload();
+    reloaded = true; try { if (!document.body.classList.contains('wide') && S.token && S.tab) sessionStorage.setItem('mc_stab', S.tab); } catch(e){}
+    /* v1072 (Khalid: blank screen after opening the app, gone only after a restart): a reload started while iOS has the app in the background can stall on an empty page, so wait until it is on screen */
+    if (document.hidden) { const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); location.reload(); } }; document.addEventListener('visibilitychange', go); } else location.reload();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     const chk = () => reg.update().catch(() => {});
