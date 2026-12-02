@@ -8217,3 +8217,11 @@ html body:not(#a):not(#b):not(#c) .nw-set1.acc small{white-space:normal;line-hei
 html body:not(#a):not(#b):not(#c) .nw-set1.acc.open{margin-bottom:8px}
 /* v1060: the first screen's rays (.lg-rays::before, 220vmax) made the page ~165px taller, so it could be dragged up and hide the logo */
 html body .sh.sl{overflow:hidden;overflow:clip}
+/* v1061: new-badge popup (bgWin) in Night Sea colours — no red (Khalid) */
+html body .bg2-win{background:rgba(6,14,24,.86)}
+html body .bg2-win .bg2-c{background:#13283C;border:1px solid rgba(255,255,255,.08)}
+html body .bg2-win .bg2-glow{background:radial-gradient(circle,rgba(57,199,207,.38),#1A3550 70%)}
+html body .bg2-win .bg2-sh{background:#1E3A52;border:0}
+html body .bg2-win .bg2-two .g{background:#1E3A52;color:#F5F7FA}
+html body .bg2-win .bg2-two .r{background:#2B6390;box-shadow:0 5px 0 #16354D;color:#fff}
+html body .bg2-win .bg2-dots i.on{background:#39C7CF}
