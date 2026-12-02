@@ -7913,7 +7913,7 @@ html body:not(#a):not(#b) .nw-cal-s .nc-d.td{text-decoration:underline;text-unde
 html body:not(#a):not(#b) .nw-cal-s .nc-d.in{background:rgba(57,199,207,.18);color:#BFF1F4}
 html body:not(#a):not(#b) .nw-cal-s .nc-d.in.ko{background:rgba(245,183,43,.18);color:#FBE3A6}
 html body:not(#a):not(#b) .nw-cal-s .nc-d.st{border-radius:0 12px 12px 0;background:#39C7CF;color:#06222A}
-html body:not(#a):not(#b) .nw-cal-s .nc-d.en{border-radius:12px 0 0 12px}
+html body:not(#a):not(#b) .nw-cal-s .nc-d.en{border-radius:12px 0 0 12px;background:#39C7CF;color:#06222A}
 html body:not(#a):not(#b) .nw-cal-s .nc-d.en.ko{background:#F5B72B;color:#2A1A00}
 html body:not(#a):not(#b) .nw-cal-s .nc-d.st.en{border-radius:12px}
 html body:not(#a):not(#b) .nw-cal-s .nc-sum{margin:10px 0 0;text-align:center;font-weight:700;font-size:14px;color:#BFF1F4}
