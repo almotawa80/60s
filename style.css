@@ -7698,7 +7698,7 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta .oa-row .bio-ic{margin:0;width:56p
 .ta .oa-c[aria-busy="true"]{opacity:.6;pointer-events:none}
 
 /* v990 locked world: swirling smoke in the world's colour (opacity from progress) */
-.ar-isl.wd-lkd .wd-g>img.wd-b{filter:grayscale(.55) brightness(.62)!important}
+.ar-isl.wd-lkd .wd-g>img.wd-b{filter:grayscale(1) brightness(.55)!important}
 .ar-isl.wd-lkd .wd-g .mv{display:none}
 .ar-isl.wd-lkd .ar-glow{display:none}
 .wd-fg{position:absolute;left:4%;top:4%;width:92%;height:92%;pointer-events:none;opacity:var(--o);filter:hue-rotate(var(--h)) saturate(1.25);z-index:2}
