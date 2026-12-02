@@ -8194,3 +8194,9 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-sc.turn span{animation
 html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-ll button svg{width:26px;height:26px;color:#39C7CF;flex:none}
 html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-ll button .bd-ff{font-style:normal;font-size:14px;font-weight:900;color:#0B1729;background:#39C7CF;border-radius:8px;padding:3px 6px;letter-spacing:.5px;direction:ltr}
 html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-ll button:disabled{text-decoration:none;opacity:.28}
+/* v1052 board time bar: smooth, green → yellow → red */
+html body:not(#a):not(#b):not(#c) .bd .bd-ring{--bc:#30D158;background:linear-gradient(to left,var(--bc) calc(var(--p)*1%),#30495D 0);box-shadow:0 0 14px color-mix(in srgb,var(--bc) 55%,transparent);transition:--bc .4s}
+html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="y"]{--bc:#FFD60A}
+html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="r"]{--bc:#FF453A;animation:bdHurry .5s ease-in-out infinite alternate}
+html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="r"] b{color:#FF6B61}
+@keyframes bdHurry{to{box-shadow:0 0 26px color-mix(in srgb,var(--bc) 80%,transparent)}}

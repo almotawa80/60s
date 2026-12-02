@@ -9311,7 +9311,7 @@ function bdDraw(){
       ${stars.length ? `<p class="bd-stars">نجوم الحصة: <b>${stars.map(x => esc(x.n.split(' ')[0])).join('، ')}</b></p>` : ''}
       <div class="bd-acts"><button class="btn soft" data-act="bd-again">جولة ثانية بنفس الفرق</button><button class="btn" data-act="bd-x">تم</button></div>`;
   }
-  $app.innerHTML = `<div class="bd"><div class="bd-bar">${BD.st === 'teams' ? '' : '<button type="button" class="bd-x" data-act="bd-x" aria-label="إغلاق">✕</button>'}${bdFsOk() ? '<button type="button" class="bd-fs" data-act="bd-fs">⛶ ملء الشاشة</button>' : ''}</div>${h}</div>`;
+  bdHost().innerHTML = `<div class="bd"><div class="bd-bar">${BD.st === 'teams' ? '' : '<button type="button" class="bd-x" data-act="bd-x" aria-label="إغلاق">✕</button>'}${bdFsOk() ? '<button type="button" class="bd-fs" data-act="bd-fs">⛶ ملء الشاشة</button>' : ''}</div>${h}</div>`;
   if (BD.st === 'end') setTimeout(() => FX.win && FX.win(false), 200);
   bdRoll(); bdSave();
 }
@@ -9339,6 +9339,9 @@ document.addEventListener('visibilitychange', () => { if (!document.querySelecto
 
 /* v1051 lifeline line icons (Khalid: same line style as the tab bar, no colour emoji) */
 const BD_SV = { swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>', pass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H6"/><path d="M11 6l-6 6 6 6"/></svg>' };
+/* v1052 (Khalid: resumed game flashed back to the home page): the board lives in its own layer on <body>, so page renders under it can't replace it */
+function bdHost(){ let h = document.getElementById('bdv'); if (!h) { h = document.createElement('div'); h.id = 'bdv'; document.body.appendChild(h); } return h; }
+function bdClose(){ const h = document.getElementById('bdv'); if (h) h.remove(); }
 function bdNow(){ return BD.pass != null ? BD.pass : BD.turn; }
 function bdNextTxt(){ const N = BD_N[BD.len || 20] || 8; return BD.k + 1 >= N * BD.T ? '🏆 النتيجة' : 'دور ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
 ACTS['bd-move'] = t => { BD.cp = null; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
@@ -9355,7 +9358,7 @@ ACTS['bd-reshuf'] = () => { bdSplit(); bdDraw(); };
 function bdFsOk(){ const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); return !!document.fullscreenEnabled && !ios && !(window.navigator.standalone) && innerWidth >= 900; }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setTimeout(() => { window.dispatchEvent(new Event('resize')); scrollTo(0, 0); }, 120); });
 ACTS['bd-fs'] = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
-ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; try { localStorage.removeItem(BD_SAVE); } catch(_){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (BD.resumed) { BD.resumed = false; BD.st = 'teams'; return location.hash === '#/t/home' ? teacherRoute() : go('#/t/home'); } nwRender(); };
+ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; try { localStorage.removeItem(BD_SAVE); } catch(_){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); bdClose(); if (BD.resumed) { BD.resumed = false; BD.st = 'teams'; return location.hash === '#/t/home' ? teacherRoute() : go('#/t/home'); } nwRender(); };
 /* v1048 (Khalid board v2): draw picks the first team, then each question goes to one team in turn (no warm-up, speed round, steal or wager).
    Each team has 3 lifelines once per game: ✂️ remove two wrong answers, 🔄 swap the question (time keeps running), ↪️ pass it to the next team (fresh full time). */
 ACTS['bd-start'] = () => { if (BD.teams.some(t => !t.m.length)) return toast('كل فريق يحتاج طالب واحد على الأقل'); BD.teams.forEach(t => { t.s = 0; t.used = []; t.ll = {}; }); BD.students.forEach(x => { x.ok = 0; }); BD.k = 0; BD.turn = 0; BD.pass = null; BD.drawW = null; BD.shown = []; BD.st = 'draw'; bdDraw(); };
@@ -9368,7 +9371,7 @@ ACTS['bd-spin'] = () => { if (BD.spin) return; BD.spin = true; const g = BD.gen,
 ACTS['bd-play'] = () => { BD.st = 'q'; bdQ(); };
 ACTS['bd-again'] = () => ACTS['bd-start']();
 function bdPick(ti){ const t = BD.teams[ti == null ? BD.turn : ti]; let left = t.m.filter(x => !t.used.includes(x.id)); if (!left.length) { t.used = []; left = t.m; } const w = left[Math.floor(Math.random() * left.length)]; t.used.push(w.id); BD.who = w; }
-ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(bdNow()); const e = $app.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
+ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(bdNow()); const e = document.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
 function bdSecs(){ return BD_LV[BD.lv][1] + 5; }
 function bdNextQ(){ BD.q = BD.qs[BD.qi % BD.qs.length]; BD.qi++; BD.cut = []; }
 function bdQ(){
@@ -9378,9 +9381,12 @@ function bdQ(){
 function bdTimer(){ const g = BD.gen; clearInterval(BD.tm);
   const run = () => { if (BD.gen !== g || BD.ans != null) return clearInterval(BD.tm);
     const left = Math.max(0, Math.ceil((BD.end - Date.now()) / 1000)), e = document.getElementById('bd-left'), r = document.getElementById('bd-ring');
-    if (e) e.textContent = left; if (r) r.style.setProperty('--p', left * 100 / BD.secs); if (left <= 5 && left > 0 && FX.tick && left !== BD.lastT) FX.tick(); BD.lastT = left;
+    if (e) e.textContent = left; if (left <= 5 && left > 0 && FX.tick && left !== BD.lastT) FX.tick(); BD.lastT = left;
     if (left <= 0) { clearInterval(BD.tm); bdDone(-1); } };
-  run(); BD.tm = setInterval(run, 250); }
+  run(); BD.tm = setInterval(run, 250);
+  /* v1052 (Khalid): the bar slides smoothly (every frame) and goes green → yellow (half) → red (last 5 seconds) */
+  const fr = () => { if (BD.gen !== g || BD.ans != null || BD.paused) return; const r = document.getElementById('bd-ring'); if (r) { const ms = Math.max(0, BD.end - Date.now()), p = ms / (BD.secs * 10); r.style.setProperty('--p', p.toFixed(2)); r.dataset.c = ms <= 5000 ? 'r' : p <= 50 ? 'y' : 'g'; } if (Date.now() < BD.end) requestAnimationFrame(fr); };
+  requestAnimationFrame(fr); }
 ACTS['bd-ll'] = t => { if (BD.ans != null || BD.pass != null) return; const k = t.dataset.v, tm = BD.teams[BD.turn]; if (tm.ll[k]) return; haptic();
   if (k === 'cut') { const q = BD.q; if (q.options.length < 4) return; tm.ll.cut = 1; BD.cut = bdShuffle(q.options.map((_, i) => i).filter(i => i !== q.correct_index)).slice(0, 2); BD.fb = ''; bdDraw(); }
   else if (k === 'swap') { tm.ll.swap = 1; bdNextQ(); BD.fb = '<span class="ll">سؤال جديد، الوقت يكمل</span>'; bdDraw(); bdTimer(); }
