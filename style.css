@@ -8133,3 +8133,5 @@ html body:not(#a):not(#b) .np-ok{color:#39C7CF}
 /* v1042 teacher login main button navy (no red) */
 html body:not(#a):not(#b) .ta form .btn[type="submit"]{background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
 html body.wide:not(#a):not(#b) .ta .btn[type=submit]:not(#z):not(#y),html body:not(#a):not(#b) .ta .btn[type=submit]:not(#z):not(#y){background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
+/* v1043 confirm dialogs: main button navy for every role (no red) */
+html body:not(#a):not(#b) .dlg .dlg-a button:is(.dng,.pri):not(#z){background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
