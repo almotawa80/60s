@@ -824,7 +824,7 @@ ACTS['bg2-det'] = t => { const b = bgVals().find(x => x.k === t.dataset.k); if (
 /* post-round popups one at a time: badge (1) → level (2) → push ask (3) */
 const PQ = []; let pqT;
 function popQ(p, fn){ PQ.push([p, fn]); PQ.sort((a, b) => a[0] - b[0]); pqRun(); }
-function pqRun(){ clearTimeout(pqT); pqT = setTimeout(() => { if (!PQ.length) return; if (document.querySelector('.modal-back,.bg2-win,.play')) return pqRun(); PQ.shift()[1](); pqRun(); }, 700); }
+function pqRun(){ clearTimeout(pqT); pqT = setTimeout(() => { if (!PQ.length) return; if (document.querySelector('.modal-back,.dlg-back,.bg2-win,.play')) return pqRun(); PQ.shift()[1](); pqRun(); }, 700); }
 function bgCheck(){ const h = S.home; if (!h || S.demo || !h.student || !h.student.id || !(h.badges || []).some(x => x.k === 'correct')) return;
   const key = 'mc_bg_' + h.student.id, bs = bgVals(), cur = {}; bs.forEach(b => cur[b.k] = bgLv(b));
   let old = null; try { old = JSON.parse(LS.get(key) || 'null'); } catch(e){}
@@ -3241,7 +3241,7 @@ ACTS['t-auth'] = async f => {
       let { error } = await sb.auth.signInWithPassword({ email, password });
       if (error && raw !== password) { used = raw; ({ error } = await sb.auth.signInWithPassword({ email, password: raw })); }
       if (error) throw error;
-      go('#/t/home'); bioOffer(email, used); return;
+      go('#/t/home'); popQ(1, () => bioOffer(email, used)); return; /* v1063: queued so the Face ID and notification dialogs never open on top of each other */
     }
     go('#/t/home');
   } catch(e){ box.innerHTML = `<div class="err">${esc(errMsg(e))}</div>`; }
