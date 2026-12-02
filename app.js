@@ -855,6 +855,7 @@ const AR_SUBJ = {
   'art:colors': { n: 'الألوان', c: 'r', b: ['star', 'star', 'star'] }, 'art:khatt': { n: 'الخط العربي', c: 'y', b: ['star', 'star', 'star'] }, 'art:arch': { n: 'العمارة', c: 'b', b: ['star', 'star', 'star'] },
   'art:craft': { n: 'الحرف اليدوية', c: 'g', b: ['star', 'star', 'star'] }, 'art:cartoon': { n: 'الرسوم المتحركة', c: 'r', b: ['star', 'star', 'star'] },
   'hist:seerah': { n: 'السيرة النبوية', c: 'g', b: ['star', 'star', 'star'] }, 'hist:caliphs': { n: 'الخلفاء الراشدون', c: 'y', b: ['star', 'star', 'star'] }, 'hist:states': { n: 'الدول الإسلامية', c: 'b', b: ['star', 'star', 'star'] }, 'hist:scholars': { n: 'العلماء', c: 'r', b: ['star', 'star', 'star'] },
+  'sport:football': { n: 'كرة القدم', c: 'g', b: ['star', 'star', 'star'] }, 'sport:olympics': { n: 'الأولمبياد', c: 'g', b: ['star', 'star', 'star'] }, 'sport:ballgames': { n: 'ألعاب الكرة', c: 'g', b: ['star', 'star', 'star'] }, 'sport:kuwait': { n: 'رياضة الكويت', c: 'g', b: ['star', 'star', 'star'] }, 'sport:heroes': { n: 'أبطال الرياضة', c: 'g', b: ['star', 'star', 'star'] },
   'hist:kuwait': { n: 'تاريخ الكويت', c: 'g', b: ['star', 'star', 'star'] }, 'hist:prophets': { n: 'قصص الأنبياء', c: 'g', b: ['star', 'star', 'star'] }, 'hist:ancient': { n: 'الحضارات القديمة', c: 'y', b: ['star', 'star', 'star'] }, 'hist:voyages': { n: 'الرحلات والاكتشافات', c: 'b', b: ['star', 'star', 'star'] },
   'القرآن الكريم': { n: 'قرآن', c: 'g', b: ['star', 'moon', 'star'] },
   'التربية الإسلامية': { n: 'إسلامية', c: 'g', b: ['moon', 'kaaba', 'dome'] },
@@ -1185,11 +1186,13 @@ const WD = [
   { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
   { k: 'sol', n: 'مجرّة المنوعات', d: 'ألغاز ومشاهير وكرتون وجسم الإنسان وفضاء', mv: 'rocket', c: '#FFB340', open: 0, isl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] },
   { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, isl: ['colors', 'khatt', 'arch', 'craft'] },
-  { k: 'hist', n: 'التاريخ', d: 'السيرة والخلفاء والعلماء والحضارات', mv: 'camel', c: '#E0A050', open: 0, isl: ['seerah', 'prophets', 'caliphs', 'states', 'scholars', 'ancient', 'voyages'] }];
+  { k: 'hist', n: 'التاريخ', d: 'السيرة والخلفاء والعلماء والحضارات', mv: 'camel', c: '#E0A050', open: 0, isl: ['seerah', 'prophets', 'caliphs', 'states', 'scholars', 'ancient', 'voyages'] },
+  /* v988 (Khalid 2026-12-02): sports world shown as «قريباً» until its islands get 60 questions each and art */
+  { k: 'sport', n: 'الرياضة', d: 'كورة وأولمبياد وأبطال', mv: 'ball', c: '#34C759', open: 0, soon: 1, isl: ['football', 'olympics', 'ballgames', 'kuwait', 'heroes'] }];
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || psBtn()) + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
-const wdHas = w => !!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0));
+const wdHas = w => !w.soon && (!!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0)));
 /* v976 (Khalid «نعم» 2026-12-01): worlds unlock in a chain by islands the player opened himself (Kuwait + every other world except المناهج; each world's first island doesn't count):
    القارات after 4, مجرّة المنوعات after 10 (4+6), الفنون after 18 (+8). A world the player already earned points in stays open. */
 const WD_LOCK = { cont: 4, sol: 10, art: 18 };

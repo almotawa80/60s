@@ -6731,6 +6731,7 @@ html body .mg:not(#a) .mg-k{font-size:26px!important;font-weight:800!important;l
 .ar-isl .mv-rocket{width:30%;animation:wdR 9s linear infinite}
 .ar-isl .mv-brush{width:52%;animation:wdA 10s linear infinite}
 .ar-isl .mv-camel{width:38%;animation:wdH 12s linear infinite}
+.ar-isl .mv-ball{width:17%;animation:wdN 9s linear infinite}
 @keyframes wdBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
 .ar-isl.soon .wd-g .mv img{filter:grayscale(.75)}
 .ar-isl.zoom .wd-g{animation:wdZoom .42s ease-in forwards}
