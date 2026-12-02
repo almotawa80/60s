@@ -7533,7 +7533,7 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sl.sl-red .sl-t{margin-top:12
 
 /* v961 laptop: teacher settings, account and rules lists were a 1000px strip with labels far from their arrows; keep it a readable 640px column (title and list together) */
 @media (min-width:760px){
-html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile,.set-grp){max-width:760px}
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app.set-pg{max-width:760px}
 }
 
 /* v962 laptop: the «how do you add…» sheet had a square gradient box behind its rounded panels (the dark wide-mode modal background leaked through); the sheet itself is transparent */
@@ -7554,7 +7554,7 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .aw-as .grp,html bod
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .emp-add,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .emp-add{color:var(--ns-t)!important}
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .nc2 .btn:disabled,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e) .nc2 .btn:disabled{background:var(--ns-f)!important;color:#7F98AC!important;box-shadow:none!important;opacity:1!important}
 /* v966 (Khalid «الإعدادات صغيرة على الماك»): wider column and bigger rows on laptop */
-html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app:has(.set-profile,.set-grp) .set-row:not(#z){font-size:18px;min-height:64px}
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) #app.set-pg .set-row:not(#z){font-size:18px;min-height:64px}
 /* v967 one-screen new challenge: summary line that unfolds the options */
 .nw .nw-l1{margin-top:6px}
 .nw-sum1{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:16px 0 0;background:none;border:0;color:var(--muted);font:inherit;font-weight:800;font-size:15px;padding:10px;cursor:pointer;border-radius:14px}
