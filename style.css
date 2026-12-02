@@ -8274,3 +8274,7 @@ body.kwd .s-nav, body.kwd .s-top, body.kwd .ps-btn { display: none !important; }
   background: linear-gradient(180deg, #F5B72B, #E09A12); color: #0B1729; box-shadow: 0 5px 0 #A86F05; }
 .kwd-cta b { font-size: 18px; font-weight: 800; }
 .kwd-cta small { font-size: 13px; color: #3A2A05; }
+
+/* about page demo: the framed app never rubber-bands */
+html.embed, html.embed body, html.embed #app { overscroll-behavior: none; }
+html.embed body.ar-lock #app { overflow: hidden; }
