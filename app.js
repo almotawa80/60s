@@ -4392,7 +4392,7 @@ ACTS['nw-opt'] = t => { const k = t.dataset.k;
     <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
   if (k === 'diff') { const cur = NW.diff || (T.settings || {}).difficulty || 'normal';
-    return diffWheel(cur).then(v => { if (v) { NW.diff = v; nwRender(); } }); }
+    return diffWheel(cur, t).then(v => { if (v) { NW.diff = v; nwRender(); } }); }
   if (k === 'ko') return modal(`<div class="aw-sheet"><h3>كم يتأهل للمواجهة؟</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(o => cf3Opt('nw-set', 'ko:' + o[0], NW.koQ === o[0], o[0] + ' طلاب', o[1])).join('')}</div>`);
 };
 /* v1017 (Khalid «بس نافذة للتاريخ والوقت، وتتلون الأيام من البداية لين نهاية التحدي»): month calendar, tap a day = start, the whole challenge span is coloured */
@@ -6286,7 +6286,7 @@ const cf3Opt = (act, v, on, b, sm) => `<button class="aw-opt cf3-o${on ? ' on' :
 ACTS['cf3-q'] = () => { const q = Number(cf3Form().qualifiers.value);
   modal(`<div class="aw-sheet"><h3>عدد المتأهلين للتصفيات</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(x => cf3Opt('cf3-qset', x[0], q === x[0], 'أفضل ' + x[0], x[1])).join('')}</div>`); };
 ACTS['cf3-qset'] = t => { const f = cf3Form(); f.qualifiers.value = t.dataset.v; CC.cfS = f.start_date.value; closeModals(); cf3Respan(f); };
-ACTS['cf3-diff'] = async () => { const v = await diffWheel(CC.diff); if (v) { CC.diff = v; cfUpdate(); } };
+ACTS['cf3-diff'] = async t => { const v = await diffWheel(CC.diff, t); if (v) { CC.diff = v; cfUpdate(); } };
 ACTS['cf3-dset'] = t => { CC.diff = t.dataset.v; closeModals(); cfUpdate(); };
 ACTS['cf3-qt'] = () => { modal(`<div class="aw-sheet"><h3>أنواع الأسئلة</h3><p class="sub">اختر نوعاً واحداً أو أكثر.</p><div id="cf3-qtl">${cf3QtList()}</div><button class="btn" data-act="close-modal">تم</button></div>`); };
 const cf3QtList = () => QTYPES.map(q => cf3Opt('cf3-qtset', q[0], CC.qtypes.includes(q[0]), q[1], q[2])).join('');
@@ -8123,9 +8123,32 @@ ACTS['sw-tog'] = async t => {
 };
 /* v1041 (Khalid): question level = wheel */
 const DIFF_W = () => { const o = ['adaptive', 'beginner', 'normal', 'advanced']; return o.map(k => DIFF.find(d => d[0] === k)).filter(Boolean); };
-function diffWheel(cur){ const L = DIFF_W(); return pickNum({ title: 'مستوى الأسئلة', min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(d => d[0] === cur)), fmt: i => L[i][0] === 'adaptive' ? 'حسب الطالب' : L[i][1], sub: i => L[i][2] }).then(i => i == null ? null : L[i][0]); }
+function diffWheel(cur, anchor){ const L = DIFF_W(); return pickNum({ anchor, live: true, title: 'مستوى الأسئلة', min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(d => d[0] === cur)), fmt: i => L[i][0] === 'adaptive' ? 'حسب الطالب' : L[i][1], sub: i => L[i][2] }).then(i => i == null ? null : L[i][0]); }
+/* v1056 (Khalid «مثل اختيار الوقت في الآيفون، تطلع في نفس الخانة»): the wheel opens inline under the row that was tapped.
+   It keeps the value when you tap the row again or anywhere outside it. */
+const NPI = { cur: null };
+function npiClose(){ const c = NPI.cur; if (!c) return; NPI.cur = null; c.close(); }
+document.addEventListener('click', e => { const c = NPI.cur; if (!c) return; if (c.el.contains(e.target)) return; if (c.anchor.contains(e.target)) { e.stopPropagation(); e.preventDefault(); npiClose(); return; } npiClose(); }, true);
+function pickInline(o){
+  return new Promise(res => {
+    npiClose();
+    const vals = []; for (let v = o.min; v <= o.max + 1e-9; v += o.step) vals.push(Math.round(v * 100) / 100);
+    const fmt = o.fmt || (v => String(v)); let idx = vals.indexOf(o.value); if (idx < 0) idx = vals.reduce((b, v, i) => Math.abs(v - o.value) < Math.abs(vals[b] - o.value) ? i : b, 0); const start = idx;
+    const el = document.createElement('div'); el.className = 'np-inl';
+    el.innerHTML = `<div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.sub || o.hint ? `<div class="set-f center np-sub">${esc(o.sub ? o.sub(vals[idx]) : o.hint)}</div>` : ''}`;
+    const a = o.anchor; a.after(el); a.classList.add('np-open');
+    const list = el.querySelector('.np-list'), H = 44, items = [...list.children];
+    requestAnimationFrame(() => { list.scrollTop = idx * H; el.classList.add('in'); });
+    let raf = 0;
+    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); const se = el.querySelector('.np-sub'); if (se && o.sub) se.textContent = o.sub(vals[idx]); const vl = a.querySelector('.set-val, .nw-v, #cf3-dv'); if (o.live && vl) vl.textContent = fmt(vals[idx]); } }); }, { passive: true });
+    items.forEach((it, i) => it.addEventListener('click', () => list.scrollTo({ top: i * H, behavior: 'smooth' })));
+    NPI.cur = { el, anchor: a, close: () => { a.classList.remove('np-open'); el.classList.remove('in'); setTimeout(() => el.remove(), 220); res(idx === start ? null : vals[idx]); } };
+    setTimeout(() => { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch(_){} }, 60);
+  });
+}
 /* number wheel */
 function pickNum(o){
+  if (o.anchor) return pickInline(o);
   return new Promise(res => {
     const vals = []; for (let v = o.min; v <= o.max + 1e-9; v += o.step) vals.push(Math.round(v * 100) / 100);
     const fmt = o.fmt || (v => String(v));
@@ -8153,7 +8176,7 @@ const numRow = (k, label, dim) => sRow({ act: 'num-pick', attrs: `data-k="${k}"$
 ACTS['num-pick'] = async t => {
   const k = t.dataset.k, N = NUMS[k];
   if (t.dataset.dim) return toast('أطفئ «تلقائي» عشان تعدّل النقاط');
-  const v = await pickNum({ title: N.t, min: N.min, max: N.max, step: N.step, value: SG(k), fmt: N.fmt, hint: N.hint });
+  const v = await pickNum({ anchor: t, live: true, title: N.t, min: N.min, max: N.max, step: N.step, value: SG(k), fmt: N.fmt, hint: N.hint });
   if (v == null || v === SG(k)) return;
   await saveSettings({ [k]: v }); rerender();
 };
@@ -8185,7 +8208,7 @@ const optLabel = k => { if (OPTS[k].multi) { const v = String(SG(k) || '').split
 /* v1055 (Khalid «عجلة دوارة أسهل من إنه يدش صفحة ويرجع»): single-choice settings open the wheel in place; multi-choice still open a page */
 const optRow = (k, label, extra) => sRow(Object.assign(OPTS[k].multi ? { act: 'go', attrs: `data-h="#/t/opt/${k}"` } : { act: 'opt-wheel', attrs: `data-k="${k}"` }, { label, val: esc(optLabel(k)) }, extra || {}));
 ACTS['opt-wheel'] = async t => { const k = t.dataset.k, O = OPTS[k], L = O.o(), cur = optGet(k);
-  const i = await pickNum({ title: O.t, min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(x => x[0] === cur)), fmt: i => L[i][1], sub: i => L[i][2] || '' });
+  const i = await pickNum({ anchor: t, live: true, title: O.t, min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(x => x[0] === cur)), fmt: i => L[i][1], sub: i => L[i][2] || '' });
   if (i == null || L[i][0] === cur) return; await saveSettings({ [k]: L[i][0] }); rerender(); };
 ACTS['go'] = t => go(t.dataset.h);
 function tOpt(k){
@@ -8767,7 +8790,7 @@ ACTS['rs-pick'] = async t => {
 /* ---- question settings: curricula library + defaults ---- */
 const STAGE_AR = { primary: 'ابتدائي', middle: 'متوسط', secondary: 'ثانوي', university: 'جامعة' };
 const STAGE_GRADES = { primary: [1, 2, 3, 4, 5], middle: [6, 7, 8, 9], secondary: [10, 11, 12], university: [1, 2, 3, 4] };
-const DIFF = [['beginner', 'مبتدئ', '2 سهل · 2 متوسط'], ['normal', 'متوسط', '1 سهل · 2 متوسط · 1 صعب'], ['advanced', 'متقدم', '2 متوسط · 2 صعب'], ['adaptive', 'حسب مستوى الطالب', 'تتغير الأسئلة حسب أداء كل طالب']];
+const DIFF = [['beginner', 'سهل', '2 سهل · 2 متوسط'], ['normal', 'متوسط', '1 سهل · 2 متوسط · 1 صعب'], ['advanced', 'صعب', '2 متوسط · 2 صعب'], ['adaptive', 'حسب مستوى الطالب', 'تتغير الأسئلة حسب أداء كل طالب']];
 const CU = { list: [], loaded: false, form: null };
 async function loadCurricula(force){
   if (CU.loaded && !force) return CU.list;

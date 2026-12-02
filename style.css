@@ -8200,3 +8200,13 @@ html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="y"]{--bc:#FFD60A}
 html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="r"]{--bc:#FF453A;animation:bdHurry .5s ease-in-out infinite alternate}
 html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="r"] b{color:#FF6B61}
 @keyframes bdHurry{to{box-shadow:0 0 26px color-mix(in srgb,var(--bc) 80%,transparent)}}
+/* v1056 wheels: snap to the middle band (the first two items were unreachable), inline wheel under the tapped row */
+.np-list{scroll-padding-top:88px}
+html body:not(#a):not(#b) .np-inl{overflow:hidden;max-height:0;opacity:0;transition:max-height .22s ease,opacity .2s;padding:0 12px}
+html body:not(#a):not(#b) .np-inl.in{max-height:300px;opacity:1}
+html body:not(#a):not(#b) .np-inl .np-wheel{margin:4px 0}
+html body:not(#a):not(#b) .np-inl .np-band{background:rgba(57,199,207,.14);border:1px solid rgba(57,199,207,.35)}
+html body:not(#a):not(#b) .np-inl .np-i{color:#8FA6B8}html body:not(#a):not(#b) .np-inl .np-i.on{color:#fff;font-weight:800}
+html body:not(#a):not(#b) .np-inl .np-sub{padding:0 0 12px;color:#9FB3C4}
+html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-i{color:#7A8C99}html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-i.on{color:#16354D}html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-sub{color:#5B7A93}
+.np-open .set-val,.np-open .nw-v,.np-open #cf3-dv{color:#39C7CF!important}
