@@ -279,11 +279,12 @@ const soWebIOS = () => !isApp(); /* v960 (Khalid card 2026-12-01 «الكل بل
 const SO_STORE = '<a class="btn so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>';
 ACTS['solo-go'] = async t => { if (NAT() && !S.gcFind) { S.gcFind = 1;
     if (t) t.setAttribute('aria-busy', 'true'); const r = await gcCall('find'); if (t) t.removeAttribute('aria-busy');
-    if (r && r.found) { if ($app.querySelector(':scope > .spin')) studentLogin(); return modal('<h3 class="sheet-t">لقينا حسابك 🎮</h3><p class="so-sub">حسابك المحفوظ في Game Center: <b dir="ltr">' + esc(r.name || '') + '</b>، بنفس درجته ونقاطه.</p><button class="btn" data-act="gc-cont" data-t="' + esc(r.token) + '" data-c="' + esc(r.code || '') + '" data-n="' + esc(r.name || '') + '">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); } }
+    if (r && r.found) { closeModals(); profAdd({ token: r.token, name: r.name || '', cls: '', code: r.code || '', solo: true }); return loadHome(); } } /* v987 (Khalid): Game Center account found → straight into the game, no «لقينا حسابك» popup */
   const l = soLast();
   if (soWebIOS()) return modal(l ? '<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>. نزّل التطبيق واكتب رمزك فيه عشان ما يضيع حسابك.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><a class="btn ghost so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>'
     : '<h3 class="sheet-t">العب من التطبيق</h3><p class="so-sub">اللعب بدون رمز من التطبيق، عشان درجتك ونقاطك ما تضيع. عندك رمز من معلمك؟ اكتبه هني وادخل.</p>' + SO_STORE + '<button class="btn ghost" data-act="close-modal">عندي رمز</button>');
   if (!l) return ACTS['solo-new']();
+  if (isApp()) return ACTS['solo-cont'](); /* v987 (Khalid): in the app the last player continues straight away; switching player stays in settings */
   modal('<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>، بنفس مستواه ونقاطه.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); };
 ACTS['gc-cont'] = t => { closeModals(); profAdd({ token: t.dataset.t, name: t.dataset.n, cls: '', code: t.dataset.c, solo: true }); loadHome(); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
