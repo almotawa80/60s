@@ -9261,7 +9261,7 @@ function bdDraw(){
   if (BD.st === 'teams') {
     h = `<div class="bd-th"><button type="button" class="bd-tb" data-act="bd-x" aria-label="رجوع">${ic('back')}</button><div class="bd-tt"><h2 class="bd-h">الفرق</h2><p class="bd-sub">اضغط اسم أي طالب ينتقل ${BD.T === 2 ? 'للفريق الثاني' : 'للفريق اللي بعده'}</p></div><button type="button" class="bd-rs" data-act="bd-reshuf">🎲 قسّمهم من جديد</button></div>
       <div class="bd-teams bd-t2">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b><span>فريق ${t.n}</span><small>${t.m.length}</small></b><div>${t.m.map(x => `<button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}</div>
-      <div class="bd-go"><button class="btn" data-act="bd-start">▶ ابدأ اللعبة</button></div>`;
+      <div class="bd-go"><button class="btn" data-act="bd-start">ابدأ اللعبة</button></div>`;
   } else if (BD.st === 'intro') {
     const I = BD_PH[BD.ph];
     h = `${bdTop()}<div class="bd-call bd-intro"><div class="bd-em">${I[0]}</div><small>الجولة ${BD.ph} من 3</small><h2>${I[1]}</h2><p>${I[2]}</p><button class="btn" data-act="bd-ph-go">ابدأ الجولة</button></div>`;
