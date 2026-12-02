@@ -8215,3 +8215,5 @@ html body:not(#a):not(#b):not(#c) .nw-set1.acc .acc-ch{display:grid;place-items:
 html body:not(#a):not(#b):not(#c) .nw-set1.acc.open .acc-ch{transform:rotate(180deg)}
 html body:not(#a):not(#b):not(#c) .nw-set1.acc small{white-space:normal;line-height:1.5}
 html body:not(#a):not(#b):not(#c) .nw-set1.acc.open{margin-bottom:8px}
+/* v1060: the first screen's rays (.lg-rays::before, 220vmax) made the page ~165px taller, so it could be dragged up and hide the logo */
+html body .sh.sl{overflow:hidden;overflow:clip}
