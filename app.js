@@ -2845,15 +2845,37 @@ async function ntLoad(){ try { const d = await rpc('teacher_notices'), del = ntD
   document.querySelectorAll('.t-bell-n').forEach(el => { el.hidden = !NT.n; el.textContent = NT.n > 9 ? '9+' : NT.n; }); }
 const ntDel = () => { try { return JSON.parse(LS.get('mc_nt_del') || '[]'); } catch(e){ return []; } };
 function ntHide(keys){ try { LS.set('mc_nt_del', JSON.stringify(ntDel().concat(keys).slice(-200))); } catch(e){} NT.items = NT.items.filter(x => keys.indexOf(x.k) < 0); }
-function ntSheet(){ const seen = ntSeen(), it = NT.items.slice().sort((a, b) => (seen.indexOf(a.k) >= 0) - (seen.indexOf(b.k) >= 0));
-  const h = `<div class="aw-sheet nt-sheet"><div class="nt-hd"><h3>الإشعارات</h3>${it.length > 1 ? '<button class="nt-all" data-act="nt-clear">مسح الكل</button>' : ''}</div>${it.length ? it.map(x => `<div class="nt-r"><button class="nt-i${seen.indexOf(x.k) < 0 ? ' new' : ''}" data-act="nt-go" data-h="${esc(x.h)}"><i>${x.e}</i><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s || '')}</small></span>${x.b ? `<em>${x.b}</em>` : ''}</button><button class="nt-x" data-act="nt-del" data-k="${esc(x.k)}" aria-label="حذف الإشعار">✕</button></div>`).join('') : '<div class="nt-empty">ما فيه شي جديد 👌</div>'}</div>`;
-  const cur = document.querySelector('.nt-sheet'); if (cur) cur.outerHTML = h; else modal(h);
-  try { LS.set('mc_nt_seen', JSON.stringify(seen.concat(NT.items.map(x => x.k).filter(k => seen.indexOf(k) < 0)).slice(-80))); } catch(e){}
-  NT.n = 0; document.querySelectorAll('.t-bell-n').forEach(el => { el.hidden = true; }); }
-ACTS['t-bell'] = async () => { ntSheet(); await ntLoad(); if (document.querySelector('.nt-sheet')) ntSheet(); };
-ACTS['nt-del'] = t => { ntHide([t.dataset.k]); ntSheet(); };
+/* v1006 (Khalid «تطوير نافذة الإشعارات»): line icons, unread dot, read/unread filter, small trash per row,
+   «تحديد» mode: pick one, several or all → مقروء / غير مقروء / حذف. Opening no longer marks everything read; tapping one does. */
+const NT_IC = { c: 'flag', p: 'users', e: 'trophy', i: 'clock', y: 'chart' };
+function ntMark(keys, read){ let s = ntSeen().filter(k => keys.indexOf(k) < 0); if (read) s = s.concat(keys); try { LS.set('mc_nt_seen', JSON.stringify(s.slice(-200))); } catch(e){} ntBadge(); }
+function ntBadge(){ const seen = ntSeen(); NT.n = NT.items.filter(x => seen.indexOf(x.k) < 0).length; document.querySelectorAll('.t-bell-n').forEach(el => { el.hidden = !NT.n; el.textContent = NT.n > 9 ? '9+' : NT.n; }); }
+function ntSheet(){ const seen = ntSeen(), isNew = x => seen.indexOf(x.k) < 0, all = NT.items.slice().sort((a, b) => isNew(b) - isNew(a)), un = all.filter(isNew).length;
+  if (NT.f === 'new' && !un) NT.f = 'all'; const it = NT.f === 'new' ? all.filter(isNew) : all, sel = NT.sel;
+  if (sel) [...sel].forEach(k => { if (!it.some(x => x.k === k)) sel.delete(k); });
+  const hd = sel ? `<div class="nt-hd"><button class="nt-tx" data-act="nt-selall">${sel.size === it.length && it.length ? 'إلغاء تحديد الكل' : 'تحديد الكل'}</button><b class="nt-cnt">${sel.size ? 'محدد ' + sel.size : 'اختر إشعارات'}</b><button class="nt-tx" data-act="nt-selx">تم</button></div>`
+    : `<div class="nt-hd"><h3>الإشعارات</h3>${all.length ? '<button class="nt-tx" data-act="nt-sel">تحديد</button>' : ''}</div>`;
+  const tabs = all.length && !sel ? `<div class="nt-tabs"><button class="${NT.f !== 'new' ? 'on' : ''}" data-act="nt-f" data-f="all">الكل <span>${all.length}</span></button><button class="${NT.f === 'new' ? 'on' : ''}" data-act="nt-f" data-f="new"${un ? '' : ' disabled'}>غير مقروء <span>${un}</span></button>${un ? '<button class="nt-rdall" data-act="nt-rdall">' + ic('check') + 'الكل مقروء</button>' : ''}</div>` : '';
+  const row = x => { const on = sel && sel.has(x.k), n = isNew(x);
+    return `<div class="nt-r${on ? ' on' : ''}">${sel ? `<i class="nt-ck" aria-hidden="true">${on ? ic('check') : ''}</i>` : ''}<button class="nt-i${n ? ' new' : ''}" data-act="${sel ? 'nt-pick' : 'nt-go'}" data-k="${esc(x.k)}" data-h="${esc(x.h)}"><i class="nt-ic">${ic(NT_IC[x.k.charAt(0)] || 'bell')}</i><span class="grow"><b>${esc(x.t)}</b><small>${esc(x.s || '')}</small></span>${n ? '<u class="nt-dot" aria-label="غير مقروء"></u>' : ''}</button>${sel ? '' : `<button class="nt-x" data-act="nt-del" data-k="${esc(x.k)}" aria-label="حذف الإشعار">${ic('trash')}</button>`}</div>`; };
+  const bar = sel ? `<div class="nt-bar"><button data-act="nt-bulk" data-a="read"${sel.size ? '' : ' disabled'}>${ic('check')}مقروء</button><button data-act="nt-bulk" data-a="unread"${sel.size ? '' : ' disabled'}>${ic('circle')}غير مقروء</button><button class="del" data-act="nt-bulk" data-a="del"${sel.size ? '' : ' disabled'}>${ic('trash')}حذف</button></div>` : '';
+  const h = `<div class="aw-sheet nt-sheet${sel ? ' picking' : ''}">${hd}${tabs}<div class="nt-list">${it.length ? it.map(row).join('') : `<div class="nt-empty">${ic('bell')}<b>ما فيه إشعارات</b><small>أول ما يصير شي يطلع هني</small></div>`}</div>${bar}</div>`;
+  const cur = document.querySelector('.nt-sheet'); if (cur) { const L0 = cur.querySelector('.nt-list'), y = L0 ? L0.scrollTop : 0; cur.outerHTML = h; const L1 = document.querySelector('.nt-sheet .nt-list'); if (L1) L1.scrollTop = y; } else modal(h);
+  ntBadge(); }
+ACTS['t-bell'] = async () => { NT.sel = null; NT.f = 'all'; ntSheet(); await ntLoad(); if (document.querySelector('.nt-sheet')) ntSheet(); };
+ACTS['nt-del'] = t => { haptic(); ntHide([t.dataset.k]); ntSheet(); toast('انحذف الإشعار'); };
 ACTS['nt-clear'] = () => { ntHide(NT.items.map(x => x.k)); ntSheet(); };
-ACTS['nt-go'] = t => { closeModals(); go(t.dataset.h); };
+ACTS['nt-go'] = t => { ntMark([t.dataset.k], true); closeModals(); go(t.dataset.h); };
+ACTS['nt-f'] = t => { NT.f = t.dataset.f; ntSheet(); };
+ACTS['nt-rdall'] = () => { haptic(); ntMark(NT.items.map(x => x.k), true); ntSheet(); };
+ACTS['nt-sel'] = () => { NT.sel = new Set(); ntSheet(); };
+ACTS['nt-selx'] = () => { NT.sel = null; ntSheet(); };
+ACTS['nt-pick'] = t => { const k = t.dataset.k; if (!NT.sel) return; NT.sel.has(k) ? NT.sel.delete(k) : NT.sel.add(k); haptic(); ntSheet(); };
+ACTS['nt-selall'] = () => { if (!NT.sel) return; const seen = ntSeen(), it = NT.f === 'new' ? NT.items.filter(x => seen.indexOf(x.k) < 0) : NT.items; NT.sel = NT.sel.size === it.length ? new Set() : new Set(it.map(x => x.k)); ntSheet(); };
+ACTS['nt-bulk'] = async t => { const ks = [...(NT.sel || [])]; if (!ks.length) return; const a = t.dataset.a;
+  if (a === 'del') { if (ks.length > 1 && !await ask(ks.length === NT.items.length ? 'تنحذف كل الإشعارات.' : 'ينحذف ' + ks.length + ' إشعارات.', { title: 'حذف المحدد؟', ok: 'حذف' })) return; ntHide(ks); }
+  else ntMark(ks, a === 'read');
+  haptic(); NT.sel = null; ntSheet(); };
 const navIc = n => n[3] ? n[2] + (n[0] === 'admin/rep' ? admNb() : '') : n[0] === 'new' ? NAV_SQ : NAV_LN[n[0]] ? NAV_LN[n[0]] + nbHtml(n[0]) : ic(n[2]);
 
 const LS_TNEWLBL = () => true;
