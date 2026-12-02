@@ -8267,3 +8267,4 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{color:#AEBDCB!
 .rp4-lg .m{width:100px;margin:-10px 0}
 /* stacked lockup: wordmark under the 60s mark (Khalid) */
 .rp4-hd{height:112px}.rp4-hd::after{top:112px}.rp4-lg{flex-direction:column;gap:0}.rp4-lg .m{width:92px;margin:-6px 0 -10px}.rp4-lg .w{width:128px;margin:0}
+.rp4-lg{align-self:flex-end;margin-bottom:5px}.rp4-lg .m{margin:0 0 -10px}
