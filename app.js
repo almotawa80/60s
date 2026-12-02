@@ -4377,7 +4377,7 @@ ACTS['nw-les-done'] = () => { closeModals(); nwRender(); };
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, () => clearTimeout(tm)));
   document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.nw-ls-r')) e.preventDefault(); });
 })();
-function nwStart(){ const d = todayKW(); if (NW.startOff === -1 && NW.startDate && NW.startDate >= d) return NW.startDate; if (NW.startOff === 7) { const w = new Date(d + 'T12:00:00').getDay(); return addDays(d, (7 - w) % 7 || 7); } return addDays(d, NW.startOff || 0); }
+function nwStart(){ const d = todayKW(); if (NW.fixSt) return NW.fixSt; if (NW.startOff === -1 && NW.startDate && NW.startDate >= d) return NW.startDate; if (NW.startOff === 7) { const w = new Date(d + 'T12:00:00').getDay(); return addDays(d, (7 - w) % 7 || 7); } return addDays(d, NW.startOff || 0); }
 const nwStartTxt = () => nwStartTxt0() + (NW.open ? ' ' + openTxt(NW.open) : '');
 const nwStartTxt0 = () => NW.startOff === -1 && NW.startDate ? (nwStart() === addDays(todayKW(), 1) ? 'بكرة' : fmtDay(nwStart())) : NW.startOff === 7 ? 'الأحد الجاي' : NW.startOff === 1 ? 'بكرة' : 'اليوم';
 const nwDiffTxt = () => { const k = NW.diff || (T.settings || {}).difficulty || 'normal', d = DIFF.find(x => x[0] === k); return d ? (k === 'adaptive' ? 'حسب الطالب' : d[1]) : 'متوسط'; };
@@ -4402,17 +4402,25 @@ function nwCal(){
   const title = new Date(f + 'T12:00:00Z').toLocaleDateString('ar-KW-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const canPrev = m > td.slice(0, 7), lim = addDays(td, 90).slice(0, 7);
   let cells = ''; for (let i = 0; i < w0; i++) cells += '<i></i>';
-  for (let d = 1; d <= nd; d++) { const ds = m + '-' + String(d).padStart(2, '0'), dn = cfDays(st, ds) + 1, off = ds < td || ds > addDays(td, 90) || (NW.pickEnd && ds > st && (dn < 3 || dn > 14)), inr = !NW.pickEnd && ds >= st && ds <= en || (NW.pickEnd && ds === st);
+  for (let d = 1; d <= nd; d++) { const ds = m + '-' + String(d).padStart(2, '0'), dn = cfDays(st, ds) + 1, off = ds < td || ds > addDays(td, 90) || (NW.pickEnd && ds > st && (dn < 3 || dn > 14)) || (NW.fixSt && (ds <= st || dn < 3 || dn > 14)), inr = !NW.pickEnd && ds >= st && ds <= en || (NW.pickEnd && ds === st);
     cells += `<button type="button" class="nc-d${off ? ' off' : ''}${inr ? ' in' : ''}${ds === st ? ' st' : ''}${ds === en && !NW.pickEnd ? ' en' : ''}${inr && ds > pe ? ' ko' : ''}${ds === td ? ' td' : ''}" ${off ? 'disabled' : `data-act="nw-cal-d" data-d="${ds}"`}>${d}</button>`; }
   return `<div class="nc-h"><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="-1" ${canPrev ? '' : 'disabled'} aria-label="الشهر اللي قبل">→</button><b>${esc(title)}</b><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="1" ${m < lim ? '' : 'disabled'} aria-label="الشهر الجاي">←</button></div>
-    <p class="nc-hint">${NW.pickEnd ? '👆 الحين اختر يوم النهاية (من 3 لين 14 يوم)' : '👆 اضغط يوم البداية، بعدين يوم النهاية'}</p><div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
+    <p class="nc-hint">${NW.fixSt ? '👆 التحدي بدأ، اختر يوم النهاية الجديد' : NW.pickEnd ? '👆 الحين اختر يوم النهاية (من 3 لين 14 يوم)' : '👆 اضغط يوم البداية، بعدين يوم النهاية'}</p><div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
     <p class="nc-sum">${esc(NW.pickEnd ? 'يبدأ ' + nwDayS(st) : NW.days ? nwRangeTxt() + ' · ' + nwDaysTxt(NW.days) : 'يبدأ ' + fmtDay(st))}${NW.open && NW.days && !NW.pickEnd ? `<small>آخر جولة تسكّر ${esc(nwDayS(addDays(en, 1)))} الساعة ${esc(nwCloseTxt(NW.open))}</small>` : ''}${NW.koQ && NW.days ? '<small><i class="nc-k"></i> أيام المواجهة</small>' : ''}</p>`;
 }
 const nwCalRe = () => { const el = document.getElementById('nw-cal'); if (el) el.innerHTML = nwCal(); };
 ACTS['nw-cal-d'] = t => { const d = t.dataset.d, td = todayKW(), st = nwStart();
+  if (NW.fixSt) { NW.days = cfDays(st, d) + 1; return nwCalRe(); }
   if (NW.pickEnd && d > st && cfDays(st, d) + 1 >= 3 && cfDays(st, d) + 1 <= 14) { NW.days = cfDays(st, d) + 1; NW.pickEnd = false; return nwCalRe(); }
   if (d === td) { NW.startOff = 0; NW.startDate = null; } else { NW.startOff = -1; NW.startDate = d; } NW.pickEnd = true; nwCalRe(); };
 ACTS['nw-cal-m'] = t => { const m = NW.calM || nwStart().slice(0, 7), d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + Number(t.dataset.n), 1)); NW.calM = d.toISOString().slice(0, 7); nwCalRe(); };
+/* v1065 (Khalid «المدة شلناها في ٣ و ٧ و١٤؟»): edit challenge uses the same «مدة التحدي» range calendar as new challenge; a started challenge keeps its start and only the end moves */
+ACTS['ce-dur'] = t => { const f = t.closest('form'), td = todayKW(), s = f.start_date.value || td, e = f.end_date.value || s;
+  NW.ceF = f; NW.koQ = cfQ(f); NW.days = cfDays(s, e) + 1; NW.fixSt = s <= td ? s : null; NW.startOff = s > td ? -1 : 0; NW.startDate = s > td ? s : null; NW.calM = (s < td ? td : s).slice(0, 7); NW.pickEnd = false;
+  modal(`<div class="aw-sheet nw-cal-s"><h3>مدة التحدي</h3><div id="nw-cal">${nwCal()}</div><button class="btn nw-cal-ok" data-act="ce-cal-ok">تم</button></div>`); };
+ACTS['ce-cal-ok'] = () => { const f = NW.ceF; NW.pickEnd = false;
+  if (f && NW.days) { const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, Number(f.round_window_hours.value)); f.start_date.value = st; f.points_end_date.value = sp.points_end_date; f.end_date.value = sp.end_date; }
+  NW.fixSt = null; NW.ceF = null; NW.startOff = 0; NW.startDate = null; closeModals(); cfUpdate(); };
 ACTS['nw-cal-ok'] = () => { NW.pickEnd = false; closeModals(); nwRender(); };
 ACTS['nw-date'] = t => { const v = t.value; if (!v) return; NW.startDate = v < todayKW() ? todayKW() : v; NW.startOff = -1; closeModals(); nwRender(); };
 ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; const l = t.closest('.nw-dt'); if (l) { l.classList.toggle('on', !!NW.open); const e = l.querySelector('.ot-w em'), sm = l.querySelector('.grow small'); if (e) e.textContent = NW.open ? openTxt(NW.open) : 'اختر الوقت'; if (sm) sm.textContent = NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'; } if (!document.getElementById('nw-cal')) { closeModals(); nwRender(); } };
@@ -5726,7 +5734,7 @@ function rpDate(s, y){ try { return new Date(s + 'T12:00:00').toLocaleDateString
 function rpChart(d, light){
   const w = (d.weeks || []).filter(x => x.t > 0); if (w.length < 2) return '';
   const n = w.length, X = i => n === 1 ? 150 : 285 - i * (270 / (n - 1)), Y = p => 85 - p * .65, pts = w.map((x, i) => [X(i), Y(rpPct(x.c, x.t))]);
-  const ln = light ? '#C8102E' : '#FFD60A', grid = light ? '#EEEEF1' : '#2C2C2E', txt = light ? '#16161A' : '#fff', mut = light ? '#6B6B73' : '#8E8E93';
+  const ln = light ? '#0E8A92' : '#FFD60A', grid = light ? '#EEEEF1' : '#2C2C2E', txt = light ? '#0B1729' : '#fff', mut = light ? '#6B6B73' : '#8E8E93';
   const last = w[n - 1], first = w[0];
   return `<svg viewBox="0 0 300 100" class="rp2-svg" aria-label="نسبة الإجابات الصحيحة أسبوع بأسبوع">${[20, 52, 85].map(y => `<line x1="0" y1="${y}" x2="300" y2="${y}" stroke="${grid}"/>`).join('')}
     ${light ? `<polygon fill="${ln}" fill-opacity=".08" points="${pts.map(p => p.join(',')).join(' ')} ${pts[n - 1][0]},85 ${pts[0][0]},85"/>` : ''}
@@ -5784,21 +5792,21 @@ ACTS['rp-wa'] = async () => { const d = RP.d; if (!d) return; const note = rpNot
 const RP_GR = p => p >= 90 ? ['ممتاز', 'ok'] : p >= 80 ? ['جيد جداً', 'ok'] : p >= 65 ? ['جيد', 'mid'] : p >= 50 ? ['مقبول', 'mid'] : ['يحتاج تطوير', 'bad'];
 const RP_COL = { ok: '#1E8E4E', mid: '#D9930D', bad: '#C8102E' };
 function rpRing(p, k, size, w){ const r = (size - w) / 2, C = 2 * Math.PI * r, f = Math.max(0, Math.min(100, p)) / 100;
-  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#F0E6D6" stroke-width="${w}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${RP_COL[k]}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#E3EAF0" stroke-width="${w}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${RP_COL[k]}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; }
 function rpRadar(les){ const n = les.length, R = 105, cx = 160, cy = 140, ang = i => -Math.PI / 2 + i * 2 * Math.PI / n, pt = (i, p) => [cx + Math.cos(ang(i)) * R * p / 100, cy + Math.sin(ang(i)) * R * p / 100];
   const poly = f => les.map((x, i) => pt(i, f(x)).map(v => v.toFixed(1)).join(',')).join(' ');
-  const grid = [25, 50, 75, 100].map(g => `<polygon points="${les.map((x, i) => pt(i, g).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${g === 100 ? '#FBF6EC' : 'none'}" stroke="#EADFC8" stroke-width="1"/>`).join('') + les.map((x, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 100)[0].toFixed(1)}" y2="${pt(i, 100)[1].toFixed(1)}" stroke="#EADFC8"/>`).join('');
+  const grid = [25, 50, 75, 100].map(g => `<polygon points="${les.map((x, i) => pt(i, g).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${g === 100 ? '#F5F8FB' : 'none'}" stroke="#DCE4EC" stroke-width="1"/>`).join('') + les.map((x, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 100)[0].toFixed(1)}" y2="${pt(i, 100)[1].toFixed(1)}" stroke="#DCE4EC"/>`).join('');
   const me = les.map((x, i) => pt(i, rpPct(x.c, x.t)));
   const svg = `<svg viewBox="0 0 320 280" width="320" height="280">${grid}
-    ${les.some(x => x.ca != null) ? `<polygon points="${poly(x => x.ca || 0)}" fill="none" stroke="#3B2A1A" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}
-    <polygon points="${poly(x => rpPct(x.c, x.t))}" fill="#C8102E" fill-opacity=".22" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
-    ${me.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#C8102E"/>`).join('')}</svg>`;
+    ${les.some(x => x.ca != null) ? `<polygon points="${poly(x => x.ca || 0)}" fill="none" stroke="#0B1729" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}
+    <polygon points="${poly(x => rpPct(x.c, x.t))}" fill="#0E8A92" fill-opacity=".22" stroke="#0E8A92" stroke-width="2.4" stroke-linejoin="round"/>
+    ${me.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#0E8A92"/>`).join('')}</svg>`;
   const lbl = les.map((x, i) => { const p = pt(i, 122), a = Math.cos(ang(i)); return `<span class="rp4-rl" style="top:${(p[1] - 9).toFixed(0)}px;${Math.abs(a) < .2 ? `left:${(p[0] - 70).toFixed(0)}px;width:140px;text-align:center` : a > 0 ? `left:${(p[0] - 6).toFixed(0)}px;text-align:left` : `right:${(320 - p[0] - 6).toFixed(0)}px;text-align:right`}">${esc(rpLes(x.l))}</span>`; }).join('');
   return `<div class="rp4-radar">${svg}${lbl}</div>`; }
 function rpPdfHtml(d, note){
   const m = rpSummary(d), les = (d.lessons || []).filter(x => x.t >= 3), today = new Date().toISOString().slice(0, 10), subj = SG('prof_subject').split('|').filter(Boolean)[0] || '';
   const name = fmtStu(d.name || ''), ini = (d.name || '?').trim().charAt(0), acc = m.acc, g0 = RP_GR(acc), ca = d.cls_acc;
-  const head = `<div class="rp4-hd"><img src="icon-192.png?i=11" alt=""><div class="grow"><h1>تقرير أداء الطالب</h1><small>تحدي الستين${d.cls ? ' · الصف ' + esc(d.cls) : ''}${subj ? ' · ' + esc(subj) : ''}</small></div><span class="rp4-dt">${rpDate(today, 1)}</span></div>`;
+  const head = `<div class="rp4-hd"><div class="grow"><h1>تقرير أداء الطالب</h1><small>${[d.cls ? 'الصف ' + esc(d.cls) : '', subj ? esc(subj) : '', rpDate(today, 1)].filter(Boolean).join(' · ')}</small></div><span class="rp4-lg"><img class="m" src="img/intro-a.webp?v=2" alt=""><img class="w" src="img/wordmark2.webp?v=1" alt="تحدي الستين"></span></div>`;
   const foot = n => `<div class="rp4-ft"><span>${esc(d.school || 'تحدي الستين')}${d.teacher ? ' · المعلم: ' + esc(d.teacher) : ''}</span><span>${n} / 2</span></div>`;
   const diff = (a, b) => b == null ? '' : a >= b ? ` · <b class="g">أعلى بـ ${a - b}</b>` : ` · <b class="r">أقل بـ ${b - a}</b>`;
   const top = les.slice(0, 3), bars = les.slice(0, 8);
@@ -5814,7 +5822,7 @@ function rpPdfHtml(d, note){
       <div class="rp4-ring">${rpRing(p, g[1], 120, 15)}<span><b>${p}%</b><small>${x.t} سؤال</small></span></div>
       <b class="rp4-gr" style="color:${RP_COL[g[1]]}">${g[0]}</b><small>${x.ca != null ? 'متوسط الصف ' + x.ca + '%' + diff(p, x.ca) : '&nbsp;'}</small></div>`; }).join('')}</div>` : ''}
     ${bars.length >= 2 ? `<h2>الأداء حسب الدرس</h2><div class="rp4-two${bars.length >= 3 ? '' : ' one'}">
-      ${bars.length >= 3 ? `<div class="rp4-card">${rpRadar(bars)}<div class="rp4-leg"><span><i style="background:#C8102E"></i>الطالب</span><span><i style="background:#3B2A1A"></i>متوسط الصف</span></div></div>` : ''}
+      ${bars.length >= 3 ? `<div class="rp4-card">${rpRadar(bars)}<div class="rp4-leg"><span><i style="background:#0E8A92"></i>الطالب</span><span><i style="background:#0B1729"></i>متوسط الصف</span></div></div>` : ''}
       <div class="rp4-card rp4-bars">${bars.map(x => { const p = rpPct(x.c, x.t), g = RP_GR(p); return `<div class="rp4-br"><span class="n">${esc(rpLes(x.l))}</span><div class="tr"><i style="width:${Math.max(4, p)}%;background:${RP_COL[g[1]]}"></i>${x.ca != null ? `<u style="right:${x.ca}%"></u>` : ''}</div><b class="p">${p}%</b></div>`; }).join('')}
         <div class="rp4-ax"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
         <div class="rp4-leg"><span><i style="background:${RP_COL.ok}"></i>80% فأكثر</span><span><i style="background:${RP_COL.mid}"></i>50–79%</span><span><i style="background:${RP_COL.bad}"></i>أقل من 50%</span><span><i class="ln"></i>متوسط الصف</span></div></div></div>` : ''}
@@ -6082,9 +6090,7 @@ function compEditForm(v){
   if (CC.pzFor !== v.group_id) { CC.pzFor = v.group_id; CC.prizes = v.prizes && v.prizes.length ? v.prizes.slice() : null; }
   return `<form class="col cf cf2 ce1" data-form="cp-save">
     <input class="input ce1-n" id="cf-title" name="title" value="${esc(v.title)}" required maxlength="80" aria-label="اسم التحدي">
-    <div class="ce1-q">كم مدته؟</div>
-    <div class="cf2-dur">${CF_DUR.map(d => `<button type="button" data-act="cf-dur" data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
-    <div class="cf2-end" id="cf-end"></div>
+    <button type="button" class="ce1-row nw-dur" data-act="ce-dur"><span class="ce1-e">📅</span><span class="grow"><b id="ce-dur-b">مدة التحدي</b><small id="cf-end"></small></span><span class="ce1-ch">←</span></button>
     <div class="ce1-q">الأسئلة</div>
     <button type="button" class="ce1-row" data-act="ce-open" data-p="les"><span class="ce1-e">📖</span><span class="grow"><b id="ce-lb">كل الدروس</b><small id="ce-ls"></small></span><span class="ce1-ch">←</span></button>
     ${pzRow(CC.prizes, 'cc')}
@@ -6166,7 +6172,9 @@ function cfUpdate(){
   const sum = document.getElementById('cf-sum'); if (sum) sum.textContent = n ? `${n === 1 ? 'صف واحد' : n + ' صفوف'} · ${st} طالب/ـة` : 'اختر صفاً واحداً على الأقل';
   const tot = s && e ? cfDays(s, e) + 1 : 0;
   f.querySelectorAll('[data-act="cf-dur"]').forEach(b => { const sp = s && cfSpan(s, Number(b.dataset.d), cfQ(f), Number(f.round_window_hours.value)); b.classList.toggle('on', !!sp && sp.end_date === e && sp.points_end_date === p); });
-  const en = document.getElementById('cf-end'); if (en) en.textContent = s && e ? `${s === todayKW() ? 'تبدأ اليوم' : 'تبدأ ' + fmtDate(s)} وتنتهي ${fmtDate(e)} (${tot === 1 ? "يوم واحد" : tot === 2 ? "يومين" : nwDaysTxt(tot)})` : '';
+  const en = document.getElementById('cf-end'), db = document.getElementById('ce-dur-b');
+  if (db) { db.textContent = 'مدة التحدي' + (tot ? ' · ' + nwDaysTxt(tot) : ''); if (en) en.textContent = s && e ? 'من ' + nwDayS(s) + ' لين ' + nwDayS(e) : ''; }
+  else if (en) en.textContent = s && e ? `${s === todayKW() ? 'تبدأ اليوم' : 'تبدأ ' + fmtDate(s)} وتنتهي ${fmtDate(e)} (${tot === 1 ? "يوم واحد" : tot === 2 ? "يومين" : nwDaysTxt(tot)})` : '';
   cf3Fill(f, s, p, e, kd);
   const tl = document.getElementById('cf-tl'); if (!tl) return;
   if (pd <= 0 || kd < 0) { tl.innerHTML = '<span class="cf-bad">تحقق من ترتيب التواريخ</span>'; return; }

@@ -8236,3 +8236,32 @@ html body.wide:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{font-size:14px;marg
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{color:#AEBDCB!important}
 /* v1059 (Khalid «الايفون دو أفقي زر الرجوع لا يعمل في المناهج»): the islands layer (.ar-orb, pulled up in landscape) covered the back button */
 .wd-top{position:relative;z-index:7}
+/* v1065 (Khalid «التقرير ثيم قديم»): student report PDF in the navy/teal/gold theme */
+.rp4-pg{background:#fff}
+.rp4-hd{background:linear-gradient(100deg,#0B1729,#16354D)}
+.rp4-hd h1{color:#fff}.rp4-dt,.rp4-hd small{color:#BFD3E2;opacity:1}
+.rp4-hd::after{content:"";position:absolute;top:100px;left:0;right:0;height:4px;background:linear-gradient(90deg,#E8B33A,#0E8A92)}
+.rp4-card{border-color:#E1E8EF;background:#fff}
+.rp4-ini{background:#E2F3F4;color:#0E8A92}
+.rp4-ring b,.rp4-who b,.rp4-kpi b{color:#0B1729}
+.rp4-who small,.rp4-ring small,.rp4-kpi small,.rp4-top>small,.rp4-ax,.rp4-chips small,.rp4-sig div,.rp4-ft{color:#6B7C8F}
+.rp4-leg{color:#4A5B6E}.rp4-leg i.ln,.rp4-br .tr u{background:#0B1729}
+.rp4-br .tr{background:#EDF2F6}
+.rp4-wh{color:#16354D}
+.rp4-wrow .l{color:#0E8A92}
+.rp4-chips span.g{background:#E3F4EA}.rp4-chips span.r{background:#FCE8EA}
+.rp4-sig div{border-color:#B9C6D3}.rp4-ft{border-color:#E1E8EF}
+.rp4-pg h2{color:#0B1729}
+.rp4-pg{color:#0B1729}
+.rp4-hd{gap:20px}
+.rp4-lg{display:flex;align-items:center;gap:6px;flex:none}
+.rp4-lg .m{width:104px;margin:-6px 0;height:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+.rp4-lg .w{width:176px;height:auto}
+.rp4-hd{position:relative}.rp4-lg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.rp4-lg .m{width:86px}.rp4-lg .w{width:146px}
+.rp4-lg{position:static;transform:none}.rp4-lg .m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:104px;margin:0}.rp4-lg .w{width:176px}
+.rp4-lg{position:absolute;inset:0;transform:none;display:flex;justify-content:space-between;align-items:center;padding:0 30px}.rp4-lg .m{position:static;transform:none;width:96px}.rp4-hd .grow{position:relative;z-index:1;text-align:center;flex:1}
+/* lockup together on the left, title on the right (Khalid «نجرب») */
+.rp4-lg{position:static;inset:auto;padding:0;justify-content:flex-start;gap:4px;flex:none}.rp4-lg .m{width:70px}.rp4-lg .w{width:132px}.rp4-hd .grow{text-align:right;flex:1}
+.rp4-lg{gap:0}.rp4-lg .w{margin-right:-8px}
+.rp4-lg .m{width:100px;margin:-10px 0}
