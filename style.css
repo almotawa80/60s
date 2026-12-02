@@ -8268,3 +8268,9 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{color:#AEBDCB!
 /* stacked lockup: wordmark under the 60s mark (Khalid) */
 .rp4-hd{height:112px}.rp4-hd::after{top:112px}.rp4-lg{flex-direction:column;gap:0}.rp4-lg .m{width:92px;margin:-6px 0 -10px}.rp4-lg .w{width:128px;margin:0}
 .rp4-lg{align-self:flex-end;margin-bottom:5px}.rp4-lg .m{margin:0 0 -10px}
+/* about page islands demo (#/p/kw) */
+body.kwd .s-nav, body.kwd .s-top, body.kwd .ps-btn { display: none !important; }
+.kwd-cta { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 14px auto 6px; padding: 14px 18px; width: min(100%, 340px); box-sizing: border-box; border-radius: 18px; text-decoration: none; text-align: center;
+  background: linear-gradient(180deg, #F5B72B, #E09A12); color: #0B1729; box-shadow: 0 5px 0 #A86F05; }
+.kwd-cta b { font-size: 18px; font-weight: 800; }
+.kwd-cta small { font-size: 13px; color: #3A2A05; }

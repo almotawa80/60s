@@ -53,7 +53,7 @@ function errMsg(e){
   if (/Failed to fetch|NetworkError/i.test(m)) return 'تعذّر الاتصال، تحقق من الإنترنت';
   return 'حدث خطأ، حاول مرة أخرى';
 }
-async function rpc(name, args){ const { data, error } = await sb.rpc(name, args); if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
+async function rpc(name, args){ if (typeof S !== 'undefined' && S.kwd) return kwdRpc(name, args || {}); const { data, error } = await sb.rpc(name, args); if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
 let toastTimer;
 function toast(m){ $toast.textContent = m; $toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('show'), 2800); }
 const ICON = {
@@ -1198,7 +1198,7 @@ function arOrb(){
       nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
-    else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !red && (idle += dt) > 1500) ang += .00016 * dt; /* v860 all orbits turn counter-clockwise; v859 (Khalid): the worlds orbit turns slowly by itself like the island orbits */ }
+    else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !red && !S.kwd && (idle += dt) > 1500) ang += .00016 * dt; /* v860 all orbits turn counter-clockwise; v859 (Khalid): the worlds orbit turns slowly by itself like the island orbits */ }
     place(); requestAnimationFrame(tick); };
   o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
   o.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) { moved = true; o.__mv = performance.now(); } ang = drag.a + dx / 140; const dt = e.timeStamp - drag.pt; if (dt > 0) vel = (e.clientX - drag.px) / 140 / dt; drag.px = e.clientX; drag.pt = e.timeStamp; });
@@ -1255,7 +1255,7 @@ const WD = [
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || psBtn()) + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
-const wdHas = w => !w.soon && (!!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0)));
+const wdHas = w => !w.soon && !(S.kwd && w.k !== 'isl') && (!!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0)));
 /* v976 (Khalid «نعم» 2026-12-01): worlds unlock in a chain by islands the player opened himself (Kuwait + every other world except المناهج; each world's first island doesn't count):
    القارات after 4, مجرّة المنوعات after 10 (4+6), الفنون after 18 (+8). v989: applies to everyone, even worlds already played. */
 const WD_LOCK = { cont: 4, sol: 10, art: 18 };
@@ -1351,12 +1351,12 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>قريباً</em>') + '</button>').join('') +
+  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
   nm.querySelector(':scope > b').textContent = w.n;
-  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? ' · قريباً' : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : ''));
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
 /* v994 (Khalid «بايخ الدخان»): smoke removed; locked world = grey + dim + «n/m 🏝» pill, colour returns in the unlock popup. wdFog kept unused. v992: the smoke is now a real looping clip (Higgsfield, animated webp with alpha); each world turns it to its own angle/flip. v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */
@@ -1409,7 +1409,7 @@ function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_S
   sPage('ar', '<div class="ar ar-cw">' + wdTop('المناهج', chip) + cwMeHtml(h) +
     (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck('cur'); }
-function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
+function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
   if (w.k === 'cur' && S.solo && !AR.h.grade) return arGradeAsk();
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
@@ -1802,13 +1802,14 @@ function arResult(sm){
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    rvBtn(r) + /* v919 (Khalid «الأزرار توو مچ»): one red «جولة ثانية», a small row for تحدَّ ربعك / ستوري, and «رجوع» as plain text */ '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    rvBtn(r) + /* v919 (Khalid «الأزرار توو مچ»): one red «جولة ثانية», a small row for تحدَّ ربعك / ستوري, and «رجوع» as plain text */ '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (r.opp && r.opp.boss && AR.h) { AR.h.boss = AR.h.boss || {}; AR.h.boss[r.opp.hk] = { today: true, won: !!((AR.h.boss[r.opp.hk] || {}).won || sm.result === 'win') }; if (AR.h.wpts) AR.h.wpts[r.opp.hk] = (+AR.h.wpts[r.opp.hk] || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
   if (S.solo) soloCodeAfter();
+  if (S.kwd) kwdCta();
 }
 /* ===== v736 growth (Khalid «تمام» 2026-11-30): «تحدَّ ربعك» link with the same questions, story card, sql/arena_dare.sql ===== */
 const DARE = {};
@@ -2302,7 +2303,32 @@ function pvClose(show){
   x.addEventListener('click', () => { stopTimer(); const b = LS.get('mc_pvback') || '#/t/home'; LS.del('mc_pvback'); location.hash = b.indexOf('#/p/') === 0 ? '#/t/home' : b; q4TryBack(); });
   document.body.appendChild(x);
 }
+/* v1074 (Khalid: about page «جرّبها بنفسك» = the islands, only «جزر الكويت» playable): #/p/kw runs the real worlds → Kuwait → round screens
+   against a local stand-in for the server (kwdRpc): no account, nothing written, points only in memory; other worlds stay grey; the result ends with the App Store link */
+const KWD_Q = [["ما معنى كلمة «منو» باللهجة الكويتية؟", ["أين", "ماذا", "متى", "مَن"], 3], ["ما معنى كلمة «يسوّي» باللهجة الكويتية؟", ["يركض", "يفعل أو يصنع", "ينام", "يبكي"], 1], ["ما معنى كلمة «گلاص» باللهجة الكويتية؟", ["ملعقة", "صحن", "إبريق", "كوب الشرب"], 3], ["ما معنى كلمة «رقّي» باللهجة الكويتية؟", ["بطيخ أحمر", "خيار", "يقطين", "شمّام أصفر"], 0], ["ما معنى كلمة «موتر» باللهجة الكويتية؟", ["قارب", "حافلة", "سيارة", "دراجة"], 2], ["ما الكلمة الكويتية التي تعني «يوجد»؟", ["ماكو", "وايد", "أكو", "شوي"], 2], ["ما معنى كلمة «ليش» باللهجة الكويتية؟", ["لماذا", "أين", "كيف", "متى"], 0], ["ما معنى كلمة «شنو» باللهجة الكويتية؟", ["ماذا", "أين", "متى", "كيف"], 0], ["ما معنى كلمة «يمه» باللهجة الكويتية؟", ["يا أمي", "يا أختي", "يا جدتي", "يا خالتي"], 0], ["ما معنى «وايد» في اللهجة الكويتية؟", ["كثير", "بعيد", "قليل", "سريع"], 0], ["ما معنى كلمة «يبه» باللهجة الكويتية؟", ["يا أبي", "يا أخي", "يا جدي", "يا أمي"], 0], ["ما معنى كلمة «ليت» باللهجة الكويتية؟", ["سقف", "مصباح", "نافذة", "باب"], 1], ["ما معنى كلمة «وين» باللهجة الكويتية؟", ["متى", "لماذا", "أين", "كم"], 2], ["ما معنى كلمة «كنديشن» باللهجة الكويتية؟", ["الثلاجة", "مكيّف الهواء", "مروحة السقف", "المدفأة"], 1], ["ما معنى كلمة «شوي» باللهجة الكويتية؟", ["قليل", "كثير", "بعيد", "كبير"], 0]];
+function kwdStart(){ stopTimer(); closeModals(); document.body.classList.remove('wide'); document.body.classList.add('kwd'); S.demo = null; S.solo = false; S.token = null;
+  S.kwd = { pts: 0, games: 0, used: [], nick: 'Beater' + (100 + Math.floor(Math.random() * 900)) }; S.home = { student: { name: '' } }; AR.h = null; AR.w = null; AR.r = null; arHome(); }
+function kwdLvlQ(r, p){ const q = KWD_Q[r.qs[p]], perm = r.perms[p]; return { position: p, total: r.nq, secs: r.secs, body: q[0], options: perm.map(k => q[1][k]) }; }
+function kwdRpc(name, a){ const K = S.kwd, sh = x => x.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
+  if (name === 'arena_home') return Promise.resolve({ pts: K.pts, kpts: K.pts, lvl: arLvl(K.pts), tier: { t: 1, nq: 3, secs: 20 }, wins: 0, games: K.games, nick: K.nick, wpts: {}, grade: null, boss: {}, avatar: null, av: 'b1', setup: false, today: K.games, players_today: 0, now: 0,
+    subjects: KW_K.map(k => ({ s: 'isl:' + k, q: 50, played: 0, now: 0 })).concat([{ s: 'عامة', q: 50, played: 0, now: 0 }]) });
+  if (name === 'arena_start') { let pool = KWD_Q.map((_, i) => i).filter(i => K.used.indexOf(i) < 0); if (pool.length < 3) { K.used = []; pool = KWD_Q.map((_, i) => i); }
+    const qs = sh(pool).slice(0, 3); K.used = K.used.concat(qs);
+    const r = K.r = { qs, perms: qs.map(() => sh([0, 1, 2, 3])), nq: 3, secs: 20, pos: 0, ans: [] };
+    return Promise.resolve({ round: 'kwd', subject: a.p_subject, lvl: arLvl(K.pts).n, nq: 3, secs: 20, opp: { bot: true, name: '', av: 'bot', ans: qs.map(() => ({ ok: Math.random() < .55, t: +(3 + Math.random() * 13).toFixed(1) })) }, question: kwdLvlQ(r, 0) }); }
+  if (name === 'arena_answer') { const r = K.r, p = a.p_pos, q = KWD_Q[r.qs[p]], ci = r.perms[p].indexOf(q[2]), el = (performance.now() - (AR.q0 || 0)) / 1000, ok = a.p_chosen === ci, sp = ok ? Math.round(5 * Math.max(0, r.secs - el) / r.secs) : 0;
+    r.ans[p] = { ok, sp }; const base = { correct: ok, correct_index: ci, speed: sp };
+    if (p + 1 < r.nq) return Promise.resolve(Object.assign(base, { question: kwdLvlQ(r, p + 1) }));
+    const me = r.ans.filter(x => x && x.ok).length, op = ((AR.r && AR.r.opp && AR.r.opp.ans) || []).filter(x => x.ok).length, res = me > op ? 'win' : me < op ? 'lose' : 'draw', bonus = { win: 20, draw: 10, lose: 5 }[res], spd = r.ans.reduce((t, x) => t + (x ? x.sp : 0), 0), tot = me * 10 + spd + bonus, before = arLvl(K.pts);
+    K.pts += tot; K.games++; const after = arLvl(K.pts);
+    return Promise.resolve(Object.assign(base, { summary: { me, opp: op, result: res, correct_pts: me * 10, speed_pts: spd, bonus, pts: tot, prac: false, before, after, up: after.n > before.n, tier_up: false } })); }
+  return Promise.resolve(null); }
+/* the App Store card on the demo's result screen */
+function kwdCta(){ const b = $app.querySelector('.ar-res .ar-rbtns'); if (!b || $app.querySelector('.kwd-cta')) return;
+  b.insertAdjacentHTML('beforebegin', '<a class="kwd-cta" href="https://beat60s.com/ios" target="_blank" rel="noopener"><b>عجبتك؟ نزّل التطبيق</b><small>كل الجزر والعوالم، وتتحدى لاعبين من كل الكويت</small></a>'); }
 function demoStart(th){
+  if (th === 'kw') return kwdStart();
+  document.body.classList.remove('kwd'); S.kwd = null;
   stopTimer(); closeModals();
   document.body.classList.remove('wide');
   setTheme(['kids', 'mid', 'uni'].includes(th) ? th : 'mid'); applyMode();
