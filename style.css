@@ -7982,3 +7982,14 @@ html body:not(#a):not(#b) .bd .bd-steal .btn:first-child{background:#F5B72B;colo
 html body:not(#a):not(#b) .bd .bd-tm{background:rgba(255,255,255,.06)}
 html body:not(#a):not(#b) .bd .bd-nm{background:rgba(255,255,255,.08);color:#F5F5F7}
 html body:not(#a):not(#b) .bd .bd-dice,html body:not(#a):not(#b) .bd .bd-x,html body:not(#a):not(#b) .bd .bd-fs{background:rgba(57,199,207,.16);color:#39C7CF;border:0}
+/* v1026 board cards = class/arena round cards */
+html body:not(#a):not(#b) .bd .qbox.bd-q{background:#FFF4DF!important;border:2px solid #D4AA50!important;box-shadow:0 6px 0 rgba(0,0,0,.28)!important;color:#14243A!important;border-radius:22px}
+html body:not(#a):not(#b) .bd .qbox.bd-q *{color:#14243A}
+html body:not(#a):not(#b) .bd .bd-opts .bd-opt:not(.good):not(.bad){background:#F8FAFC;color:#17283B;box-shadow:0 5px 0 #9DB0C4;border-radius:18px;overflow:hidden}
+html body:not(#a):not(#b) .bd .bd-opts .bd-opt.good{background:#167A49;color:#fff;box-shadow:0 5px 0 #0D4F2F,0 0 22px rgba(22,122,73,.6)}
+html body:not(#a):not(#b) .bd .bd-opts .bd-opt.bad{background:#C8102E;color:#fff;box-shadow:0 5px 0 #7A0A1C}
+html body:not(#a):not(#b) .bd .bd-opts .bd-opt.dim{opacity:.45}
+html body:not(#a):not(#b) .bd .bd-opts .bd-opt:disabled:not(.good):not(.bad){opacity:.4}
+html body:not(#a):not(#b) .play.pv.pvx .opts .opt:not(.good):not(.bad),html body:not(#a):not(#b) .play.pv.pvx .opts .opt:not(.good):not(.bad) .txt{color:#17283B}
+html body:not(#a):not(#b) .bd .bd-opts .bd-opt::before{display:none!important}
+html body:not(#a):not(#b) .bd .bd-ring::before{background:#0B1729}
