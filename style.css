@@ -7993,3 +7993,28 @@ html body:not(#a):not(#b) .bd .bd-opts .bd-opt:disabled:not(.good):not(.bad){opa
 html body:not(#a):not(#b) .play.pv.pvx .opts .opt:not(.good):not(.bad),html body:not(#a):not(#b) .play.pv.pvx .opts .opt:not(.good):not(.bad) .txt{color:#17283B}
 html body:not(#a):not(#b) .bd .bd-opts .bd-opt::before{display:none!important}
 html body:not(#a):not(#b) .bd .bd-ring::before{background:#0B1729}
+/* v1027 board full screen + teams screen */
+html body:not(#a):not(#b) .bd{position:fixed;inset:0;z-index:300;overflow-y:auto;max-width:none;margin:0;padding-inline:max(16px,calc((100vw - 1200px)/2))}
+.bd-th{display:flex;align-items:center;gap:16px}
+.bd-tt{flex:1;min-width:0}.bd-tt .bd-h{margin:0;font-size:clamp(28px,3.4vw,44px)}.bd-tt .bd-sub{margin-top:4px;color:#A9B7C6}
+.bd-tb{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:rgba(57,199,207,.14);color:#39C7CF;display:grid;place-items:center;cursor:pointer}
+.bd-tb svg{width:24px;height:24px}
+.bd-rs{flex:none;border:1.5px solid rgba(57,199,207,.45);background:transparent;color:#39C7CF;border-radius:99px;padding:10px 18px;font:800 clamp(14px,1.5vw,18px) Cairo,sans-serif;cursor:pointer}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2{flex:1;min-height:0;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:stretch}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm{padding:0;border:0;border-radius:24px;background:rgba(11,23,41,.55);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b{display:flex;align-items:center;justify-content:space-between;margin:0;padding:14px 20px;background:var(--c);color:#fff;font-size:clamp(20px,2.4vw,30px);font-weight:900}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b small{background:rgba(0,0,0,.22);color:#fff;font-size:clamp(15px,1.6vw,20px);min-width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div{display:flex;flex-wrap:wrap;gap:10px;padding:18px;align-content:flex-start;overflow-y:auto}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-nm{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;font:700 clamp(15px,1.6vw,20px) Cairo,sans-serif;text-align:center;white-space:nowrap}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-nm:hover{border-color:var(--c)}
+.bd-go{display:flex;justify-content:center;padding-top:4px}
+html body:not(#a):not(#b) .bd .bd-go .btn{width:min(460px,100%);height:clamp(58px,7vh,72px);font-size:clamp(20px,2.2vw,26px);border-radius:20px;margin:0}
+@media (max-width:600px){.bd-th{flex-wrap:wrap}.bd-rs{order:3;width:100%}html body:not(#a):not(#b) .bd .bd-teams.bd-t2{flex:none}html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div{overflow:visible;padding:14px}}
+html body:not(#a):not(#b) .bd .bd-qrow{flex-direction:column;align-items:stretch;gap:16px}
+html body:not(#a):not(#b) .bd .bd-ring{order:-1;width:auto;height:18px;aspect-ratio:auto;margin-inline-end:64px;border-radius:9px;background:linear-gradient(to left,#CBEF39 calc(var(--p)*1%),#30495D 0);box-shadow:0 0 12px rgba(202,244,37,.45);overflow:visible;font-size:clamp(22px,2.6vw,32px)}
+html body:not(#a):not(#b) .bd .bd-ring::before{display:none}
+html body:not(#a):not(#b) .bd .bd-ring b{position:absolute;left:-60px;top:50%;transform:translateY(-50%);width:50px;text-align:center;color:#F5F5F7}
+html body:not(#a):not(#b) .bd .qbox.bd-q{flex:none}
+html body:not(#a):not(#b) .bd>*{position:relative;z-index:1}
+html body:not(#a):not(#b) .bd::after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;z-index:0;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 V70 H0Z' fill='%2339C7CF' opacity='.35'/%3E%3Cpath d='M0 45 Q50 28 100 45 T200 45 T300 45 T400 45 V70 H0Z' fill='%23105762'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+html body:not(#a):not(#b) .bd::before{display:none}
