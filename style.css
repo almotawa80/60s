@@ -8097,3 +8097,9 @@ html body:not(#a):not(#b) .bd .bd-t2 .bd-tm{position:relative;overflow:visible}
 html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b{border-radius:24px 24px 0 0}
 html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div.bd-sw{position:absolute!important;top:64px;inset-inline-start:12px;z-index:20;width:auto!important;max-width:calc(100% - 24px);padding:12px 14px!important;background:rgba(11,23,41,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)!important;border-radius:18px!important;box-shadow:0 12px 30px rgba(0,0,0,.45)!important;animation:bdSw .18s ease-out}
 @keyframes bdSw{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+/* v1037 absent students */
+.bd-nw{position:relative;display:inline-flex}
+.bd-ab{position:absolute;top:-8px;inset-inline-end:-8px;width:26px;height:26px;border-radius:50%;border:2px solid #0B1729;background:#3A4F63;color:#fff;font:900 12px Cairo,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
+.bd-ab:hover{background:#5B7A93}
+.bd-abl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#A9B7C6;font-weight:700}
+.bd-abl button{border:1px dashed rgba(255,255,255,.3);background:transparent;color:#A9B7C6;border-radius:12px;padding:6px 12px;font:700 15px Cairo,sans-serif;cursor:pointer;text-decoration:line-through}

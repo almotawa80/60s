@@ -9242,7 +9242,7 @@ ACTS['bd-set-rn'] = t => { BD.rn = Number(t.dataset.v); nwRender(); };
 ACTS['bd-set-mg'] = () => { BD.mg = !BD.mg; nwRender(); };
 function bdShuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function bdSplit(){
-  const st = bdShuffle(BD.students.slice());
+  const ab = new Set(BD.absent || []), st = bdShuffle(BD.students.filter(x => !ab.has(x.id)));
   const nm = BD.names || []; BD.teams = BD_COL.slice(0, BD.T).map((c, i) => ({ n: nm[i] || c[0], c: (BD.cols || [])[i] || c[1], m: [], s: 0 }));
   st.forEach((x, i) => BD.teams[i % BD.T].m.push(x));
 }
@@ -9265,7 +9265,7 @@ ACTS['bd-go'] = async t => {
     let pool = [...(a.data || []), ...(b.data || []), ...cq2].filter(q => Array.isArray(q.options) && q.options.length >= 2 && !(q.payload && (q.payload.kind === 'order' || q.payload.kind === 'game')) &&
       ((q.qtype || 'curriculum') === 'curriculum' ? cuSet.has(q.curriculum_id) && (!les[q.curriculum_id] || les[q.curriculum_id].includes(q.lesson)) : gts.includes(q.qtype)));
     const seen = new Set(); pool = pool.filter(q => !seen.has(q.id) && seen.add(q.id));
-    BD.students = (s.data || []).filter(x => x.approved !== false).map(x => ({ id: x.id, n: String(x.name || '').trim(), ok: 0 }));
+    BD.absent = []; BD.students = (s.data || []).filter(x => x.approved !== false).map(x => ({ id: x.id, n: String(x.name || '').trim(), ok: 0 }));
     if (BD.students.length < BD.T) { toast('يحتاج ' + BD.T + ' طلاب على الأقل في الصف'); return; }
     if (pool.length < 4) { toast('ما فيه أسئلة كافية لهذي المادة أو الدروس'); return; }
     { const isC = q => (q.qtype || 'curriculum') === 'curriculum', cq = bdShuffle(pool.filter(isC)), gq = bdShuffle(pool.filter(q => !isC(q)));
@@ -9280,7 +9280,7 @@ function bdDraw(){
   const L = BD_LV[BD.lv]; let h = '';
   if (BD.st === 'teams') {
     h = `<div class="bd-th"><button type="button" class="bd-tb" data-act="bd-x" aria-label="رجوع">${ic('back')}</button><div class="bd-tt"><h2 class="bd-h">الفرق</h2><p class="bd-sub">اضغط اسم أي طالب ينتقل ${BD.T === 2 ? 'للفريق الثاني' : 'للفريق اللي بعده'}</p></div><button type="button" class="bd-rs" data-act="bd-reshuf">🎲 قسّمهم من جديد</button></div>
-      <div class="bd-teams bd-t2">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b><button type="button" class="bd-col" data-act="bd-cp" data-t="${i}" style="--c:${t.c}" aria-label="لون الفريق"></button>${BD.ed === i ? `<input class="bd-tin" type="text" maxlength="16" value="${esc(t.n)}" data-change="bd-tname" data-t="${i}" aria-label="اسم الفريق" autofocus>` : `<span class="bd-tname">${esc(t.n)}</span><button type="button" class="bd-pen" data-act="bd-ed" data-t="${i}" aria-label="تعديل اسم الفريق">${ic('edit')}</button>`}<small>${t.m.length}</small></b>${BD.cp === i ? `<div class="bd-sw">${BD_SW.map(c => `<button type="button" data-act="bd-setc" data-t="${i}" data-c="${c}" style="--c:${c}" class="${c === t.c ? 'on' : ''}" aria-label="لون"></button>`).join('')}</div>` : ''}<div>${t.m.map(x => `<button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="bd-teams bd-t2">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b><button type="button" class="bd-col" data-act="bd-cp" data-t="${i}" style="--c:${t.c}" aria-label="لون الفريق"></button>${BD.ed === i ? `<input class="bd-tin" type="text" maxlength="16" value="${esc(t.n)}" data-change="bd-tname" data-t="${i}" aria-label="اسم الفريق" autofocus>` : `<span class="bd-tname">${esc(t.n)}</span><button type="button" class="bd-pen" data-act="bd-ed" data-t="${i}" aria-label="تعديل اسم الفريق">${ic('edit')}</button>`}<small>${t.m.length}</small></b>${BD.cp === i ? `<div class="bd-sw">${BD_SW.map(c => `<button type="button" data-act="bd-setc" data-t="${i}" data-c="${c}" style="--c:${c}" class="${c === t.c ? 'on' : ''}" aria-label="لون"></button>`).join('')}</div>` : ''}<div>${t.m.map(x => `<span class="bd-nw"><button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button><button type="button" class="bd-ab" data-act="bd-abs" data-t="${i}" data-id="${esc(x.id)}" aria-label="غايب">✕</button></span>`).join('')}</div></div>`).join('')}</div>${(BD.absent || []).length ? `<div class="bd-abl"><span>غايبين:</span>${BD.absent.map(id => BD.students.find(x => x.id === id)).filter(Boolean).map(x => `<button type="button" data-act="bd-back" data-id="${esc(x.id)}">${esc(x.n)} ↩</button>`).join('')}</div>` : ''}
       <div class="bd-go"><button class="btn" data-act="bd-start">ابدأ اللعبة</button></div>`;
   } else if (BD.st === 'intro') {
     const I = BD_PH[BD.ph];
@@ -9315,6 +9315,8 @@ function bdNextTxt(){ const L = BD_LV[BD.lv], cfg = BD_LEN[BD.len || 20];
 const BD_PH = { 1: ['🔥', 'الإحماء', 'كل فريق يجاوب بدوره. إذا غلط، الفريق اللي بعده يقدر يسرق السؤال وياخذ 5 نقاط.'], 2: ['⚡', 'السرعة', 'سؤال واحد للكل. أول فريق يرفع يده يجاوب. صح +10، غلط −5.'], 3: ['🎯', 'الحسم', 'كل فريق يراهن قبل سؤاله: صح ياخذ ضعف الرهان، غلط ينخصم منه الرهان.'] };
 ACTS['bd-move'] = t => { BD.cp = null; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
 ACTS['bd-tname'] = t => { const i = Number(t.dataset.t), v = String(t.value || '').trim().slice(0, 16) || BD_COL[i][0]; BD.teams[i].n = v; (BD.names = BD.names || [])[i] = v; BD.ed = null; bdDraw(); };
+ACTS['bd-abs'] = t => { BD.cp = null; const tm = BD.teams[Number(t.dataset.t)], k = tm.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; if (tm.m.length <= 1) return toast('كل فريق يحتاج طالب واحد على الأقل'); tm.m.splice(k, 1); (BD.absent = BD.absent || []).push(t.dataset.id); bdDraw(); };
+ACTS['bd-back'] = t => { const id = t.dataset.id, x = BD.students.find(y => y.id === id); BD.absent = (BD.absent || []).filter(y => y !== id); if (x) BD.teams.reduce((a, b) => b.m.length < a.m.length ? b : a).m.push(x); bdDraw(); };
 const BD_SW = ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#39C7CF', '#0A84FF', '#BF5AF2', '#FF6FB5'];
 ACTS['bd-cp'] = t => { const i = Number(t.dataset.t); BD.cp = BD.cp === i ? null : i; bdDraw(); };
 ACTS['bd-setc'] = t => { const i = Number(t.dataset.t), c = t.dataset.c; BD.teams[i].c = c; (BD.cols = BD.cols || [])[i] = c; BD.cp = null; bdDraw(); };
