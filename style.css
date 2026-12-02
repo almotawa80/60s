@@ -8092,3 +8092,8 @@ html body .ar-isl.wd-lkd.age.age-ice .wd-g>img.wd-b{filter:drop-shadow(0 0 14px 
 @media (min-aspect-ratio:10/16){.lks-st canvas{border-radius:22px}}
 .lks-ov.won{background:linear-gradient(#12466E,#0B1426)}
 @media (max-aspect-ratio:9/16){.lks-st canvas{-webkit-mask-image:linear-gradient(transparent,#000 4%,#000 97%,transparent);mask-image:linear-gradient(transparent,#000 4%,#000 97%,transparent)}}
+/* v1034 colour picker floats over names */
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm{position:relative;overflow:visible}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b{border-radius:24px 24px 0 0}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div.bd-sw{position:absolute!important;top:64px;inset-inline-start:12px;z-index:20;width:auto!important;max-width:calc(100% - 24px);padding:12px 14px!important;background:rgba(11,23,41,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)!important;border-radius:18px!important;box-shadow:0 12px 30px rgba(0,0,0,.45)!important;animation:bdSw .18s ease-out}
+@keyframes bdSw{from{opacity:0;transform:translateY(-6px) scale(.96)}}
