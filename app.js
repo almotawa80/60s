@@ -4235,7 +4235,7 @@ ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id; NW.clsTouched = true
   NW.cls = [id]; NW.step = 2; nwRender(); };
 ACTS['nw-ph'] = t => { NW.phones = t.dataset.v === '1'; nwRender(); };
 ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 5; NW.multi = false; NW.more = false;
-  if (b) { NW.cls = NW.skip1 ? NW.cls : []; if (!NW.skip1) NW.step = 1; } else { NW.skip1 = false; NW.step = NW.classes.length ? 2 : 1; } /* v967: daily = one screen */ { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
+  if (b) { NW.cls = NW.cls.slice(0, 1); NW.step = NW.cls.length ? 2 : 1; } else { NW.skip1 = false; NW.step = NW.classes.length ? 2 : 1; } /* v967: daily = one screen */ { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
 ACTS['nw-multi'] = () => { NW.multi = true; NW.cls = []; nwRender(); };
 ACTS['nw-next'] = () => { if (NW.cls.length) { NW.step = 2; nwRender(); } };
 const NW_GEN = [['general', SI(21), 'ثقافة عامة'], ['quick', SI(22), 'سرعة بديهة'], ['memory', SI(23), 'ذاكرة']];
