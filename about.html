@@ -174,7 +174,7 @@ section{padding-block:44px}
 </footer>
 
 <script>(function(){var p=document.getElementById('phone'),f=document.getElementById('appf');
-function fit(){f.style.transform='scale('+(p.clientWidth/390)+')'}
+function fit(){var s=p.clientWidth/390;f.style.transform='scale('+s+')';f.style.height=Math.ceil(p.clientHeight/s)+'px'}
 fit();window.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(p)})();
 /* keep the page where the visitor left it: the app inside the frame must not move this page while it loads */
 (function(){try{history.scrollRestoration='manual'}catch(e){}
