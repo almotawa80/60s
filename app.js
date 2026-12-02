@@ -3830,7 +3830,7 @@ async function joinPrep(k){ const kc = (STP.classes || CL.classes || []).find(x 
   if (Object.keys(up).length) { const u = k.group_id ? await sb.from('competitions').update(up).eq('group_id', gid) : await sb.from('competitions').update(up).eq('id', k.id); if (u.error) throw u.error; }
   return { gid, title }; }
 ACTS['stp-new'] = () => { const ids = (STP.grp || []).map(c => c.id);
-  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
+  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
 ACTS['stp-join'] = async t => {
   const j = (STP.plan || []).filter(p => p.t), rest = (STP.plan || []).filter(p => !p.t); if (!j.length) return go('#/t/new');
   const by = {}; j.forEach(p => { const k = STP.classes.find(x => x.id === p.t.class_id); (by[k.name] = by[k.name] || []).push(p.c.name); });
@@ -3972,7 +3972,7 @@ ACTS['ob-open'] = () => obStart();
 ACTS['ob-demo'] = () => obStart(true);
 ACTS['ob-cardx'] = async () => { await saveSettings({ obCard: 1 }); rerender(); };
 /* ---- «تحدي جديد»: who → subject → how long → ready (one question per screen) ---- */
-const NW = { step: 1, cls: [], multi: false, cu: null, subj: '', days: 7, made: null, poll: null, startOff: 0, koQ: 8 };
+const NW = { step: 1, cls: [], multi: false, cu: null, subj: '', days: 7, made: null, poll: null, startOff: 0, koQ: 0 };
 /* v153 prizes: optional text for 1st/2nd/3rd (competitions.prizes text[]); the app only shows it, the teacher hands it over */
 const PZ_MD = ['🥇', '🥈', '🥉'], PZ_AR = ['الأول', 'الثاني', 'الثالث'];
 const pzVal = a => a && a.some(Boolean) ? { prizes: a.map(x => x || '') } : {};
@@ -4103,7 +4103,7 @@ async function tNew(fresh){
   const brd = location.hash.indexOf('#/t/new/board') === 0;
   /* v380 (Khalid): coming back within 10 minutes continues from the same step */
   const resume = NW.ts && Date.now() - NW.ts < 600000 && NW.step > 1 && NW.step < 4 && (NW.board === brd || !brd); /* v530: «تحدي مباشر» picked by the switch on #/t/new survives a swipe back from the lessons page */
-  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
+  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
   /* v423 (Khalid: ＋ تحدي slow): subjects/question counts load in the background; only step 2 waits for them */
   const prep = Promise.all([loadCurricula().catch(() => {}), qCounts().catch(() => {})]);
   NW.prepP = prep; prep.then(() => { if (NW.prepP === prep) NW.prepP = null; });
@@ -4151,7 +4151,6 @@ function nwOne(){
       <div class="nw-grp">
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
-        <button type="button" class="ce1-row" data-act="nw-ko"><span class="ce1-e">⚔️</span><span class="grow"><b>مواجهة في النهاية</b><small>${NW.koQ ? 'يتأهل ' + NW.koQ + ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام' : 'الأوائل يتنافسون وجهاً لوجه'}</small></span><span class="ios-sw ${NW.koQ ? 'on' : ''}"><i></i></span></button>
         ${pzRow(NW.prizes, 'nw')}
       </div></div>` : '';
   return nwMode() + `<div class="nw-one"><div class="nw-lbl nw-l1">الصف</div><div class="nw-tiles">${NW.classes.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><b>${esc(c.name)}</b>${busy ? '<small>عنده تحدي</small>' : ''}</button>`; }).join('')}</div>${subj}</div>
@@ -4196,7 +4195,6 @@ function nwRender(){
       <div class="nw-grp"${NW.more ? '' : ' hidden'}>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
-        <button type="button" class="ce1-row" data-act="nw-ko"><span class="ce1-e">⚔️</span><span class="grow"><b>مواجهة في النهاية</b><small>${NW.koQ ? 'يتأهل ' + NW.koQ + ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام' : 'الأوائل يتنافسون وجهاً لوجه'}</small></span><span class="ios-sw ${NW.koQ ? 'on' : ''}"><i></i></span></button>
         ${pzRow(NW.prizes, 'nw')}
         <button type="button" class="nw-less" data-act="nw-more">إخفاء ⌃</button>
       </div><div class="nw-sp"></div><button class="btn nw-go" data-act="nw-start">ابدأ التحدي 🚀</button>`;
@@ -4334,24 +4332,41 @@ ACTS['nw-les-done'] = () => { closeModals(); nwRender(); };
 })();
 function nwStart(){ const d = todayKW(); if (NW.startOff === -1 && NW.startDate && NW.startDate >= d) return NW.startDate; if (NW.startOff === 7) { const w = new Date(d + 'T12:00:00').getDay(); return addDays(d, (7 - w) % 7 || 7); } return addDays(d, NW.startOff || 0); }
 const nwStartTxt = () => nwStartTxt0() + (NW.open ? ' ' + openTxt(NW.open) : '');
-const nwStartTxt0 = () => NW.startOff === -1 && NW.startDate ? fmtDay(nwStart()) : NW.startOff === 7 ? 'الأحد الجاي' : NW.startOff === 1 ? 'بكرة' : 'اليوم';
+const nwStartTxt0 = () => NW.startOff === -1 && NW.startDate ? (nwStart() === addDays(todayKW(), 1) ? 'بكرة' : fmtDay(nwStart())) : NW.startOff === 7 ? 'الأحد الجاي' : NW.startOff === 1 ? 'بكرة' : 'اليوم';
 const nwDiffTxt = () => { const k = NW.diff || (T.settings || {}).difficulty || 'normal', d = DIFF.find(x => x[0] === k); return d ? (k === 'adaptive' ? 'حسب الطالب' : d[1]) : 'متوسط'; };
 function nwEndTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24); return 'من ' + (NW.startOff ? fmtDay(st) : 'اليوم') + ' لين ' + fmtDay(sp.end_date); }
-function nwSumTxt(){ const pz = NW.prizes && NW.prizes.some(Boolean); return [nwStartTxt() === 'اليوم' ? 'يبدأ اليوم' : 'يبدأ ' + nwStartTxt(), nwDiffTxt(), NW.koQ ? 'مواجهة' : 'بدون مواجهة', pz ? 'فيه جائزة' : 'بدون جائزة'].join(' · '); }
+function nwSumTxt(){ const pz = NW.prizes && NW.prizes.some(Boolean); return [nwStartTxt() === 'اليوم' ? 'يبدأ اليوم' : 'يبدأ ' + nwStartTxt(), nwDiffTxt(), pz ? 'فيه جائزة' : 'بدون جائزة'].join(' · '); }
 ACTS['nw-more'] = () => { NW.more = !NW.more; nwRender(); if (NW.more && !NW.board) { const e = document.querySelector('.nw-sum1'); if (e) window.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'smooth' }); } };
 function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24);
   return 'من ' + fmtDay(st) + ' إلى ' + fmtDay(sp.end_date) + (NW.koQ ? ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام مواجهات' : ''); }
 ACTS['nw-opt'] = t => { const k = t.dataset.k;
-  if (k === 'start') return modal(`<div class="aw-sheet"><h3>يبدأ</h3>${[[0, 'اليوم'], [1, 'بكرة'], [7, 'الأحد الجاي', 'بداية الأسبوع الدراسي']].map(o => cf3Opt('nw-set', 'start:' + o[0], (NW.startOff || 0) === o[0], o[1], o[2])).join('')}
-    <label class="cf3-r nw-dt${NW.startOff === -1 ? ' on' : ''}"><span class="grow">📅 تاريخ ثاني</span><input class="cf3-time" type="date" min="${todayKW()}" max="${addDays(todayKW(), 90)}" value="${NW.startOff === -1 && NW.startDate ? NW.startDate : ''}" data-change="nw-date"></label>
-    <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>${NW.open ? 'كل جولة تبقى ٢٤ ساعة لين نفس الوقت باچر' : 'فاضي = مفتوحة طول اليوم'}</small></span><input class="cf3-time" type="time" step="900" value="${NW.open || ''}" data-change="nw-time"></label>${NW.open ? '<button class="link nw-open-x" data-act="nw-open-x">خلها طول اليوم</button>' : ''}</label></div>`);
+  if (k === 'start') { NW.calM = nwStart().slice(0, 7); return modal(`<div class="aw-sheet nw-cal-s"><h3>يبدأ</h3><div id="nw-cal">${nwCal()}</div>
+    <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>فاضي = مفتوحة طول اليوم</small></span><input class="cf3-time" type="time" step="900" value="${NW.open || ''}" data-change="nw-time"></label>
+    <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
   if (k === 'diff') { const cur = NW.diff || (T.settings || {}).difficulty || 'normal';
     return modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('nw-set', 'diff:' + d[0], cur === d[0], d[0] === 'adaptive' ? 'حسب الطالب' : d[1], d[2])).join('')}</div>`); }
   if (k === 'ko') return modal(`<div class="aw-sheet"><h3>كم يتأهل للمواجهة؟</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(o => cf3Opt('nw-set', 'ko:' + o[0], NW.koQ === o[0], o[0] + ' طلاب', o[1])).join('')}</div>`);
 };
+/* v1017 (Khalid «بس نافذة للتاريخ والوقت، وتتلون الأيام من البداية لين نهاية التحدي»): month calendar, tap a day = start, the whole challenge span is coloured */
+function nwCal(){
+  const td = todayKW(), st = nwStart(), sp = cfSpan(st, Math.max(1, NW.days || 1), NW.koQ, 24), en = NW.days ? sp.end_date : st, pe = NW.days ? sp.points_end_date : st;
+  const m = NW.calM || st.slice(0, 7), f = m + '-01', w0 = new Date(f + 'T12:00:00Z').getUTCDay(), nd = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+  const title = new Date(f + 'T12:00:00Z').toLocaleDateString('ar-KW-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const canPrev = m > td.slice(0, 7), lim = addDays(td, 90).slice(0, 7);
+  let cells = ''; for (let i = 0; i < w0; i++) cells += '<i></i>';
+  for (let d = 1; d <= nd; d++) { const ds = m + '-' + String(d).padStart(2, '0'), off = ds < td || ds > addDays(td, 90), inr = ds >= st && ds <= en;
+    cells += `<button type="button" class="nc-d${off ? ' off' : ''}${inr ? ' in' : ''}${ds === st ? ' st' : ''}${ds === en ? ' en' : ''}${inr && ds > pe ? ' ko' : ''}${ds === td ? ' td' : ''}" ${off ? 'disabled' : `data-act="nw-cal-d" data-d="${ds}"`}>${d}</button>`; }
+  return `<div class="nc-h"><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="-1" ${canPrev ? '' : 'disabled'} aria-label="الشهر اللي قبل">→</button><b>${esc(title)}</b><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="1" ${m < lim ? '' : 'disabled'} aria-label="الشهر الجاي">←</button></div>
+    <div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
+    <p class="nc-sum">${esc(NW.days ? nwEndTxt() : 'يبدأ ' + fmtDay(st))}${NW.koQ && NW.days ? '<small><i class="nc-k"></i> أيام المواجهة</small>' : ''}</p>`;
+}
+const nwCalRe = () => { const el = document.getElementById('nw-cal'); if (el) el.innerHTML = nwCal(); };
+ACTS['nw-cal-d'] = t => { const d = t.dataset.d, td = todayKW(); if (d === td) { NW.startOff = 0; NW.startDate = null; } else { NW.startOff = -1; NW.startDate = d; } nwCalRe(); };
+ACTS['nw-cal-m'] = t => { const m = NW.calM || nwStart().slice(0, 7), d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + Number(t.dataset.n), 1)); NW.calM = d.toISOString().slice(0, 7); nwCalRe(); };
+ACTS['nw-cal-ok'] = () => { closeModals(); nwRender(); };
 ACTS['nw-date'] = t => { const v = t.value; if (!v) return; NW.startDate = v < todayKW() ? todayKW() : v; NW.startOff = -1; closeModals(); nwRender(); };
-ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; closeModals(); nwRender(); };
+ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; const l = t.closest('.nw-dt'); if (l) l.classList.toggle('on', !!NW.open); if (!document.getElementById('nw-cal')) { closeModals(); nwRender(); } };
 ACTS['nw-open-x'] = () => { NW.open = null; closeModals(); nwRender(); };
 ACTS['nw-set'] = t => { const [k, v] = t.dataset.v.split(':');
   if (k === 'start') NW.startOff = Number(v); else if (k === 'diff') NW.diff = v; else if (k === 'ko') NW.koQ = Number(v);
