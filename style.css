@@ -7789,3 +7789,4 @@ html body:not(.wide):not(#a):not(#b) .sh.pvx .sp-one .sp-prac span.sp-pi{display
 html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on){background:none!important;width:46px;height:44px}
 html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on) .ico{display:block!important;width:44px;height:44px;fill:#2B6390;stroke:#2B6390;color:#2B6390}
 html body:not(.wide):not(#a):not(#b) .sh.pvx .result .cr-rk{background:#16354D;border-radius:50%;width:36px;height:36px;box-shadow:0 0 0 2px #F5C451;color:#F5C451;font-weight:800}
+html body:not(.wide):not(#a):not(#b):not(#c) .sh.pvx .sp-rival{border-color:rgba(255,255,255,.1)!important;box-shadow:none!important;background:rgba(19,40,60,.88)!important}

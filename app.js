@@ -478,7 +478,7 @@ function renderHomeP(){
     else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول <i class="si s29"></i> حافظ عليها</div>');
     const pz = pzLine((h.competition || {}).prizes, 'sp-prize'); if (pz) ln.push(pz);
     const di = Math.floor(Date.now() / 864e5);
-    mid = (ln.length ? ln[di % ln.length] : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
+    mid = (ln.length ? ln[di % ln.length] : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
   }
   sPut('<div class="sh sp pvx">' +
     '<div class="s-head s-head2">' + (h.student.avatar ? '<button class="s-hav" data-act="s-tab" data-t="me" aria-label="أنا">' + avI(h.student.avatar) + '</button>' : '') + '<div class="who"><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
@@ -1270,7 +1270,7 @@ function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), lis
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + (p ? arWxCard(w, p) : '') + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map((s, i) => { const ok = on.indexOf(s) >= 0, d = arSubj(s), lk = ok && p && i > p.cur;
       return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + wxArt(s) + '' + (ok ? lk ? '<em class="kw-lock">🔒</em>' : '' : '<em>قريباً</em>') + '</button>'; }).join('') +
     '</div><div class="ar-onm" id="ar-onm"><b></b><small class="isl-t"></small><small class="wx-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' + arBossBtn(w, p) +
-    '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(first) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + '</div>');
+    '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(first) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + '</div>');
   arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck(w.k); }
 /* v955 boss round «الزعيم» (Khalid card «إيه، سوها» 2026-12-01): opens after every island of a world, 5 questions that get harder, 4 of 5 wins, once a day, +100 and a gold stamp. Server: sql/arena_boss.sql (arena_boss_start, arena_home.boss) */
 function arBossBtn(w, p){ if (!p || !p.done || !AR_HOST[w.k]) return ''; const b = ((AR.h || {}).boss || {})[w.k] || {};
@@ -1325,7 +1325,7 @@ function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700);
 function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
   const chip = '<button class="wd-chip" data-act="' + (S.solo ? 'ar-grade' : 'ar-isl') + '">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
   sPage('ar', '<div class="ar ar-cw">' + wdTop('المناهج', chip) +
-    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck('cur'); }
 function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
   if (w.k === 'cur' && S.solo && !AR.h.grade) return arGradeAsk();
@@ -1470,7 +1470,7 @@ function arKwDraw(){
       '<button class="ar-lvb" data-act="ar-lvs" aria-label="لقبي"><span class="r1"><b class="ar-nm">' + esc(arMyName()) + '</b><b>الجزيرة ' + (kwCur(l.n) + 1) + ' من 9</b></span>' + wtChip('isl') +
       '<span class="kw-trip">' + KW.map((x, i) => { const c = kwCur(l.n); return '<i class="' + (i < c || l.n > 60 ? 'd' : i === c ? 'c' : '') + '"' + (i === c && l.n <= 60 ? ' style="--p:' + Math.round((l.n - x[1] + Math.min(1, l.into / Math.max(1, l.need))) / (x[2] - x[1] + 1) * 100) + '%"' : '') + '></i>'; }).join('') + '</span>' +
       '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="لقبي">‹</button></div>' +
-    (subs.length ? '<button class="kw-mix" data-act="ar-play" data-s="isl:mix">🎲 خلطة الديرة <small>من كل الجزر</small></button>' + arKwHtml() + arBossBtn({ k: 'isl' }, l.n >= 51 ? { done: 1 } : null) + '<button class="sp-play sp-play2 ar-go kwg" data-act="ar-play" data-s="isl:' + KW_K[kwCur(l.n)] + '" aria-label="العب"><img src="img/ar/lb-play.webp?v=3" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
+    (subs.length ? '<button class="kw-mix" data-act="ar-play" data-s="isl:mix">🎲 خلطة الديرة <small>من كل الجزر</small></button>' + arKwHtml() + arBossBtn({ k: 'isl' }, l.n >= 51 ? { done: 1 } : null) + '<button class="sp-play sp-play2 ar-go kwg" data-act="ar-play" data-s="isl:' + KW_K[kwCur(l.n)] + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); { const gi = document.querySelector('.ar-go img'); if (gi && !gi.complete) gi.addEventListener('load', arFit, { once: true }); }
   { const m = document.querySelector('.kw-mix'), c = document.querySelector('.ar-kw .ar-me'); if (m && c) m.style.top = (c.offsetTop + c.offsetHeight + 8) + 'px'; } /* v932: «خلطة الديرة» sits under the level card */
   psCheck('isl'); setTimeout(ktPromo, 900);
