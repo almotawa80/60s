@@ -4137,7 +4137,7 @@ function nwOne(){
   const st0 = c && !c.grade && NC_ST.find(x => x[0] === (c.stage || 'primary'));
   if (!c) subj = '<p class="nw-note">اختر الصف عشان تطلع مواده</p>';
   else if (st0) subj = `<div class="nw-lbl">«${esc(c.name)}» أي صف؟ <small>نسألك مرة وحدة بس</small></div><div class="nw-days nw-grs">${st0[2].map(g => `<button data-act="nw-setgr" data-g="${g}">${GRADES[g - 1]}</button>`).join('')}</div>`;
-  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (NW.step === 2 && !NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
+  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (!NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
   else {
     if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
     if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = myBankSubj(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
@@ -4145,12 +4145,11 @@ function nwOne(){
       const my0 = mySubjects(), m = sl.find(([x]) => my0.includes(x.subject)) || sl.find(([x]) => !my.length || my.includes(x.subject) || x.owner_id);
       NW.sel = keep.length ? keep : m ? [m[0].id] : []; }
     const sel = NW.sel || (NW.sel = []);
-    subj = subjTiles(c, sel, 'nw-subj', undefined, ''); ready = sel.length > 0;
+    ready = sel.length > 0; subj = subjTiles(c, sel, 'nw-subj', undefined, ready ? nwLesRow(sel, 1) : '');
   }
   const sel = NW.sel || [], sum = [nwDaysTxt(NW.days || 5), nwLesTxt(sel), nwDiffTxt()].join(' · ');
-  const opts = !NW.board ? `<div class="nw-opts"><div class="nw-grp">
+  const opts = !NW.board ? `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp">
         <button type="button" class="ce1-row nw-dur" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>مدة التحدي · ${esc(nwDaysTxt(NW.days || 5))}</b><small>${esc(nwRangeTxt())}${NW.open ? ' · تفتح ' + esc(openTxt(NW.open)) : ''}</small></span><span class="ce1-ch">←</span></button></div>
-      ${ready ? nwLesRow(sel, 1) : ''}
       <div class="nw-grp">
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}

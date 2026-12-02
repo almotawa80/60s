@@ -7940,3 +7940,7 @@ html body:not(#a):not(#b) .ot-w input{position:absolute;inset:0;width:100%;heigh
 html body:not(#a):not(#b) .nw-cal-s .nw-open-x{display:block;margin:8px auto 0;color:var(--muted)}
 html body:not(#a):not(#b) .nw-cal-s .nc-hint{margin:2px 0 8px;text-align:center;font-size:13px;font-weight:700;color:#F5B72B}
 html body:not(#a):not(#b) .nw-dur small{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+/* v1022 lessons sit right under the subject, as its own highlighted card */
+html body:not(#a):not(#b) .nw-one .nw-tiles + .nw-grp:has(.nw-pk-row){margin-top:10px;background:rgba(57,199,207,.10)!important;box-shadow:inset 0 0 0 1.5px rgba(57,199,207,.45);border-radius:16px}
+html body:not(#a):not(#b) .nw-one .nw-grp .nw-pk-row b{color:#BFF1F4}
+html body:not(#a):not(#b) .nw-opts > .nw-lbl{margin-top:18px}
