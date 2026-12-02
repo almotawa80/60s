@@ -7701,7 +7701,7 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta .oa-row .bio-ic{margin:0;width:56p
 .ar-isl.wd-lkd .wd-g>img.wd-b{filter:grayscale(.55) brightness(.62)!important}
 .ar-isl.wd-lkd .wd-g .mv{display:none}
 .ar-isl.wd-lkd .ar-glow{display:none}
-.wd-fg{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none;opacity:var(--o);filter:hue-rotate(var(--h)) saturate(1.8);z-index:2}
+.wd-fg{position:absolute;left:4%;top:4%;width:92%;height:92%;pointer-events:none;opacity:var(--o);filter:hue-rotate(var(--h)) saturate(1.8);z-index:2}
 .wd-fg img{position:absolute;inset:0;width:100%;height:100%;animation:wdFog var(--s) linear infinite}
 .wd-fg img+img{inset:10%;width:80%;height:80%;opacity:.85;animation-name:wdFog2;animation-duration:calc(var(--s)*.7)}
 @keyframes wdFog{from{transform:rotate(var(--a)) scaleX(var(--f))}to{transform:rotate(calc(var(--a) + 360deg)) scaleX(var(--f))}}
