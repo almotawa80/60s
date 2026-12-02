@@ -7881,3 +7881,9 @@ html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>.ch-b.en
 .cw-prac{width:100%;margin-top:4px}
 .cw-emp{margin:24px 0;text-align:center;color:#9FB3C8;line-height:1.6}
 .ar-cw .cw-me{position:relative;z-index:6}
+/* v1011 running-challenge pill on class rows */
+html body:not(#a):not(#b) .cg-live{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 14px;border-radius:14px;background:#C8102E;color:#fff;box-shadow:0 3px 0 #8E0B21;cursor:pointer;line-height:1.2;white-space:nowrap}
+html body:not(#a):not(#b) .cg-live b{font-size:14px;font-weight:800;color:#fff!important}
+html body:not(#a):not(#b) .cg-live small{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)!important}
+html body:not(#a):not(#b) .cg-live.off{background:#2C3E50;box-shadow:none}
+html body:not(#a):not(#b) .cg-live:active{transform:translateY(2px);box-shadow:0 1px 0 #8E0B21}
