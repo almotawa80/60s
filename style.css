@@ -7687,12 +7687,11 @@ html body:not(#a):not(#b) .nw:has(.nw-one .spin) :is(.nw-sum1,.nw-foot,.nw-opts)
 @keyframes wdPc{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 150px)) rotate(var(--r))}}
 @keyframes wdOpen{0%{opacity:1;transform:scale(1)}25%{transform:scale(1.35) translateY(-14px)}60%{opacity:1}100%{opacity:0;transform:translateY(170px) rotate(40deg)}}
 @media (prefers-reduced-motion:reduce){.wd-brk>img{animation-duration:.01s!important}}
-/* v985: official Sign in with Apple / Google buttons */
-.oa-or{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:var(--muted,#8E8E93);font-size:14px}
-.oa-or::before,.oa-or::after{content:"";flex:1;height:1px;background:currentColor;opacity:.35}
-.oa-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:50px;margin-top:10px;border-radius:12px;font-family:inherit;font-size:17px;font-weight:600;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.oa-btn .oa-ic{width:20px;height:20px;flex:none}
-.oa-apple{background:#fff;color:#000;border:1px solid #fff}
-.oa-google{background:#fff;color:#1F1F1F;border:1px solid #747775}
-.oa-btn:active{opacity:.85}
-.oa-btn[aria-busy="true"]{opacity:.6;pointer-events:none}
+/* v986: Apple / Google / Face ID as one row of round icons (Khalid) */
+html body:not(#a):not(#b):not(#c):not(#d) .ta .oa-row{display:flex;justify-content:center;align-items:center;gap:18px;margin:16px 0 2px}
+html body:not(#a):not(#b):not(#c):not(#d) .ta .oa-row .bio-ic{margin:0;width:56px;height:56px}
+.ta .oa-c{display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;background:#fff;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ta .oa-c .oa-ic{width:26px;height:26px}
+.ta .oa-apple{color:#000}
+.ta .oa-c:active{transform:scale(.94)}
+.ta .oa-c[aria-busy="true"]{opacity:.6;pointer-events:none}

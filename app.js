@@ -3002,10 +3002,10 @@ function authFormHtml(){
     ${up ? '' : '<button type="button" class="link forgot" data-act="t-forgot">نسيت كلمة المرور؟</button>'}
     <div id="aerr"></div>
     <button class="btn" type="submit">${up ? 'إنشاء حساب المعلم' : 'دخول المعلم'}</button>
-    ${!up && bioOn() ? '<button type="button" class="bio-ic" id="bio-ic" data-act="t-bio" aria-label="الدخول بالبصمة">' + BIO_FACE + '</button>' : ''}
-    ${(cfg.APPLE_LOGIN || cfg.GOOGLE_LOGIN) && NAT() ? '<div class="oa-or"><span>أو</span></div>' : ''}
-    ${cfg.APPLE_LOGIN && NAT() ? '<button type="button" class="oa-btn oa-apple" data-act="t-oauth" data-p="apple">' + OA_APPLE + '<span>تسجيل الدخول باستخدام Apple</span></button>' : ''}
-    ${cfg.GOOGLE_LOGIN && NAT() ? '<button type="button" class="oa-btn oa-google" data-act="t-oauth" data-p="google">' + OA_GOOGLE + '<span>تسجيل الدخول باستخدام Google</span></button>' : ''}
+    ${(() => { const oa = !up && NAT(), ap = oa && cfg.APPLE_LOGIN, go = oa && cfg.GOOGLE_LOGIN, bio = !up && bioOn(); if (!ap && !go && !bio) return '';
+      return '<div class="oa-row">' + (ap ? '<button type="button" class="oa-c oa-apple" data-act="t-oauth" data-p="apple" aria-label="تسجيل الدخول باستخدام Apple">' + OA_APPLE + '</button>' : '')
+        + (go ? '<button type="button" class="oa-c oa-google" data-act="t-oauth" data-p="google" aria-label="تسجيل الدخول باستخدام Google">' + OA_GOOGLE + '</button>' : '')
+        + (bio ? '<button type="button" class="bio-ic" id="bio-ic" data-act="t-bio" aria-label="الدخول بالبصمة">' + BIO_FACE + '</button>' : '') + '</div>'; })()}
   </form>`;
 }
 function teacherAuth(){
@@ -3069,7 +3069,7 @@ async function natOauth(p, btn){
       if (error) throw error;
       if (r.name) { try { await sb.auth.updateUser({ data: { full_name: r.name } }); } catch(e){} }
     } else {
-      const { data, error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: 'beat60s://auth', skipBrowserRedirect: true } });
+      const { data, error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: 'beat60s://auth', skipBrowserRedirect: true, queryParams: p === 'google' ? { prompt: 'select_account' } : undefined } }); /* v986: Google always shows the account picker (Khalid saw a blank flash) */
       if (error) throw error;
       const r = await NAT().webAuth({ url: data.url });
       if (!r || !r.ok) { if (r && r.err !== 'cancel') err('ما تم الدخول. جرّب مرة ثانية.'); return; }
