@@ -7696,3 +7696,20 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta .oa-row .bio-ic{margin:0;width:56p
 .ta .oa-apple{color:#000}
 .ta .oa-c:active{transform:scale(.94)}
 .ta .oa-c[aria-busy="true"]{opacity:.6;pointer-events:none}
+
+/* v990 locked world: swirling smoke in the world's colour (opacity from progress) */
+.ar-isl.wd-lkd .wd-g>img.wd-b{filter:grayscale(.55) brightness(.62)!important}
+.ar-isl.wd-lkd .wd-g .mv{display:none}
+.ar-isl.wd-lkd .ar-glow{display:none}
+.wd-fg{position:absolute;left:-8%;top:-8%;width:116%;height:116%;pointer-events:none;opacity:var(--o);filter:hue-rotate(var(--h)) saturate(1.8);z-index:2}
+.wd-fg img{position:absolute;inset:0;width:100%;height:100%;animation:wdFog var(--s) linear infinite}
+.wd-fg img+img{inset:10%;width:80%;height:80%;opacity:.85;animation-name:wdFog2;animation-duration:calc(var(--s)*.7)}
+@keyframes wdFog{from{transform:rotate(var(--a)) scaleX(var(--f))}to{transform:rotate(calc(var(--a) + 360deg)) scaleX(var(--f))}}
+@keyframes wdFog2{from{transform:rotate(calc(var(--a) + 140deg)) scale(1.05) scaleX(calc(var(--f)*-1))}to{transform:rotate(calc(var(--a) - 220deg)) scale(1.05) scaleX(calc(var(--f)*-1))}}
+.wd-cn{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:3;font-size:11px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:2px 9px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.ar-isl.front .wd-cn{opacity:1}
+.wd-lkm .wd-lkw .wd-fg img{filter:none!important;width:100%;height:100%}
+.wd-lkm .wd-lkw .wd-fg img+img{width:80%;height:80%}
+.wd-brk>.wd-fg{animation:wdClear 1.6s cubic-bezier(.3,.1,.3,1) 1s both}
+@keyframes wdClear{0%{transform:scale(1);opacity:var(--o)}35%{transform:scale(1.08)}100%{transform:scale(1.9);opacity:0}}
+.ar-isl.soon .wd-fg img{filter:none}
