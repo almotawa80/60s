@@ -8108,3 +8108,18 @@ html body:not(#a):not(#b) .cf3-o.on{border-color:#39C7CF!important;box-shadow:0 
 html body:not(#a):not(#b) .cf3-o .cf3-ck{color:#39C7CF!important}
 html body.wide:not(.dark):not(#a):not(#b) .cf3-o.on{border-color:#0E8A92!important;box-shadow:0 0 0 1px #0E8A92 inset!important}
 html body.wide:not(.dark):not(#a):not(#b) .cf3-o .cf3-ck{color:#0E8A92!important}
+/* v1040 teams screen: no overflow with 3-4 teams, sticky start button */
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2{flex:none!important;min-height:0;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div:not(.bd-sw){overflow:visible!important}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b{flex-wrap:nowrap;min-width:0}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b .bd-tname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2:is([data-n="3"],[data-n="4"]) .bd-tm>b{font-size:clamp(17px,2vw,24px);padding:10px 14px}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2:is([data-n="3"],[data-n="4"]) .bd-nm{font-size:clamp(14px,1.4vw,17px);padding:8px 10px}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2:is([data-n="3"],[data-n="4"]) .bd-tm>div:not(.bd-sw){gap:8px;padding:14px}
+html body:not(#a):not(#b) .bd .bd-go{position:sticky;bottom:0;z-index:30;margin-top:auto;padding:14px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(22,80,92,0),rgba(18,60,80,.92) 40%)}
+@media (max-width:600px){html body:not(#a):not(#b) .bd .bd-teams.bd-t2,html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="3"]{grid-template-columns:1fr}}
+@media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-pen{width:32px;height:32px}}
+@media (max-height:700px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-th .bd-sub{display:none}html body:not(#a):not(#b) .bd .bd-tt .bd-h{font-size:28px}}
+@media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b{font-size:17px;gap:6px;padding:10px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-col{width:24px;height:24px;border-width:2px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-pen{width:28px;height:28px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b small{min-width:30px;height:30px;font-size:14px}}
+@media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b{font-size:15px;padding:10px 8px;gap:5px}}
