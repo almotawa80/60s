@@ -8210,3 +8210,8 @@ html body:not(#a):not(#b) .np-inl .np-i{color:#8FA6B8}html body:not(#a):not(#b) 
 html body:not(#a):not(#b) .np-inl .np-sub{padding:0 0 12px;color:#9FB3C4}
 html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-i{color:#7A8C99}html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-i.on{color:#16354D}html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-sub{color:#5B7A93}
 .np-open .set-val,.np-open .nw-v,.np-open #cf3-dv{color:#39C7CF!important}
+/* v1057 accordion headers: chevron on the left opens/closes the section in place */
+html body:not(#a):not(#b):not(#c) .nw-set1.acc .acc-ch{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:rgba(57,199,207,.14);color:#39C7CF;font-style:normal;transition:transform .25s ease}
+html body:not(#a):not(#b):not(#c) .nw-set1.acc.open .acc-ch{transform:rotate(180deg)}
+html body:not(#a):not(#b):not(#c) .nw-set1.acc small{white-space:normal;line-height:1.5}
+html body:not(#a):not(#b):not(#c) .nw-set1.acc.open{margin-bottom:8px}

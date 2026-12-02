@@ -4213,12 +4213,11 @@ function nwRender(){
     if (NW.board) b = `<h2 class="nw-q">الفرق</h2>` + bdOpts(); else if (NW.days === 0) b = dz + bdOpts(); else
     b = dz + `
       <p class="nw-note">${esc(nwEndTxt())}</p>
-      ${NW.more ? '' : `<button type="button" class="nw-set1" data-act="nw-more"><span class="ce1-e">⚙️</span><span class="grow"><b>الإعدادات</b><small>${esc(nwSumTxt())}</small></span><em>تعديل ←</em></button>`}
+      <button type="button" class="nw-set1 acc${NW.more ? ' open' : ''}" data-act="nw-more" aria-expanded="${!!NW.more}"><span class="ce1-e">⚙️</span><span class="grow"><b>الإعدادات</b><small>${esc(nwSumTxt())}</small></span><em class="acc-ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></em></button>
       <div class="nw-grp"${NW.more ? '' : ' hidden'}>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>مستوى الأسئلة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
-        <button type="button" class="nw-less" data-act="nw-more">إخفاء ⌃</button>
       </div><div class="nw-sp"></div><button class="btn nw-go" data-act="nw-start">ابدأ التحدي 🚀</button>`;
   }
   if (st === 4) {
@@ -8456,7 +8455,8 @@ function tRules(){
   const card = (v, e, b, sm) => `<button class="rl-pc${sc === v ? ' on' : ''}" data-act="rl-sc" data-v="${v}"><span class="rl-e">${e}</span><span class="grow"><b>${b}</b><small>${sm}</small></span><span class="rl-n"></span></button>`;
   const seg = (k, cur, opts) => `<div class="rl-sg">${opts.map(o => `<button class="${cur === o[0] ? 'on' : ''}" data-act="rl-seg" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   /* v372: scoring + who sees the ranking on top; the rest folds under «⚙️ إعدادات متقدمة» */
-  const advSum = [optLabel('difficulty'), optLabel('show_ans') === 'بعد كل سؤال' ? 'الإجابة بعد كل سؤال' : optLabel('show_ans'), SG('shuffle') ? 'خلط ✓' : 'بدون خلط'].filter(Boolean).join(' · ');
+  /* v1057 (Khalid): the folded header lists what is set and which switches are on */
+  const advSum = [optLabel('difficulty'), optLabel('show_ans') === 'بعد كل سؤال' ? 'الإجابة بعد كل سؤال' : 'الإجابة ' + optLabel('show_ans'), SG('shuffle') && 'خلط الخيارات', SG('norep') && 'لا تعيد سؤال جاوبه صح', { first_fam: 'الأسماء مختصرة', first: 'الاسم الأول بس' }[SG('names')], SG('lb_pts') && 'نقاط الآخرين ظاهرة'].filter(Boolean).join(' · ');
   view('قواعد اللعب',
     `<div class="set-h">النقاط</div><div class="rl-pts">${card('correct', '✅', 'الصح بس', 'كل إجابة صح تاخذ نقاطها')}${card('speed', '⚡', 'الصح + السرعة', 'الأسرع ياخذ لين ' + SG('speed_pct') + '٪ زيادة')}${card('penalty', '⚖️', 'الصح + السرعة − الخطأ', 'والخطأ يخصم ' + SG('pen_pct') + '٪')}</div>
     <div class="set-f">أعلى جولة تقريباً ${maxR} نقطة. التغيير يأثر على الجولات القادمة بس.</div>` +
@@ -8464,14 +8464,13 @@ function tRules(){
       <div class="rl2-row"><span>يشوف الطالب</span>${seg('lb', lb, [['all', 'كل الصف'], ['top', 'الأوائل بس'], ['hidden', 'ترتيبه بس']])}</div>
       ${lb === 'top' ? numRow('lb_n', 'عدد الأوائل') + swRow({ k: 'lb_me', label: 'يشوف ترتيبه دائماً', sub: 'حتى لو مو من الأوائل' }) : ''}
     </div>` +
-    (RL.more
-      ? sGrp('متقدمة', [optRow('difficulty', 'الصعوبة الافتراضية'), optRow('show_ans', 'إظهار الإجابة الصحيحة'),
+    `<button class="nw-set1 rl-more acc${RL.more ? ' open' : ''}" data-act="rl-more" aria-expanded="${!!RL.more}"><span class="rl-e rl-sl"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em class="acc-ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></em></button>` + (RL.more
+      ? sGrp('', [optRow('difficulty', 'الصعوبة الافتراضية'), optRow('show_ans', 'إظهار الإجابة الصحيحة'),
           swRow({ k: 'shuffle', label: 'خلط الخيارات', sub: 'الخيارات تنخلط، فكل طالب يشوفها بترتيب مختلف وما ينفع ينقل من غيره' }), swRow({ k: 'norep', label: 'لا تعيد سؤال جاوبه صح', sub: 'السؤال اللي جاوبه الطالب صح ما يرجع له، فيركز على الأسئلة الجديدة واللي غلط فيها' }),
           `<div class="rl2-row"><span>الأسماء عند الطلاب</span>${seg('names', nm, [['full', 'محمد أحمد العلي'], ['first_fam', 'محمد ع.'], ['first', 'محمد']])}</div>`,
-          swRow({ k: 'lb_pts', label: 'إظهار نقاط الآخرين' }),
-          `<button class="nw-less" data-act="rl-more">إخفاء ⌃</button>`],
+          swRow({ k: 'lb_pts', label: 'إظهار نقاط الآخرين' })],
         '4 أسئلة × 15 ثانية (الابتدائي 3 × 20). الصعوبة تقدر تغيّرها لكل تحدي.')
-      : `<button class="nw-set1 rl-more" data-act="rl-more"><span class="rl-e rl-sl"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em>تعديل ←</em></button>`),
+      : ''),
     'settings', '', '#/t/settings');
 }
 ACTS['rl-sc'] = async t => { haptic(); await saveSettings({ scoring: t.dataset.v }); rerender(); };
