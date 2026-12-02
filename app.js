@@ -9309,9 +9309,9 @@ function bdDraw(){
   if (BD.st === 'end') setTimeout(() => FX.win && FX.win(false), 200);
 }
 function bdNextTxt(){ const L = BD_LV[BD.lv], cfg = BD_LEN[BD.len || 20];
-  if (BD.ph === 1) { if (BD.qr + 1 < L[0]) return 'السؤال التالي ›'; const nt = BD.turn + 1 < BD.T ? BD.turn + 1 : BD.rd + 1 < BD.rn ? 0 : -1; return nt < 0 ? 'الجولة الجاية ⚡ ›' : 'دور فريق ' + BD.teams[nt].n + ' ›'; }
+  if (BD.ph === 1) { if (BD.qr + 1 < L[0]) return 'السؤال التالي ›'; const nt = BD.turn + 1 < BD.T ? BD.turn + 1 : BD.rd + 1 < BD.rn ? 0 : -1; return nt < 0 ? 'الجولة الجاية ⚡ ›' : 'دور ' + BD.teams[nt].n + ' ›'; }
   if (BD.ph === 2) return BD.k + 1 < cfg.sp ? 'السؤال التالي ›' : 'الجولة الأخيرة 🎯 ›';
-  const last = BD.turn + 1 >= BD.T && BD.dk + 1 >= cfg.d; return last ? '🏆 النتيجة' : 'دور فريق ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
+  const last = BD.turn + 1 >= BD.T && BD.dk + 1 >= cfg.d; return last ? '🏆 النتيجة' : 'دور ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
 const BD_PH = { 1: ['🔥', 'الإحماء', 'كل فريق يجاوب بدوره. إذا غلط، الفريق اللي بعده يقدر يسرق السؤال وياخذ 5 نقاط.'], 2: ['⚡', 'السرعة', 'سؤال واحد للكل. أول فريق يرفع يده يجاوب. صح +10، غلط −5.'], 3: ['🎯', 'الحسم', 'كل فريق يراهن قبل سؤاله: صح ياخذ ضعف الرهان، غلط ينخصم منه الرهان.'] };
 ACTS['bd-move'] = t => { BD.cp = null; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
 ACTS['bd-tname'] = t => { const i = Number(t.dataset.t), v = String(t.value || '').trim().slice(0, 16) || BD_COL[i][0]; BD.teams[i].n = v; (BD.names = BD.names || [])[i] = v; BD.ed = null; bdDraw(); };
