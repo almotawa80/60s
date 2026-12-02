@@ -419,6 +419,8 @@ ACTS['s-reload'] = () => S.demo ? renderHome() : loadHome();
 
 function renderHome(){
   S.tab = 'home';
+  if (ciRows() && S.ciOne !== S.token) return ciDraw();
+  document.body.classList.remove('ar-lock');
   const h = S.home, c = h.competition, ph = h.phase;
   const statsHtml = lbl => '<div class="stats"><div class="stat"><b>' + h.total_points + '</b><span>نقاطي</span></div><div class="stat"><b>' + (h.rank || '-') + '</b><span>' + lbl + '</span></div></div>';
   /* the main action (start / continue / face-off) comes first, details after */
@@ -480,7 +482,7 @@ function renderHomeP(){
     const di = Math.floor(Date.now() / 864e5);
     mid = (ln.length ? ln[di % ln.length] : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
   }
-  sPut('<div class="sh sp pvx">' +
+  sPut('<div class="sh sp pvx">' + (ciRows() ? '<button class="ci-bk" data-act="ci-back">' + ic('back') + 'كل موادي</button>' : '') +
     '<div class="s-head s-head2">' + (h.student.avatar ? '<button class="s-hav" data-act="s-tab" data-t="me" aria-label="أنا">' + avI(h.student.avatar) + '</button>' : '') + '<div class="who"><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
     '</div>' +
     pills + '<div id="lv-slot"></div><div class="sp-mid">' + mid + '</div><div id="my-subj"></div>' +
@@ -686,6 +688,7 @@ function resKey(tok){ return 'mc_res_' + String(tok).slice(0, 12) + '_' + new Da
 function resLbl(tok){ let r = null; try { r = JSON.parse(LS.get(resKey(tok)) || 'null'); } catch(e){} if (!r || !r.n) return '✓ أنهيت'; return r.c / r.n >= .5 ? '⚡ هزمت الدقيقة' : '✓ أنهيت، بكرة تهزمها 💪'; }
 async function subjLoad(){
   const h = S.home, el = document.getElementById('my-subj'); if (!h || !el) return;
+  if (ciRows()) return; /* v1001: several subjects show as islands instead */
   const others = profSame(h.student.name).filter(p => p.token !== S.token); if (!others.length) return;
   if (S.subjHtml && S.subjTok === S.token) el.innerHTML = S.subjHtml;
   const g = S.gen, hs = await Promise.all(others.map(p => rpc('student_home', { p_token: p.token }).then(x => ({ p, x })).catch(() => null)));
@@ -697,6 +700,34 @@ async function subjLoad(){
       (x.played_today ? '<span class="ms-ok">✓</span>' : o.me ? '<span class="ms-here">هنا</span>' : '<button class="ms-play" data-act="s-subj" data-t="' + esc(o.p.token) + '">العب</button>') + '</div>'; };
   el.innerHTML = S.subjHtml = '<div class="ms"><h3>موادي اليوم</h3>' + rows.map(row).join('') + '</div>'; S.subjTok = S.token;
 }
+/* v1001 (Khalid «تمام» preview https://claude.ai/artifact/RJKwT3FEcR4sT4F3nyVLHr): the same student in several classes/subjects on this
+   device → «صفّي» shows one island per subject on the orbit; tapping the front island starts that subject's round (or opens its page).
+   One subject keeps the plain «العب» page. */
+const CI_SUBJ = [[/قرآن|قران/, 'القرآن الكريم'], [/إسلام|اسلام/, 'التربية الإسلامية'], [/عربي|العربية/, 'اللغة العربية'], [/إنجليز|انجليز|english/i, 'اللغة الإنجليزية'], [/رياض/, 'الرياضيات'], [/علوم/, 'العلوم'], [/اجتماع/, 'الاجتماعيات']];
+function ciSubj(t){ const m = CI_SUBJ.find(r => r[0].test(t || '')); return m ? m[1] : 'عامة'; }
+function ciRows(){ const h = S.home; if (!h || !h.class || !h.student || S.demo) return null;
+  const ps = profSame(h.student.name).filter(p => !p.solo); if (ps.length < 2 || !ps.some(p => p.token === S.token)) return null;
+  S.islH = S.islH || {}; S.islH[S.token] = h;
+  return ps.map(p => { const x = S.islH[p.token], t = x ? ((x.competition && x.competition.title) || '') + ' ' + x.class.name : (p.cls || ''); return { p, x, s: ciSubj(t), cls: x ? x.class.name : (p.cls || '') }; }); }
+function ciSt(x){ if (!x) return ''; return x.played_today ? 'لعبت اليوم ✓' : x.phase === 'points' ? 'جولة اليوم تنتظرك' : x.phase === 'upcoming' ? 'التحدي يبدأ قريب' : x.phase === 'knockout' ? 'مرحلة التصفيات' : 'معلمك يجهّز التحدي'; }
+function ciDraw(){ const rows = ciRows(); if (!rows) return; S.tab = 'home';
+  const subs = rows.map(r => ({ s: r.s })), ex = Object.keys(AR_IMG).filter(k => !rows.some(r => r.s === k));
+  sPut('<div class="sh sp pvx ci-pg"><div class="ar ar-cw"><div class="wd-top ci-top"><span class="ci-sp"></span><b>موادي</b><span class="wd-chip" id="ci-rk" hidden></span></div>' +
+    arOrbHtml(subs, ex, 'sb').replace('<span class="ar-pill" hidden>', '<span class="ci-st"></span><span class="ar-pill" hidden>') + '<p class="ar-cap ci-cap">لفّ الجزر واضغط على مادتك</p></div></div>' + sNav('home'));
+  const same = s => rows.filter(r => r.s === s).length > 1;
+  document.querySelectorAll('#ar-orb .ar-isl').forEach((e, i) => { const r = rows[i]; if (!r) return; e.dataset.act = 'ci-isl'; e.dataset.t = r.p.token;
+    if (r.s === 'عامة' || same(r.s)) e.dataset.n = r.s === 'عامة' ? r.cls : e.dataset.n + ' · ' + r.cls;
+    e.dataset.st = ciSt(r.x); e.dataset.rk = r.x && r.x.rank ? 'مركزك <b>' + r.x.rank + '</b> من ' + (r.x.class.size || '-') : ''; });
+  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400);
+  const miss = rows.filter(r => !r.x); if (miss.length && !S.ciLd) { S.ciLd = 1; const g = S.gen;
+    Promise.all(miss.map(r => rpc('student_home', { p_token: r.p.token }).then(x => { S.islH[r.p.token] = x; }).catch(() => {}))).then(() => { S.ciLd = 0; if (S.gen === g && S.tab === 'home' && document.querySelector('.ci-pg')) ciDraw(); }); } }
+ACTS['ci-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.contains(t) || performance.now() - (o.__mv || 0) < 250) return;
+  const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (!t.classList.contains('front')) { o.__to = i; return; }
+  const p = profs().find(x => x.token === t.dataset.t); if (!p) return; haptic();
+  const x = (S.islH || {})[p.token]; S.ciOne = p.token; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code);
+  if (x && x.phase === 'points' && !x.played_today && !x.in_progress_attempt) { S.home = x; const b = document.createElement('button'); b.dataset.kind = 'official'; return ACTS['s-start'](b); }
+  loadHome(); };
+ACTS['ci-back'] = () => { S.ciOne = null; haptic(); renderHome(); };
 ACTS['s-subj'] = t => { const p = profs().find(x => x.token === t.dataset.t); if (!p) return; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); loadHome(); };
 ACTS['s-box'] = async t => {
   if (S.boxing) return; S.boxing = true; t.disabled = true;
@@ -1138,8 +1169,8 @@ function arOrb(){
   const place = () => { const k = AR.k || 1, RX = Math.min(150, o.offsetWidth * .34) * k, RY = 64 * k; let best = -2, bi = 0;
     els.forEach((e, i) => { const a = ang + (kw || wd ? -i : i) * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = (.38 + .67 * d) * k; /* v723: Kuwait trip runs right to left */
       e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.3 + .7 * d).toFixed(2); e.style.filter = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')'; if (y > best) { best = y; bi = i; } });
-    if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = (AR.h.subjects || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
-      nm.querySelector(':scope > b').textContent = f.dataset.n; { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
+    if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = ((AR.h && AR.h.subjects) || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
+      nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
     else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !red && (idle += dt) > 1500) ang += .00016 * dt; /* v860 all orbits turn counter-clockwise; v859 (Khalid): the worlds orbit turns slowly by itself like the island orbits */ }

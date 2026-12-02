@@ -7797,3 +7797,8 @@ html body:not(.wide):not(#a):not(#b) .rp2-nums>div b{color:#fff!important}
 html body:not(.wide):not(#a):not(#b) .rp2-note2{background:#13283C!important;border:0!important}
 .rp2-chips span{background:#13283C}.rp2-chips .k-w{border-color:#39C7CF}
 html body:not(.wide):not(#a):not(#b):not(#c) .sh.pvx .btn:is(.soft,.ghost):not(.s-del){border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;background:rgba(19,40,60,.88)!important;color:#fff!important}
+/* v1001 class islands */
+.ci-bk{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:8px 14px 8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(19,40,60,.88);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;align-self:flex-start}
+.ci-bk .ico{width:16px;height:16px;color:#39C7CF}
+.ci-top .ci-sp{width:44px}
+.ci-st{display:block;font-size:14px;color:#C9D8E4;font-weight:600;margin-top:2px}
