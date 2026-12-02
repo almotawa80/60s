@@ -1194,11 +1194,11 @@ function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
 const wdHas = w => !w.soon && (!!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0)));
 /* v976 (Khalid «نعم» 2026-12-01): worlds unlock in a chain by islands the player opened himself (Kuwait + every other world except المناهج; each world's first island doesn't count):
-   القارات after 4, مجرّة المنوعات after 10 (4+6), الفنون after 18 (+8). A world the player already earned points in stays open. */
+   القارات after 4, مجرّة المنوعات after 10 (4+6), الفنون after 18 (+8). v989: applies to everyone, even worlds already played. */
 const WD_LOCK = { cont: 4, sol: 10, art: 18 };
 function wdIslN(){ const h = AR.h || {}; let n = h.lvl ? kwCur(h.lvl.n) : 0;
   WD.forEach(w => { if (w.isl && h.wpts && (+h.wpts[w.k] || 0) > 0) { const p = wxProg(w); if (p) n += p.cur; } }); return n; }
-function wdNeed(w){ const h = AR.h || {}, m = WD_LOCK[w.k]; if (!m || !h.wpts || (+h.wpts[w.k] || 0) > 0) return 0; const n = wdIslN(); return n < m ? m - n : 0; }
+function wdNeed(w){ const h = AR.h || {}, m = WD_LOCK[w.k]; if (!m || !h.lvl) return 0; /* v989 (Khalid 2026-12-02): no grandfathering, the chain applies to everyone */ const n = wdIslN(); return n < m ? m - n : 0; }
 const wdOpen = w => wdHas(w) && !wdNeed(w);
 const wdLkTxt = n => 'افتح ' + (n === 1 ? 'جزيرة وحدة' : n === 2 ? 'جزيرتين' : n + (n <= 10 ? ' جزر' : ' جزيرة')) + ' بعد';
 /* v834: islands without their own art yet show the world's planet */
