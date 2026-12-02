@@ -7859,3 +7859,25 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>.ch-b.end .ico
 html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-acts>button,html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>button{background:#fff!important;border:1px solid #C9D9E5!important;box-shadow:0 3px 10px rgba(22,53,77,.08)!important;color:#16354D!important}
 html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-acts>button .ico{color:#0E8A92!important;stroke:#0E8A92}
 html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>.ch-b.end{background:#16354D!important;color:#fff!important;border-color:#16354D!important}
+/* v1010 curricula player card + «تقريري» */
+.cw-me .cw-bar{display:block;height:10px;border-radius:6px;background:#2C3E50;overflow:hidden;margin:4px 0 2px}
+.cw-me .cw-bar i{display:block;height:100%;background:#F5B72B;border-radius:6px;box-shadow:inset 0 -3px 0 #C98A0B}
+.cw-me .cw-rl{color:#39C7CF!important}
+.cw-sh{direction:rtl;text-align:right;display:flex;flex-direction:column;gap:12px}
+.cw-hd{display:flex;align-items:center;justify-content:space-between}.cw-hd b{font-size:20px;font-weight:800;color:#F5F5F7}
+.cw-x{width:36px;height:36px;border-radius:50%;border:0;background:#1E3A52;color:#F5F5F7;font-size:16px;cursor:pointer}
+.cw-tabs{display:flex;gap:4px;background:#0F2236;padding:4px;border-radius:14px}
+.cw-tabs button{flex:1;border:0;background:none;color:#9FB3C8;padding:9px 0;border-radius:11px;font:700 14px inherit;font-family:inherit;cursor:pointer}
+.cw-tabs button[aria-selected=true]{background:#2B6390;color:#fff}
+#cw-rb{display:flex;flex-direction:column;gap:10px;min-height:120px}
+.cw-big{text-align:center}.cw-big b{display:block;font-size:44px;line-height:1.1;font-weight:900;color:#F5B72B;font-variant-numeric:tabular-nums}.cw-big span{color:#C7D6E2;font-size:15px}
+.cw-best{margin:0;text-align:center;color:#9FB3C8;font-size:14px}.cw-best b{color:#F5F5F7}
+.cw-row{display:flex;align-items:center;gap:10px}
+.cw-row>img,.cw-row>i{width:44px;height:44px;flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+.cw-rb{flex:1;min-width:0}
+.cw-rh{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:5px}.cw-rh b{color:#F5F5F7}.cw-rh span{color:#9FB3C8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cw-pb{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.cw-pb i{display:block;height:100%;background:#39C7CF;border-radius:6px}
+.cw-row.w .cw-rh b::after{content:"ركّز عليها";margin-inline-start:6px;font-size:11px;font-weight:700;color:#F5B72B;background:rgba(245,183,43,.14);border-radius:999px;padding:2px 8px}
+.cw-prac{width:100%;margin-top:4px}
+.cw-emp{margin:24px 0;text-align:center;color:#9FB3C8;line-height:1.6}
+.ar-cw .cw-me{position:relative;z-index:6}
