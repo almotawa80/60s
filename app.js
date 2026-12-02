@@ -1296,12 +1296,12 @@ function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !
   const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? ' · قريباً' : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
-/* v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */
+/* v992: the smoke is now a real looping clip (Higgsfield, animated webp with alpha); each world turns it to its own angle/flip. v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */
 const WD_FOG = { cont: -130, sol: 120, art: 60, hist: 135, sport: -130 }; /* hue-rotate from the purple smoke */
 function wdFogP(w){ const m = WD_LOCK[w.k] || 1; return Math.max(0, Math.min(1, (m - wdNeed(w)) / m)); }
 function wdFog(w, o){ const i = Math.max(0, WD.indexOf(w)), a = (i * 97) % 360, sp = 46 + (i * 13) % 30, fl = i % 2 ? -1 : 1, op = o == null ? (.96 - .55 * wdFogP(w)).toFixed(2) : o;
   const st = 'style="--h:' + (WD_FOG[w.k] || 0) + 'deg;--a:' + a + 'deg;--f:' + fl + ';--s:' + sp + 's;--o:' + op + '"';
-  return '<span class="wd-fg" ' + st + '><img src="img/ar/w/fog.webp?v=1" alt="" draggable="false"><img src="img/ar/w/fog.webp?v=1" alt="" draggable="false"></span>'; }
+  return '<span class="wd-fg" ' + st + '><img src="img/ar/w/fog-anim.webp?v=1" alt="" draggable="false"></span>'; }
 function wdCnt(w){ const m = WD_LOCK[w.k] || 1, d = Math.max(0, m - wdNeed(w)); return '<b class="wd-cn" dir="ltr">' + d + '/' + m + ' 🏝</b>'; }
 function wdLkAsk(w){ const n = wdNeed(w), m = WD_LOCK[w.k], d = m - n;
   modal('<div class="wd-lkm"><span class="wd-lkw"><img src="img/ar/w/' + w.k + '.webp?v=1" alt="">' + wdFog(w) + '</span><h3>🔒 ' + esc(w.n) + '</h3><p>' + esc(wdLkTxt(n)) + ' في جزر الكويت أو التاريخ وينفتح لك.</p><div class="wd-lkb"><i style="width:' + Math.round(100 * d / m) + '%"></i></div><small>' + d + ' من ' + m + '</small><button class="btn" data-act="close-modal">تمام</button></div>'); }
