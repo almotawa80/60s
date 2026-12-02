@@ -7954,3 +7954,31 @@ html body:not(#a):not(#b) .nw-play .nw-pl button.on{background:rgba(57,199,207,.
 html body:not(#a):not(#b) .nw-play .nw-pl b{font-size:15px;font-weight:800}
 html body:not(#a):not(#b) .nw-play .nw-pl small{font-size:12px;color:var(--muted);font-weight:500;line-height:1.4}
 html body:not(#a):not(#b) .nw-opts .bd-set{margin-top:10px}
+/* v1025 live board rounds: intro, steal, speed race, wager */
+html body:not(#a):not(#b) .bd .bd-intro small{font-size:clamp(14px,1.8vw,20px);font-weight:800;color:#39C7CF}
+html body:not(#a):not(#b) .bd .bd-intro h2{font-size:clamp(34px,5.5vw,64px)}
+html body:not(#a):not(#b) .bd .bd-intro p{max-width:760px;line-height:1.5}
+html body:not(#a):not(#b) .bd .bd-call .btn,html body:not(#a):not(#b) .bd .bd-steal .btn{min-height:60px;font-size:clamp(18px,2.2vw,24px);font-weight:800;width:100%;max-width:420px;align-self:center}
+html body:not(#a):not(#b) .bd .bd-steal{margin-top:12px;align-items:center}
+html body:not(#a):not(#b) .bd .bd-steal .btn:first-child{background:#F5B72B;color:#2A1A00;box-shadow:0 4px 0 #B07D0E}
+html body:not(#a):not(#b) .bd .bd-bets{gap:14px;margin-top:16px;width:100%;max-width:560px}
+html body:not(#a):not(#b) .bd .bd-bets .bd-chip{min-height:96px;font-size:clamp(28px,4vw,44px);border-radius:20px;background:rgba(245,183,43,.16);border-color:rgba(245,183,43,.5)}
+html body:not(#a):not(#b) .bd .bd-bets .bd-chip small{font-size:15px;font-weight:700;color:#FBE3A6}
+html body:not(#a):not(#b) .bd .bd-race{text-align:center;margin:4px 0 10px}
+html body:not(#a):not(#b) .bd .bd-race small{display:block;font-size:clamp(16px,2vw,22px);font-weight:800;margin-bottom:8px;color:#fff}
+html body:not(#a):not(#b) .bd .bd-race .bd-chip{min-height:64px;font-size:clamp(20px,2.6vw,28px);border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+html body:not(#a):not(#b) .bd .bd-race .bd-chip.on{background:var(--c);color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+html body:not(#a):not(#b) .bd .bd-fb{font-size:clamp(20px,2.6vw,30px)}
+html body:not(#a):not(#b) .bd .bd-next{min-height:60px;font-size:clamp(18px,2.2vw,24px);max-width:420px;align-self:center;width:100%}
+/* v1025 live board game in the app's night-sea theme (was black + red) */
+html body:not(#a):not(#b) .bd{background:linear-gradient(180deg,#0B1729 0%,#12304A 55%,#16505C 100%)!important;color:#F5F5F7}
+html body:not(#a):not(#b) .bd .qbox.bd-q{background:#13283C!important}
+html body:not(#a):not(#b) .bd .bd-opt:not(.good):not(.bad){background:#1E3A4F;box-shadow:0 5px 0 #0B1729;color:#F5F5F7}
+html body:not(#a):not(#b) .bd .bd-opt.dim{opacity:.45}
+html body:not(#a):not(#b) .bd .bd-sc{background:rgba(255,255,255,.08)}
+html body:not(#a):not(#b) .bd .btn:not(.soft){background:#2B6390;color:#fff;box-shadow:0 4px 0 #16354D}
+html body:not(#a):not(#b) .bd .btn.soft{background:rgba(255,255,255,.08);color:#F5F5F7;box-shadow:none}
+html body:not(#a):not(#b) .bd .bd-steal .btn:first-child{background:#F5B72B;color:#2A1A00;box-shadow:0 4px 0 #B07D0E}
+html body:not(#a):not(#b) .bd .bd-tm{background:rgba(255,255,255,.06)}
+html body:not(#a):not(#b) .bd .bd-nm{background:rgba(255,255,255,.08);color:#F5F5F7}
+html body:not(#a):not(#b) .bd .bd-dice,html body:not(#a):not(#b) .bd .bd-x,html body:not(#a):not(#b) .bd .bd-fs{background:rgba(57,199,207,.16);color:#39C7CF;border:0}
