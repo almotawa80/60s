@@ -57,6 +57,8 @@ async function rpc(name, args){ const { data, error } = await sb.rpc(name, args)
 let toastTimer;
 function toast(m){ $toast.textContent = m; $toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('show'), 2800); }
 const ICON = {
+  pad:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4"/><path d="M16 11.5h.01M18 13.5h.01"/>',
+  pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
   home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
   layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/>',
@@ -477,7 +479,7 @@ function renderHomeP(){
     /* v183: one line above «العب», rotating daily between what applies (rival / leader, prize, streak) */
     const ln = [];
     if (h.rank > 1 && h.gap != null) ln.push('<div class="sp-rival" id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى ' + (S.rivalNm ? esc(S.rivalNm) : 'اللي فوقك') + ' 👀' : 'أنت متعادل مع اللي فوقك، جولة وحدة تكفي! 👀') + '</div>');
-    else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول <i class="si s29"></i> حافظ عليها</div>');
+    else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول ' + ic('trophy') + ' حافظ عليها</div>');
     const pz = pzLine((h.competition || {}).prizes, 'sp-prize'); if (pz) ln.push(pz);
     const di = Math.floor(Date.now() / 864e5);
     mid = (ln.length ? ln[di % ln.length] : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
@@ -583,11 +585,11 @@ async function npSub(save){
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function pushBtn(){
   if (S.demo) return '';
-  if (isApp()) return NP() && LS.get('mc_push') !== '1' ? '<button class="sp-bell" data-act="s-push"><i class="si s36"></i> فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>' : '';
+  if (isApp()) return NP() && LS.get('mc_push') !== '1' ? '<button class="sp-bell" data-act="s-push">' + ic('bell') + ' فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>' : '';
   if (!('serviceWorker' in navigator)) return '';
   if (LS.get('mc_push') === '1' && window.Notification && Notification.permission === 'granted') return '';
   if (!('PushManager' in window) && !isIOS()) return '';
-  return '<button class="sp-bell" data-act="s-push"><i class="si s36"></i> فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>';
+  return '<button class="sp-bell" data-act="s-push">' + ic('bell') + ' فعّل الإشعارات: تذكير الجولة ورسائل معلمك</button>';
 }
 const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 const pushDone = () => { LS.set('mc_push', '1'); document.querySelectorAll('[data-act="s-push-tab"]').forEach(b => { b.disabled = false; const i = b.querySelector('i'); if (i) i.textContent = '🔔'; const w = b.querySelector('.sw'); if (w) w.classList.add('on'); }); closeModals(); document.querySelectorAll('.sp-bell').forEach(b => b.remove()); toast('تمام! يوصلك التذكير ورسائل معلمك 🔔'); };
@@ -696,7 +698,7 @@ async function subjLoad(){
   const rows = [{ p: { token: S.token }, x: h, me: true }].concat(hs.filter(Boolean));
   if (rows.length < 2) return;
   const row = o => { const x = o.x, t = (x.competition && x.competition.title) || x.class.name, sub = x.class.name + (x.rank ? ' · مركزك ' + x.rank + ' من ' + (x.class.size || '-') : '');
-    return '<div class="ms-r' + (o.me ? ' me' : '') + '"><span class="ms-ic"><i class="si s25"></i></span><div class="ms-t"><b>' + esc(t) + '</b><small>' + esc(sub) + '</small>' + (x.played_today ? '<em>' + resLbl(o.p.token) + '</em>' : '') + '</div>' +
+    return '<div class="ms-r' + (o.me ? ' me' : '') + '"><span class="ms-ic">' + ic('clock') + '</span><div class="ms-t"><b>' + esc(t) + '</b><small>' + esc(sub) + '</small>' + (x.played_today ? '<em>' + resLbl(o.p.token) + '</em>' : '') + '</div>' +
       (x.played_today ? '<span class="ms-ok">✓</span>' : o.me ? '<span class="ms-here">هنا</span>' : '<button class="ms-play" data-act="s-subj" data-t="' + esc(o.p.token) + '">العب</button>') + '</div>'; };
   el.innerHTML = S.subjHtml = '<div class="ms"><h3>موادي اليوم</h3>' + rows.map(row).join('') + '</div>'; S.subjTok = S.token;
 }
@@ -3965,7 +3967,8 @@ const SUBJ_EMOJI_TXT = { 'الرياضيات': '📐', 'التربية الإس�
 const SUBJ_EMOJI = { 'الرياضيات': '<i class="si s1"></i>', 'التربية الإسلامية': '<i class="si s2"></i>', 'اللغة العربية': '<i class="si s3"></i>', 'العلوم': '<i class="si s4"></i>', 'اللغة الإنجليزية': '<i class="si s5"></i>', 'الاجتماعيات': '<i class="si s6"></i>', 'الحاسوب': '<i class="si s7"></i>', 'القرآن الكريم': '<i class="si s8"></i>', 'الكيمياء': '<i class="si s9"></i>', 'الفيزياء': '<i class="si s10"></i>', 'الأحياء': '<i class="si s11"></i>', 'الجيولوجيا': '<i class="si s12"></i>', 'المعلوماتية': '<i class="si s13"></i>', 'الفرنسية': '<i class="si s14"></i>', 'التاريخ': '<i class="si s15"></i>', 'الجغرافيا': '<i class="si s16"></i>', 'علم النفس': '<i class="si s17"></i>', 'الفلسفة': '<i class="si s18"></i>', 'الدستور': '<i class="si s19"></i>' };
 const SI = n => `<i class="si s${n}"></i>`;
 /* v609 (Khalid): 3D icons replace UI emoji everywhere in the DOM (not in rounds, mini games, inputs, avatars or share texts) */
-const EMO_SI = {'🏁':112,'🤖':94,'🚨':48,'🙏':89,'👀':90,'🔑':91,'🤝':92,'🔍':93,'🔎':93,'📚':64,'💯':65,'⏳':66,'⌛':66,'👍':67,'👏':68,'❌':69,'🎮':70,'⏸️':71,'⏸':71,'🔒':72,'🔓':72,'🔊':73,'🔇':74,'🔕':74,'🖨️':75,'🖨':75,'🖼️':76,'🖼':76,'📱':77,'📺':78,'✨':79,'🎲':80,'💡':81,'👑':82,'🏫':83,'🎒':84,'📢':85,'🎓':86,'🛠️':87,'🛠':87,'⚡':22,'📘':27,'🌍':21,'🧠':23,'🏠':26,'🏅':30,'🎖':30,'🌙':52,'🔁':62,'📞':61,'⏰':25,'🥇':39,'🥈':38,'🥉':37,'⭐':40,'🌟':40,'🏆':29,'🔔':36,'🔥':32,'✉️':42,'✉':42,'📷':43,'✏️':44,'✏':44,'🗑️':45,'🗑':45,'🚩':50,'📤':46,'🔗':46,'⚠️':48,'⚠':48,'📊':47,'🎉':49,'🎯':35,'💪':58,'👋':59,'📋':60,'📲':61,'🔄':62,'👁️':63,'👁':63,'🛡️':33,'🛡':33,'🎁':34,'✅':41,'🚀':51,'👤':31,'👥':24,'⚙️':28,'❓':27,'ℹ️':53,'💬':57,'🗄️':54,'📥':55,'🚪':56,'⏱️':25,'⏱':25,'📅':27,'📝':44,'✍️':20};
+const EMO_SI = {'▶️':0,'▶':0,'💪':0,'👋':0,'☀️':0,'☀':0,'➕':0,'✖️':0,'✖':0,'🌱':0,'😊':0,'🙌':0,'👌':0,'💙':0,'❤️':0,'❤':0,'🌸':0,'🤩':0,'😍':0,'🥳':0,'🎊':0,'💎':0,'📖':0,'📈':0,'🏁':112,'🤖':94,'🚨':48,'🙏':89,'👀':90,'🔑':91,'🤝':92,'🔍':93,'🔎':93,'📚':64,'💯':65,'⏳':66,'⌛':66,'👍':67,'👏':68,'❌':69,'🎮':70,'⏸️':71,'⏸':71,'🔒':72,'🔓':72,'🔊':73,'🔇':74,'🔕':74,'🖨️':75,'🖨':75,'🖼️':76,'🖼':76,'📱':77,'📺':78,'✨':79,'🎲':80,'💡':81,'👑':82,'🏫':83,'🎒':84,'📢':85,'🎓':86,'🛠️':87,'🛠':87,'⚡':22,'📘':27,'🌍':21,'🧠':23,'🏠':26,'🏅':30,'🎖':30,'🌙':52,'🔁':62,'📞':61,'⏰':25,'🥇':39,'🥈':38,'🥉':37,'⭐':40,'🌟':40,'🏆':29,'🔔':36,'🔥':32,'✉️':42,'✉':42,'📷':43,'✏️':44,'✏':44,'🗑️':45,'🗑':45,'🚩':50,'📤':46,'🔗':46,'⚠️':48,'⚠':48,'📊':47,'🎉':49,'🎯':35,'💪':58,'👋':59,'📋':60,'📲':61,'🔄':62,'👁️':63,'👁':63,'🛡️':33,'🛡':33,'🎁':34,'✅':41,'🚀':51,'👤':31,'👥':24,'⚙️':28,'❓':27,'ℹ️':53,'💬':57,'🗄️':54,'📥':55,'🚪':56,'⏱️':25,'⏱':25,'📅':27,'📝':44,'✍️':20};
+const EMO_LN = {'🏁':'flag','🚨':'info','👀':'eye','🔑':'lock','🤝':'users','🔍':'search','🔎':'search','📚':'layers','💯':'star','⏳':'clock','⌛':'clock','👍':'check','❌':'x','🎮':'pad','⏸':'pause','▶':'play','🔒':'lock','🔓':'lock','🔊':'sound','🔇':'mute','🔕':'mute','🖨':'print','🖼':'image','✨':'star','💡':'info','👑':'trophy','🏫':'home','📢':'send','🎓':'user','🛠':'gear','⚡':'fx','📘':'layers','🏠':'home','🏅':'trophy','🎖':'trophy','🌙':'moon','🔁':'refresh','🔄':'refresh','⏰':'clock','⏱':'clock','📅':'clock','🥇':'trophy','🥈':'trophy','🥉':'trophy','⭐':'star','🌟':'star','🏆':'trophy','🔔':'bell','✉':'mail','📷':'camera','✏':'edit','📝':'edit','✍':'edit','🗑':'trash','🚩':'flag','📤':'share','🔗':'share','⚠':'info','📊':'chart','🎉':'star','🎯':'flag','📋':'layers','👁':'eye','🛡':'lock','🎁':'star','✅':'check','🚀':'play','👤':'user','👥':'users','⚙':'gear','❓':'help','ℹ':'info','💬':'send','🗄':'archive','📥':'download','🚪':'logout','☀':'sun','➕':'plus','✖':'x'};
 const EMO_RE = new RegExp('(' + Object.keys(EMO_SI).sort((a, b) => b.length - a.length).map(k => k.replace(/[\u{FE0F}]/gu, '\\uFE0F')).join('|') + ')', 'gu');
 const EMO_SKIP = 'option,select,.play,.qbox,[class^="mg"],[class*=" mg-"],input,textarea,[contenteditable],script,style,.no-si,.avatar,.av-btn,.s-me-av,.lbx-av,.av2,.ar-av,.ob-av,title';
 function emoSwap(root){
@@ -3974,8 +3977,12 @@ function emoSwap(root){
   if (root.nodeType === 3) nodes.push(root);
   else { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) nodes.push(n); }
   nodes.forEach(t => { const v = t.nodeValue; if (!v || !EMO_RE.test(v)) return; EMO_RE.lastIndex = 0; const p = t.parentElement; if (!p || p.closest(EMO_SKIP)) return;
-    const f = document.createDocumentFragment(); let last = 0; v.replace(EMO_RE, (m, _g, i) => { if (i > last) f.appendChild(document.createTextNode(v.slice(last, i))); const e = document.createElement('i'); e.className = 'si s' + EMO_SI[m] + ' si-in'; e.setAttribute('aria-hidden', 'true'); f.appendChild(e); last = i + m.length; return m; });
-    if (last < v.length) f.appendChild(document.createTextNode(v.slice(last))); t.replaceWith(f); });
+    const parts = []; let last = 0; v.replace(EMO_RE, (m, _g, i) => { parts.push(v.slice(last, i)); const ln = EMO_LN[m.replace(/\uFE0F/g, '')];
+      if (ln && !v.slice(0, i).trim()) parts.push(ln); else parts.push(null); last = i + m.length; return m; }); parts.push(v.slice(last));
+    const f = document.createDocumentFragment(); let txt = '';
+    const flush = () => { if (txt) f.appendChild(document.createTextNode(txt)); txt = ''; };
+    parts.forEach((x, k) => { if (k % 2 === 0) txt += x; else if (x === null) txt = txt.replace(/[ \u00A0]+$/, ''); else { flush(); const e = document.createElement('i'); e.className = 'si-ln'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = ic(x); f.appendChild(e); parts[k + 1] = parts[k + 1].replace(/^[ \u00A0]+/, ''); } });
+    flush(); t.replaceWith(f); });
 }
 try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') emoSwap(m.target); else m.addedNodes.forEach(emoSwap); })); const go = () => { emoSwap(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); } catch(_){}
 

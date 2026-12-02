@@ -7849,3 +7849,13 @@ html body.wide.dark .nt-ic{background:rgba(57,199,207,.12);color:#39C7CF}.nt-ic 
 .nt-bar button:disabled{opacity:.4;cursor:default}
 .nt-sheet .nt-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 0 18px;color:var(--muted);text-align:center}
 .nt-empty .ico{width:34px;height:34px;opacity:.6}.nt-empty b{color:var(--ink);font-size:15px}
+/* v1007 emoji → line icons */
+.si-ln{display:inline-flex;vertical-align:-.2em;margin-inline-end:.3em;font-style:normal;color:inherit}.si-ln .ico{width:1.15em;height:1.15em}
+/* v1007 challenge page: clear action buttons (Khalid «ذايبة في الخلفية»), no red on إنهاء */
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ch-acts>button,html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>button{background:#1E4060!important;border:1px solid rgba(57,199,207,.28)!important;box-shadow:0 4px 14px rgba(0,0,0,.25)!important;color:#fff!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ch-acts>button .ico,html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>button .ico{color:#39C7CF!important;stroke:#39C7CF}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>.ch-b.end{background:#2B6390!important;border:1px solid #2B6390!important;color:#fff!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>.ch-b.end .ico{color:#fff!important;stroke:#fff}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-acts>button,html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>button{background:#fff!important;border:1px solid #C9D9E5!important;box-shadow:0 3px 10px rgba(22,53,77,.08)!important;color:#16354D!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-acts>button .ico{color:#0E8A92!important;stroke:#0E8A92}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>.ch-b.end{background:#16354D!important;color:#fff!important;border-color:#16354D!important}
