@@ -1349,11 +1349,11 @@ function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCu
 const PS_W = ['isl', 'cont', 'sol', 'art', 'hist'];
 const PS_GO = { isl: '⛵ يلا نبحر', cont: '✈️ يلا نسافر', sol: '🚀 يلا ننطلق للفضاء', art: '🎨 يلا نرسم', hist: '📜 يلا نرجع بالزمن', cur: '📚 يلا نذاكر' };
 const PS_HI = {
-  isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٩ جزر، كل جزيرة لها موضوع عن ديرتنا، وكل جزيرة تخلصها أختم لك جوازك.',
-  cont: 'يا هلا ومسهلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نزور القارات، وكل قارة تخلصها لها ختم.',
-  sol: 'أهلاً وسهلاً! أنا عباس بن فرناس، أول واحد حاول يطير. اليوم نطير في مجرّة المنوعات: كل كوكب له نوع أسئلة مكتوب تحته، وكل كوكب له ختم.',
-  art: 'حياك الله! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٤ جزر من الفن، وكل جزيرة لها ختم.',
-  hist: 'السلام عليكم! أنا ابن خلدون، أحب التاريخ وأكتبه. معاك ٧ جزر من تاريخنا، وكل جزيرة تخلصها نختمها لك.',
+  isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٩ جزر، كل وحدة تحكي حكاية من ديرتنا، وكل ما فزت بجزيرة ختمت لك جوازك.',
+  cont: 'يا هلا ومسهلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نلف القارات سوا، وكل قارة تفوز فيها تاخذ ختمها.',
+  sol: 'أهلاً وسهلاً! أنا عباس بن فرناس، أول واحد حاول يطير. يلا نطير في مجرّة المنوعات: كل كوكب له أسئلته، وكل كوكب تفوز فيه تاخذ ختمه.',
+  art: 'حياك الله! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٤ جزر من الفن، وكل جزيرة تفوز فيها تاخذ ختمها.',
+  hist: 'السلام عليكم! أنا ابن خلدون، أحب التاريخ وأكتبه. معاك ٧ جزر من تاريخنا، وكل جزيرة تفوز فيها تاخذ ختمها.',
   cur: 'حياك الله يا بطل! أنا ابن سينا، كنت أحب العلم من صغري. هني أسئلة كتابك المدرسي، اختار مادتك وخلنا نذاكر سوا.' };
 const PS_F = {
   isl: ['أصغر جزيرة في الكويت، والسلاحف البحرية تجي تبيض على رملها كل صيف 🐢', 'جزيرة صغيرة قريبة من فيلكا، وحولها شعاب مرجانية ملوّنة 🐠', 'أول أرض كويتية ارتفع عليها علم الكويت يوم التحرير سنة ١٩٩١ 🇰🇼',
@@ -1428,7 +1428,7 @@ function psPage(k){ k = PS_W.indexOf(k) >= 0 ? k : 'isl'; AR.psTab = k; const o 
     '<div class="ps-book"><div class="ps-bh"><div><h2>' + esc(k === 'isl' ? 'جزر الكويت' : (WD.find(x => x.k === k) || {}).n) + '</h2><small>المضيف: ' + esc(H.n) + '</small></div><b class="ps-cnt">' + got + ' / ' + L.length + '</b></div>' +
     '<div class="ps-bar"><i style="width:' + Math.round(got / Math.max(1, L.length) * 100) + '%"></i></div><div class="ps-grid">' +
     L.map((x, i) => '<button class="ps-st' + (d[i] ? '' : ' off') + (i === nx ? ' nx' : '') + '" data-act="ps-fact" data-k="' + k + '" data-i="' + i + '"><span class="ps-ring" style="--r:' + (d[i] ? rot[i % 9] : 0) + 'deg"><img src="' + x.img + '" alt="" draggable="false" loading="lazy"></span><b>' + esc(x.n) + '</b><em>' + (d[i] ? 'مختوم ✓' : i === nx ? 'التالية' : 'لسه') + '</em></button>').join('') +
-    '</div><div class="ps-gold' + (got === L.length ? ' got' : '') + '"><span>★</span><p>' + (got === L.length ? 'ختم ذهبي! خلّصت كل الجزر 🎉' : 'الختم الذهبي يجيك لما تخلص كل الجزر') + '</p></div></div><button class="ps-rehi" data-act="ps-rehi" hidden>🔁 شوف ترحيب المضيفين مرة ثانية</button></div>'; }
+    '</div><div class="ps-gold' + (got === L.length ? ' got' : '') + '"><span>★</span><p>' + (got === L.length ? 'ختم ذهبي! فزت بكل الجزر 🎉' : 'الختم الذهبي يجيك لما تفوز بكل الجزر') + '</p></div></div><button class="ps-rehi" data-act="ps-rehi" hidden>🔁 شوف ترحيب المضيفين مرة ثانية</button></div>'; }
 ACTS['ps-rehi'] = () => { const o = psGet() || {}; o.hi = {}; psSave(o); try { Object.keys(localStorage).filter(k => k.indexOf('mc_rvs_') === 0).forEach(k => LS.del(k)); } catch(e){} psClose(); toast('تم ✓ بيرحّبون فيك من جديد'); if (AR.w) psCheck(AR.w); };
 function psAdm(){ if (!hasTeacher()) return; admLoad().then(st => { const b = document.querySelector('.ps-rehi'); if (b && st && st.is) b.hidden = false; }).catch(() => {}); } /* v903 (Khalid): the replay link is for the admin only */
 ACTS['ps-open'] = () => { psOv(psPage(AR.w || 'isl'), 'pg'); psAdm(); };
