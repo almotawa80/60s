@@ -1209,7 +1209,12 @@ function arOrb(){
 }
 /* v652 (Khalid approved plan): rounds 1-10 a day = full points, 11-20 = half, after that just for fun */
 /* v846: the player's own name on the card (class students: their name; solo «beat 945» → «لاعب 945») */
-function arMyName(){ const st = (S.home && S.home.student) || {}, nm = String(st.name || (AR.h && AR.h.nick) || '').trim(), m = /^beat\s*(\d+)$/i.exec(nm); return m ? 'لاعب ' + m[1] : nm; }
+/* v1070 (Khalid «beater ورقم» → «طبق»): the server's default nick «beat 945» shows as «Beater945» everywhere (text nodes, share canvas, share text) */
+const NK_RE = /\bbeat\s?(\d+)\b/gi, nkT = v => String(v == null ? '' : v).replace(NK_RE, 'Beater$1');
+function nkSwap(r){ if (!r) return; if (r.nodeType === 3) { const v = r.nodeValue; if (v && /beat\s?\d/i.test(v)) { const n = nkT(v); if (n !== v) r.nodeValue = n; } return; }
+  if (r.nodeType !== 1 || !/beat\s?\d/i.test(r.textContent || '')) return; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) nkSwap(n); }
+try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nkSwap(m.target); else m.addedNodes.forEach(nkSwap); })); const go = () => { nkSwap(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); } catch(e){}
+function arMyName(){ const st = (S.home && S.home.student) || {}, nm = String(st.name || (AR.h && AR.h.nick) || '').trim(); return nkT(nm); }
 /* v846 (Khalid «الكلام اللي تحت وايد»): the rounds-left line shows only near the daily cap */
 function arCapLine(n){ if (n < 7) return ''; return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">' + (n < 10 ? 'باقي لك <b>' + (10 - n) + '</b> ' + (10 - n === 1 ? 'جولة' : 'جولات') + '' : n < 20 ? 'بنص النقاط · باقي <b>' + (20 - n) + '</b>' : 'خلصت نقاط اليوم') + '</p>'; }
 /* v729 (Khalid): the island screen never scrolls; on short phones the islands shrink to fit */
@@ -1806,7 +1811,7 @@ function arResult(sm){
 /* ===== v736 growth (Khalid «تمام» 2026-11-30): «تحدَّ ربعك» link with the same questions, story card, sql/arena_dare.sql ===== */
 const DARE = {};
 function dareUrl(c){ return location.origin + location.pathname + '#/d/' + c; }
-function cvTxt(x, t, X, Y, w, size, col, maxW){ x.font = w + ' ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); x.fillStyle = col; x.fillText(t, X, Y, maxW); }
+function cvTxt(x, t, X, Y, w, size, col, maxW){ t = nkT(t); x.font = w + ' ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); x.fillStyle = col; x.fillText(t, X, Y, maxW); }
 function cvRing(x, im, cx, cy, r){ const g = x.createRadialGradient(cx, cy - r * .2, r * .1, cx, cy, r); g.addColorStop(0, '#2F6285'); g.addColorStop(1, '#16354D');
   x.save(); x.shadowColor = 'rgba(245,183,43,.5)'; x.shadowBlur = 50; x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
   if (im) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const w = r * 1.85, h = w * im.height / im.width; x.drawImage(im, cx - w / 2, cy + r - h + 4, w, h); x.restore(); }
@@ -1852,7 +1857,7 @@ async function arShareCanvas(c, text, name){ const blob = await new Promise(r =>
 ACTS['ar-story'] = async () => { try { const c = await arStoryCanvas(); await arShareCanvas(c, 'تقدر تغلبني؟ 🔥\n' + location.origin + location.pathname, 'beat60s.png'); } catch(e){ toast(errMsg(e)); } };
 ACTS['ar-dare'] = async t => { const a = AR.last; if (!a || !a.round || DARE.busy) return; DARE.busy = true; if (t) t.disabled = true;
   try { const d = await rpc('arena_dare_create', { p_token: S.token, p_round: a.round }); d.t = d.t || a.t;
-    const c = await arInviteCanvas(d), msg = d.nick + ' يتحداك ⚔️ جاب ' + d.me + ' من ' + d.nq + ' في دقيقة، تقدر تغلبه؟ نفس الأسئلة 👇\n' + dareUrl(d.code);
+    const c = await arInviteCanvas(d), msg = nkT(d.nick) + ' يتحداك ⚔️ جاب ' + d.me + ' من ' + d.nq + ' في دقيقة، تقدر تغلبه؟ نفس الأسئلة 👇\n' + dareUrl(d.code);
     await arShareCanvas(c, msg, 'tahaddi.png'); }
   catch(e){ toast(errMsg(e)); } finally { DARE.busy = false; if (t) t.disabled = false; } };
 /* the friend opens #/d/CODE: who dares you + «اقبل التحدي»; with no account yet the code waits in LS until the arena opens */
