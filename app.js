@@ -131,7 +131,7 @@ const PHASE_AR = { none: 'ما فيه تحدي', upcoming: 'لم تبدأ بعد
 const MODAL_OPENER = [];
 function modal(html){
   const el = document.createElement('div');
-  el.className = 'modal-back';
+  el.className = 'modal-back' + (/^#\/t\/(new|ch\/)/.test(location.hash) ? ' mc' : '');
   el.innerHTML = '<div class="modal" role="dialog" aria-modal="true" tabindex="-1">' + html + '</div>';
   el.addEventListener('click', e => { if (e.target === el) el.remove(); });
   el._opener = document.activeElement;
@@ -4169,7 +4169,7 @@ function nwOne(){
   const opts = NW.board ? nwBoardOpts(ready) : `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp">
         <button type="button" class="ce1-row nw-dur" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>مدة التحدي · ${esc(nwDaysTxt(NW.days || 5))}</b><small>${esc(nwRangeTxt())}${NW.open ? ' · تفتح ' + esc(openTxt(NW.open)) : ''}</small></span><span class="ce1-ch">←</span></button></div>
       <div class="nw-grp">
-        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>مستوى الأسئلة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
       </div></div>`;
   return nwMode() + `<div class="nw-one"><div class="nw-lbl nw-l1">الصف</div><div class="nw-tiles">${NW.classes.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><b>${esc(c.name)}</b>${busy ? '<small>عنده تحدي</small>' : ''}</button>`; }).join('')}</div>${subj}</div>
@@ -4214,7 +4214,7 @@ function nwRender(){
       ${NW.more ? '' : `<button type="button" class="nw-set1" data-act="nw-more"><span class="ce1-e">⚙️</span><span class="grow"><b>الإعدادات</b><small>${esc(nwSumTxt())}</small></span><em>تعديل ←</em></button>`}
       <div class="nw-grp"${NW.more ? '' : ' hidden'}>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
-        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>مستوى الأسئلة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
         <button type="button" class="nw-less" data-act="nw-more">إخفاء ⌃</button>
       </div><div class="nw-sp"></div><button class="btn nw-go" data-act="nw-start">ابدأ التحدي 🚀</button>`;
@@ -4385,7 +4385,7 @@ ACTS['nw-opt'] = t => { const k = t.dataset.k;
     <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
   if (k === 'diff') { const cur = NW.diff || (T.settings || {}).difficulty || 'normal';
-    return modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('nw-set', 'diff:' + d[0], cur === d[0], d[0] === 'adaptive' ? 'حسب الطالب' : d[1], d[2])).join('')}</div>`); }
+    return diffWheel(cur).then(v => { if (v) { NW.diff = v; nwRender(); } }); }
   if (k === 'ko') return modal(`<div class="aw-sheet"><h3>كم يتأهل للمواجهة؟</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(o => cf3Opt('nw-set', 'ko:' + o[0], NW.koQ === o[0], o[0] + ' طلاب', o[1])).join('')}</div>`);
 };
 /* v1017 (Khalid «بس نافذة للتاريخ والوقت، وتتلون الأيام من البداية لين نهاية التحدي»): month calendar, tap a day = start, the whole challenge span is coloured */
@@ -6063,7 +6063,7 @@ function compForm(){
         <button type="button" class="cf3-r ${CC.ko ? '' : 'hide'}" id="cf3-qr" data-act="cf3-q"><span class="grow">عدد المتأهلين</span><b id="cf3-qv"></b><i>‹</i></button>
       </div>
       <div class="set-grp cf3">
-        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">الصعوبة</span><b id="cf3-dv"></b><i>‹</i></button>
+        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">مستوى الأسئلة</span><b id="cf3-dv"></b><i>‹</i></button>
       </div>
       <div class="set-f">كل جولة: 4 أسئلة × 15 ثانية. جولة رسمية يومياً، والتدريب مفتوح.</div>
     </details>
@@ -6101,7 +6101,7 @@ function compEditForm(v){
         <button type="button" class="cf3-r ${CC.ko ? '' : 'hide'}" id="cf3-qr" data-act="cf3-q"><span class="grow">عدد المتأهلين</span><b id="cf3-qv"></b><i>‹</i></button>
       </div>
       <div class="set-grp cf3">
-        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">الصعوبة</span><b id="cf3-dv"></b><i>‹</i></button>
+        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">مستوى الأسئلة</span><b id="cf3-dv"></b><i>‹</i></button>
       </div>
       <button type="button" class="btn" data-act="ce-close">تم</button></div></div>
   </form>`;
@@ -6279,7 +6279,7 @@ const cf3Opt = (act, v, on, b, sm) => `<button class="aw-opt cf3-o${on ? ' on' :
 ACTS['cf3-q'] = () => { const q = Number(cf3Form().qualifiers.value);
   modal(`<div class="aw-sheet"><h3>عدد المتأهلين للتصفيات</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(x => cf3Opt('cf3-qset', x[0], q === x[0], 'أفضل ' + x[0], x[1])).join('')}</div>`); };
 ACTS['cf3-qset'] = t => { const f = cf3Form(); f.qualifiers.value = t.dataset.v; CC.cfS = f.start_date.value; closeModals(); cf3Respan(f); };
-ACTS['cf3-diff'] = () => modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('cf3-dset', d[0], CC.diff === d[0], d[1], d[2])).join('')}</div>`);
+ACTS['cf3-diff'] = async () => { const v = await diffWheel(CC.diff); if (v) { CC.diff = v; cfUpdate(); } };
 ACTS['cf3-dset'] = t => { CC.diff = t.dataset.v; closeModals(); cfUpdate(); };
 ACTS['cf3-qt'] = () => { modal(`<div class="aw-sheet"><h3>أنواع الأسئلة</h3><p class="sub">اختر نوعاً واحداً أو أكثر.</p><div id="cf3-qtl">${cf3QtList()}</div><button class="btn" data-act="close-modal">تم</button></div>`); };
 const cf3QtList = () => QTYPES.map(q => cf3Opt('cf3-qtset', q[0], CC.qtypes.includes(q[0]), q[1], q[2])).join('');
@@ -8114,6 +8114,9 @@ ACTS['sw-tog'] = async t => {
   await saveSettings({ [k]: on });
   if (t.dataset.re) rerender();
 };
+/* v1041 (Khalid): question level = wheel */
+const DIFF_W = () => { const o = ['adaptive', 'beginner', 'normal', 'advanced']; return o.map(k => DIFF.find(d => d[0] === k)).filter(Boolean); };
+function diffWheel(cur){ const L = DIFF_W(); return pickNum({ title: 'مستوى الأسئلة', min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(d => d[0] === cur)), fmt: i => L[i][0] === 'adaptive' ? 'حسب الطالب' : L[i][1], sub: i => L[i][2] }).then(i => i == null ? null : L[i][0]); }
 /* number wheel */
 function pickNum(o){
   return new Promise(res => {
@@ -8121,12 +8124,12 @@ function pickNum(o){
     const fmt = o.fmt || (v => String(v));
     let idx = Math.max(0, vals.indexOf(o.value)); if (vals.indexOf(o.value) < 0) idx = vals.reduce((b, v, i) => Math.abs(v - o.value) < Math.abs(vals[b] - o.value) ? i : b, 0);
     const m = modal(`<div class="np"><div class="np-top"><button type="button" class="link" data-np="0">إلغاء</button><b>${esc(o.title)}</b><button type="button" class="link np-ok" data-np="1">تم</button></div>
-      <div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.hint ? `<div class="set-f center">${esc(o.hint)}</div>` : ''}</div>`);
+      <div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.hint || o.sub ? `<div class="set-f center np-sub">${esc(o.sub ? o.sub(vals[idx]) : o.hint)}</div>` : ''}</div>`);
     m.classList.add('np-back');
     const list = m.querySelector('.np-list'), H = 44, items = [...list.children];
     requestAnimationFrame(() => { list.scrollTop = idx * H; });
     let raf = 0;
-    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); } }); }, { passive: true });
+    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); if (o.sub) { const se = m.querySelector('.np-sub'); if (se) se.textContent = o.sub(vals[idx]); } } }); }, { passive: true });
     items.forEach((el, i) => el.addEventListener('click', () => list.scrollTo({ top: i * H, behavior: 'smooth' })));
     const done = v => { m.remove(); res(v); };
     m.addEventListener('click', e => { const b = e.target.closest('[data-np]'); if (b) done(b.dataset.np === '1' ? vals[idx] : null); else if (e.target === m) res(null); });

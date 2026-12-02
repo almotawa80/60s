@@ -8123,3 +8123,10 @@ html body:not(#a):not(#b) .bd .bd-go{position:sticky;bottom:0;z-index:30;margin-
 @media (max-height:700px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-th .bd-sub{display:none}html body:not(#a):not(#b) .bd .bd-tt .bd-h{font-size:28px}}
 @media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b{font-size:17px;gap:6px;padding:10px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-col{width:24px;height:24px;border-width:2px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-pen{width:28px;height:28px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b small{min-width:30px;height:30px;font-size:14px}}
 @media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b{font-size:15px;padding:10px 8px;gap:5px}}
+/* v1041 centered windows on new-challenge / challenge screens */
+html body:not(#a):not(#b) .modal-back.mc{align-items:center;padding:16px}
+html body:not(#a):not(#b) .modal-back.mc .modal{border-radius:24px;max-height:86vh;animation:mcIn .2s ease-out}
+html body:not(#a):not(#b) .modal-back.mc .modal::before{display:none}
+@keyframes mcIn{from{opacity:0;transform:scale(.94)}}
+html body:not(#a):not(#b) .modal-back.mc .np-sub{min-height:44px;padding:0 18px;color:#A9B7C6}
+html body:not(#a):not(#b) .np-ok{color:#39C7CF}
