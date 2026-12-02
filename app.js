@@ -3001,7 +3001,7 @@ function view(title, body, active, top, back){
   if (mode === 'pop') { const e = NS.stack.pop(); window.scrollTo(0, e.y); }
   if (NS.swipe) { NS.swipe = false; document.querySelectorAll('.pg-layer').forEach(x => x.remove()); $app.classList.remove('pg-anim'); return; }
   /* v1058 (Khalid video: the page grows after going back): iOS lays out slid pages wrongly while the «حجم الخط» zoom is on, so with a zoom the pages swap without the slide */
-  if (!mode || matchMedia('(prefers-reduced-motion: reduce)').matches || (document.documentElement.style.zoom && document.documentElement.style.zoom !== '1')) return;
+  if (!mode || matchMedia('(prefers-reduced-motion: reduce)').matches || (document.documentElement.style.zoom && document.documentElement.style.zoom !== '1') || (mode === 'pop' && isIOS())) return; /* v1069: still grew on his iPhone without a zoom, so on iOS «رجوع» swaps the page at once */
   const els = pageEls(), W = $app.offsetWidth;
   actsPin(mode === 'push' ? 380 : 340);
   if (mode === 'push') {
