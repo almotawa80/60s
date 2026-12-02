@@ -5111,6 +5111,7 @@ async function pstDraw(c){
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), x = pstTxt(c);
   try { await Promise.all([900, 800, 700].map(w => document.fonts.load(w + ' 40px Cairo'))); } catch(e){}
   let logo = null; try { logo = await pstImg('about-logo.webp'); } catch(e){}
+  let wm = null; try { wm = await pstImg('img/wordmark2.webp?v=1'); } catch(e){} /* v1075 (Khalid «ليش مو نفس الشعار»): the «تحدي الستين» wordmark image, not typed text */
   try { await loadJs(QRJS, 'qrcode'); } catch(e){}
   cvSea(g, W, H);
   /* sun rays = same as the welcome page hero (24 rays: #D7102A 7deg / #140205 8deg, fading out from the logo) */
@@ -5123,7 +5124,7 @@ async function pstDraw(c){
   if (logo) cvLogo(g, logo, cx, 20, 520);
   g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const T = (s, y, sz, w, col, xx) => { g.font = w + ' ' + sz + 'px Cairo, sans-serif'; g.fillStyle = col; g.fillText(s, xx == null ? cx : xx, y); };
-  T('تحدي الستين · ' + c.name, 388, 34, 800, '#F5C542');
+  if (wm) { const ww = 270, wh = ww * wm.height / wm.width; g.drawImage(wm, cx - ww / 2, 318, ww, wh); } else T('تحدي الستين', 388, 34, 800, '#F5C542');
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', 492, 88, 900, '#fff'); g.restore();
   T(x.sub, 556, 33, 700, '#E5E5EA');
   const rr = (X, Y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(X, Y, w, h, r) : g.rect(X, Y, w, h); };
