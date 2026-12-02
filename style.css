@@ -8130,3 +8130,6 @@ html body:not(#a):not(#b) .modal-back.mc .modal::before{display:none}
 @keyframes mcIn{from{opacity:0;transform:scale(.94)}}
 html body:not(#a):not(#b) .modal-back.mc .np-sub{min-height:44px;padding:0 18px;color:#A9B7C6}
 html body:not(#a):not(#b) .np-ok{color:#39C7CF}
+/* v1042 teacher login main button navy (no red) */
+html body:not(#a):not(#b) .ta form .btn[type="submit"]{background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
+html body.wide:not(#a):not(#b) .ta .btn[type=submit]:not(#z):not(#y),html body:not(#a):not(#b) .ta .btn[type=submit]:not(#z):not(#y){background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
