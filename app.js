@@ -9363,7 +9363,7 @@ ACTS['bd-ll'] = t => { if (BD.ans != null || BD.pass != null) return; const k = 
 function bdDone(v){ /* v: option index, -1 timeout */
   if (BD.ans != null) return; clearInterval(BD.tm); S.locked = true;
   const q = BD.q, ok = v !== -1 && v === q.correct_index, t = BD.teams[bdNow()]; BD.ans = v; BD.ok = ok;
-  if (ok) { t.s += 10; BD.who.ok++; BD.fb = `<span class="ok">✓ صح! +10 لـ ${esc(t.n)}</span>`; } else BD.fb = `<span class="no">${v === -1 ? 'انتهى الوقت' : '✗ خطأ'}</span>`;
+  if (ok) { t.s += 10; BD.who.ok++; BD.fb = `<span class="ok">✓ صح! +10 لـ ${esc(t.n)}</span>`; } else BD.fb = v === -1 ? '<span class="no">انتهى الوقت</span>' : ''; /* v1050 (Khalid): the red answer is enough, no «خطأ» text */
   bdDraw();
   if (ok) FX.correct && FX.correct(document.querySelector('.bd-opt.good'), 10, 1); else FX.wrong && FX.wrong(null, false);
 }
