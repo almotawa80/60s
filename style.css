@@ -8092,3 +8092,147 @@ html body .ar-isl.wd-lkd.age.age-ice .wd-g>img.wd-b{filter:drop-shadow(0 0 14px 
 @media (min-aspect-ratio:10/16){.lks-st canvas{border-radius:22px}}
 .lks-ov.won{background:linear-gradient(#12466E,#0B1426)}
 @media (max-aspect-ratio:9/16){.lks-st canvas{-webkit-mask-image:linear-gradient(transparent,#000 4%,#000 97%,transparent);mask-image:linear-gradient(transparent,#000 4%,#000 97%,transparent)}}
+/* v1034 colour picker floats over names */
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm{position:relative;overflow:visible}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b{border-radius:24px 24px 0 0}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div.bd-sw{position:absolute!important;top:64px;inset-inline-start:12px;z-index:20;width:auto!important;max-width:calc(100% - 24px);padding:12px 14px!important;background:rgba(11,23,41,.82)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)!important;border-radius:18px!important;box-shadow:0 12px 30px rgba(0,0,0,.45)!important;animation:bdSw .18s ease-out}
+@keyframes bdSw{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+/* v1037 absent students */
+.bd-nw{position:relative;display:inline-flex}
+.bd-ab{position:absolute;top:-8px;inset-inline-end:-8px;width:26px;height:26px;border-radius:50%;border:2px solid #0B1729;background:#3A4F63;color:#fff;font:900 12px Cairo,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;line-height:1}
+.bd-ab:hover{background:#5B7A93}
+.bd-abl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#A9B7C6;font-weight:700}
+.bd-abl button{border:1px dashed rgba(255,255,255,.3);background:transparent;color:#A9B7C6;border-radius:12px;padding:6px 12px;font:700 15px Cairo,sans-serif;cursor:pointer;text-decoration:line-through}
+/* v1039 option sheets: selected = teal, not red */
+html body:not(#a):not(#b) .cf3-o.on{border-color:#39C7CF!important;box-shadow:0 0 0 1px #39C7CF inset!important}
+html body:not(#a):not(#b) .cf3-o .cf3-ck{color:#39C7CF!important}
+html body.wide:not(.dark):not(#a):not(#b) .cf3-o.on{border-color:#0E8A92!important;box-shadow:0 0 0 1px #0E8A92 inset!important}
+html body.wide:not(.dark):not(#a):not(#b) .cf3-o .cf3-ck{color:#0E8A92!important}
+/* v1040 teams screen: no overflow with 3-4 teams, sticky start button */
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2{flex:none!important;min-height:0;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div:not(.bd-sw){overflow:visible!important}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b{flex-wrap:nowrap;min-width:0}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b .bd-tname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2:is([data-n="3"],[data-n="4"]) .bd-tm>b{font-size:clamp(17px,2vw,24px);padding:10px 14px}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2:is([data-n="3"],[data-n="4"]) .bd-nm{font-size:clamp(14px,1.4vw,17px);padding:8px 10px}
+html body:not(#a):not(#b) .bd .bd-teams.bd-t2:is([data-n="3"],[data-n="4"]) .bd-tm>div:not(.bd-sw){gap:8px;padding:14px}
+html body:not(#a):not(#b) .bd .bd-go{position:sticky;bottom:0;z-index:30;margin-top:auto;padding:14px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(22,80,92,0),rgba(18,60,80,.92) 40%)}
+@media (max-width:600px){html body:not(#a):not(#b) .bd .bd-teams.bd-t2,html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="3"]{grid-template-columns:1fr}}
+@media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"]{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-pen{width:32px;height:32px}}
+@media (max-height:700px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-th .bd-sub{display:none}html body:not(#a):not(#b) .bd .bd-tt .bd-h{font-size:28px}}
+@media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b{font-size:17px;gap:6px;padding:10px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-col{width:24px;height:24px;border-width:2px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-pen{width:28px;height:28px}html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b small{min-width:30px;height:30px;font-size:14px}}
+@media (min-width:880px) and (orientation:landscape){html body:not(#a):not(#b) .bd .bd-teams.bd-t2[data-n="4"] .bd-tm>b{font-size:15px;padding:10px 8px;gap:5px}}
+/* v1041 centered windows on new-challenge / challenge screens */
+html body:not(#a):not(#b) .modal-back.mc{align-items:center;padding:16px}
+html body:not(#a):not(#b) .modal-back.mc .modal{border-radius:24px;max-height:86vh;animation:mcIn .2s ease-out}
+html body:not(#a):not(#b) .modal-back.mc .modal::before{display:none}
+@keyframes mcIn{from{opacity:0;transform:scale(.94)}}
+html body:not(#a):not(#b) .modal-back.mc .np-sub{min-height:44px;padding:0 18px;color:#A9B7C6}
+html body:not(#a):not(#b) .np-ok{color:#39C7CF}
+/* v1042 teacher login main button navy (no red) */
+html body:not(#a):not(#b) .ta form .btn[type="submit"]{background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
+html body.wide:not(#a):not(#b) .ta .btn[type=submit]:not(#z):not(#y),html body:not(#a):not(#b) .ta .btn[type=submit]:not(#z):not(#y){background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
+/* v1043 confirm dialogs: main button navy for every role (no red) */
+html body:not(#a):not(#b) .dlg .dlg-a button:is(.dng,.pri):not(#z){background:#2B6390!important;box-shadow:0 5px 0 #16354D!important;color:#fff!important;border:0!important}
+/* v1045 (Khalid «الصف ذايب في الخلفية»): list view cards stand out like the other home views */
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .hcs.hv-list{background:#1C3F5E!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)!important}
+/* v1046 (Khalid «نوضح الصفوف»): classes list card same lifted navy as the home list */
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .cg-l{background:#1C3F5E!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .cg-l .sw-main.cg-r{background:#1C3F5E!important}
+/* v1047 (Khalid «الزر مو ثابت»): iOS ignored sticky inside the scrolling board, pin «ابدأ اللعبة» to the screen bottom */
+html body:not(#a):not(#b):not(#c) .bd .bd-go{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:18px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,60,80,0),rgba(16,52,72,.94) 38%)}
+html body:not(#a):not(#b):not(#c) .bd:has(.bd-go){padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+/* v1048 board v2: draw, lifelines, rolling scores */
+html body:not(#a):not(#b):not(#c) .bd .bd-draw{gap:18px}
+html body:not(#a):not(#b):not(#c) .bd .bd-draw small{font-size:clamp(15px,1.8vw,20px);font-weight:800;color:#39C7CF}
+html body:not(#a):not(#b):not(#c) .bd .bd-draw h2{font-size:clamp(32px,5vw,58px);min-height:1.3em}
+html body:not(#a):not(#b):not(#c) .bd .bd-dr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:760px}
+html body:not(#a):not(#b):not(#c) .bd .bd-dr[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body:not(#a):not(#b):not(#c) .bd .bd-drn{padding:22px 12px;border-radius:22px;font-size:clamp(20px,2.8vw,32px);font-weight:900;color:#fff;background:color-mix(in srgb,var(--c) 22%,#14304A);border:2px solid color-mix(in srgb,var(--c) 55%,transparent);opacity:.55;transition:transform .12s,opacity .12s,box-shadow .12s}
+html body:not(#a):not(#b):not(#c) .bd .bd-drn.on,html body:not(#a):not(#b):not(#c) .bd .bd-drn.win{opacity:1;transform:scale(1.07);background:var(--c);box-shadow:0 0 0 4px rgba(255,255,255,.3),0 0 34px color-mix(in srgb,var(--c) 70%,transparent)}
+html body:not(#a):not(#b):not(#c) .bd .bd-drn.win{animation:bdWin .7s ease-out}
+@keyframes bdWin{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1.07)}}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 18px;border-radius:16px;border:1px solid rgba(57,199,207,.45);background:rgba(57,199,207,.12);color:#fff;font:800 clamp(15px,1.7vw,19px) inherit;font-family:inherit;cursor:pointer}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll button i{font-style:normal;font-size:1.3em}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll button:disabled{opacity:.3;cursor:default;text-decoration:line-through}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-opt.cut{visibility:hidden!important;pointer-events:none}
+html body:not(#a):not(#b):not(#c) .bd .bd-fb .ll{color:#39C7CF}
+html body:not(#a):not(#b):not(#c) .bd .bd-sc em{display:inline-block}
+html body:not(#a):not(#b):not(#c) .bd .bd-sc.gain em{animation:bdGain 1.3s ease-out}
+@keyframes bdGain{0%{transform:scale(1)}25%{transform:scale(1.45);color:#fff}55%{transform:scale(.95)}100%{transform:scale(1)}}
+/* v1048 (Khalid): right-side teams keep their score at the far right edge, left-side teams at the far left */
+html body:not(#a):not(#b):not(#c) .bd .bd-sc.r{flex-direction:row-reverse}
+/* v1048 (Khalid): score = a big circle with the team-name ribbon coming out of it */
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc{background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;gap:0;align-items:center;justify-content:flex-start;animation:none}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc::after{display:none}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc span{flex:1;min-width:0;height:clamp(48px,6vw,62px);display:flex;align-items:center;padding-inline:clamp(14px,1.6vw,22px) calc(clamp(14px,1.6vw,22px) + 30px);border-radius:99px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 72%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 color-mix(in srgb,var(--c) 45%,#000),0 10px 18px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc.r span{padding-inline:calc(clamp(14px,1.6vw,22px) + 30px) clamp(14px,1.6vw,22px);justify-content:flex-end}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc em{display:grid;place-items:center;flex:none;width:clamp(76px,9vw,104px);height:clamp(76px,9vw,104px);min-width:0;padding:0;border-radius:50%;margin-inline-start:-30px;background:radial-gradient(circle at 50% 35%,#1A3350,#0B1729 70%);color:#FFD54A;font-style:normal;font-size:clamp(32px,4.2vw,50px);border:clamp(5px,.6vw,7px) solid var(--c);box-shadow:0 6px 0 color-mix(in srgb,var(--c) 45%,#000),0 12px 24px rgba(0,0,0,.4),inset 0 3px 8px rgba(0,0,0,.5);z-index:2}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc.r em{margin-inline:0 -30px}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc.turn em{animation:bdTurn2 1.6s ease-in-out infinite}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc.turn.gain em{animation:bdGain 1.3s ease-out,bdTurn2 1.6s ease-in-out 1.3s infinite}
+@keyframes bdTurn2{0%,100%{box-shadow:0 6px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent),inset 0 3px 8px rgba(0,0,0,.5)}50%{box-shadow:0 6px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 30px 8px color-mix(in srgb,var(--c) 70%,transparent),inset 0 3px 8px rgba(0,0,0,.5)}}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc.turn::before{top:-14px;left:50%}
+@media (max-width:600px){html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc em{width:62px;height:62px;font-size:26px;border-width:4px;margin-inline-start:-22px}html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc.r em{margin-inline:0 -22px}html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc span{height:44px;font-size:14px;padding-inline:10px 28px}html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-sc.r span{padding-inline:28px 10px}}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-top:has(.bd-sc:nth-child(3)) .bd-sc em{width:clamp(60px,6.4vw,80px);height:clamp(60px,6.4vw,80px);font-size:clamp(24px,3vw,36px);border-width:5px}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-top:has(.bd-sc:nth-child(3)) .bd-sc span{font-size:clamp(14px,1.7vw,20px);height:clamp(42px,5vw,52px)}
+@media (max-width:879px){html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-top:has(.bd-sc:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;row-gap:12px}}
+@media (max-width:600px){html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-top:has(.bd-sc:nth-child(3)):not(:has(.bd-sc:nth-child(4))){display:grid;grid-template-columns:1fr 1fr;row-gap:12px}html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-top:has(.bd-sc:nth-child(3)) .bd-sc em{width:54px;height:54px;font-size:22px;border-width:4px}html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-top:has(.bd-sc:nth-child(3)) .bd-sc span{font-size:14px;height:40px}}
+
+/* 4 teams in a 2x2 grid: right column scores on the right edge, left column on the left */
+@media (max-width:879px){html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.bd-sc:nth-child(4)) .bd-sc:nth-child(odd){flex-direction:row-reverse}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.bd-sc:nth-child(4)) .bd-sc:nth-child(odd) em{margin-inline:0 -22px}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.bd-sc:nth-child(4)) .bd-sc:nth-child(odd) span{padding-inline:30px 10px;justify-content:flex-end}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.bd-sc:nth-child(4)) .bd-sc:nth-child(even){flex-direction:row}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.bd-sc:nth-child(4)) .bd-sc:nth-child(even) em{margin-inline:-22px 0}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.bd-sc:nth-child(4)) .bd-sc:nth-child(even) span{padding-inline:10px 30px;justify-content:flex-start}}
+@media (max-width:600px){html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.bd-sc:nth-child(3)):not(:has(.bd-sc:nth-child(4))) .bd-sc:nth-child(3){grid-column:1/-1;justify-self:center;width:55%}}
+/* v1049 (Khalid): no «دوركم» tag; the team whose turn it is glows (ribbon + circle), the others go dim */
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-sc.turn::before{display:none}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-top:has(.turn) .bd-sc:not(.turn){filter:grayscale(.75) brightness(.55);opacity:.7;transform:scale(.95)}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-sc.turn{transform:scale(1.05);filter:none;opacity:1}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .bd .bd-sc.turn span{animation:bdGlowR 1.6s ease-in-out infinite}
+@keyframes bdGlowR{0%,100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 5px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 10px 2px color-mix(in srgb,var(--c) 55%,transparent)}50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 5px 0 color-mix(in srgb,var(--c) 45%,#000),0 0 34px 10px color-mix(in srgb,var(--c) 75%,transparent)}}
+/* v1051 lifelines: line icons in teal, 50:50 badge */
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-ll button svg{width:26px;height:26px;color:#39C7CF;flex:none}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-ll button .bd-ff{font-style:normal;font-size:14px;font-weight:900;color:#0B1729;background:#39C7CF;border-radius:8px;padding:3px 6px;letter-spacing:.5px;direction:ltr}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-ll button:disabled{text-decoration:none;opacity:.28}
+/* v1052 board time bar: smooth, green → yellow → red */
+html body:not(#a):not(#b):not(#c) .bd .bd-ring{--bc:#30D158;background:linear-gradient(to left,var(--bc) calc(var(--p)*1%),#30495D 0);box-shadow:0 0 14px color-mix(in srgb,var(--bc) 55%,transparent);transition:--bc .4s}
+html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="y"]{--bc:#FFD60A}
+html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="r"]{--bc:#FF453A;animation:bdHurry .5s ease-in-out infinite alternate}
+html body:not(#a):not(#b):not(#c) .bd .bd-ring[data-c="r"] b{color:#FF6B61}
+@keyframes bdHurry{to{box-shadow:0 0 26px color-mix(in srgb,var(--bc) 80%,transparent)}}
+/* v1056 wheels: snap to the middle band (the first two items were unreachable), inline wheel under the tapped row */
+.np-list{scroll-padding-top:88px}
+html body:not(#a):not(#b) .np-inl{overflow:hidden;max-height:0;opacity:0;transition:max-height .22s ease,opacity .2s;padding:0 12px}
+html body:not(#a):not(#b) .np-inl.in{max-height:300px;opacity:1}
+html body:not(#a):not(#b) .np-inl .np-wheel{margin:4px 0}
+html body:not(#a):not(#b) .np-inl .np-band{background:rgba(57,199,207,.14);border:1px solid rgba(57,199,207,.35)}
+html body:not(#a):not(#b) .np-inl .np-i{color:#8FA6B8}html body:not(#a):not(#b) .np-inl .np-i.on{color:#fff;font-weight:800}
+html body:not(#a):not(#b) .np-inl .np-sub{padding:0 0 12px;color:#9FB3C4}
+html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-i{color:#7A8C99}html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-i.on{color:#16354D}html body.wide:not(.dark):not(#a):not(#b) .np-inl .np-sub{color:#5B7A93}
+.np-open .set-val,.np-open .nw-v,.np-open #cf3-dv{color:#39C7CF!important}
+/* v1057 accordion headers: chevron on the left opens/closes the section in place */
+html body:not(#a):not(#b):not(#c) .nw-set1.acc .acc-ch{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:rgba(57,199,207,.14);color:#39C7CF;font-style:normal;transition:transform .25s ease}
+html body:not(#a):not(#b):not(#c) .nw-set1.acc.open .acc-ch{transform:rotate(180deg)}
+html body:not(#a):not(#b):not(#c) .nw-set1.acc small{white-space:normal;line-height:1.5}
+html body:not(#a):not(#b):not(#c) .nw-set1.acc.open{margin-bottom:8px}
+/* v1060: the first screen's rays (.lg-rays::before, 220vmax) made the page ~165px taller, so it could be dragged up and hide the logo */
+html body .sh.sl{overflow:hidden;overflow:clip}
+/* v1061: new-badge popup (bgWin) in Night Sea colours — no red (Khalid) */
+html body .bg2-win{background:rgba(6,14,24,.94)}
+html body .bg2-win .bg2-c{background:#13283C;border:1px solid rgba(255,255,255,.08)}
+html body .bg2-win .bg2-glow{background:radial-gradient(circle,rgba(57,199,207,.38),#1A3550 70%)}
+html body .bg2-win .bg2-sh{background:#1E3A52;border:0}
+html body .bg2-win .bg2-two .g{background:#1E3A52;color:#F5F7FA}
+html body .bg2-win .bg2-two .r{background:#2B6390;box-shadow:0 5px 0 #16354D;color:#fff}
+html body .bg2-win .bg2-dots i.on{background:#39C7CF}
+html body .bg2-win .bg2-c small{display:block;margin-bottom:12px}
+/* v1059 (Khalid «تعديل التحدي مو نفس التصميم المعتمد»): edit-challenge duration tiles match new-challenge nw-days */
+html body.wide:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button{border:0!important;box-shadow:none!important;border-radius:16px!important;min-height:58px;font:800 17px 'Cairo',system-ui,sans-serif}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button:not(.on){background:#16354D!important;color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button:not(.on){background:#fff!important;color:#0B1729!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button.on{background:#2B6390!important;color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button.on{background:#16354D!important;color:#fff!important}
+html body.wide:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{font-size:14px;margin-top:-2px}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{color:#AEBDCB!important}
+/* v1059 (Khalid «الايفون دو أفقي زر الرجوع لا يعمل في المناهج»): the islands layer (.ar-orb, pulled up in landscape) covered the back button */
+.wd-top{position:relative;z-index:7}

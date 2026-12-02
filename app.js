@@ -131,7 +131,7 @@ const PHASE_AR = { none: 'ما فيه تحدي', upcoming: 'لم تبدأ بعد
 const MODAL_OPENER = [];
 function modal(html){
   const el = document.createElement('div');
-  el.className = 'modal-back';
+  el.className = 'modal-back' + (/^#\/t\/(new|ch\/)/.test(location.hash) ? ' mc' : '');
   el.innerHTML = '<div class="modal" role="dialog" aria-modal="true" tabindex="-1">' + html + '</div>';
   el.addEventListener('click', e => { if (e.target === el) el.remove(); });
   el._opener = document.activeElement;
@@ -839,7 +839,7 @@ function bgWin(won){
   document.body.appendChild(w);
   const stk = w.querySelector('.bg2-stk');
   stk.innerHTML = left.map(([b, l]) => '<div class="bg2-c"><small>كسبت شارة جديدة!</small><div class="bg2-glow">' + b.i + (b.t.length > 1 ? '<span class="bg2-lv ' + BG_LV[l - 1][0] + '">' + BG_LV[l - 1][1] + '</span>' : '') + '</div><h3>' + b.n + '</h3><p>' + b.d + '</p></div>').reverse().join('');
-  const conf = () => { const cs = ['#C8102E', '#F5B72B', '#1F9D55', '#1E6FD9', '#fff']; for (let i = 0; i < 36; i++) { const d = document.createElement('i'); d.className = 'bg2-cf'; d.style.left = Math.random() * 100 + '%'; d.style.background = cs[i % 5]; d.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; d.style.animationDelay = Math.random() * .4 + 's'; w.appendChild(d); setTimeout(() => d.remove(), 3500); } };
+  const conf = () => { const cs = ['#39C7CF', '#F5B72B', '#2B6390', '#7FD6DC', '#fff']; for (let i = 0; i < 36; i++) { const d = document.createElement('i'); d.className = 'bg2-cf'; d.style.left = Math.random() * 100 + '%'; d.style.background = cs[i % 5]; d.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; d.style.animationDelay = Math.random() * .4 + 's'; w.appendChild(d); setTimeout(() => d.remove(), 3500); } };
   const draw = () => { const cs = [...stk.children];
     cs.forEach((c, i) => { const d = cs.length - 1 - i; c.style.transition = 'transform .55s cubic-bezier(.2,.9,.3,1.15),opacity .4s'; c.style.transform = 'translateY(' + (-d * 34) + 'px) scale(' + (1 - d * .08) + ')'; c.style.zIndex = 10 - d; c.style.opacity = d > 2 ? 0 : 1; });
     w.querySelector('.bg2-dots').innerHTML = won.length > 1 ? won.map((_, i) => '<i class="' + (i === won.length - left.length ? 'on' : '') + '"></i>').join('') : '';
@@ -2952,9 +2952,10 @@ ACTS['set-mode'] = t => { LS.set('mc_mode', t.dataset.v); applyMode(); t.parentE
 const NS = { stack: [], cur: null, keepY: null, swipe: false };
 function pgBg(){ const tb = $app.querySelector(':scope > .t-body'), d = document.documentElement.style; d.setProperty('--pgh', innerHeight + 'px'); d.setProperty('--pgy', (tb ? -tb.getBoundingClientRect().top : 0) + 'px'); }
 function snapLayer(html, y, cls){
-  const r = $app.getBoundingClientRect();
+  /* v1055 (Khalid: settings rows looked small then jumped bigger): with the teacher font size (html zoom) the measured px got zoomed twice; copy #app's own centred max-width instead */
+  const mw = getComputedStyle($app).maxWidth;
   const L = document.createElement('div'); L.className = 'pg-layer ' + (cls || '');
-  L.innerHTML = `<div class="pg-in" style="left:${r.left}px;width:${r.width}px"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
+  L.innerHTML = `<div class="pg-in" style="left:0;right:0;margin:0 auto;max-width:${mw}"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
   document.body.appendChild(L);
   const tt = L.querySelector('.pg-sc > .t-top'); if (tt && y > 0) { const c = tt.cloneNode(true); c.classList.add('pg-tt'); L.firstChild.prepend(c); tt.style.visibility = 'hidden'; }
   return L;
@@ -2999,7 +3000,8 @@ function view(title, body, active, top, back){
   if (keep != null) window.scrollTo(0, keep);
   if (mode === 'pop') { const e = NS.stack.pop(); window.scrollTo(0, e.y); }
   if (NS.swipe) { NS.swipe = false; document.querySelectorAll('.pg-layer').forEach(x => x.remove()); $app.classList.remove('pg-anim'); return; }
-  if (!mode || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* v1058 (Khalid video: the page grows after going back): iOS lays out slid pages wrongly while the «حجم الخط» zoom is on, so with a zoom the pages swap without the slide */
+  if (!mode || matchMedia('(prefers-reduced-motion: reduce)').matches || (document.documentElement.style.zoom && document.documentElement.style.zoom !== '1')) return;
   const els = pageEls(), W = $app.offsetWidth;
   actsPin(mode === 'push' ? 380 : 340);
   if (mode === 'push') {
@@ -3681,6 +3683,7 @@ async function teacherRoute(){
   setTheme('mid');
   const { data } = await sb.auth.getSession();
   if (!data.session) return teacherAuth();
+  if (!BD.resumeAsked) { BD.resumeAsked = 1; setTimeout(() => bdResumeAsk().catch(() => {}), 1200); }
   const parts = location.hash.replace(/^#\/t\/?/, '').split('/');
   const page = parts[0] || 'home';
   if (!ADM.st) pcLoad(data.session.user.id);
@@ -4155,11 +4158,11 @@ function nwOne(){
   const st0 = c && !c.grade && NC_ST.find(x => x[0] === (c.stage || 'primary'));
   if (!c) subj = '<p class="nw-note">اختر الصف عشان تطلع مواده</p>';
   else if (st0) subj = `<div class="nw-lbl">«${esc(c.name)}» أي صف؟ <small>نسألك مرة وحدة بس</small></div><div class="nw-days nw-grs">${st0[2].map(g => `<button data-act="nw-setgr" data-g="${g}">${GRADES[g - 1]}</button>`).join('')}</div>`;
-  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (!NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
+  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
   else {
     if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
     if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = myBankSubj(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
-      const ok = new Set(sl.map(y => y[0].id).concat(NW_GEN.filter(o => gen[o[0]]).map(o => o[0]))), keep = last.filter(k => ok.has(k));
+      const ok = new Set(sl.map(y => y[0].id)), keep = last.filter(k => ok.has(k)); /* v1044 (Khalid): extras (عامة/سرعة/ذاكرة) always start off */
       const my0 = mySubjects(), m = sl.find(([x]) => my0.includes(x.subject)) || sl.find(([x]) => !my.length || my.includes(x.subject) || x.owner_id);
       NW.sel = keep.length ? keep : m ? [m[0].id] : []; }
     const sel = NW.sel || (NW.sel = []);
@@ -4169,7 +4172,7 @@ function nwOne(){
   const opts = NW.board ? nwBoardOpts(ready) : `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp">
         <button type="button" class="ce1-row nw-dur" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>مدة التحدي · ${esc(nwDaysTxt(NW.days || 5))}</b><small>${esc(nwRangeTxt())}${NW.open ? ' · تفتح ' + esc(openTxt(NW.open)) : ''}</small></span><span class="ce1-ch">←</span></button></div>
       <div class="nw-grp">
-        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>مستوى الأسئلة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
       </div></div>`;
   return nwMode() + `<div class="nw-one"><div class="nw-lbl nw-l1">الصف</div><div class="nw-tiles">${NW.classes.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><b>${esc(c.name)}</b>${busy ? '<small>عنده تحدي</small>' : ''}</button>`; }).join('')}</div>${subj}</div>
@@ -4211,12 +4214,11 @@ function nwRender(){
     if (NW.board) b = `<h2 class="nw-q">الفرق</h2>` + bdOpts(); else if (NW.days === 0) b = dz + bdOpts(); else
     b = dz + `
       <p class="nw-note">${esc(nwEndTxt())}</p>
-      ${NW.more ? '' : `<button type="button" class="nw-set1" data-act="nw-more"><span class="ce1-e">⚙️</span><span class="grow"><b>الإعدادات</b><small>${esc(nwSumTxt())}</small></span><em>تعديل ←</em></button>`}
+      <button type="button" class="nw-set1 acc${NW.more ? ' open' : ''}" data-act="nw-more" aria-expanded="${!!NW.more}"><span class="ce1-e">⚙️</span><span class="grow"><b>الإعدادات</b><small>${esc(nwSumTxt())}</small></span><em class="acc-ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></em></button>
       <div class="nw-grp"${NW.more ? '' : ' hidden'}>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
-        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>مستوى الأسئلة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
-        <button type="button" class="nw-less" data-act="nw-more">إخفاء ⌃</button>
       </div><div class="nw-sp"></div><button class="btn nw-go" data-act="nw-start">ابدأ التحدي 🚀</button>`;
   }
   if (st === 4) {
@@ -4276,17 +4278,22 @@ function nwBoardOpts(){ const ph = NW.phones !== false;
     ${ph ? '' : bdOpts2()}</div>`; }
 /* v1025 (Khalid «ابسط نموذج» + «١٠، ٢٠، ٣٠ دقيقة»): two questions only; the game itself has 3 rounds (warm-up with steal, speed, decider with wager) */
 const BD_LEN = { 10: { rn: 1, sp: 4, d: 1 }, 20: { rn: 2, sp: 6, d: 1 }, 30: { rn: 3, sp: 8, d: 2 } };
+/* v1048 (Khalid board v2): questions per team for each game length */
+const BD_N = { 10: 4, 20: 8, 30: 12 };
 function bdOpts2(){ const c = (NW.classes || []).find(x => x.id === NW.cls[0]) || {};
-  if (BD.lvSet !== c.id) { BD.lvSet = c.id; BD.lv = stageOf(c.name) === 'p' ? 0 : 1; } BD.len = BD.len || 20; BD.mg = false; BD.split = 'rand'; BD.rn = BD_LEN[BD.len].rn;
+  if (BD.lvSet !== c.id) { BD.lvSet = c.id; BD.lv = stageOf(c.name) === 'p' ? 0 : 1; } BD.nq = BD.nq || 5; BD.len = BD.len || 20; BD.mg = false; BD.split = 'rand'; BD.rn = 1;
   const chip = (on, act, d, h) => `<button type="button" class="bd-chip${on ? ' on' : ''}" data-act="${act}" data-v="${d}">${h}</button>`;
   return `<div class="nw-grp bd-set"><div class="bd-lb">كم فريق؟</div><div class="bd-row">${[2, 3, 4].map(n => chip(BD.T === n, 'bd-set-t', n, n)).join('')}</div>
-    <div class="bd-lb">طول اللعبة</div><div class="bd-row">${[[10, 'قصيرة'], [20, 'عادية'], [30, 'طويلة']].map(o => chip(BD.len === o[0], 'bd-set-len', o[0], `<b>${o[0]} دقيقة</b><small>${o[1]}</small>`)).join('')}</div>
-    <p class="bd-sum">3 جولات: 🔥 إحماء · ⚡ سرعة · 🎯 حسم</p></div>`; }
+    <div class="bd-lb">كم سؤال لكل فريق؟</div><div class="bd-row">${[5, 10, 15].map(n => chip(BD.nq === n, 'bd-set-nq', n, `<b>${n}</b><small>${bdMin(n)}</small>`)).join('')}</div>
+    <p class="bd-sum">قرعة تختار مين يبدأ · سؤال لكل فريق بدوره · المجموع ${BD.nq * BD.T} سؤال</p></div>`; }
+/* v1054 (Khalid «ليش بالوقت؟ المعلم يختار العدد»): the teacher picks questions per team; the time under each is an estimate (~1 min a question) */
+function bdMin(n){ const m = Math.max(1, Math.round(n * BD.T * 0.67)); return 'تقريباً ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m + (m <= 10 ? ' دقايق' : ' دقيقة')); }
+ACTS['bd-set-nq'] = t => { BD.nq = Number(t.dataset.v); nwRender(); };
 ACTS['bd-set-len'] = t => { BD.len = Number(t.dataset.v); BD.rn = BD_LEN[BD.len].rn; nwRender(); };
 const nwSelApply = () => { const sel = NW.sel || [], cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; return sel; };
-ACTS['nw-lv-go'] = () => { if (!NW.cls.length || !nwSelApply().length) return; try { localStorage.setItem('mc_nw_sel', JSON.stringify(NW.sel)); } catch(_){} return liveStart(); };
+ACTS['nw-lv-go'] = () => { if (!NW.cls.length || !nwSelApply().length) return; try { localStorage.setItem('mc_nw_sel', JSON.stringify((NW.sel || []).filter(k => !NW_GEN.some(o => o[0] === k)))); } catch(_){} return liveStart(); };
 ACTS['nw-bd-go'] = t => { if (!NW.cls.length || !nwSelApply().length) return; return ACTS['bd-go'](t); };
 ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !sel.length || NW.saving) return;
   const cus = nwLesCus(sel), back = () => { t.removeAttribute('aria-busy'); t.textContent = 'ابدأ التحدي 🚀'; };
@@ -4296,7 +4303,7 @@ ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !s
     if (QS.glob && QS.pick) for (const cu of cus) if (Object.keys(q4By(cu)).length && !nwPkOn(cu)) { const qs = q4VisLes(cu).flatMap(l => q4LesQs(cu, l)); if (qs.length && !(await q4Fast(qs, true, () => {}))) return back(); } }
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة';
-  try { localStorage.setItem('mc_nw_cls', NW.cls[0]); localStorage.setItem('mc_nw_sel', JSON.stringify(sel)); } catch(_){}
+  try { localStorage.setItem('mc_nw_cls', NW.cls[0]); localStorage.setItem('mc_nw_sel', JSON.stringify(sel.filter(k => !NW_GEN.some(o => o[0] === k)))); } catch(_){}
   back(); return ACTS['nw-start'](t); };
 /* v233 (Khalid): pick lessons (one subject) + start / difficulty / knockout rows on the last step */
 function nwLesCus(sel){ return (sel || []).filter(k => !NW_GEN.some(o => o[0] === k)); }
@@ -4385,7 +4392,7 @@ ACTS['nw-opt'] = t => { const k = t.dataset.k;
     <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
   if (k === 'diff') { const cur = NW.diff || (T.settings || {}).difficulty || 'normal';
-    return modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('nw-set', 'diff:' + d[0], cur === d[0], d[0] === 'adaptive' ? 'حسب الطالب' : d[1], d[2])).join('')}</div>`); }
+    return diffWheel(cur, t).then(v => { if (v) { NW.diff = v; nwRender(); } }); }
   if (k === 'ko') return modal(`<div class="aw-sheet"><h3>كم يتأهل للمواجهة؟</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(o => cf3Opt('nw-set', 'ko:' + o[0], NW.koQ === o[0], o[0] + ' طلاب', o[1])).join('')}</div>`);
 };
 /* v1017 (Khalid «بس نافذة للتاريخ والوقت، وتتلون الأيام من البداية لين نهاية التحدي»): month calendar, tap a day = start, the whole challenge span is coloured */
@@ -6063,7 +6070,7 @@ function compForm(){
         <button type="button" class="cf3-r ${CC.ko ? '' : 'hide'}" id="cf3-qr" data-act="cf3-q"><span class="grow">عدد المتأهلين</span><b id="cf3-qv"></b><i>‹</i></button>
       </div>
       <div class="set-grp cf3">
-        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">الصعوبة</span><b id="cf3-dv"></b><i>‹</i></button>
+        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">مستوى الأسئلة</span><b id="cf3-dv"></b><i>‹</i></button>
       </div>
       <div class="set-f">كل جولة: 4 أسئلة × 15 ثانية. جولة رسمية يومياً، والتدريب مفتوح.</div>
     </details>
@@ -6101,7 +6108,7 @@ function compEditForm(v){
         <button type="button" class="cf3-r ${CC.ko ? '' : 'hide'}" id="cf3-qr" data-act="cf3-q"><span class="grow">عدد المتأهلين</span><b id="cf3-qv"></b><i>‹</i></button>
       </div>
       <div class="set-grp cf3">
-        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">الصعوبة</span><b id="cf3-dv"></b><i>‹</i></button>
+        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">مستوى الأسئلة</span><b id="cf3-dv"></b><i>‹</i></button>
       </div>
       <button type="button" class="btn" data-act="ce-close">تم</button></div></div>
   </form>`;
@@ -6159,7 +6166,7 @@ function cfUpdate(){
   const sum = document.getElementById('cf-sum'); if (sum) sum.textContent = n ? `${n === 1 ? 'صف واحد' : n + ' صفوف'} · ${st} طالب/ـة` : 'اختر صفاً واحداً على الأقل';
   const tot = s && e ? cfDays(s, e) + 1 : 0;
   f.querySelectorAll('[data-act="cf-dur"]').forEach(b => { const sp = s && cfSpan(s, Number(b.dataset.d), cfQ(f), Number(f.round_window_hours.value)); b.classList.toggle('on', !!sp && sp.end_date === e && sp.points_end_date === p); });
-  const en = document.getElementById('cf-end'); if (en) en.textContent = s && e ? `${s === todayKW() ? 'تبدأ اليوم' : 'تبدأ ' + fmtDate(s)} وتنتهي ${fmtDate(e)} (${tot} يوماً)` : '';
+  const en = document.getElementById('cf-end'); if (en) en.textContent = s && e ? `${s === todayKW() ? 'تبدأ اليوم' : 'تبدأ ' + fmtDate(s)} وتنتهي ${fmtDate(e)} (${tot === 1 ? "يوم واحد" : tot === 2 ? "يومين" : nwDaysTxt(tot)})` : '';
   cf3Fill(f, s, p, e, kd);
   const tl = document.getElementById('cf-tl'); if (!tl) return;
   if (pd <= 0 || kd < 0) { tl.innerHTML = '<span class="cf-bad">تحقق من ترتيب التواريخ</span>'; return; }
@@ -6279,7 +6286,7 @@ const cf3Opt = (act, v, on, b, sm) => `<button class="aw-opt cf3-o${on ? ' on' :
 ACTS['cf3-q'] = () => { const q = Number(cf3Form().qualifiers.value);
   modal(`<div class="aw-sheet"><h3>عدد المتأهلين للتصفيات</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(x => cf3Opt('cf3-qset', x[0], q === x[0], 'أفضل ' + x[0], x[1])).join('')}</div>`); };
 ACTS['cf3-qset'] = t => { const f = cf3Form(); f.qualifiers.value = t.dataset.v; CC.cfS = f.start_date.value; closeModals(); cf3Respan(f); };
-ACTS['cf3-diff'] = () => modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('cf3-dset', d[0], CC.diff === d[0], d[1], d[2])).join('')}</div>`);
+ACTS['cf3-diff'] = async t => { const v = await diffWheel(CC.diff, t); if (v) { CC.diff = v; cfUpdate(); } };
 ACTS['cf3-dset'] = t => { CC.diff = t.dataset.v; closeModals(); cfUpdate(); };
 ACTS['cf3-qt'] = () => { modal(`<div class="aw-sheet"><h3>أنواع الأسئلة</h3><p class="sub">اختر نوعاً واحداً أو أكثر.</p><div id="cf3-qtl">${cf3QtList()}</div><button class="btn" data-act="close-modal">تم</button></div>`); };
 const cf3QtList = () => QTYPES.map(q => cf3Opt('cf3-qtset', q[0], CC.qtypes.includes(q[0]), q[1], q[2])).join('');
@@ -8114,19 +8121,45 @@ ACTS['sw-tog'] = async t => {
   await saveSettings({ [k]: on });
   if (t.dataset.re) rerender();
 };
+/* v1041 (Khalid): question level = wheel */
+const DIFF_W = () => { const o = ['adaptive', 'beginner', 'normal', 'advanced']; return o.map(k => DIFF.find(d => d[0] === k)).filter(Boolean); };
+function diffWheel(cur, anchor){ const L = DIFF_W(); return pickNum({ anchor, live: true, title: 'مستوى الأسئلة', min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(d => d[0] === cur)), fmt: i => L[i][0] === 'adaptive' ? 'حسب الطالب' : L[i][1], sub: i => L[i][2] }).then(i => i == null ? null : L[i][0]); }
+/* v1056 (Khalid «مثل اختيار الوقت في الآيفون، تطلع في نفس الخانة»): the wheel opens inline under the row that was tapped.
+   It keeps the value when you tap the row again or anywhere outside it. */
+const NPI = { cur: null };
+function npiClose(){ const c = NPI.cur; if (!c) return; NPI.cur = null; c.close(); }
+document.addEventListener('click', e => { const c = NPI.cur; if (!c) return; if (c.el.contains(e.target)) return; if (c.anchor.contains(e.target)) { e.stopPropagation(); e.preventDefault(); npiClose(); return; } npiClose(); }, true);
+function pickInline(o){
+  return new Promise(res => {
+    npiClose();
+    const vals = []; for (let v = o.min; v <= o.max + 1e-9; v += o.step) vals.push(Math.round(v * 100) / 100);
+    const fmt = o.fmt || (v => String(v)); let idx = vals.indexOf(o.value); if (idx < 0) idx = vals.reduce((b, v, i) => Math.abs(v - o.value) < Math.abs(vals[b] - o.value) ? i : b, 0); const start = idx;
+    const el = document.createElement('div'); el.className = 'np-inl';
+    el.innerHTML = `<div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.sub || o.hint ? `<div class="set-f center np-sub">${esc(o.sub ? o.sub(vals[idx]) : o.hint)}</div>` : ''}`;
+    const a = o.anchor; a.after(el); a.classList.add('np-open');
+    const list = el.querySelector('.np-list'), H = 44, items = [...list.children];
+    requestAnimationFrame(() => { list.scrollTop = idx * H; el.classList.add('in'); });
+    let raf = 0;
+    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); const se = el.querySelector('.np-sub'); if (se && o.sub) se.textContent = o.sub(vals[idx]); const vl = a.querySelector('.set-val, .nw-v, #cf3-dv'); if (o.live && vl) vl.textContent = fmt(vals[idx]); } }); }, { passive: true });
+    items.forEach((it, i) => it.addEventListener('click', () => list.scrollTo({ top: i * H, behavior: 'smooth' })));
+    NPI.cur = { el, anchor: a, close: () => { a.classList.remove('np-open'); el.classList.remove('in'); setTimeout(() => el.remove(), 220); res(idx === start ? null : vals[idx]); } };
+    setTimeout(() => { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch(_){} }, 60);
+  });
+}
 /* number wheel */
 function pickNum(o){
+  if (o.anchor) return pickInline(o);
   return new Promise(res => {
     const vals = []; for (let v = o.min; v <= o.max + 1e-9; v += o.step) vals.push(Math.round(v * 100) / 100);
     const fmt = o.fmt || (v => String(v));
     let idx = Math.max(0, vals.indexOf(o.value)); if (vals.indexOf(o.value) < 0) idx = vals.reduce((b, v, i) => Math.abs(v - o.value) < Math.abs(vals[b] - o.value) ? i : b, 0);
     const m = modal(`<div class="np"><div class="np-top"><button type="button" class="link" data-np="0">إلغاء</button><b>${esc(o.title)}</b><button type="button" class="link np-ok" data-np="1">تم</button></div>
-      <div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.hint ? `<div class="set-f center">${esc(o.hint)}</div>` : ''}</div>`);
+      <div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.hint || o.sub ? `<div class="set-f center np-sub">${esc(o.sub ? o.sub(vals[idx]) : o.hint)}</div>` : ''}</div>`);
     m.classList.add('np-back');
     const list = m.querySelector('.np-list'), H = 44, items = [...list.children];
     requestAnimationFrame(() => { list.scrollTop = idx * H; });
     let raf = 0;
-    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); } }); }, { passive: true });
+    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); if (o.sub) { const se = m.querySelector('.np-sub'); if (se) se.textContent = o.sub(vals[idx]); } } }); }, { passive: true });
     items.forEach((el, i) => el.addEventListener('click', () => list.scrollTo({ top: i * H, behavior: 'smooth' })));
     const done = v => { m.remove(); res(v); };
     m.addEventListener('click', e => { const b = e.target.closest('[data-np]'); if (b) done(b.dataset.np === '1' ? vals[idx] : null); else if (e.target === m) res(null); });
@@ -8143,7 +8176,7 @@ const numRow = (k, label, dim) => sRow({ act: 'num-pick', attrs: `data-k="${k}"$
 ACTS['num-pick'] = async t => {
   const k = t.dataset.k, N = NUMS[k];
   if (t.dataset.dim) return toast('أطفئ «تلقائي» عشان تعدّل النقاط');
-  const v = await pickNum({ title: N.t, min: N.min, max: N.max, step: N.step, value: SG(k), fmt: N.fmt, hint: N.hint });
+  const v = await pickNum({ anchor: t, live: true, title: N.t, min: N.min, max: N.max, step: N.step, value: SG(k), fmt: N.fmt, hint: N.hint });
   if (v == null || v === SG(k)) return;
   await saveSettings({ [k]: v }); rerender();
 };
@@ -8172,7 +8205,11 @@ const mySubjects = () => String(SG('prof_subject') || '').split('|').filter(Bool
 /* v972 (Khalid): القرآن الكريم counts as part of التربية الإسلامية, so an Islamic teacher sees it with his subjects (bank, new challenge) */
 const myBankSubj = () => { const m = mySubjects(); return m.includes('التربية الإسلامية') && !m.includes('القرآن الكريم') ? m.concat('القرآن الكريم') : m; };
 const optLabel = k => { if (OPTS[k].multi) { const v = String(SG(k) || '').split('|').filter(Boolean); return v.length ? v.join('، ') : 'بدون'; } const x = OPTS[k].o().find(o => o[0] === optGet(k)); return x ? x[1] : ''; };
-const optRow = (k, label, extra) => sRow(Object.assign({ act: 'go', attrs: `data-h="#/t/opt/${k}"`, label, val: esc(optLabel(k)) }, extra || {}));
+/* v1055 (Khalid «عجلة دوارة أسهل من إنه يدش صفحة ويرجع»): single-choice settings open the wheel in place; multi-choice still open a page */
+const optRow = (k, label, extra) => sRow(Object.assign(OPTS[k].multi ? { act: 'go', attrs: `data-h="#/t/opt/${k}"` } : { act: 'opt-wheel', attrs: `data-k="${k}"` }, { label, val: esc(optLabel(k)) }, extra || {}));
+ACTS['opt-wheel'] = async t => { const k = t.dataset.k, O = OPTS[k], L = O.o(), cur = optGet(k);
+  const i = await pickNum({ anchor: t, live: true, title: O.t, min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(x => x[0] === cur)), fmt: i => L[i][1], sub: i => L[i][2] || '' });
+  if (i == null || L[i][0] === cur) return; await saveSettings({ [k]: L[i][0] }); rerender(); };
 ACTS['go'] = t => go(t.dataset.h);
 function tOpt(k){
   const O = OPTS[k]; if (!O) return go('#/t/settings');
@@ -8419,7 +8456,8 @@ function tRules(){
   const card = (v, e, b, sm) => `<button class="rl-pc${sc === v ? ' on' : ''}" data-act="rl-sc" data-v="${v}"><span class="rl-e">${e}</span><span class="grow"><b>${b}</b><small>${sm}</small></span><span class="rl-n"></span></button>`;
   const seg = (k, cur, opts) => `<div class="rl-sg">${opts.map(o => `<button class="${cur === o[0] ? 'on' : ''}" data-act="rl-seg" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   /* v372: scoring + who sees the ranking on top; the rest folds under «⚙️ إعدادات متقدمة» */
-  const advSum = [optLabel('difficulty'), optLabel('show_ans') === 'بعد كل سؤال' ? 'الإجابة بعد كل سؤال' : optLabel('show_ans'), SG('shuffle') ? 'خلط ✓' : 'بدون خلط'].filter(Boolean).join(' · ');
+  /* v1057 (Khalid): the folded header lists what is set and which switches are on */
+  const advSum = [optLabel('difficulty'), optLabel('show_ans') === 'بعد كل سؤال' ? 'الإجابة بعد كل سؤال' : 'الإجابة ' + optLabel('show_ans'), SG('shuffle') && 'خلط الخيارات', SG('norep') && 'لا تعيد سؤال جاوبه صح', { first_fam: 'الأسماء مختصرة', first: 'الاسم الأول بس' }[SG('names')], SG('lb_pts') && 'نقاط الآخرين ظاهرة'].filter(Boolean).join(' · ');
   view('قواعد اللعب',
     `<div class="set-h">النقاط</div><div class="rl-pts">${card('correct', '✅', 'الصح بس', 'كل إجابة صح تاخذ نقاطها')}${card('speed', '⚡', 'الصح + السرعة', 'الأسرع ياخذ لين ' + SG('speed_pct') + '٪ زيادة')}${card('penalty', '⚖️', 'الصح + السرعة − الخطأ', 'والخطأ يخصم ' + SG('pen_pct') + '٪')}</div>
     <div class="set-f">أعلى جولة تقريباً ${maxR} نقطة. التغيير يأثر على الجولات القادمة بس.</div>` +
@@ -8427,14 +8465,13 @@ function tRules(){
       <div class="rl2-row"><span>يشوف الطالب</span>${seg('lb', lb, [['all', 'كل الصف'], ['top', 'الأوائل بس'], ['hidden', 'ترتيبه بس']])}</div>
       ${lb === 'top' ? numRow('lb_n', 'عدد الأوائل') + swRow({ k: 'lb_me', label: 'يشوف ترتيبه دائماً', sub: 'حتى لو مو من الأوائل' }) : ''}
     </div>` +
-    (RL.more
-      ? sGrp('متقدمة', [optRow('difficulty', 'الصعوبة الافتراضية'), optRow('show_ans', 'إظهار الإجابة الصحيحة'),
+    `<button class="nw-set1 rl-more acc${RL.more ? ' open' : ''}" data-act="rl-more" aria-expanded="${!!RL.more}"><span class="rl-e rl-sl"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em class="acc-ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></em></button>` + (RL.more
+      ? sGrp('', [optRow('difficulty', 'الصعوبة الافتراضية'), optRow('show_ans', 'إظهار الإجابة الصحيحة'),
           swRow({ k: 'shuffle', label: 'خلط الخيارات', sub: 'الخيارات تنخلط، فكل طالب يشوفها بترتيب مختلف وما ينفع ينقل من غيره' }), swRow({ k: 'norep', label: 'لا تعيد سؤال جاوبه صح', sub: 'السؤال اللي جاوبه الطالب صح ما يرجع له، فيركز على الأسئلة الجديدة واللي غلط فيها' }),
           `<div class="rl2-row"><span>الأسماء عند الطلاب</span>${seg('names', nm, [['full', 'محمد أحمد العلي'], ['first_fam', 'محمد ع.'], ['first', 'محمد']])}</div>`,
-          swRow({ k: 'lb_pts', label: 'إظهار نقاط الآخرين' }),
-          `<button class="nw-less" data-act="rl-more">إخفاء ⌃</button>`],
+          swRow({ k: 'lb_pts', label: 'إظهار نقاط الآخرين' })],
         '4 أسئلة × 15 ثانية (الابتدائي 3 × 20). الصعوبة تقدر تغيّرها لكل تحدي.')
-      : `<button class="nw-set1 rl-more" data-act="rl-more"><span class="rl-e rl-sl"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em>تعديل ←</em></button>`),
+      : ''),
     'settings', '', '#/t/settings');
 }
 ACTS['rl-sc'] = async t => { haptic(); await saveSettings({ scoring: t.dataset.v }); rerender(); };
@@ -8753,7 +8790,7 @@ ACTS['rs-pick'] = async t => {
 /* ---- question settings: curricula library + defaults ---- */
 const STAGE_AR = { primary: 'ابتدائي', middle: 'متوسط', secondary: 'ثانوي', university: 'جامعة' };
 const STAGE_GRADES = { primary: [1, 2, 3, 4, 5], middle: [6, 7, 8, 9], secondary: [10, 11, 12], university: [1, 2, 3, 4] };
-const DIFF = [['beginner', 'مبتدئ', '2 سهل · 2 متوسط'], ['normal', 'متوسط', '1 سهل · 2 متوسط · 1 صعب'], ['advanced', 'متقدم', '2 متوسط · 2 صعب'], ['adaptive', 'حسب مستوى الطالب', 'تتغير الأسئلة حسب أداء كل طالب']];
+const DIFF = [['beginner', 'سهل', '2 سهل · 2 متوسط'], ['normal', 'متوسط', '1 سهل · 2 متوسط · 1 صعب'], ['advanced', 'صعب', '2 متوسط · 2 صعب'], ['adaptive', 'حسب مستوى الطالب', 'تتغير الأسئلة حسب أداء كل طالب']];
 const CU = { list: [], loaded: false, form: null };
 async function loadCurricula(force){
   if (CU.loaded && !force) return CU.list;
@@ -9242,7 +9279,7 @@ ACTS['bd-set-rn'] = t => { BD.rn = Number(t.dataset.v); nwRender(); };
 ACTS['bd-set-mg'] = () => { BD.mg = !BD.mg; nwRender(); };
 function bdShuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function bdSplit(){
-  const st = bdShuffle(BD.students.slice());
+  const ab = new Set(BD.absent || []), st = bdShuffle(BD.students.filter(x => !ab.has(x.id)));
   const nm = BD.names || []; BD.teams = BD_COL.slice(0, BD.T).map((c, i) => ({ n: nm[i] || c[0], c: (BD.cols || [])[i] || c[1], m: [], s: 0 }));
   st.forEach((x, i) => BD.teams[i % BD.T].m.push(x));
 }
@@ -9265,7 +9302,7 @@ ACTS['bd-go'] = async t => {
     let pool = [...(a.data || []), ...(b.data || []), ...cq2].filter(q => Array.isArray(q.options) && q.options.length >= 2 && !(q.payload && (q.payload.kind === 'order' || q.payload.kind === 'game')) &&
       ((q.qtype || 'curriculum') === 'curriculum' ? cuSet.has(q.curriculum_id) && (!les[q.curriculum_id] || les[q.curriculum_id].includes(q.lesson)) : gts.includes(q.qtype)));
     const seen = new Set(); pool = pool.filter(q => !seen.has(q.id) && seen.add(q.id));
-    BD.students = (s.data || []).filter(x => x.approved !== false).map(x => ({ id: x.id, n: String(x.name || '').trim(), ok: 0 }));
+    BD.absent = []; BD.students = (s.data || []).filter(x => x.approved !== false).map(x => ({ id: x.id, n: String(x.name || '').trim(), ok: 0 }));
     if (BD.students.length < BD.T) { toast('يحتاج ' + BD.T + ' طلاب على الأقل في الصف'); return; }
     if (pool.length < 4) { toast('ما فيه أسئلة كافية لهذي المادة أو الدروس'); return; }
     { const isC = q => (q.qtype || 'curriculum') === 'curriculum', cq = bdShuffle(pool.filter(isC)), gq = bdShuffle(pool.filter(q => !isC(q)));
@@ -9275,29 +9312,29 @@ ACTS['bd-go'] = async t => {
   } catch(e){ toast(errMsg(e)); }
   finally { BD.busy = false; t.removeAttribute('aria-busy'); }
 };
-function bdTop(){ return `<div class="bd-top">${BD.teams.map((t, i) => `<div class="bd-sc${BD.st === 'q' && (BD.ph === 2 ? i === BD.sel : i === BD.turn) ? ' turn' : ''}" style="--c:${t.c}"><span>${t.n}</span><em>${t.s}</em></div>`).join('')}</div>`; }
+function bdTop(){ return `<div class="bd-top">${BD.teams.map((t, i) => `<div class="bd-sc${i < Math.floor(BD.T / 2) || (BD.T === 3 && i === 0) ? ' r' : ''}${BD.st === 'q' && i === bdNow() ? ' turn' : ''}" style="--c:${t.c}"><span>${t.n}</span><em data-i="${i}">${(BD.shown || [])[i] != null ? BD.shown[i] : t.s}</em></div>`).join('')}</div>`; }
+/* v1048 (Khalid «الدرجة مفاجأة بدون موشن»): scores count up with a pop instead of jumping */
+function bdRoll(){ BD.shown = BD.shown || []; document.querySelectorAll('.bd-sc em[data-i]').forEach(e => { const i = Number(e.dataset.i), to = BD.teams[i] ? BD.teams[i].s : 0, from = BD.shown[i] != null ? BD.shown[i] : to; BD.shown[i] = to; if (from === to) return;
+  const sc = e.closest('.bd-sc'); sc && sc.classList.remove('gain'); void e.offsetWidth; sc && sc.classList.add('gain'); const t0 = performance.now(), d = 900;
+  const f = n => { const k = Math.min(1, (n - t0) / d), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (e.isConnected) e.textContent = v; if (k < 1) requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 350); }); }
 function bdDraw(){
   const L = BD_LV[BD.lv]; let h = '';
   if (BD.st === 'teams') {
     h = `<div class="bd-th"><button type="button" class="bd-tb" data-act="bd-x" aria-label="رجوع">${ic('back')}</button><div class="bd-tt"><h2 class="bd-h">الفرق</h2><p class="bd-sub">اضغط اسم أي طالب ينتقل ${BD.T === 2 ? 'للفريق الثاني' : 'للفريق اللي بعده'}</p></div><button type="button" class="bd-rs" data-act="bd-reshuf">🎲 قسّمهم من جديد</button></div>
-      <div class="bd-teams bd-t2">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b><button type="button" class="bd-col" data-act="bd-cp" data-t="${i}" style="--c:${t.c}" aria-label="لون الفريق"></button>${BD.ed === i ? `<input class="bd-tin" type="text" maxlength="16" value="${esc(t.n)}" data-change="bd-tname" data-t="${i}" aria-label="اسم الفريق" autofocus>` : `<span class="bd-tname">${esc(t.n)}</span><button type="button" class="bd-pen" data-act="bd-ed" data-t="${i}" aria-label="تعديل اسم الفريق">${ic('edit')}</button>`}<small>${t.m.length}</small></b>${BD.cp === i ? `<div class="bd-sw">${BD_SW.map(c => `<button type="button" data-act="bd-setc" data-t="${i}" data-c="${c}" style="--c:${c}" class="${c === t.c ? 'on' : ''}" aria-label="لون"></button>`).join('')}</div>` : ''}<div>${t.m.map(x => `<button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="bd-teams bd-t2" data-n="${BD.T}">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b><button type="button" class="bd-col" data-act="bd-cp" data-t="${i}" style="--c:${t.c}" aria-label="لون الفريق"></button>${BD.ed === i ? `<input class="bd-tin" type="text" maxlength="16" value="${esc(t.n)}" data-change="bd-tname" data-t="${i}" aria-label="اسم الفريق" autofocus>` : `<span class="bd-tname">${esc(t.n)}</span><button type="button" class="bd-pen" data-act="bd-ed" data-t="${i}" aria-label="تعديل اسم الفريق">${ic('edit')}</button>`}<small>${t.m.length}</small></b>${BD.cp === i ? `<div class="bd-sw">${BD_SW.map(c => `<button type="button" data-act="bd-setc" data-t="${i}" data-c="${c}" style="--c:${c}" class="${c === t.c ? 'on' : ''}" aria-label="لون"></button>`).join('')}</div>` : ''}<div>${t.m.map(x => `<span class="bd-nw"><button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button><button type="button" class="bd-ab" data-act="bd-abs" data-t="${i}" data-id="${esc(x.id)}" aria-label="غايب">✕</button></span>`).join('')}</div></div>`).join('')}</div>${(BD.absent || []).length ? `<div class="bd-abl"><span>غايبين:</span>${BD.absent.map(id => BD.students.find(x => x.id === id)).filter(Boolean).map(x => `<button type="button" data-act="bd-back" data-id="${esc(x.id)}">${esc(x.n)} ↩</button>`).join('')}</div>` : ''}
       <div class="bd-go"><button class="btn" data-act="bd-start">ابدأ اللعبة</button></div>`;
-  } else if (BD.st === 'intro') {
-    const I = BD_PH[BD.ph];
-    h = `${bdTop()}<div class="bd-call bd-intro"><div class="bd-em">${I[0]}</div><small>الجولة ${BD.ph} من 3</small><h2>${I[1]}</h2><p>${I[2]}</p><button class="btn" data-act="bd-ph-go">ابدأ الجولة</button></div>`;
+  } else if (BD.st === 'draw') {
+    const w = BD.drawW;
+    h = `<div class="bd-call bd-draw"><small>القرعة</small><h2>${w == null ? 'مين يبدأ؟' : esc(BD.teams[w].n) + ' يبدأ!'}</h2><div class="bd-dr" data-n="${BD.T}">${BD.teams.map((t, i) => `<div class="bd-drn${w === i ? ' win' : ''}" style="--c:${t.c}">${esc(t.n)}</div>`).join('')}</div>${w == null ? '<button class="btn" data-act="bd-spin">🎲 اسحب القرعة</button>' : '<button class="btn" data-act="bd-play">ابدأ</button>'}</div>`;
   } else if (BD.st === 'q') {
-    const L = BD_LV[BD.lv], q = BD.q, ans = BD.ans, P = BD.ph, cfg = BD_LEN[BD.len || 20], t = P === 2 ? (BD.sel != null ? BD.teams[BD.sel] : null) : BD.teams[BD.turn];
-    const lbl = P === 1 ? `🔥 الإحماء · ${t.n} · سؤال ${BD.qr + 1}/${L[0]}` : P === 2 ? `⚡ السرعة · سؤال ${BD.k + 1}/${cfg.sp}` : `🎯 الحسم · ${t.n}`;
-    const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">${lbl}</span>${P !== 2 ? `<span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span>${ans == null && BD.steal == null && !(P === 3 && !BD.bet) ? '<button type="button" class="bd-dice" data-act="bd-dice">🎲 غيره</button>' : ''}` : ''}</div>`;
-    if (P === 3 && !BD.bet) h = head + `<div class="bd-call"><div class="bd-em">🎯</div><h2>${t.n}، تراهنون بكم؟</h2><p>صح = ضعف الرهان · خطأ = ينخصم الرهان</p><div class="bd-row bd-bets">${[10, 20, 30].map(v => `<button type="button" class="bd-chip" data-act="bd-bet" data-v="${v}"><b>${v}</b><small>نقطة</small></button>`).join('')}</div></div>`;
-    else {
-      const reveal = ans != null && !BD.stealOffer;
-      h = head + (P === 2 && ans == null ? `<div class="bd-race"><small>مين رفع يده أول؟</small><div class="bd-row">${BD.teams.map((x, i) => `<button type="button" class="bd-chip bd-tm-c${BD.sel === i ? ' on' : ''}" style="--c:${x.c}" data-act="bd-sel" data-v="${i}">${x.n}</button>`).join('')}</div></div>` : '') +
-        `<div class="bd-qrow"><div class="qbox bd-q${q.image ? ' has-img' : ''}">${q.image ? `<img class="bd-qimg" src="${esc(q.image)}" alt="">` : ''}<span>${esc(q.body)}</span></div><div class="bd-ring" id="bd-ring" style="--p:100"><b id="bd-left">${BD.secs}</b></div></div>` +
-        `<div class="bd-opts${q.options.length === 2 ? ' tf' : ''}">${q.options.map((o, i) => `<button type="button" class="bd-opt oc${i}${reveal ? (i === q.correct_index ? ' good' : i === ans || i === BD.bad ? ' bad' : ' dim') : (i === BD.bad || (BD.stealOffer && i === ans)) ? ' bad' : ''}" data-act="bd-ans" data-i="${i}" ${i === BD.bad ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` +
-        `<div class="bd-fb">${BD.fb || ''}</div>` +
-        (BD.stealOffer ? `<div class="bd-acts bd-steal"><button class="btn" data-act="bd-steal">🦊 ${BD.teams[(BD.turn + 1) % BD.T].n} يسرق (+5)</button><button class="btn soft" data-act="bd-next">لا، كمّل ›</button></div>` : ans == null ? '' : `<button class="btn bd-next" data-act="bd-next">${bdNextTxt()}</button>`);
-    }
+    const q = BD.q, ans = BD.ans, N = BD.nq || 5, t0 = BD.teams[BD.turn], t = BD.teams[bdNow()], ll = t0.ll, opts = q.options.length;
+    const lbl = BD.pass != null ? `↪️ ${esc(t0.n)} حوّلوا السؤال لـ ${esc(t.n)}` : `${esc(t.n)} · سؤال ${Math.floor(BD.k / BD.T) + 1} من ${N}`;
+    const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">${lbl}</span><span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span></div>`; /* v1051 (Khalid): no «غيره», absent students are removed on the teams screen */
+    const reveal = ans != null, cut = BD.cut || [];
+    const lifes = ans == null && BD.pass == null ? `<div class="bd-ll"><button type="button" data-act="bd-ll" data-v="cut" ${ll.cut || opts < 4 ? 'disabled' : ''}><i class="bd-ff">50:50</i><span>حذف إجابتين</span></button><button type="button" data-act="bd-ll" data-v="swap" ${ll.swap ? 'disabled' : ''}>${BD_SV.swap}<span>تبديل السؤال</span></button>${BD.T > 1 ? `<button type="button" data-act="bd-ll" data-v="pass" ${ll.pass ? 'disabled' : ''}>${BD_SV.pass}<span>حوّله لـ ${esc(BD.teams[(BD.turn + 1) % BD.T].n)}</span></button>` : ''}</div>` : '';
+    h = head + `<div class="bd-qrow"><div class="qbox bd-q${q.image ? ' has-img' : ''}">${q.image ? `<img class="bd-qimg" src="${esc(q.image)}" alt="">` : ''}<span>${esc(q.body)}</span></div><div class="bd-ring" id="bd-ring" style="--p:100"><b id="bd-left">${Math.max(0, Math.ceil((BD.end - Date.now()) / 1000))}</b></div></div>` +
+      `<div class="bd-opts${opts === 2 ? ' tf' : ''}">${q.options.map((o, i) => `<button type="button" class="bd-opt oc${i}${cut.includes(i) ? ' cut' : ''}${reveal ? (i === q.correct_index ? ' good' : i === ans ? ' bad' : ' dim') : ''}" data-act="bd-ans" data-i="${i}" ${cut.includes(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` +
+      lifes + `<div class="bd-fb">${BD.fb || ''}</div>` + (ans == null ? '' : `<button class="btn bd-next" data-act="bd-next">${bdNextTxt()}</button>`);
   } else {
     const o = BD.teams.slice().sort((a, b) => b.s - a.s), tie = o[1] && o[0].s === o[1].s, stars = BD.students.filter(x => x.ok).sort((a, b) => b.ok - a.ok).slice(0, 3);
     h = `<h2 class="bd-h center">${tie ? 'تعادل! 🤝' : '🏆 فاز ' + o[0].n}</h2>
@@ -9305,16 +9342,43 @@ function bdDraw(){
       ${stars.length ? `<p class="bd-stars">نجوم الحصة: <b>${stars.map(x => esc(x.n.split(' ')[0])).join('، ')}</b></p>` : ''}
       <div class="bd-acts"><button class="btn soft" data-act="bd-again">جولة ثانية بنفس الفرق</button><button class="btn" data-act="bd-x">تم</button></div>`;
   }
-  $app.innerHTML = `<div class="bd"><div class="bd-bar">${BD.st === 'teams' ? '' : '<button type="button" class="bd-x" data-act="bd-x" aria-label="إغلاق">✕</button>'}${bdFsOk() ? '<button type="button" class="bd-fs" data-act="bd-fs">⛶ ملء الشاشة</button>' : ''}</div>${h}</div>`;
+  bdHost().innerHTML = `<div class="bd"><div class="bd-bar">${BD.st === 'teams' ? '' : '<button type="button" class="bd-x" data-act="bd-x" aria-label="إغلاق">✕</button>'}${bdFsOk() ? '<button type="button" class="bd-fs" data-act="bd-fs">⛶ ملء الشاشة</button>' : ''}</div>${h}</div>`;
   if (BD.st === 'end') setTimeout(() => FX.win && FX.win(false), 200);
+  bdRoll(); bdSave();
 }
-function bdNextTxt(){ const L = BD_LV[BD.lv], cfg = BD_LEN[BD.len || 20];
-  if (BD.ph === 1) { if (BD.qr + 1 < L[0]) return 'السؤال التالي ›'; const nt = BD.turn + 1 < BD.T ? BD.turn + 1 : BD.rd + 1 < BD.rn ? 0 : -1; return nt < 0 ? 'الجولة الجاية ⚡ ›' : 'دور فريق ' + BD.teams[nt].n + ' ›'; }
-  if (BD.ph === 2) return BD.k + 1 < cfg.sp ? 'السؤال التالي ›' : 'الجولة الأخيرة 🎯 ›';
-  const last = BD.turn + 1 >= BD.T && BD.dk + 1 >= cfg.d; return last ? '🏆 النتيجة' : 'دور فريق ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
-const BD_PH = { 1: ['🔥', 'الإحماء', 'كل فريق يجاوب بدوره. إذا غلط، الفريق اللي بعده يقدر يسرق السؤال وياخذ 5 نقاط.'], 2: ['⚡', 'السرعة', 'سؤال واحد للكل. أول فريق يرفع يده يجاوب. صح +10، غلط −5.'], 3: ['🎯', 'الحسم', 'كل فريق يراهن قبل سؤاله: صح ياخذ ضعف الرهان، غلط ينخصم منه الرهان.'] };
-ACTS['bd-move'] = t => { const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
+/* v1051 (Khalid «سوها»): the board game is saved on the device after every step; closing the app by mistake → «نكمل اللعبة؟» on return.
+   Leaving the app mid-question pauses the clock. */
+const BD_SAVE = 'mc_bd_save';
+function bdSave(){ try {
+  if (BD.st !== 'draw' && BD.st !== 'q') { localStorage.removeItem(BD_SAVE); return; }
+  const left = BD.st === 'q' && BD.ans == null ? Math.max(1000, BD.paused ? BD.left : BD.end - Date.now()) : 0;
+  localStorage.setItem(BD_SAVE, JSON.stringify({ at: Date.now(), T: BD.T, len: BD.len, nq: BD.nq, lv: BD.lv, teams: BD.teams, students: BD.students, qs: BD.qs.slice(BD.qi, BD.qi + 300), q: BD.q,
+    k: BD.k, turn: BD.turn, pass: BD.pass, st: BD.st, drawW: BD.drawW, who: BD.who, ans: BD.ans, cut: BD.cut, fb: BD.fb, secs: BD.secs, left }));
+} catch(_){} }
+async function bdResumeAsk(){ let d; try { d = JSON.parse(localStorage.getItem(BD_SAVE) || 'null'); } catch(_){}
+  if (!d || Date.now() - d.at > 6 * 3600e3 || !Array.isArray(d.teams) || !d.teams.length) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
+  if (document.querySelector('.bd')) return;
+  if (!await ask(d.teams.map(t => t.n + ' ' + t.s).join(' · '), { title: 'نكمل لعبة السبورة؟', ok: 'نكمل', cancel: 'لا' })) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
+  Object.assign(BD, { T: d.T, len: d.len, nq: d.nq || 5, lv: d.lv, teams: d.teams, students: d.students, qs: d.qs.length ? d.qs : [d.q], qi: 0, q: d.q, k: d.k, turn: d.turn, pass: d.pass, st: d.st, drawW: d.drawW,
+    ans: d.ans, cut: d.cut || [], fb: d.fb || '', secs: d.secs || bdSecs(), shown: [], paused: 0, resumed: true });
+  BD.who = (d.who && BD.students.find(x => x.id === d.who.id)) || d.who; BD.teams.forEach(t => { t.ll = t.ll || {}; t.used = t.used || []; t.m = (t.m || []).map(x => BD.students.find(y => y.id === x.id) || x); });
+  BD.gen++; clearInterval(BD.tm); S.locked = true; BD.end = Date.now() + (d.left || BD.secs * 1000); bdDraw(); if (BD.st === 'q' && BD.ans == null) bdTimer(); }
+addEventListener('pagehide', () => { if (document.querySelector('.bd')) bdSave(); });
+document.addEventListener('visibilitychange', () => { if (!document.querySelector('.bd') || BD.st !== 'q' || BD.ans != null) return;
+  if (document.hidden) { if (BD.paused) return; BD.left = Math.max(1000, BD.end - Date.now()); BD.paused = 1; BD.gen++; clearInterval(BD.tm); bdSave(); }
+  else if (BD.paused) { BD.paused = 0; BD.end = Date.now() + BD.left; bdTimer(); } });
+
+/* v1051 lifeline line icons (Khalid: same line style as the tab bar, no colour emoji) */
+const BD_SV = { swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>', pass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H6"/><path d="M11 6l-6 6 6 6"/></svg>' };
+/* v1052 (Khalid: resumed game flashed back to the home page): the board lives in its own layer on <body>, so page renders under it can't replace it */
+function bdHost(){ let h = document.getElementById('bdv'); if (!h) { h = document.createElement('div'); h.id = 'bdv'; document.body.appendChild(h); } return h; }
+function bdClose(){ const h = document.getElementById('bdv'); if (h) h.remove(); }
+function bdNow(){ return BD.pass != null ? BD.pass : BD.turn; }
+function bdNextTxt(){ const N = BD.nq || 5; return BD.k + 1 >= N * BD.T ? '🏆 النتيجة' : 'دور ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
+ACTS['bd-move'] = t => { BD.cp = null; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
 ACTS['bd-tname'] = t => { const i = Number(t.dataset.t), v = String(t.value || '').trim().slice(0, 16) || BD_COL[i][0]; BD.teams[i].n = v; (BD.names = BD.names || [])[i] = v; BD.ed = null; bdDraw(); };
+ACTS['bd-abs'] = t => { BD.cp = null; const tm = BD.teams[Number(t.dataset.t)], k = tm.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; if (tm.m.length <= 1) return toast('كل فريق يحتاج طالب واحد على الأقل'); tm.m.splice(k, 1); (BD.absent = BD.absent || []).push(t.dataset.id); bdDraw(); };
+ACTS['bd-back'] = t => { const id = t.dataset.id, x = BD.students.find(y => y.id === id); BD.absent = (BD.absent || []).filter(y => y !== id); if (x) BD.teams.reduce((a, b) => b.m.length < a.m.length ? b : a).m.push(x); bdDraw(); };
 const BD_SW = ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#39C7CF', '#0A84FF', '#BF5AF2', '#FF6FB5'];
 ACTS['bd-cp'] = t => { const i = Number(t.dataset.t); BD.cp = BD.cp === i ? null : i; bdDraw(); };
 ACTS['bd-setc'] = t => { const i = Number(t.dataset.t), c = t.dataset.c; BD.teams[i].c = c; (BD.cols = BD.cols || [])[i] = c; BD.cp = null; bdDraw(); };
@@ -9325,44 +9389,48 @@ ACTS['bd-reshuf'] = () => { bdSplit(); bdDraw(); };
 function bdFsOk(){ const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); return !!document.fullscreenEnabled && !ios && !(window.navigator.standalone) && innerWidth >= 900; }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setTimeout(() => { window.dispatchEvent(new Event('resize')); scrollTo(0, 0); }, 120); });
 ACTS['bd-fs'] = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
-ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); nwRender(); };
-ACTS['bd-start'] = () => { if (BD.teams.some(t => !t.m.length)) return toast('كل فريق يحتاج طالب واحد على الأقل'); BD.teams.forEach(t => { t.s = 0; t.used = []; }); BD.students.forEach(x => { x.ok = 0; }); BD.rn = BD_LEN[BD.len || 20].rn; BD.turn = 0; BD.rd = 0; BD.qr = 0; BD.k = 0; BD.dk = 0; BD.ph = 1; BD.st = 'intro'; bdDraw(); };
-ACTS['bd-ph-go'] = () => { BD.st = 'q'; bdQ(); };
-ACTS['bd-bet'] = t => { BD.bet = Number(t.dataset.v); BD.secs = BD_LV[BD.lv][1] + 5; bdDraw(); bdTimer(); };
-ACTS['bd-sel'] = t => { if (BD.ans != null) return; BD.sel = Number(t.dataset.v); haptic(); bdDraw(); };
-ACTS['bd-steal'] = () => { if (!BD.stealOffer) return; BD.bad = BD.ans; BD.ans = null; BD.stealOffer = false; BD.steal = (BD.turn + 1) % BD.T; BD.fb = `🦊 ${BD.teams[BD.steal].n} يسرق!`; BD.secs = 10; BD.gen++; bdDraw(); bdTimer(); };
+ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; try { localStorage.removeItem(BD_SAVE); } catch(_){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); bdClose(); if (BD.resumed) { BD.resumed = false; BD.st = 'teams'; return location.hash === '#/t/home' ? teacherRoute() : go('#/t/home'); } nwRender(); };
+/* v1048 (Khalid board v2): draw picks the first team, then each question goes to one team in turn (no warm-up, speed round, steal or wager).
+   Each team has 3 lifelines once per game: ✂️ remove two wrong answers, 🔄 swap the question (time keeps running), ↪️ pass it to the next team (fresh full time). */
+ACTS['bd-start'] = () => { if (BD.teams.some(t => !t.m.length)) return toast('كل فريق يحتاج طالب واحد على الأقل'); BD.teams.forEach(t => { t.s = 0; t.used = []; t.ll = {}; }); BD.students.forEach(x => { x.ok = 0; }); BD.k = 0; BD.turn = 0; BD.pass = null; BD.drawW = null; BD.shown = []; BD.st = 'draw'; bdDraw(); };
+ACTS['bd-spin'] = () => { if (BD.spin) return; BD.spin = true; const g = BD.gen, w = Math.floor(Math.random() * BD.T), steps = BD.T * 4 + w + 1; let i = 0;
+  const el = () => document.querySelectorAll('.bd-drn'), b = document.querySelector('.bd-draw .btn'); if (b) b.disabled = true;
+  const tick = () => { if (BD.gen !== g) { BD.spin = false; return; } el().forEach((e, j) => e.classList.toggle('on', j === i % BD.T)); FX.tick && FX.tick(); i++;
+    if (i < steps) return setTimeout(tick, 70 + Math.pow(i / steps, 3) * 380);
+    BD.spin = false; BD.drawW = w; BD.turn = w; bdDraw(); FX.correct && FX.correct(document.querySelector('.bd-drn.win'), 0, 1); };
+  tick(); };
+ACTS['bd-play'] = () => { BD.st = 'q'; bdQ(); };
 ACTS['bd-again'] = () => ACTS['bd-start']();
-function bdPick(){ const t = BD.teams[BD.turn]; let left = t.m.filter(x => !t.used.includes(x.id)); if (!left.length) { t.used = []; left = t.m; } const w = left[Math.floor(Math.random() * left.length)]; t.used.push(w.id); BD.who = w; }
-ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(); const e = $app.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
+function bdPick(ti){ const t = BD.teams[ti == null ? BD.turn : ti]; let left = t.m.filter(x => !t.used.includes(x.id)); if (!left.length) { t.used = []; left = t.m; } const w = left[Math.floor(Math.random() * left.length)]; t.used.push(w.id); BD.who = w; }
+ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(bdNow()); const e = document.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
+function bdSecs(){ return BD_LV[BD.lv][1] + 5; }
+function bdNextQ(){ BD.q = BD.qs[BD.qi % BD.qs.length]; BD.qi++; BD.cut = []; }
 function bdQ(){
-  const L = BD_LV[BD.lv]; BD.ans = null; BD.ok = false; BD.bad = null; BD.steal = null; BD.stealOffer = false; BD.fb = ''; BD.sel = null; BD.bet = 0; clearInterval(BD.tm); BD.gen++; BD.wait = false;
-  BD.q = BD.qs[BD.qi % BD.qs.length]; BD.qi++;
-  if (BD.ph !== 2) bdPick(); BD.secs = BD.ph === 1 ? L[1] : L[1] + 5; bdDraw(); if (BD.ph !== 3) bdTimer();
+  BD.ans = null; BD.ok = false; BD.pass = null; BD.fb = ''; clearInterval(BD.tm); BD.gen++;
+  bdNextQ(); bdPick(); BD.secs = bdSecs(); BD.end = Date.now() + BD.secs * 1000; bdDraw(); bdTimer();
 }
-ACTS['bd-gstart'] = () => { BD.wait = false; bdDraw(); S.locked = false; const g = BD.gen;
-  MG.end = ok => { if (BD.gen !== g || BD.ans != null) return; bdDone(ok ? 1 : 0); };
-  mgStart({ question: BD.q, arena: true }); bdTimer(); };
-function bdTimer(){ const g = BD.gen, end = Date.now() + BD.secs * 1000;
-  BD.tm = setInterval(() => { if (BD.gen !== g || BD.ans != null) return clearInterval(BD.tm);
-    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)), e = document.getElementById('bd-left'), r = document.getElementById('bd-ring');
-    if (e) e.textContent = left; if (r) r.style.setProperty('--p', left * 100 / BD.secs); if (left <= 5 && left > 0 && FX.tick) FX.tick();
-    if (left <= 0) { clearInterval(BD.tm); bdDone(-1); } }, 250); }
+function bdTimer(){ const g = BD.gen; clearInterval(BD.tm);
+  const run = () => { if (BD.gen !== g || BD.ans != null) return clearInterval(BD.tm);
+    const left = Math.max(0, Math.ceil((BD.end - Date.now()) / 1000)), e = document.getElementById('bd-left'), r = document.getElementById('bd-ring');
+    if (e) e.textContent = left; if (left <= 5 && left > 0 && left !== BD.lastT) (FX.heart || FX.tick || (() => {}))(); /* v1053 (Khalid «ابي نبض»): heartbeat, not a tick */ BD.lastT = left;
+    if (left <= 0) { clearInterval(BD.tm); bdDone(-1); } };
+  run(); BD.tm = setInterval(run, 250);
+  /* v1052 (Khalid): the bar slides smoothly (every frame) and goes green → yellow (half) → red (last 5 seconds) */
+  const fr = () => { if (BD.gen !== g || BD.ans != null || BD.paused) return; const r = document.getElementById('bd-ring'); if (r) { const ms = Math.max(0, BD.end - Date.now()), p = ms / (BD.secs * 10); r.style.setProperty('--p', p.toFixed(2)); r.dataset.c = ms <= 5000 ? 'r' : p <= 50 ? 'y' : 'g'; } if (Date.now() < BD.end) requestAnimationFrame(fr); };
+  requestAnimationFrame(fr); }
+ACTS['bd-ll'] = t => { if (BD.ans != null || BD.pass != null) return; const k = t.dataset.v, tm = BD.teams[BD.turn]; if (tm.ll[k]) return; haptic();
+  if (k === 'cut') { const q = BD.q; if (q.options.length < 4) return; tm.ll.cut = 1; BD.cut = bdShuffle(q.options.map((_, i) => i).filter(i => i !== q.correct_index)).slice(0, 2); BD.fb = ''; bdDraw(); }
+  else if (k === 'swap') { tm.ll.swap = 1; bdNextQ(); BD.fb = '<span class="ll">سؤال جديد، الوقت يكمل</span>'; bdDraw(); bdTimer(); }
+  else if (k === 'pass' && BD.T > 1) { tm.ll.pass = 1; BD.pass = (BD.turn + 1) % BD.T; bdPick(BD.pass); BD.cut = []; BD.gen++; BD.end = Date.now() + BD.secs * 1000; BD.fb = ''; bdDraw(); bdTimer(); } };
 function bdDone(v){ /* v: option index, -1 timeout */
   if (BD.ans != null) return; clearInterval(BD.tm); S.locked = true;
-  const q = BD.q, ok = v !== -1 && v === q.correct_index, P = BD.ph; BD.ans = v; BD.ok = ok;
-  if (BD.steal != null) { const tm = BD.teams[BD.steal]; if (ok) { tm.s += 5; BD.fb = `<span class="ok">✓ سرقوها! +5 لفريق ${tm.n}</span>`; } else BD.fb = `<span class="no">${v === -1 ? 'انتهى الوقت' : '✗ حتى السرقة غلط'}</span>`; BD.steal = null; }
-  else if (P === 1) { const t = BD.teams[BD.turn]; if (ok) { t.s += 10; BD.who.ok++; BD.fb = `<span class="ok">✓ صح! +10 لفريق ${t.n}</span>`; } else { BD.fb = `<span class="no">${v === -1 ? 'انتهى الوقت' : '✗ خطأ'}</span>`; if (BD.T > 1) BD.stealOffer = true; } }
-  else if (P === 2) { const t = BD.sel != null ? BD.teams[BD.sel] : null; if (!t) BD.fb = '<span class="no">انتهى الوقت، ما أحد جاوب</span>'; else if (ok) { t.s += 10; BD.fb = `<span class="ok">✓ صح! +10 لفريق ${t.n}</span>`; } else { t.s = Math.max(0, t.s - 5); BD.fb = `<span class="no">✗ خطأ، −5 لفريق ${t.n}</span>`; } }
-  else { const t = BD.teams[BD.turn]; if (ok) { t.s += BD.bet * 2; BD.who.ok++; BD.fb = `<span class="ok">✓ صح! +${BD.bet * 2} لفريق ${t.n}</span>`; } else { t.s = Math.max(0, t.s - BD.bet); BD.fb = `<span class="no">${v === -1 ? 'انتهى الوقت' : '✗ خطأ'}، −${BD.bet} لفريق ${t.n}</span>`; } }
+  const q = BD.q, ok = v !== -1 && v === q.correct_index, t = BD.teams[bdNow()]; BD.ans = v; BD.ok = ok;
+  if (ok) { t.s += 10; BD.who.ok++; BD.fb = `<span class="ok">✓ صح! +10 لـ ${esc(t.n)}</span>`; } else BD.fb = v === -1 ? '<span class="no">انتهى الوقت</span>' : ''; /* v1050 (Khalid): the red answer is enough, no «خطأ» text */
   bdDraw();
   if (ok) FX.correct && FX.correct(document.querySelector('.bd-opt.good'), 10, 1); else FX.wrong && FX.wrong(null, false);
 }
-ACTS['bd-ans'] = t => { if (BD.ans != null || BD.st !== 'q' || (BD.ph === 3 && !BD.bet)) return; const i = Number(t.dataset.i); if (i === BD.bad) return; if (BD.ph === 2 && BD.sel == null) return toast('اختر الفريق اللي رفع يده أول'); haptic(); bdDone(i); };
-ACTS['bd-next'] = () => { const L = BD_LV[BD.lv], cfg = BD_LEN[BD.len || 20]; BD.stealOffer = false;
-  if (BD.ph === 1) { BD.qr++; if (BD.qr >= L[0]) { BD.qr = 0; BD.turn++; if (BD.turn >= BD.T) { BD.turn = 0; BD.rd++; if (BD.rd >= BD.rn) { BD.ph = 2; BD.k = 0; BD.st = 'intro'; return bdDraw(); } } } }
-  else if (BD.ph === 2) { BD.k++; if (BD.k >= cfg.sp) { BD.ph = 3; BD.turn = 0; BD.dk = 0; BD.st = 'intro'; return bdDraw(); } }
-  else { BD.turn++; if (BD.turn >= BD.T) { BD.turn = 0; BD.dk++; if (BD.dk >= cfg.d) { BD.st = 'end'; return bdDraw(); } } }
-  bdQ(); };
+ACTS['bd-ans'] = t => { if (BD.ans != null || BD.st !== 'q') return; const i = Number(t.dataset.i); if ((BD.cut || []).includes(i)) return; haptic(); bdDone(i); };
+ACTS['bd-next'] = () => { const N = BD.nq || 5; BD.k++; if (BD.k >= N * BD.T) { BD.st = 'end'; return bdDraw(); } BD.turn = (BD.turn + 1) % BD.T; bdQ(); };
 
 })();
 /* edit-student form: highlight the chosen chip */
