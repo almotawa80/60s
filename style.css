@@ -8042,3 +8042,22 @@ html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b small{margin-inline-start:auto}
 .bd-pen svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
 .bd-tin{flex:1;min-width:0;background:rgba(0,0,0,.25);border:2px solid #fff;border-radius:12px;color:#fff;font:900 clamp(20px,2.4vw,30px) Cairo,sans-serif;padding:0 12px;outline:0;height:44px}
 html body:not(#a):not(#b) .bd .bd-tin{font-size:clamp(20px,2.4vw,30px)!important;font-weight:900!important;height:44px!important;color:#fff!important;background:rgba(0,0,0,.25)!important}
+/* v1033 teams screen headers in app navy, team colour only as a dot */
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b{background:#2B6390}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b small{background:rgba(11,23,41,.4)}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-nm:hover{border-color:#39C7CF}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>b::before{display:none}
+.bd-col{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid #fff;background:var(--c);cursor:pointer;box-shadow:0 0 0 3px rgba(11,23,41,.35);padding:0}
+.bd-sw{display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px 0}
+.bd-sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer;padding:0}
+.bd-sw button.on{border-color:#fff;box-shadow:0 0 0 3px #39C7CF}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div.bd-sw{flex:none;overflow:visible;padding:14px 18px 2px;gap:12px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:14px}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div.bd-sw{width:auto!important;align-self:stretch!important;height:auto!important;flex-direction:row!important}html body:not(#a):not(#b) .bd .bd-sw button{width:36px!important;height:36px!important;flex:none}
+/* v1033 board: question image + student name chip */
+html body:not(#a):not(#b) .bd .qbox.bd-q.has-img{display:flex;flex-direction:column;align-items:center;gap:12px}
+.bd-qimg{display:block;max-width:100%;max-height:min(30vh,260px);border-radius:14px;object-fit:contain}
+html body:not(#a):not(#b) .bd .bd-pick{display:inline-flex;align-items:center;gap:10px;background:#13283C;color:#F5F5F7;border:2px solid var(--c);border-radius:16px;padding:6px 18px;font-size:clamp(18px,2.4vw,28px);font-weight:800;box-shadow:0 4px 0 #0B1729}
+html body:not(#a):not(#b) .bd .bd-pick::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+html body:not(#a):not(#b) .bd .bd-qimg{max-height:min(19vh,170px)}html body:not(#a):not(#b) .bd .qbox.bd-q.has-img{padding:14px 18px;gap:8px}
+html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div.bd-sw{background:transparent!important;border-radius:0!important;box-shadow:none!important}
