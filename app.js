@@ -112,10 +112,14 @@ function fmtDate(s){
   try { return new Date(s + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { day: 'numeric', month: 'long' }); } catch(e){ return s; }
 }
 function todayKW(){ return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuwait' }); }
+/* v1016 daily open time: a challenge day runs from open_at to the same time next day (server private.comp_day) */
+const openMs = o => { const m = /^(\d\d):(\d\d)/.exec(String(o || '')); return m ? (+m[1] * 60 + +m[2]) * 6e4 : 0; };
+function compDay(c){ const o = c && openMs(c.open_at); return o ? new Date(Date.now() + 3 * 36e5 - o).toISOString().slice(0, 10) : todayKW(); }
+const openTxt = o => { const m = /^(\d\d):(\d\d)/.exec(String(o || '')); if (!m) return ''; const h = +m[1], h12 = h % 12 || 12; return h12 + (m[2] !== '00' ? ':' + m[2] : '') + (h < 12 ? ' الصبح' : h < 17 ? ' العصر' : h < 19 ? ' المغرب' : ' بالليل'); };
 function addDays(s, n){ const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function phaseOf(c){
   if (!c) return 'none';
-  const t = todayKW();
+  const t = compDay(c);
   if (t < c.start_date) return 'upcoming';
   if (t <= c.points_end_date) return 'points';
   if (t <= c.end_date) return 'knockout';
@@ -431,7 +435,7 @@ function renderHome(){
     head = '<div class="phase"><b>معلمك يجهّز التحدي ⏳</b></div>';
     main = '<p class="muted s-wait">أول ما يبدأ يطلع لك هنا. لين ذاك الوقت جرّب التحدي العام.</p><button class="btn" data-act="s-tab" data-t="ar">جرّب التحدي العام</button>';
   } else if (ph === 'upcoming') {
-    head = '<div class="phase"><b>يبدأ التحدي ' + esc(fmtDate(c.start_date)) + '</b></div>';
+    head = '<div class="phase"><b>يبدأ التحدي ' + (c.start_date <= todayKW() ? 'اليوم' : esc(fmtDate(c.start_date))) + (c.open_at ? ' الساعة ' + esc(openTxt(c.open_at)) : '') + '</b></div>';
     rest = '<p class="muted">جهّز نفسك: درّب نفسك الآن بلا نقاط حتى موعد البداية.</p>';
   } else if (ph === 'points' && !h.in_progress_attempt) {
     return renderHomeP();
@@ -1992,7 +1996,7 @@ ACTS['s-rename'] = async () => {
   const v = await ask('اكتب اسمك الثلاثي', { input: S.home.student.name, ok: 'حفظ', danger: false }); if (v == null) return;
   try { const r = await rpc('student_rename', { p_token: S.token, p_name: v }); S.home.student.name = r.name; closeModals(); renderHome(); bellBadge(); toast('تم تعديل اسمك'); } catch(e){ toast(errMsg(e)); }
 };
-function cdText(){ const day = 864e5, k = 3 * 36e5, now = Date.now(), next = Math.floor((now + k) / day) * day + day - k, d = Math.max(0, next - now); const p = x => String(x).padStart(2, '0'); return p(Math.floor(d / 36e5)) + ':' + p(Math.floor(d % 36e5 / 6e4)) + ':' + p(Math.floor(d % 6e4 / 1e3)); }
+function cdText(){ const day = 864e5, o = openMs(((S.home || {}).competition || {}).open_at), k = 3 * 36e5 - o, now = Date.now(), next = Math.floor((now + k) / day) * day + day - k, d = Math.max(0, next - now); const p = x => String(x).padStart(2, '0'); return p(Math.floor(d / 36e5)) + ':' + p(Math.floor(d % 36e5 / 6e4)) + ':' + p(Math.floor(d % 6e4 / 1e3)); }
 function startCountdown(){ clearInterval(S.cdT); const el = document.getElementById('cd'); if (!el) return; const day0 = todayKW(); S.cdT = setInterval(() => { const e = document.getElementById('cd'); if (!e) return clearInterval(S.cdT); const t = cdText(); e.textContent = t; if (t === '00:00:00' || todayKW() !== day0) { clearInterval(S.cdT); setTimeout(() => S.demo ? null : loadHome(), 1500); } }, 1000); }
 /* a teacher signed in on this device (supabase auth token in storage) */
 function hasTeacher(){ try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)); } catch(e){ return false; } }
@@ -3826,7 +3830,7 @@ async function joinPrep(k){ const kc = (STP.classes || CL.classes || []).find(x 
   if (Object.keys(up).length) { const u = k.group_id ? await sb.from('competitions').update(up).eq('group_id', gid) : await sb.from('competitions').update(up).eq('id', k.id); if (u.error) throw u.error; }
   return { gid, title }; }
 ACTS['stp-new'] = () => { const ids = (STP.grp || []).map(c => c.id);
-  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, remind: null, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
+  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
 ACTS['stp-join'] = async t => {
   const j = (STP.plan || []).filter(p => p.t), rest = (STP.plan || []).filter(p => !p.t); if (!j.length) return go('#/t/new');
   const by = {}; j.forEach(p => { const k = STP.classes.find(x => x.id === p.t.class_id); (by[k.name] = by[k.name] || []).push(p.c.name); });
@@ -4099,7 +4103,7 @@ async function tNew(fresh){
   const brd = location.hash.indexOf('#/t/new/board') === 0;
   /* v380 (Khalid): coming back within 10 minutes continues from the same step */
   const resume = NW.ts && Date.now() - NW.ts < 600000 && NW.step > 1 && NW.step < 4 && (NW.board === brd || !brd); /* v530: «تحدي مباشر» picked by the switch on #/t/new survives a swipe back from the lessons page */
-  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, remind: null, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
+  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 8, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
   /* v423 (Khalid: ＋ تحدي slow): subjects/question counts load in the background; only step 2 waits for them */
   const prep = Promise.all([loadCurricula().catch(() => {}), qCounts().catch(() => {})]);
   NW.prepP = prep; prep.then(() => { if (NW.prepP === prep) NW.prepP = null; });
@@ -4329,7 +4333,8 @@ ACTS['nw-les-done'] = () => { closeModals(); nwRender(); };
   document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.nw-ls-r')) e.preventDefault(); });
 })();
 function nwStart(){ const d = todayKW(); if (NW.startOff === -1 && NW.startDate && NW.startDate >= d) return NW.startDate; if (NW.startOff === 7) { const w = new Date(d + 'T12:00:00').getDay(); return addDays(d, (7 - w) % 7 || 7); } return addDays(d, NW.startOff || 0); }
-const nwStartTxt = () => NW.startOff === -1 && NW.startDate ? fmtDay(nwStart()) : NW.startOff === 7 ? 'الأحد الجاي' : NW.startOff === 1 ? 'بكرة' : 'اليوم';
+const nwStartTxt = () => nwStartTxt0() + (NW.open ? ' ' + openTxt(NW.open) : '');
+const nwStartTxt0 = () => NW.startOff === -1 && NW.startDate ? fmtDay(nwStart()) : NW.startOff === 7 ? 'الأحد الجاي' : NW.startOff === 1 ? 'بكرة' : 'اليوم';
 const nwDiffTxt = () => { const k = NW.diff || (T.settings || {}).difficulty || 'normal', d = DIFF.find(x => x[0] === k); return d ? (k === 'adaptive' ? 'حسب الطالب' : d[1]) : 'متوسط'; };
 function nwEndTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24); return 'من ' + (NW.startOff ? fmtDay(st) : 'اليوم') + ' لين ' + fmtDay(sp.end_date); }
 function nwSumTxt(){ const pz = NW.prizes && NW.prizes.some(Boolean); return [nwStartTxt() === 'اليوم' ? 'يبدأ اليوم' : 'يبدأ ' + nwStartTxt(), nwDiffTxt(), NW.koQ ? 'مواجهة' : 'بدون مواجهة', pz ? 'فيه جائزة' : 'بدون جائزة'].join(' · '); }
@@ -4339,14 +4344,15 @@ function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24)
 ACTS['nw-opt'] = t => { const k = t.dataset.k;
   if (k === 'start') return modal(`<div class="aw-sheet"><h3>يبدأ</h3>${[[0, 'اليوم'], [1, 'بكرة'], [7, 'الأحد الجاي', 'بداية الأسبوع الدراسي']].map(o => cf3Opt('nw-set', 'start:' + o[0], (NW.startOff || 0) === o[0], o[1], o[2])).join('')}
     <label class="cf3-r nw-dt${NW.startOff === -1 ? ' on' : ''}"><span class="grow">📅 تاريخ ثاني</span><input class="cf3-time" type="date" min="${todayKW()}" max="${addDays(todayKW(), 90)}" value="${NW.startOff === -1 && NW.startDate ? NW.startDate : ''}" data-change="nw-date"></label>
-    <label class="cf3-r nw-dt"><span class="grow">🔔 وقت التذكير<small>للي ما لعب، من الأحد للخميس</small></span><input class="cf3-time" type="time" step="900" min="07:00" max="19:45" value="${NW.remind || '16:00'}" data-change="nw-time"></label></div>`);
+    <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>${NW.open ? 'كل جولة تبقى ٢٤ ساعة لين نفس الوقت باچر' : 'فاضي = مفتوحة طول اليوم'}</small></span><input class="cf3-time" type="time" step="900" value="${NW.open || ''}" data-change="nw-time"></label>${NW.open ? '<button class="link nw-open-x" data-act="nw-open-x">خلها طول اليوم</button>' : ''}</label></div>`);
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
   if (k === 'diff') { const cur = NW.diff || (T.settings || {}).difficulty || 'normal';
     return modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('nw-set', 'diff:' + d[0], cur === d[0], d[0] === 'adaptive' ? 'حسب الطالب' : d[1], d[2])).join('')}</div>`); }
   if (k === 'ko') return modal(`<div class="aw-sheet"><h3>كم يتأهل للمواجهة؟</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(o => cf3Opt('nw-set', 'ko:' + o[0], NW.koQ === o[0], o[0] + ' طلاب', o[1])).join('')}</div>`);
 };
 ACTS['nw-date'] = t => { const v = t.value; if (!v) return; NW.startDate = v < todayKW() ? todayKW() : v; NW.startOff = -1; closeModals(); nwRender(); };
-ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); if (!tm) return; NW.remind = tm < '07:00' ? '07:00' : tm > '19:45' ? '19:45' : tm; };
+ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; closeModals(); nwRender(); };
+ACTS['nw-open-x'] = () => { NW.open = null; closeModals(); nwRender(); };
 ACTS['nw-set'] = t => { const [k, v] = t.dataset.v.split(':');
   if (k === 'start') NW.startOff = Number(v); else if (k === 'diff') NW.diff = v; else if (k === 'ko') NW.koQ = Number(v);
   closeModals(); nwRender(); };
@@ -4387,7 +4393,7 @@ ACTS['nw-start'] = async t => {
     const qtypes = (cus2.length ? ['curriculum'] : []).concat(gts2.length ? gts2 : cus2.length ? [] : ['general', 'quick']);
     const multi = cus2.length > 1 ? { curricula: cus2 } : {};
     const r = await sb.from('competitions').insert(cs.map(c => Object.assign({ class_id: c.id, group_id: gid, title, start_date: today, points_end_date: sp.points_end_date, end_date: sp.end_date,
-      group_size: 6, qualifiers: NW.koQ || 8, round_window_hours: 24, curriculum_id: NW.cu, difficulty: NW.diff || (T.settings || {}).difficulty || 'normal', qtypes, lessons: null }, NW.remind && NW.remind !== '16:00' ? { remind_at: NW.remind } : {}, multi, pzVal(NW.prizes))));
+      group_size: 6, qualifiers: NW.koQ || 8, round_window_hours: 24, curriculum_id: NW.cu, difficulty: NW.diff || (T.settings || {}).difficulty || 'normal', qtypes, lessons: null }, NW.open ? { open_at: NW.open, remind_at: NW.open < '07:00' ? '07:00' : NW.open > '19:45' ? '19:45' : NW.open } : {}, multi, pzVal(NW.prizes))));
     if (r.error) throw r.error;
     endedIds = [];
     NW.made = [];
@@ -4695,9 +4701,10 @@ async function tClasses(pre){
   k.data.forEach(x => { CL.comps[x.class_id] = x; });
   CL.stat = {};
   if (k.data.length) {
-    const a = await sb.from('attempts').select('student_id,play_date,total_points').eq('kind', 'official').eq('status', 'finished').in('competition_id', k.data.map(x => x.id));
+    const a = await sb.from('attempts').select('student_id,competition_id,play_date,total_points').eq('kind', 'official').eq('status', 'finished').in('competition_id', k.data.map(x => x.id));
     const td = todayKW();
-    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === td) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; });
+    const kd = {}; k.data.forEach(x => { kd[x.id] = compDay(x); });
+    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === (kd[r.competition_id] || td)) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; });
   }
   if (location.hash.indexOf('#/t/ch/') === 0) loadCurricula().catch(() => {}); else await loadCurricula().catch(() => {});
   if (T.chPre) { await T.chPre.catch(() => {}); T.chPre = null; }
@@ -4725,8 +4732,8 @@ function renderChallenge(gid){
   const c = ks[0], ph = phaseOf(c), multi = ks.length > 1;
   const st = ks.flatMap(k => (CL.students[k.class_id] || []).filter(x => x.approved !== false).map(x => Object.assign({ _c: (CL.byId[k.class_id] || {}).name }, x)));
   const n = st.length, played = st.filter(x => CST(x.id).today).length, left = n - played;
-  const days = ph === 'points' ? cfDays(todayKW(), c.points_end_date) : ph === 'knockout' ? cfDays(todayKW(), c.end_date) : null;
-  const meta = c.paused_at ? '⏸ متوقف مؤقتاً' : (PHASE_AR[ph] || '') + (days != null ? ' · ' + (days > 0 ? 'باقي ' + daysAr(days) : 'آخر يوم') : '');
+  const days = ph === 'points' ? cfDays(compDay(c), c.points_end_date) : ph === 'knockout' ? cfDays(compDay(c), c.end_date) : null;
+  const meta = c.paused_at ? '⏸ متوقف مؤقتاً' : (PHASE_AR[ph] || '') + (days != null ? ' · ' + (days > 0 ? 'باقي ' + daysAr(days) : 'آخر يوم') : '') + (c.open_at ? ' · تفتح كل يوم ' + openTxt(c.open_at) : '');
   const rows = st.slice().sort((a, b) => CST(b.id).pts - CST(a.id).pts || a.name.localeCompare(b.name, 'ar'));
   const names = ks.map(k => (CL.byId[k.class_id] || {}).name).filter(Boolean).join('، ');
   CL.chg = gid;
@@ -4869,7 +4876,7 @@ const clsTiles = (list, tile, cls) => { const gs = clsGroups(list); return gs.le
 const cgClosed = () => { try { return JSON.parse(LS.get('mc_cg_closed') || '[]'); } catch(e){ return []; } };
 /* v1012 (Khalid «مو واضح منو الصف اللي عنده تحدي شغال، زر احمر»): red pill on a class row with a running challenge → challenge page */
 function clsLive(k){ if (!k) return ''; const ph = phaseOf(k); if (ph === 'finished' || ph === 'none') return '';
-  const d = ph === 'points' ? cfDays(todayKW(), k.points_end_date) : ph === 'knockout' ? cfDays(todayKW(), k.end_date) : null;
+  const d = ph === 'points' ? cfDays(compDay(k), k.points_end_date) : ph === 'knockout' ? cfDays(compDay(k), k.end_date) : null;
   const t = k.paused_at ? '⏸ متوقف' : ph === 'upcoming' ? '⏳ يبدأ قريب' : 'تحدي شغّال', sub = k.paused_at || d == null ? '' : d > 0 ? 'باقي ' + daysAr(d) : 'آخر يوم';
   return `<span class="cg-live${k.paused_at || ph === 'upcoming' ? ' off' : ''}" role="button" tabindex="0" data-act="cg-live" data-g="${esc(k.group_id || k.id)}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>`; }
 ACTS['cg-live'] = t => { CL.chFrom = t.dataset.g; go('#/t/ch/' + encodeURIComponent(t.dataset.g)); }; /* back from that challenge page returns to «الصفوف» */
@@ -6031,7 +6038,7 @@ function compEditForm(v){
         <input type="hidden" name="points_end_date" value="${v.points_end_date}"><input type="hidden" name="end_date" value="${v.end_date}">
         <input type="hidden" name="group_size" value="${v.group_size || 6}"><input type="hidden" name="qualifiers" value="${v.qualifiers || 8}"><input type="hidden" name="round_window_hours" value="${v.round_window_hours || 24}">
       </div>
-      ${'remind_at' in v ? `<div class="set-grp cf3"><label class="cf3-r"><span class="grow">🔔 وقت التذكير<small>للي ما لعب، من الأحد للخميس</small></span><input class="cf3-time" type="time" name="remind_at" step="900" min="07:00" max="19:45" value="${esc(String(v.remind_at || '16:00').slice(0, 5))}"></label></div>` : ''}
+      ${'remind_at' in v ? `<div class="set-grp cf3"><label class="cf3-r"><span class="grow">⏰ وقت فتح الجولة<small>فاضي = طول اليوم، وإلا ٢٤ ساعة من هالوقت</small></span><input class="cf3-time" type="time" name="open_at" step="900" value="${esc(String(v.open_at || '').slice(0, 5))}"></label><label class="cf3-r"><span class="grow">🔔 وقت التذكير<small>للي ما لعب، من الأحد للخميس</small></span><input class="cf3-time" type="time" name="remind_at" step="900" min="07:00" max="19:45" value="${esc(String(v.remind_at || '16:00').slice(0, 5))}"></label></div>` : ''}
       <div class="set-grp cf3">
         <button type="button" class="cf3-r" data-act="cf3-ko"><span class="grow">تصفيات في النهاية<small>الأوائل وجهاً لوجه</small></span><span class="ios-sw ${CC.ko ? 'on' : ''}" id="cf3-kosw"><i></i></span></button>
         <button type="button" class="cf3-r ${CC.ko ? '' : 'hide'}" id="cf3-qr" data-act="cf3-q"><span class="grow">عدد المتأهلين</span><b id="cf3-qv"></b><i>‹</i></button>
@@ -6248,6 +6255,7 @@ ACTS['cp-save'] = async f => {
     group_size: Number(f.group_size.value), qualifiers: Number(f.qualifiers.value), round_window_hours: Number(f.round_window_hours.value),
     curriculum_id: CC.cu || null, difficulty: CC.diff || 'normal', qtypes: CC.qtypes, lessons: CC.cu && CC.lessons && CC.lessons.length ? CC.lessons : null };
   if (CC.cus) { p.curricula = CC.cus.length > 1 ? CC.cus.slice() : null; p.curriculum_id = CC.cus[0] || null; if (CC.cus.length > 1) p.lessons = null; }
+  if (f.open_at) p.open_at = f.open_at.value ? f.open_at.value.slice(0, 5) : null;
   if (f.remind_at && f.remind_at.value) { const tm = f.remind_at.value.slice(0, 5); p.remind_at = tm < '07:00' ? '07:00' : tm > '19:45' ? '19:45' : tm; }
   if (CC.prizes || (CL.allComps || []).some(c => c.group_id === T.compEdit && c.prizes)) p.prizes = CC.prizes && CC.prizes.some(Boolean) ? CC.prizes : null;
   if (!(p.start_date <= p.points_end_date && p.points_end_date <= p.end_date)) return toast('تحقق من ترتيب التواريخ');
