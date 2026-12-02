@@ -237,7 +237,7 @@ td.code{font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:
 .timer svg{position:absolute;inset:8px;width:116px;height:116px}
 .timer .bg{stroke:rgba(201,138,11,.18)}
 .timer .fg{stroke:var(--primary);filter:drop-shadow(0 2px 0 var(--primary-dark))}
-.timer .num{color:var(--primary-dark);font-size:42px;text-shadow:0 3px 0 rgba(120,10,10,.15)}
+.timer .num{color:var(--primary-dark);font-size:42px;text-shadow:0 3px 0 rgba(11,23,41,.12)}
 
 /* question card */
 .qbox{position:relative;background:linear-gradient(180deg,#fff,#FFF8EE);border:2px solid #F3D9B8;
@@ -268,7 +268,7 @@ td.code{font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:
 .medal{background:radial-gradient(circle at 35% 28%,#FFF4C2,var(--gold-1) 25%,var(--gold-2) 60%,var(--gold-3));
   box-shadow:0 8px 0 #9b6a06,0 18px 30px rgba(201,138,11,.45),inset 0 4px 0 rgba(255,255,255,.6),inset 0 -6px 0 rgba(0,0,0,.08);animation:pop3d .6s ease-out}
 .medal svg{color:#fff;filter:drop-shadow(0 3px 0 rgba(120,70,0,.45))}
-.big{color:var(--primary);text-shadow:0 4px 0 rgba(120,10,10,.15)}
+.big{color:var(--primary);text-shadow:0 4px 0 rgba(11,23,41,.12)}
 
 /* leaderboard medals */
 .lb .no{box-shadow:0 3px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.6)}
@@ -7811,3 +7811,7 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .hc-ring::before{background:
 .nw-pkh b{flex:1;font-size:15px;font-weight:800}.nw-pkh small{color:var(--muted);font-size:13px}
 .nw-pkh i{display:grid;transform:rotate(90deg);transition:transform .2s;color:var(--muted)}.nw-pkh i .ico{width:16px;height:16px}
 .nw-pkh.shut i{transform:rotate(0)}
+/* v1005: new-class student options use line icons (no colour emoji) */
+.nc2-c .ico{width:18px;height:18px;vertical-align:-4px;margin-inline-end:6px;color:var(--primary,#16354D)}
+html body.wide.dark .nc2-c .ico{color:#39C7CF}
+.nc2-c.big{text-shadow:none}

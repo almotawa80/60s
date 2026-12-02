@@ -5314,7 +5314,7 @@ function ncHtml(){
     <details class="nc2-det"${NC.det || NC.sec || (NC.g && !schG() && !mix) ? ' open' : ''}><summary>تفاصيل الصف <small class="sub">${[NC.sec ? 'الشعبة ' + esc(NC.sec) : '', NC.g && !mix ? { m: 'بنين', f: 'بنات', mix: 'مختلط' }[NC.g] : ''].filter(Boolean).join(' · ') || (schG() || mix ? 'الشعبة (اختياري)' : 'الشعبة ونوع الصف (اختياري)')}</small></summary>
     <div class="nc2-s"><div class="nc2-l">الشعبة</div><div class="nc2-gr" style="--n:${Math.min(5, secList().length)}">${secList().map(x => chip('nc2-sec', x, x, x === NC.sec)).join('')}</div></div>
     ${schG() || mix ? '' : gd}</details>
-    <div class="nc2-s"><div class="nc2-l">الطلاب</div><div class="nc2-g3">${[['photo', '📷 صوّر الكشف'], ['xl', '📄 من Excel'], ['later', '✍️ بعدين']].map(x => chip('nc2-stu', x[0], x[1], x[0] === (NC.stu || 'later'), 1)).join('')}</div></div>
+    <div class="nc2-s"><div class="nc2-l">الطلاب</div><div class="nc2-g3">${[['photo', ic('camera') + 'صوّر الكشف'], ['xl', ic('upload') + 'من Excel'], ['later', ic('edit') + 'بعدين']].map(x => chip('nc2-stu', x[0], x[1], x[0] === (NC.stu || 'later'), 1)).join('')}</div></div>
     <label class="nc2-name"><div class="grow"><small>اسم الصف</small><input class="nc2-inp" id="nc2-in" value="${esc(name)}" maxlength="60" placeholder="اختر الصف أو اكتب اسمه" autocomplete="off" enterkeyhint="done"></div></label>
     ${ncNeedG() ? '<p class="nc2-need">اختر الصف عشان تطلع أسئلته الصح</p>' : ''}<button class="btn" data-act="nc2-save" ${name && !ncNeedG() ? '' : 'disabled'}>${NC.stu === 'photo' ? 'إنشاء الصف وتصوير الكشف' : NC.stu === 'xl' ? 'إنشاء الصف واختيار الملف' : 'إنشاء الصف'}</button></div>`;
 }
