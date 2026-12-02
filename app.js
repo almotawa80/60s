@@ -4155,7 +4155,7 @@ function nwOne(){
   const st0 = c && !c.grade && NC_ST.find(x => x[0] === (c.stage || 'primary'));
   if (!c) subj = '<p class="nw-note">اختر الصف عشان تطلع مواده</p>';
   else if (st0) subj = `<div class="nw-lbl">«${esc(c.name)}» أي صف؟ <small>نسألك مرة وحدة بس</small></div><div class="nw-days nw-grs">${st0[2].map(g => `<button data-act="nw-setgr" data-g="${g}">${GRADES[g - 1]}</button>`).join('')}</div>`;
-  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (!NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
+  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
   else {
     if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
     if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = myBankSubj(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
