@@ -40,5 +40,9 @@
         "alert"
       ]
     }
+  },
+  "android": {
+    "appendUserAgent": "Beat60sApp/1 (Android)",
+    "allowMixedContent": false
   }
 }
