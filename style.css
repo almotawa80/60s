@@ -8226,3 +8226,13 @@ html body .bg2-win .bg2-two .g{background:#1E3A52;color:#F5F7FA}
 html body .bg2-win .bg2-two .r{background:#2B6390;box-shadow:0 5px 0 #16354D;color:#fff}
 html body .bg2-win .bg2-dots i.on{background:#39C7CF}
 html body .bg2-win .bg2-c small{display:block;margin-bottom:12px}
+/* v1059 (Khalid «تعديل التحدي مو نفس التصميم المعتمد»): edit-challenge duration tiles match new-challenge nw-days */
+html body.wide:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button{border:0!important;box-shadow:none!important;border-radius:16px!important;min-height:58px;font:800 17px 'Cairo',system-ui,sans-serif}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button:not(.on){background:#16354D!important;color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button:not(.on){background:#fff!important;color:#0B1729!important}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button.on{background:#2B6390!important;color:#fff!important}
+html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-dur button.on{background:#16354D!important;color:#fff!important}
+html body.wide:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{font-size:14px;margin-top:-2px}
+html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .ce1 .cf2-end{color:#AEBDCB!important}
+/* v1059 (Khalid «الايفون دو أفقي زر الرجوع لا يعمل في المناهج»): the islands layer (.ar-orb, pulled up in landscape) covered the back button */
+.wd-top{position:relative;z-index:7}
