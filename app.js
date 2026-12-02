@@ -4159,7 +4159,7 @@ function nwOne(){
   else {
     if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
     if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = myBankSubj(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
-      const ok = new Set(sl.map(y => y[0].id).concat(NW_GEN.filter(o => gen[o[0]]).map(o => o[0]))), keep = last.filter(k => ok.has(k));
+      const ok = new Set(sl.map(y => y[0].id)), keep = last.filter(k => ok.has(k)); /* v1044 (Khalid): extras (عامة/سرعة/ذاكرة) always start off */
       const my0 = mySubjects(), m = sl.find(([x]) => my0.includes(x.subject)) || sl.find(([x]) => !my.length || my.includes(x.subject) || x.owner_id);
       NW.sel = keep.length ? keep : m ? [m[0].id] : []; }
     const sel = NW.sel || (NW.sel = []);
@@ -4286,7 +4286,7 @@ ACTS['bd-set-len'] = t => { BD.len = Number(t.dataset.v); BD.rn = BD_LEN[BD.len]
 const nwSelApply = () => { const sel = NW.sel || [], cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; return sel; };
-ACTS['nw-lv-go'] = () => { if (!NW.cls.length || !nwSelApply().length) return; try { localStorage.setItem('mc_nw_sel', JSON.stringify(NW.sel)); } catch(_){} return liveStart(); };
+ACTS['nw-lv-go'] = () => { if (!NW.cls.length || !nwSelApply().length) return; try { localStorage.setItem('mc_nw_sel', JSON.stringify((NW.sel || []).filter(k => !NW_GEN.some(o => o[0] === k)))); } catch(_){} return liveStart(); };
 ACTS['nw-bd-go'] = t => { if (!NW.cls.length || !nwSelApply().length) return; return ACTS['bd-go'](t); };
 ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !sel.length || NW.saving) return;
   const cus = nwLesCus(sel), back = () => { t.removeAttribute('aria-busy'); t.textContent = 'ابدأ التحدي 🚀'; };
@@ -4296,7 +4296,7 @@ ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !s
     if (QS.glob && QS.pick) for (const cu of cus) if (Object.keys(q4By(cu)).length && !nwPkOn(cu)) { const qs = q4VisLes(cu).flatMap(l => q4LesQs(cu, l)); if (qs.length && !(await q4Fast(qs, true, () => {}))) return back(); } }
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة';
-  try { localStorage.setItem('mc_nw_cls', NW.cls[0]); localStorage.setItem('mc_nw_sel', JSON.stringify(sel)); } catch(_){}
+  try { localStorage.setItem('mc_nw_cls', NW.cls[0]); localStorage.setItem('mc_nw_sel', JSON.stringify(sel.filter(k => !NW_GEN.some(o => o[0] === k)))); } catch(_){}
   back(); return ACTS['nw-start'](t); };
 /* v233 (Khalid): pick lessons (one subject) + start / difficulty / knockout rows on the last step */
 function nwLesCus(sel){ return (sel || []).filter(k => !NW_GEN.some(o => o[0] === k)); }
