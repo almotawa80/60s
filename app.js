@@ -2970,7 +2970,7 @@ function viewRaw(title, body, active, top, back){
   /* v629: cached page then identical fresh page → don't rebuild (stops icons/pictures flashing) */
   const vk = location.hash + '\u0001' + title + '\u0001' + body + '\u0001' + (top || '') + '\u0001' + (back || '') + '\u0001' + active, vl = viewRaw.last;
   viewRaw.last = { k: vk, t: Date.now(), pc: !!viewRaw.fromCache };
-  if (nav && oldTop && oldBody && vl && vl.pc && vl.k === vk && Date.now() - vl.t < 8000) { viewRaw.last = vl; if (!viewRaw.fromCache) vl.pc = false; return; }
+  if (nav && oldTop && oldBody && vl && vl.k === vk && ((vl.pc && Date.now() - vl.t < 8000) || location.hash.indexOf('#/t/ch/') === 0)) { viewRaw.last = vl; if (!viewRaw.fromCache) vl.pc = false; return; }
   if (nav && oldTop && oldBody) {
     // keep the tab bar on screen; swap only the header and the page
     const tmp = document.createElement('div'); tmp.innerHTML = shell(title, body, active, top, back);
@@ -3642,7 +3642,10 @@ async function teacherRoute(){
     else if (page === 'subj') { QS.subj3 = decodeURIComponent(parts[1] || ''); SJ.open = SJ.keep || null; SJ.keep = null; SJ.fold = {}; await tQuestions(); }
     else if (page === 'qshare') { T.qf.status = 'approved'; await tQuestions(); qSharePreview(parts[1]); }
     else if (page === 'results') await tResults(parts[1], parts[2]);
-    else if (page === 'ch') { CL.tab = 'comps'; CL.cur = null; await tClasses(); }
+    else if (page === 'ch') { CL.tab = 'comps'; CL.cur = null; const g = decodeURIComponent(parts[1] || ''); T.chPre = chMsgPre(g);
+      /* v1002 (Khalid «بطء وقفزة وتومض»): draw at once from the data already in memory, refresh quietly after (identical page = no redraw) */
+      if (CL.ts && Date.now() - CL.ts < 600000 && (CL.allComps || []).some(k => (k.group_id || k.id) === g)) renderClasses();
+      await tClasses(); }
     else if (page === 'settings') await tSettings();
     else if (page === 'admin') await tAdmin(parts.slice(1));
     else if (page === 'sg') parts[1] === 'st' ? tSSet() : tSetGroup(parts[1]);
@@ -4634,7 +4637,9 @@ async function tClasses(){
     const td = todayKW();
     (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === td) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; });
   }
-  await loadCurricula().catch(() => {});
+  if (location.hash.indexOf('#/t/ch/') === 0) loadCurricula().catch(() => {}); else await loadCurricula().catch(() => {});
+  if (T.chPre) { await T.chPre.catch(() => {}); T.chPre = null; }
+  CL.ts = Date.now();
   if (T.compPreset && CL.tab === 'comps') { const p = T.compPreset; T.compPreset = null; if (CL.classes.length) { T.compEdit = 'new'; await ACTS['cp-new'](); CC.cu = p.cu || ''; CC.lessons = p.lessons || []; renderClasses(); return; } }
   renderClasses();
 }
@@ -4669,7 +4674,7 @@ function renderChallenge(gid){
     ${chJoinLine(ks)}${chIdleLine(ks, st, ph)}
     <div class="ch-acts">${[['cp-try', '🎮', 'جرّب'], ['ch-code', '🔗', 'الرمز'], ['ch-edit', '✏️', 'تعديل'], ['ch-det', '📊', 'التفاصيل']].map(o => `<button class="ch-a" data-act="ch-run" data-a="${o[0]}" data-g="${esc(gid)}"><span>${o[1]}</span>${o[2]}</button>`).join('')}</div>
     <div class="ch-2">${c.paused_at ? `<button class="ch-b" data-act="cp-resume" data-g="${esc(gid)}">▶️ استئناف</button>` : `<button class="ch-b" data-act="cp-pause" data-g="${esc(gid)}">⏸ إيقاف مؤقت</button>`}<button class="ch-b end" data-act="cp-end" data-g="${esc(gid)}">🏁 إنهاء</button></div>
-    <p class="ch-meta">${esc(meta)}</p><div id="ch-star"></div>
+    <p class="ch-meta">${esc(meta)}</p><div id="ch-star">${(CL.starH || {})[gid] || ''}</div>
     ${rows.length && !CL.chSel ? chMsgLine(rows) : ''}
     ${rows.length ? `<div class="ch-lh">${CL.chSel ? `<button class="ch-mini soft" data-act="ch-all">${CL.chSel.size === rows.length ? 'إلغاء الكل' : 'اختر الكل'}</button><button class="ch-mini soft" data-act="ch-sel-x">إلغاء</button>` : `<button class="ch-mini" data-act="ch-sel">✉️ إرسال رسالة</button><span></span>`}</div>
     <div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}</small>` : ''}</span><span class="cp-pts">${k.pts || '—'}</span></button>`; }).join('')}</div>`
@@ -4677,6 +4682,10 @@ function renderChallenge(gid){
   view(String(c.title || 'التحدي').split('·').pop().trim(), body + (CL.chSel ? `<div class="ch-sendbar"><button class="btn" data-act="ch-send" ${CL.chSel.size ? '' : 'disabled'}>✉️ أرسل إلى ${CL.chSel.size}</button></div>` : ''), 'home', '', '#/t/home');
   chWarn(c); chStar(ks); chMsgLoad(gid, rows.map(x => x.id));
 }
+/* v1002: today's messages load together with the page data (one draw instead of a second redraw) */
+function chMsgPre(gid){ if (CL.chMsg && CL.chMsg.g === gid && Date.now() - CL.chMsg.t < 60000) return Promise.resolve();
+  const from = new Date(todayKW() + 'T00:00:00+03:00').toISOString();
+  return Promise.resolve(sb.from('messages').select('id,student_id,kind,body,created_at,read_at').gte('created_at', from).order('created_at', { ascending: false }).limit(2000)).then(r => { if (!r || r.error) return; const m = {}; (r.data || []).forEach(x => { (m[x.student_id] = m[x.student_id] || []).push(x); }); CL.chMsg = { g: gid, t: Date.now(), m }; }); }
 /* v490 (Khalid): who got a message today and who is left; ✓ when read */
 async function chMsgLoad(gid, ids){
   if (CL.chMsg && CL.chMsg.g === gid && Date.now() - CL.chMsg.t < 60000) return;
@@ -4699,7 +4708,8 @@ ACTS['ch-msg'] = t => { const id = t.dataset.id, s = chStudents().find(x => x.id
 async function chStar(ks){
   let r = []; try { r = await Promise.all(ks.map(k => rpc('teacher_week_star', { p_class: k.class_id }).catch(() => null))); } catch(e){ return; }
   const el = document.getElementById('ch-star'); if (!el) return;
-  el.innerHTML = r.filter(Boolean).map(x => `<button class="ch-star" data-act="ch-stu" data-id="${esc(x.id)}"><span class="ch-star-i">${x.av ? avI(x.av) : '⭐'}</span><span class="grow"><small>⭐ نجم الأسبوع</small><b>${esc(fmtStu(x.name))}</b><small>تحسّن ${x.up} نقطة بالجولة عن الأسبوع اللي قبل · شجّعه 👏</small></span></button>`).join('');
+  const hs = r.filter(Boolean).map(x => `<button class="ch-star" data-act="ch-stu" data-id="${esc(x.id)}"><span class="ch-star-i">${x.av ? avI(x.av) : '⭐'}</span><span class="grow"><small>⭐ نجم الأسبوع</small><b>${esc(fmtStu(x.name))}</b><small>تحسّن ${x.up} نقطة بالجولة عن الأسبوع اللي قبل · شجّعه 👏</small></span></button>`).join('');
+  const g = CL.chg; (CL.starH = CL.starH || {})[g] = hs; if (el.innerHTML !== hs) el.innerHTML = hs;
 }
 /* v123: warn when the challenge has fewer than 4 questions in «أسئلتي», with a one-tap fix */
 async function chWarn(c){
