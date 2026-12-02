@@ -4119,7 +4119,7 @@ const EMP_IC = {cls: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4
 const empNoCls = (ic, t, sm, act) => `<div class="emp"><div class="emp-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${EMP_IC[ic]}</svg></div><b>${t}</b><small>${sm}</small><button class="emp-add" data-act="${act}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>إضافة صف</button></div>`;
 const WB_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 9h6M7 12h9"/><path d="M8 20l1.5-4M16 20l-1.5-4"/></svg>';
 const nwModes = () => NW.board ? `<div class="nw-modes"><button class="${NW.phones !== false ? 'on' : ''}" data-act="nw-ph" data-v="1"><span class="e">📱</span><b>بجوالات الطلاب</b><small>السؤال على السبورة والجواب من جوالاتهم</small></button><button class="${NW.phones === false ? 'on' : ''}" data-act="nw-ph" data-v="0"><span class="e">🖥</span><b>بدون جوالات</b><small>فرق على السبورة والمعلم يضغط</small></button></div>` : '';
-const nwMode = () => `<div class="nw-mode" role="tablist"><button class="${NW.board ? '' : 'on'}" data-act="nw-mode" data-b="0">تحدي يومي</button><button class="${NW.board ? 'on' : ''}" data-act="nw-mode" data-b="1">${WB_IC}<span>تحدي مباشر</span></button></div>` + nwModes();
+const nwMode = () => `<div class="nw-mode" role="tablist"><button class="${NW.board ? '' : 'on'}" data-act="nw-mode" data-b="0">تحدي يومي</button><button class="${NW.board ? 'on' : ''}" data-act="nw-mode" data-b="1">${WB_IC}<span>تحدي مباشر</span></button></div>`; /* v1024: play style moved into «الإعدادات» of the one screen */
 const nwClsTiles = () => (gs => gs.map(g => (gs.length > 1 ? `<div class="cp-gh nw-gh"><b>${g.label}</b></div>` : '') + `<div class="nw-tiles">${g.items.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><span class="nw-e">👥</span><b>${esc(c.name)}</b><small>${busy ? 'عنده تحدي الحين' : STAGE_AR[c.stage] || ''}</small></button>`; }).join('')}</div>`).join(''))(clsGroups(NW.classes));
 const nwDaysTxt = d => d >= 11 ? d + ' يوم' : d + ' أيام';
 const nwDayS = d => { const t = todayKW(); return d === t ? 'اليوم' : d === addDays(t, 1) ? 'بكرة' : new Date(d + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); };
@@ -4149,15 +4149,15 @@ function nwOne(){
     ready = sel.length > 0; subj = subjTiles(c, sel, 'nw-subj', undefined, ready ? nwLesRow(sel, 1) : '');
   }
   const sel = NW.sel || [], sum = [nwDaysTxt(NW.days || 5), nwLesTxt(sel), nwDiffTxt()].join(' · ');
-  const opts = !NW.board ? `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp">
+  const opts = NW.board ? nwBoardOpts(ready) : `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp">
         <button type="button" class="ce1-row nw-dur" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>مدة التحدي · ${esc(nwDaysTxt(NW.days || 5))}</b><small>${esc(nwRangeTxt())}${NW.open ? ' · تفتح ' + esc(openTxt(NW.open)) : ''}</small></span><span class="ce1-ch">←</span></button></div>
       <div class="nw-grp">
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
-      </div></div>` : '';
+      </div></div>`;
   return nwMode() + `<div class="nw-one"><div class="nw-lbl nw-l1">الصف</div><div class="nw-tiles">${NW.classes.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><b>${esc(c.name)}</b>${busy ? '<small>عنده تحدي</small>' : ''}</button>`; }).join('')}</div>${subj}</div>
     ${opts}
-    <div class="nw-sp"></div><button class="btn nw-go" data-act="nw-go1" ${ready && NW.cls.length ? '' : 'disabled'}>ابدأ التحدي 🚀</button>`;
+    <div class="nw-sp"></div>${NW.board ? (NW.phones === false ? `<button class="btn nw-go" data-act="nw-bd-go" ${ready && NW.cls.length ? '' : 'disabled'}>📺 اعرضه بالصف</button>` : `<button class="btn nw-go" data-act="nw-lv-go" ${ready && NW.cls.length ? '' : 'disabled'}>ابدأ الحين ⚡</button>`) : `<button class="btn nw-go" data-act="nw-go1" ${ready && NW.cls.length ? '' : 'disabled'}>ابدأ التحدي 🚀</button>`}`;
 }
 function nwRender(){
   clearInterval(NW.poll);
@@ -4165,14 +4165,15 @@ function nwRender(){
   /* v475: a half-loaded render (spinner / lessons row still loading) is short, so the browser drops the scroll to 0; remember where the teacher was and put it back once the full step is drawn */
   const popE = NS.stack[NS.stack.length - 1], popY = popE && popE.h === location.hash && NS.cur !== location.hash ? popE.y || 0 : 0;
   const sameSt = NW.rSt === NW.step, wantY = sameSt ? Math.max(scrollY, NW.yKeep || 0, popY) : 0; NW.rSt = NW.step;
-  const st = NW.step, dots = st < 4 && NW.board && NW.classes.length ? `<div class="nw-dots">${[1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}${i < st ? ' done' : ''}"></i>`).join('')}</div>` : '';
+  const st = NW.step, dots = false ? `<div class="nw-dots">${[1, 2, 3].map(i => `<i class="${i <= st ? 'on' : ''}${i < st ? ' done' : ''}"></i>`).join('')}</div>` : '';
   let b = '';
   if (st === 1) {
     if (!NW.classes.length) b = empNoCls('clock', 'تحتاج صف عشان تبدأ', 'أضف صفك، وبترجع هنا تكمل التحدي مباشرة.', 'nw-addcls');
     else b = nwMode() + `<h2 class="nw-q">لمين التحدي؟</h2>${!NW.board && NW.classes.length > 1 ? '<p class="nw-hint">اختر صف أو أكثر من نفس المرحلة</p>' : ''}${(gs => gs.map(g => (gs.length > 1 ? `<div class="cp-gh nw-gh"><b>${g.label}</b></div>` : '') + `<div class="nw-tiles">${g.items.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><span class="nw-e">👥</span><b>${esc(c.name)}</b><small>${busy ? 'عنده تحدي الحين' : STAGE_AR[c.stage] || ''}</small></button>`; }).join('')}</div>`).join(''))(clsGroups(NW.classes))}
       ${NW.multi || (!NW.board && NW.classes.length > 1) || NW.cls.length ? `<button class="btn nw-go" data-act="nw-next" ${NW.cls.length ? '' : 'disabled'}>${NW.cls.length > 1 ? 'التالي · ' + NW.cls.length + ' صفوف' : 'التالي'}</button>` : ''}`;
   }
-  if (st === 2 && !NW.board && NW.classes.length) b = nwOne();
+  if (st <= 2 && NW.board && NW.classes.length) NW.step = 2;
+  if ((st === 2 || (st === 1 && NW.board)) && NW.classes.length) b = nwOne();
   else if (st === 2 && NW.prepP) { const p = NW.prepP; p.then(() => { if (NW.step === 2 && location.hash.indexOf('#/t/new') === 0) nwRender(); }); b = (NW.skip1 ? nwMode() : '') + '<div class="spin"></div>'; }
   else if (st === 2) {
     /* v161: pick one or more: the teacher's subjects + general categories (Khalid) */
@@ -4207,10 +4208,10 @@ function nwRender(){
       <button class="btn nw-go nw-wa" data-act="nw-wa">أرسل للطلاب في واتساب</button><div class="nw-2"><button class="btn soft" data-act="nw-copy">📋 نسخ الرسالة</button><button class="btn soft" data-act="nw-show">📺 اعرض الرمز</button></div>
       <div class="nw-live" id="nw-live"></div><a class="link nw-link" href="#/t/home">تم ‹</a>`;
   }
-  const canBack = st > 1 && st < 4 && !(st === 2 && (NW.skip1 || !NW.board));
+  const canBack = st > 2 && st < 4 && !NW.board;
   /* v361 (Khalid): main button pinned at the bottom, small back arrow on its right; top arrow hidden (still there for swipe back) */
   if (st < 4) b = b.replace(/<button class="btn nw-go"[^>]*>[^<]*<\/button>(?![\s\S]*nw-go)/, m => `<div class="nw-foot">${canBack ? `<button type="button" class="nw-bk" data-act="nw-back" aria-label="رجوع">${ic('back')}</button>` : ''}${m}</div>`);
-  view(NW.board ? 'العب في الصف' : 'تحدي جديد', `<div class="nw${NW.board ? ' nw-brd' : ''}">${dots}${b}</div>`, 'new', '', canBack ? 'act:nw-back' : '');
+  view('تحدي جديد', `<div class="nw${NW.board ? ' nw-brd' : ''}">${dots}${b}</div>`, 'new', '', canBack ? 'act:nw-back' : '');
   { const half = st === 2 && (!!NW.prepP || !QS.glob || !QS.pick); if (wantY > 0) window.scrollTo(0, wantY); else if (!sameSt) window.scrollTo(0, 0); /* v965: a new step opens at the top, not where «التالي» was */ NW.yKeep = half ? wantY : 0; }
   if (st === 4) { nwQr(); nwLive(); NW.poll = setInterval(() => { if (location.hash.indexOf('#/t/new') !== 0 || NW.step !== 4) return clearInterval(NW.poll); nwLive(); }, 5000); }
 }
@@ -4222,7 +4223,7 @@ async function nwLive(){
   const xs = r.data || [];
   el.innerHTML = `<div class="nw-lh"><b>دخلوا الحين</b><em>${xs.length}</em></div>${xs.length ? xs.map(x => `<div class="nw-lr">${esc(x.name)}<span>جديد</span></div>`).join('') : '<div class="nw-lr nw-wait">ننتظر أول طالب… تتحدث القائمة لحالها</div>'}`;
 }
-ACTS['nw-back'] = () => { if (!NW.board && NW.step === 2) return go('#/t/home'); if (NW.step > 1 && !(NW.step === 2 && NW.skip1)) { NW.step--; nwRender(); } else go('#/t/home'); };
+ACTS['nw-back'] = () => { if (NW.step <= 2) return go('#/t/home'); if (NW.step > 1 && !(NW.step === 2 && NW.skip1)) { NW.step--; nwRender(); } else go('#/t/home'); };
 ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id; NW.clsTouched = true;
   /* v362 (Khalid): confirm before replacing a running challenge */
   if (!NW.board && NW.busy.has(id) && !NW.cls.includes(id)) { const c = NW.classes.find(x => x.id === id) || {}; if (!await ask('الجديد يوقف القديم، ونقاطه تنحفظ في «التحديات السابقة».', { title: (c.name || 'هذا الصف') + ' عنده تحدي شغّال', cancel: 'رجوع', ok: 'كمّل', danger: false })) return; }
@@ -4250,6 +4251,17 @@ ACTS['nw-subj-next'] = () => { const sel = NW.sel || []; if (!sel.length) return
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; if (NW.board && NW.phones !== false) return liveStart(); NW.step = 3; nwRender(); };
 ACTS['nw-setgr'] = async t => { const c = NW.classes.find(x => x.id === NW.cls[0]), g = Number(t.dataset.g); if (!c || !g) return;
   const r = await sb.from('classes').update({ grade: g }).eq('id', c.id); if (r.error) return toast(errMsg(r.error)); c.grade = g; NW.sel = null; nwRender(); };
+/* v1024 (Khalid «نبي نبسط الدنيا»): live/board challenge = the same one screen; only «الإعدادات» differ */
+function nwBoardOpts(){ const ph = NW.phones !== false;
+  return `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp nw-play"><div class="nw-pl-h"><span class="ce1-e">🎮</span><b>طريقة اللعب</b></div><div class="nw-pl">
+    <button type="button" class="${ph ? 'on' : ''}" data-act="nw-ph" data-v="1"><b>📱 بجوالات الطلاب</b><small>السؤال على السبورة والجواب من جوالاتهم</small></button>
+    <button type="button" class="${ph ? '' : 'on'}" data-act="nw-ph" data-v="0"><b>🖥 بدون جوالات</b><small>فرق على السبورة والمعلم يضغط</small></button></div></div>
+    ${ph ? '' : bdOpts().replace(/<div class="nw-sp"><\/div><button class="btn nw-go"[^>]*>[^<]*<\/button>/, '')}</div>`; }
+const nwSelApply = () => { const sel = NW.sel || [], cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
+  NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
+  NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; return sel; };
+ACTS['nw-lv-go'] = () => { if (!NW.cls.length || !nwSelApply().length) return; try { localStorage.setItem('mc_nw_sel', JSON.stringify(NW.sel)); } catch(_){} return liveStart(); };
+ACTS['nw-bd-go'] = t => { if (!NW.cls.length || !nwSelApply().length) return; return ACTS['bd-go'](t); };
 ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !sel.length || NW.saving) return;
   const cus = nwLesCus(sel), back = () => { t.removeAttribute('aria-busy'); t.textContent = 'ابدأ التحدي 🚀'; };
   if (cus.length) { t.setAttribute('aria-busy', 'true'); t.textContent = 'لحظة…';
