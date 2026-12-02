@@ -4270,7 +4270,7 @@ function nwLesGet(cu){ const ls = (CFL[cu] || []).map(x => x[0]); NW.les = NW.le
 /* v379 (Khalid): lessons are chosen ONLY on the questions page (✓ = plays in every challenge). The challenge just shows
    how many are on and «📚 غيّر الدروس» opens the same ✓ list. */
 function nwLesRow(sel, one){ const cus = nwLesCus(sel); if (!cus.length) return '';
-  if (!QS.glob || !QS.pick) { qsLoad().then(() => { if (NW.step === 2 && location.hash.indexOf('#/t/new') === 0) nwRender(); }, () => {}); return ''; }
+  if (!QS.glob || !QS.pick) { if (!NW.lesW) { NW.lesW = 1; qsLoad().then(() => { NW.lesW = 0; if (location.hash.indexOf('#/t/new') === 0) nwRender(); }, () => { NW.lesW = 0; }); } return '<div class="nw-grp"><div class="ce1-row nw-pk-row none"><span class="ce1-e">📚</span><span class="grow"><b>الدروس</b><small>جاري التحميل…</small></span></div></div>'; }
   const rows = cus.map(cu => { const by = q4By(cu), ls = q4VisLes(cu, by), on = ls.filter(l => by[l].some(q4On)), qn = on.reduce((n, l) => n + by[l].filter(q4On).length, 0);
     if (!ls.length) return '';
     return `<button type="button" class="ce1-row nw-pk-row${on.length || one ? '' : ' none'}" data-act="nw-pk" data-cu="${cu}"><span class="ce1-e">📚</span><span class="grow"><b>${cus.length > 1 ? 'دروس ' + esc(nwName(cu)) + ' · ' + esc(q4Gr(CU.list.find(x => x.id === cu) || {})) : 'الدروس'}</b><small>${on.length ? on.length + ' من ' + ls.length + ' شغّالة · ' + qn + ' سؤال' : one ? 'كل الدروس (' + ls.length + ')' : 'ما فيه ولا درس شغّال'}</small></span><em class="nw-v">غيّر ←</em></button>`; }).join('');
