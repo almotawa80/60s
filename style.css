@@ -8103,3 +8103,8 @@ html body:not(#a):not(#b) .bd .bd-t2 .bd-tm>div.bd-sw{position:absolute!importan
 .bd-ab:hover{background:#5B7A93}
 .bd-abl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#A9B7C6;font-weight:700}
 .bd-abl button{border:1px dashed rgba(255,255,255,.3);background:transparent;color:#A9B7C6;border-radius:12px;padding:6px 12px;font:700 15px Cairo,sans-serif;cursor:pointer;text-decoration:line-through}
+/* v1039 option sheets: selected = teal, not red */
+html body:not(#a):not(#b) .cf3-o.on{border-color:#39C7CF!important;box-shadow:0 0 0 1px #39C7CF inset!important}
+html body:not(#a):not(#b) .cf3-o .cf3-ck{color:#39C7CF!important}
+html body.wide:not(.dark):not(#a):not(#b) .cf3-o.on{border-color:#0E8A92!important;box-shadow:0 0 0 1px #0E8A92 inset!important}
+html body.wide:not(.dark):not(#a):not(#b) .cf3-o .cf3-ck{color:#0E8A92!important}
