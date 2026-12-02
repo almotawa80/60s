@@ -4862,10 +4862,10 @@ function clsGroups(list){ const by = {}; list.forEach(c => { const g = clsGrade(
 const clsTiles = (list, tile, cls) => { const gs = clsGroups(list); return gs.length < 2 ? `<div class="cp-tiles${cls || ''}">${(gs[0] ? gs[0].items : []).map(tile).join('')}</div>` : gs.map(g => `<div class="cp-gh"><b>${g.label}</b><span>${g.items.length === 1 ? 'صف واحد' : g.items.length === 2 ? 'صفين' : g.items.length + ' صفوف'}</span></div><div class="cp-tiles${cls || ''}">${g.items.map(tile).join('')}</div>`).join(''); };
 /* compact rows inside folding grade lists (Khalid: smaller, rows, collapsible); closed grades remembered in LS mc_cg_closed */
 const cgClosed = () => { try { return JSON.parse(LS.get('mc_cg_closed') || '[]'); } catch(e){ return []; } };
-/* v1011 (Khalid «مو واضح منو الصف اللي عنده تحدي شغال، زر احمر»): red pill on a class row with a running challenge → challenge page */
+/* v1012 (Khalid «مو واضح منو الصف اللي عنده تحدي شغال، زر احمر»): red pill on a class row with a running challenge → challenge page */
 function clsLive(k){ if (!k) return ''; const ph = phaseOf(k); if (ph === 'finished' || ph === 'none') return '';
   const d = ph === 'points' ? cfDays(todayKW(), k.points_end_date) : ph === 'knockout' ? cfDays(todayKW(), k.end_date) : null;
-  const t = k.paused_at ? '⏸ متوقف' : ph === 'upcoming' ? '⏳ يبدأ قريب' : '🏆 تحدي شغّال', sub = k.paused_at || d == null ? '' : d > 0 ? 'باقي ' + daysAr(d) : 'آخر يوم';
+  const t = k.paused_at ? '⏸ متوقف' : ph === 'upcoming' ? '⏳ يبدأ قريب' : 'تحدي شغّال', sub = k.paused_at || d == null ? '' : d > 0 ? 'باقي ' + daysAr(d) : 'آخر يوم';
   return `<span class="cg-live${k.paused_at || ph === 'upcoming' ? ' off' : ''}" role="button" tabindex="0" data-act="cg-live" data-g="${esc(k.group_id || k.id)}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>`; }
 ACTS['cg-live'] = t => go('#/t/ch/' + encodeURIComponent(t.dataset.g));
 function clsRows(list){ const gs = clsGroups(list), cl = cgClosed();

@@ -7881,9 +7881,14 @@ html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e) .ch-2>.ch-b.en
 .cw-prac{width:100%;margin-top:4px}
 .cw-emp{margin:24px 0;text-align:center;color:#9FB3C8;line-height:1.6}
 .ar-cw .cw-me{position:relative;z-index:6}
-/* v1011 running-challenge pill on class rows */
-html body:not(#a):not(#b) .cg-live{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 14px;border-radius:14px;background:#C8102E;color:#fff;box-shadow:0 3px 0 #8E0B21;cursor:pointer;line-height:1.2;white-space:nowrap}
-html body:not(#a):not(#b) .cg-live b{font-size:14px;font-weight:800;color:#fff!important}
-html body:not(#a):not(#b) .cg-live small{font-size:12px;font-weight:600;color:rgba(255,255,255,.85)!important}
-html body:not(#a):not(#b) .cg-live.off{background:#2C3E50;box-shadow:none}
-html body:not(#a):not(#b) .cg-live:active{transform:translateY(2px);box-shadow:0 1px 0 #8E0B21}
+/* v1012 running-challenge pill on class rows (teal accent, live dot; Khalid avoids red) */
+html body:not(#a):not(#b) .cg-live{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 14px;border-radius:14px;background:rgba(57,199,207,.16);color:#39C7CF;cursor:pointer;line-height:1.2;white-space:nowrap}
+html body:not(#a):not(#b) .cg-live b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#39C7CF!important}
+html body:not(#a):not(#b) .cg-live b::before{content:"";width:8px;height:8px;border-radius:50%!important;flex:none;background:#39C7CF;box-shadow:0 0 0 0 rgba(57,199,207,.6);animation:cgLive 1.6s ease-out infinite}
+html body:not(#a):not(#b) .cg-live small{font-size:12px;font-weight:600;color:#9FDDE2!important}
+html body:not(#a):not(#b) .cg-live.off{background:rgba(255,255,255,.08)}
+html body:not(#a):not(#b) .cg-live.off b,html body:not(#a):not(#b) .cg-live.off small{color:#C9D9E6!important}
+html body:not(#a):not(#b) .cg-live.off b::before{display:none}
+html body.wide:not(.dark):not(#a):not(#b) .cg-live{background:rgba(31,138,146,.12)}html body.wide:not(.dark):not(#a):not(#b) .cg-live b,html body.wide:not(.dark):not(#a):not(#b) .cg-live small{color:#1F7E86!important}
+html body:not(#a):not(#b) .cg-live:active{transform:scale(.96)}
+@keyframes cgLive{0%{box-shadow:0 0 0 0 rgba(57,199,207,.6)}100%{box-shadow:0 0 0 8px rgba(57,199,207,0)}}
