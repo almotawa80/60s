@@ -3732,6 +3732,7 @@ async function tHome(){
   let lvNote = ''; try { const ga = classes.length ? await gaP : null; if (ga) { const gc = classes.find(x => x.id === ga.class_id); if (gc) lvNote = `<button class="lv-card" data-act="lv-resume" data-id="${ga.id}" data-c="${gc.id}"><span>🔴</span><div><b>لعبة شغالة في ${esc(gc.name)}</b><small>ارجع لها</small></div><i>‹</i></button>`; } } catch(e){}
   let stp = ''; try { stp = await stepsCard(classes, cp.data, res); } catch(e){}
   view('الرئيسية', obCard + lvNote + stp + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>السابقة</a>` : '');
+  if (cp.data.length && (!CL.ts || Date.now() - CL.ts > 600000)) setTimeout(() => tClasses(true).catch(() => {}), 300); /* v1003: challenge pages open at once from home */
 }
 /* ---- v474 «خطواتك» (Khalid, after watching a new teacher get stuck): the home page says what is left until the first student plays ----
    classes ✓ → students ✓ → every class has a challenge (same grade joins the running one) → send the codes. Gone once any student has played. */
@@ -4619,7 +4620,7 @@ ACTS['pick-style'] = t => {
   if (hid) hid.value = t.dataset.style;
 };
 const CL = { classes: [], archived: [], byId: {}, students: {}, comps: {}, stat: {}, q: {}, sort: {}, sent: new Set(), open: new Set(), tab: 'classes' };
-async function tClasses(){
+async function tClasses(pre){
   const [c, s, k] = await Promise.all([
     sb.from('classes').select('*').order('created_at'),
     sb.from('students').select('*').order('created_at'),
@@ -4639,7 +4640,7 @@ async function tClasses(){
   }
   if (location.hash.indexOf('#/t/ch/') === 0) loadCurricula().catch(() => {}); else await loadCurricula().catch(() => {});
   if (T.chPre) { await T.chPre.catch(() => {}); T.chPre = null; }
-  CL.ts = Date.now();
+  CL.ts = Date.now(); if (pre) return; /* v1003: home prefetch only fills memory */
   if (T.compPreset && CL.tab === 'comps') { const p = T.compPreset; T.compPreset = null; if (CL.classes.length) { T.compEdit = 'new'; await ACTS['cp-new'](); CC.cu = p.cu || ''; CC.lessons = p.lessons || []; renderClasses(); return; } }
   renderClasses();
 }
