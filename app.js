@@ -4123,6 +4123,7 @@ const nwMode = () => `<div class="nw-mode" role="tablist"><button class="${NW.bo
 const nwClsTiles = () => (gs => gs.map(g => (gs.length > 1 ? `<div class="cp-gh nw-gh"><b>${g.label}</b></div>` : '') + `<div class="nw-tiles">${g.items.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><span class="nw-e">👥</span><b>${esc(c.name)}</b><small>${busy ? 'عنده تحدي الحين' : STAGE_AR[c.stage] || ''}</small></button>`; }).join('')}</div>`).join(''))(clsGroups(NW.classes));
 const nwDaysTxt = d => d >= 11 ? d + ' يوم' : d + ' أيام';
 const nwDayS = d => { const t = todayKW(); return d === t ? 'اليوم' : d === addDays(t, 1) ? 'بكرة' : new Date(d + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); };
+const nwCloseTxt = o => { const m = /^(\d\d):(\d\d)/.exec(o); let t = +m[1] * 60 + +m[2] - 1; if (t < 0) t += 1440; const h = Math.floor(t / 60), mm = t % 60; return openTxt(String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0')); };
 const nwRangeTxt = () => { const st = nwStart(), en = addDays(st, Math.max(1, NW.days || 5) - 1); return 'من ' + nwDayS(st) + ' لين ' + nwDayS(en); };
 function nwLesTxt(sel){ const cus = nwLesCus(sel); if (!cus.length || !QS.glob || !QS.pick) return 'كل الدروس';
   const p = cus.map(cu => { const by = q4By(cu), ls = q4VisLes(cu, by), on = ls.filter(l => by[l].some(q4On)).length; return on && on < ls.length ? [on, ls.length] : null; }).filter(Boolean);
@@ -4360,7 +4361,7 @@ function nwCal(){
     cells += `<button type="button" class="nc-d${off ? ' off' : ''}${inr ? ' in' : ''}${ds === st ? ' st' : ''}${ds === en && !NW.pickEnd ? ' en' : ''}${inr && ds > pe ? ' ko' : ''}${ds === td ? ' td' : ''}" ${off ? 'disabled' : `data-act="nw-cal-d" data-d="${ds}"`}>${d}</button>`; }
   return `<div class="nc-h"><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="-1" ${canPrev ? '' : 'disabled'} aria-label="الشهر اللي قبل">→</button><b>${esc(title)}</b><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="1" ${m < lim ? '' : 'disabled'} aria-label="الشهر الجاي">←</button></div>
     <p class="nc-hint">${NW.pickEnd ? '👆 الحين اختر يوم النهاية (من 3 لين 14 يوم)' : '👆 اضغط يوم البداية، بعدين يوم النهاية'}</p><div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
-    <p class="nc-sum">${esc(NW.pickEnd ? 'يبدأ ' + nwDayS(st) : NW.days ? nwRangeTxt() + ' · ' + nwDaysTxt(NW.days) : 'يبدأ ' + fmtDay(st))}${NW.koQ && NW.days ? '<small><i class="nc-k"></i> أيام المواجهة</small>' : ''}</p>`;
+    <p class="nc-sum">${esc(NW.pickEnd ? 'يبدأ ' + nwDayS(st) : NW.days ? nwRangeTxt() + ' · ' + nwDaysTxt(NW.days) : 'يبدأ ' + fmtDay(st))}${NW.open && NW.days && !NW.pickEnd ? `<small>آخر جولة تسكّر ${esc(nwDayS(addDays(en, 1)))} الساعة ${esc(nwCloseTxt(NW.open))}</small>` : ''}${NW.koQ && NW.days ? '<small><i class="nc-k"></i> أيام المواجهة</small>' : ''}</p>`;
 }
 const nwCalRe = () => { const el = document.getElementById('nw-cal'); if (el) el.innerHTML = nwCal(); };
 ACTS['nw-cal-d'] = t => { const d = t.dataset.d, td = todayKW(), st = nwStart();
