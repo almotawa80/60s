@@ -4280,11 +4280,14 @@ const BD_LEN = { 10: { rn: 1, sp: 4, d: 1 }, 20: { rn: 2, sp: 6, d: 1 }, 30: { r
 /* v1048 (Khalid board v2): questions per team for each game length */
 const BD_N = { 10: 4, 20: 8, 30: 12 };
 function bdOpts2(){ const c = (NW.classes || []).find(x => x.id === NW.cls[0]) || {};
-  if (BD.lvSet !== c.id) { BD.lvSet = c.id; BD.lv = stageOf(c.name) === 'p' ? 0 : 1; } BD.len = BD.len || 20; BD.mg = false; BD.split = 'rand'; BD.rn = BD_LEN[BD.len].rn;
+  if (BD.lvSet !== c.id) { BD.lvSet = c.id; BD.lv = stageOf(c.name) === 'p' ? 0 : 1; } BD.nq = BD.nq || 5; BD.len = BD.len || 20; BD.mg = false; BD.split = 'rand'; BD.rn = 1;
   const chip = (on, act, d, h) => `<button type="button" class="bd-chip${on ? ' on' : ''}" data-act="${act}" data-v="${d}">${h}</button>`;
   return `<div class="nw-grp bd-set"><div class="bd-lb">كم فريق؟</div><div class="bd-row">${[2, 3, 4].map(n => chip(BD.T === n, 'bd-set-t', n, n)).join('')}</div>
-    <div class="bd-lb">طول اللعبة</div><div class="bd-row">${[[10, 'قصيرة'], [20, 'عادية'], [30, 'طويلة']].map(o => chip(BD.len === o[0], 'bd-set-len', o[0], `<b>${o[0]} دقيقة</b><small>${o[1]}</small>`)).join('')}</div>
-    <p class="bd-sum">قرعة تختار مين يبدأ · سؤال لكل فريق بدوره · ${BD_N[BD.len] || 8} أسئلة لكل فريق</p></div>`; }
+    <div class="bd-lb">كم سؤال لكل فريق؟</div><div class="bd-row">${[5, 10, 15].map(n => chip(BD.nq === n, 'bd-set-nq', n, `<b>${n}</b><small>${bdMin(n)}</small>`)).join('')}</div>
+    <p class="bd-sum">قرعة تختار مين يبدأ · سؤال لكل فريق بدوره · المجموع ${BD.nq * BD.T} سؤال</p></div>`; }
+/* v1054 (Khalid «ليش بالوقت؟ المعلم يختار العدد»): the teacher picks questions per team; the time under each is an estimate (~1 min a question) */
+function bdMin(n){ const m = Math.max(1, Math.round(n * BD.T * 0.67)); return 'تقريباً ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m + (m <= 10 ? ' دقايق' : ' دقيقة')); }
+ACTS['bd-set-nq'] = t => { BD.nq = Number(t.dataset.v); nwRender(); };
 ACTS['bd-set-len'] = t => { BD.len = Number(t.dataset.v); BD.rn = BD_LEN[BD.len].rn; nwRender(); };
 const nwSelApply = () => { const sel = NW.sel || [], cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
@@ -9296,7 +9299,7 @@ function bdDraw(){
     const w = BD.drawW;
     h = `<div class="bd-call bd-draw"><small>القرعة</small><h2>${w == null ? 'مين يبدأ؟' : esc(BD.teams[w].n) + ' يبدأ!'}</h2><div class="bd-dr" data-n="${BD.T}">${BD.teams.map((t, i) => `<div class="bd-drn${w === i ? ' win' : ''}" style="--c:${t.c}">${esc(t.n)}</div>`).join('')}</div>${w == null ? '<button class="btn" data-act="bd-spin">🎲 اسحب القرعة</button>' : '<button class="btn" data-act="bd-play">ابدأ</button>'}</div>`;
   } else if (BD.st === 'q') {
-    const q = BD.q, ans = BD.ans, N = BD_N[BD.len || 20] || 8, t0 = BD.teams[BD.turn], t = BD.teams[bdNow()], ll = t0.ll, opts = q.options.length;
+    const q = BD.q, ans = BD.ans, N = BD.nq || 5, t0 = BD.teams[BD.turn], t = BD.teams[bdNow()], ll = t0.ll, opts = q.options.length;
     const lbl = BD.pass != null ? `↪️ ${esc(t0.n)} حوّلوا السؤال لـ ${esc(t.n)}` : `${esc(t.n)} · سؤال ${Math.floor(BD.k / BD.T) + 1} من ${N}`;
     const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">${lbl}</span><span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span></div>`; /* v1051 (Khalid): no «غيره», absent students are removed on the teams screen */
     const reveal = ans != null, cut = BD.cut || [];
@@ -9321,14 +9324,14 @@ const BD_SAVE = 'mc_bd_save';
 function bdSave(){ try {
   if (BD.st !== 'draw' && BD.st !== 'q') { localStorage.removeItem(BD_SAVE); return; }
   const left = BD.st === 'q' && BD.ans == null ? Math.max(1000, BD.paused ? BD.left : BD.end - Date.now()) : 0;
-  localStorage.setItem(BD_SAVE, JSON.stringify({ at: Date.now(), T: BD.T, len: BD.len, lv: BD.lv, teams: BD.teams, students: BD.students, qs: BD.qs.slice(BD.qi, BD.qi + 300), q: BD.q,
+  localStorage.setItem(BD_SAVE, JSON.stringify({ at: Date.now(), T: BD.T, len: BD.len, nq: BD.nq, lv: BD.lv, teams: BD.teams, students: BD.students, qs: BD.qs.slice(BD.qi, BD.qi + 300), q: BD.q,
     k: BD.k, turn: BD.turn, pass: BD.pass, st: BD.st, drawW: BD.drawW, who: BD.who, ans: BD.ans, cut: BD.cut, fb: BD.fb, secs: BD.secs, left }));
 } catch(_){} }
 async function bdResumeAsk(){ let d; try { d = JSON.parse(localStorage.getItem(BD_SAVE) || 'null'); } catch(_){}
   if (!d || Date.now() - d.at > 6 * 3600e3 || !Array.isArray(d.teams) || !d.teams.length) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
   if (document.querySelector('.bd')) return;
   if (!await ask(d.teams.map(t => t.n + ' ' + t.s).join(' · '), { title: 'نكمل لعبة السبورة؟', ok: 'نكمل', cancel: 'لا' })) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
-  Object.assign(BD, { T: d.T, len: d.len, lv: d.lv, teams: d.teams, students: d.students, qs: d.qs.length ? d.qs : [d.q], qi: 0, q: d.q, k: d.k, turn: d.turn, pass: d.pass, st: d.st, drawW: d.drawW,
+  Object.assign(BD, { T: d.T, len: d.len, nq: d.nq || 5, lv: d.lv, teams: d.teams, students: d.students, qs: d.qs.length ? d.qs : [d.q], qi: 0, q: d.q, k: d.k, turn: d.turn, pass: d.pass, st: d.st, drawW: d.drawW,
     ans: d.ans, cut: d.cut || [], fb: d.fb || '', secs: d.secs || bdSecs(), shown: [], paused: 0, resumed: true });
   BD.who = (d.who && BD.students.find(x => x.id === d.who.id)) || d.who; BD.teams.forEach(t => { t.ll = t.ll || {}; t.used = t.used || []; t.m = (t.m || []).map(x => BD.students.find(y => y.id === x.id) || x); });
   BD.gen++; clearInterval(BD.tm); S.locked = true; BD.end = Date.now() + (d.left || BD.secs * 1000); bdDraw(); if (BD.st === 'q' && BD.ans == null) bdTimer(); }
@@ -9343,7 +9346,7 @@ const BD_SV = { swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 function bdHost(){ let h = document.getElementById('bdv'); if (!h) { h = document.createElement('div'); h.id = 'bdv'; document.body.appendChild(h); } return h; }
 function bdClose(){ const h = document.getElementById('bdv'); if (h) h.remove(); }
 function bdNow(){ return BD.pass != null ? BD.pass : BD.turn; }
-function bdNextTxt(){ const N = BD_N[BD.len || 20] || 8; return BD.k + 1 >= N * BD.T ? '🏆 النتيجة' : 'دور ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
+function bdNextTxt(){ const N = BD.nq || 5; return BD.k + 1 >= N * BD.T ? '🏆 النتيجة' : 'دور ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
 ACTS['bd-move'] = t => { BD.cp = null; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
 ACTS['bd-tname'] = t => { const i = Number(t.dataset.t), v = String(t.value || '').trim().slice(0, 16) || BD_COL[i][0]; BD.teams[i].n = v; (BD.names = BD.names || [])[i] = v; BD.ed = null; bdDraw(); };
 ACTS['bd-abs'] = t => { BD.cp = null; const tm = BD.teams[Number(t.dataset.t)], k = tm.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; if (tm.m.length <= 1) return toast('كل فريق يحتاج طالب واحد على الأقل'); tm.m.splice(k, 1); (BD.absent = BD.absent || []).push(t.dataset.id); bdDraw(); };
@@ -9399,7 +9402,7 @@ function bdDone(v){ /* v: option index, -1 timeout */
   if (ok) FX.correct && FX.correct(document.querySelector('.bd-opt.good'), 10, 1); else FX.wrong && FX.wrong(null, false);
 }
 ACTS['bd-ans'] = t => { if (BD.ans != null || BD.st !== 'q') return; const i = Number(t.dataset.i); if ((BD.cut || []).includes(i)) return; haptic(); bdDone(i); };
-ACTS['bd-next'] = () => { const N = BD_N[BD.len || 20] || 8; BD.k++; if (BD.k >= N * BD.T) { BD.st = 'end'; return bdDraw(); } BD.turn = (BD.turn + 1) % BD.T; bdQ(); };
+ACTS['bd-next'] = () => { const N = BD.nq || 5; BD.k++; if (BD.k >= N * BD.T) { BD.st = 'end'; return bdDraw(); } BD.turn = (BD.turn + 1) % BD.T; bdQ(); };
 
 })();
 /* edit-student form: highlight the chosen chip */
