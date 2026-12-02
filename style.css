@@ -8143,3 +8143,22 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .cg-l .sw-main.cg-r{
 /* v1047 (Khalid «الزر مو ثابت»): iOS ignored sticky inside the scrolling board, pin «ابدأ اللعبة» to the screen bottom */
 html body:not(#a):not(#b):not(#c) .bd .bd-go{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:18px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,60,80,0),rgba(16,52,72,.94) 38%)}
 html body:not(#a):not(#b):not(#c) .bd:has(.bd-go){padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+/* v1048 board v2: draw, lifelines, rolling scores */
+html body:not(#a):not(#b):not(#c) .bd .bd-draw{gap:18px}
+html body:not(#a):not(#b):not(#c) .bd .bd-draw small{font-size:clamp(15px,1.8vw,20px);font-weight:800;color:#39C7CF}
+html body:not(#a):not(#b):not(#c) .bd .bd-draw h2{font-size:clamp(32px,5vw,58px);min-height:1.3em}
+html body:not(#a):not(#b):not(#c) .bd .bd-dr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:760px}
+html body:not(#a):not(#b):not(#c) .bd .bd-dr[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+html body:not(#a):not(#b):not(#c) .bd .bd-drn{padding:22px 12px;border-radius:22px;font-size:clamp(20px,2.8vw,32px);font-weight:900;color:#fff;background:color-mix(in srgb,var(--c) 22%,#14304A);border:2px solid color-mix(in srgb,var(--c) 55%,transparent);opacity:.55;transition:transform .12s,opacity .12s,box-shadow .12s}
+html body:not(#a):not(#b):not(#c) .bd .bd-drn.on,html body:not(#a):not(#b):not(#c) .bd .bd-drn.win{opacity:1;transform:scale(1.07);background:var(--c);box-shadow:0 0 0 4px rgba(255,255,255,.3),0 0 34px color-mix(in srgb,var(--c) 70%,transparent)}
+html body:not(#a):not(#b):not(#c) .bd .bd-drn.win{animation:bdWin .7s ease-out}
+@keyframes bdWin{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1.07)}}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll button{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 18px;border-radius:16px;border:1px solid rgba(57,199,207,.45);background:rgba(57,199,207,.12);color:#fff;font:800 clamp(15px,1.7vw,19px) inherit;font-family:inherit;cursor:pointer}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll button i{font-style:normal;font-size:1.3em}
+html body:not(#a):not(#b):not(#c) .bd .bd-ll button:disabled{opacity:.3;cursor:default;text-decoration:line-through}
+html body:not(#a):not(#b):not(#c):not(#d) .bd .bd-opt.cut{visibility:hidden!important;pointer-events:none}
+html body:not(#a):not(#b):not(#c) .bd .bd-fb .ll{color:#39C7CF}
+html body:not(#a):not(#b):not(#c) .bd .bd-sc em{display:inline-block}
+html body:not(#a):not(#b):not(#c) .bd .bd-sc.gain em{animation:bdGain 1.3s ease-out}
+@keyframes bdGain{0%{transform:scale(1)}25%{transform:scale(1.45);color:#fff}55%{transform:scale(.95)}100%{transform:scale(1)}}
