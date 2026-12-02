@@ -2952,9 +2952,10 @@ ACTS['set-mode'] = t => { LS.set('mc_mode', t.dataset.v); applyMode(); t.parentE
 const NS = { stack: [], cur: null, keepY: null, swipe: false };
 function pgBg(){ const tb = $app.querySelector(':scope > .t-body'), d = document.documentElement.style; d.setProperty('--pgh', innerHeight + 'px'); d.setProperty('--pgy', (tb ? -tb.getBoundingClientRect().top : 0) + 'px'); }
 function snapLayer(html, y, cls){
-  const r = $app.getBoundingClientRect();
+  /* v1055 (Khalid: settings rows looked small then jumped bigger): with the teacher font size (html zoom) the measured px got zoomed twice; copy #app's own centred max-width instead */
+  const mw = getComputedStyle($app).maxWidth;
   const L = document.createElement('div'); L.className = 'pg-layer ' + (cls || '');
-  L.innerHTML = `<div class="pg-in" style="left:${r.left}px;width:${r.width}px"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
+  L.innerHTML = `<div class="pg-in" style="left:0;right:0;margin:0 auto;max-width:${mw}"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
   document.body.appendChild(L);
   const tt = L.querySelector('.pg-sc > .t-top'); if (tt && y > 0) { const c = tt.cloneNode(true); c.classList.add('pg-tt'); L.firstChild.prepend(c); tt.style.visibility = 'hidden'; }
   return L;
@@ -8181,7 +8182,11 @@ const mySubjects = () => String(SG('prof_subject') || '').split('|').filter(Bool
 /* v972 (Khalid): القرآن الكريم counts as part of التربية الإسلامية, so an Islamic teacher sees it with his subjects (bank, new challenge) */
 const myBankSubj = () => { const m = mySubjects(); return m.includes('التربية الإسلامية') && !m.includes('القرآن الكريم') ? m.concat('القرآن الكريم') : m; };
 const optLabel = k => { if (OPTS[k].multi) { const v = String(SG(k) || '').split('|').filter(Boolean); return v.length ? v.join('، ') : 'بدون'; } const x = OPTS[k].o().find(o => o[0] === optGet(k)); return x ? x[1] : ''; };
-const optRow = (k, label, extra) => sRow(Object.assign({ act: 'go', attrs: `data-h="#/t/opt/${k}"`, label, val: esc(optLabel(k)) }, extra || {}));
+/* v1055 (Khalid «عجلة دوارة أسهل من إنه يدش صفحة ويرجع»): single-choice settings open the wheel in place; multi-choice still open a page */
+const optRow = (k, label, extra) => sRow(Object.assign(OPTS[k].multi ? { act: 'go', attrs: `data-h="#/t/opt/${k}"` } : { act: 'opt-wheel', attrs: `data-k="${k}"` }, { label, val: esc(optLabel(k)) }, extra || {}));
+ACTS['opt-wheel'] = async t => { const k = t.dataset.k, O = OPTS[k], L = O.o(), cur = optGet(k);
+  const i = await pickNum({ title: O.t, min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(x => x[0] === cur)), fmt: i => L[i][1], sub: i => L[i][2] || '' });
+  if (i == null || L[i][0] === cur) return; await saveSettings({ [k]: L[i][0] }); rerender(); };
 ACTS['go'] = t => go(t.dataset.h);
 function tOpt(k){
   const O = OPTS[k]; if (!O) return go('#/t/settings');
