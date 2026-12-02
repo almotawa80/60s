@@ -1109,20 +1109,12 @@ function kwTier(i){ return i < 3 ? [3, 20] : i < 6 ? [4, 15] : [6, 10]; }
 const LK_AGE = 'art-arch-stone art-craft-iron art-khatt-ice cont-africa-ice cont-americas-bronze cont-europe-stone cont-oceania-iron hist-ancient-iron hist-caliphs-ice hist-prophets-ice hist-scholars-bronze hist-states-stone hist-voyages-iron kw3-ice kw4-stone kw5-stone kw6-bronze kw7-bronze kw8-iron kw9-iron sol-earth-ice sol-jupiter-stone sol-mars-stone sol-neptune-iron sol-saturn-bronze sol-uranus-bronze sol-venus-ice world-art-bronze world-cont-ice world-hist-iron world-sol-stone'.split(' ').reduce((m, f) => { const a = f.split('-'), age = a.pop(); m[a[0] === 'kw' || a[0].indexOf('kw') === 0 ? a[0] : a[0] + ':' + a[1]] = age; return m; }, {});
 const lkAge = k => LK_AGE[k] || '';
 const lkSrc = k => { const a = lkAge(k); return a ? 'img/ar/lk/lk-' + k.replace(':', '-') + '-' + a + '.webp?v=1' : ''; };
-/* v1016 unlock moment (Khalid 2026-12-02): the age picture breaks and the real island appears. ice shatters, stone crumbles, bronze shines then melts, iron sparks then cools */
-const LK_SH = [[0,0,52,0,44,42,0,30],[52,0,100,0,100,34,60,44,44,42],[0,30,44,42,36,72,0,64],[44,42,60,44,64,74,36,72],[60,44,100,34,100,70,64,74],[0,64,36,72,30,100,0,100],[36,72,64,74,70,100,30,100],[64,74,100,70,100,100,70,100]];
-function lkBreakHtml(real, k){ const a = lkAge(k), src = lkSrc(k); if (!a) return '';
-  const rnd = (x, y) => Math.round(x + Math.random() * (y - x));
-  let age = '<img src="' + src + '" alt="" draggable="false">';
-  if (a === 'ice' || a === 'stone') age = LK_SH.map(p => { let cx = 0, cy = 0, n = p.length / 2, pts = []; for (let j = 0; j < p.length; j += 2) { cx += p[j] / n; cy += p[j + 1] / n; pts.push(p[j] + '% ' + p[j + 1] + '%'); }
-    const st = a === 'ice' ? '--x:' + Math.round((cx - 50) * 3.2) + 'px;--y:' + Math.round((cy - 50) * 3.2 - 20) + 'px;--r:' + rnd(-70, 70) + 'deg' : '--x:' + Math.round((cx - 50) * .7) + 'px;--y:' + rnd(150, 230) + 'px;--r:' + rnd(-35, 35) + 'deg;--d:' + (((100 - cy) / 100) * .35).toFixed(2) + 's';
-    return '<img class="lkb-s" src="' + src + '" alt="" draggable="false" style="clip-path:polygon(' + pts.join(',') + ');' + st + '">'; }).join('');
-  let fx = '', n = a === 'iron' ? 18 : 14;
-  for (let i = 0; i < n; i++) { const t = i / n * 6.283 + Math.random() * .4, r = rnd(60, 120);
-    fx += '<i class="lkp" style="--x:' + Math.round(Math.cos(t) * r) + 'px;--y:' + Math.round(Math.sin(t) * r - (a === 'iron' ? 40 : 0)) + 'px;--d:' + (Math.random() * .35).toFixed(2) + 's;left:' + rnd(30, 70) + '%;top:' + rnd(a === 'bronze' ? 55 : 30, a === 'bronze' ? 80 : 65) + '%"></i>'; }
-  if (a === 'iron') for (let i = 0; i < 4; i++) fx += '<i class="lks" style="left:' + rnd(25, 65) + '%;--d:' + (1 + i * .18).toFixed(2) + 's"></i>';
-  if (a === 'bronze') fx += '<i class="lkb-sh" style="-webkit-mask-image:url(' + src + ');mask-image:url(' + src + ')"></i>';
-  return '<span class="lkb lkb-' + a + '"><img class="lkb-r" src="' + real + '" alt="" draggable="false"><span class="lkb-a">' + age + '</span>' + fx + '</span>'; }
+/* v1033 unlock moment: Kuwait stone islands play the host scene (lks.js, lkUnlock); everywhere else the age picture glows, fades, and the real island appears (Khalid rejected the per-age cracks / melting, the other hosts' scenes come later) */
+function lkBreakHtml(real, k){ const src = lkSrc(k); if (!src) return '';
+  return '<span class="lkb"><img class="lkb-r" src="' + real + '" alt="" draggable="false"><img class="lkb-a" src="' + src + '" alt="" draggable="false"><i class="lkb-f"></i></span>'; }
+function lkUnlock(c, fallback){ const ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
+  loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== 'isl' || document.querySelector('.lks-ov')) return;
+    window.lkScene({ shell: 'img/ar/lks/shell-kw' + (c + 1) + '.webp?v=1', real: 'img/ar/kw/i' + (c + 1) + '.webp?v=1', name: KW[c][0], label: 'الجزيرة ' + (c + 1) + ' من 9', player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver }); }).catch(fallback); }
 /* other worlds: a newly opened island plays its break once (after the passport stamp) */
 function lkWxCheck(w, p, list){ if (!p || S.demo || !S.token) return; const key = 'mc_lkw_' + String(S.token).slice(-8) + '_' + w.k, was = LS.get(key);
   LS.set(key, String(p.cur)); if (was === null || !(p.cur > Number(was))) return; const s = list[p.cur]; if (!lkAge(s)) return; const g = AR.gen;
@@ -1178,8 +1170,9 @@ ACTS['tt-back'] = () => { const el = document.getElementById('tt'); if (el) el.o
 /* promotion: once per new island (first visit only remembers where the player is) */
 function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov')) return void setTimeout(ktPromo, 1500); /* v921 (Khalid): Kuwait promotion only inside the Kuwait world; from another world it waits until the player enters Kuwait */ const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_kw_' + sid, c = kwCur(h.lvl.n), was = LS.get(k);
   LS.set(k, String(c)); if (was === null || !(c > Number(was))) return;
-  haptic && haptic(); FX.confetti && FX.confetti(2500);
-  modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + (lkBreakHtml('img/ar/kw/i' + (c + 1) + '.webp?v=1', 'kw' + (c + 1)) || '<img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">') + '<b>' + esc(KW[c][0]) + '</b><small>الجزيرة ' + (c + 1) + ' من 9</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); }
+  const pop = () => { haptic && haptic(); FX.confetti && FX.confetti(2500);
+    modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + (lkBreakHtml('img/ar/kw/i' + (c + 1) + '.webp?v=1', 'kw' + (c + 1)) || '<img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">') + '<b>' + esc(KW[c][0]) + '</b><small>الجزيرة ' + (c + 1) + ' من 9</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); };
+  if (lkAge('kw' + (c + 1)) === 'stone') return void lkUnlock(c, pop); pop(); }
 ACTS['ar-kw'] = t => ACTS['ar-isl'](t); /* v836: Kuwait islands play by tap too */
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
