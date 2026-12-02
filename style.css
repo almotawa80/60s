@@ -7726,3 +7726,5 @@ html body:not(#a):not(#b) .lbx-top>span{flex:1 0 100%;order:3}
 html body:not(#a):not(#b):not(#c) .lbx-pod{margin-top:34px!important}
 /* v996 (Khalid «زر الرجوع فيه ظلال»): student back button is a flat round chip, no dark 3D base */
 html body:not(.wide):not(#a):not(#b):not(#c) .icon-btn.s-back{box-shadow:none!important;border:0!important;background:rgba(255,255,255,.08)!important;color:#fff!important;transform:none}
+/* v997: note under extra types (one extra question per round) */
+.nw-mixn{margin:8px 4px 0;font-size:13.5px;line-height:1.6;color:var(--muted);text-align:center}.nw-mixn b{color:var(--ink);font-weight:800}

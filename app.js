@@ -4001,7 +4001,9 @@ function subjTiles(c, sel, act, extra, afterMine){
     + none.map(s => tile('x:' + s, SUBJ_EMOJI[s] || '📚', String(s).replace(/^(اللغة|التربية) /, ''), 'ما فيها أسئلة بعد', true)).join('');
   if (none.length) afterMine = (afterMine || '') + `<button type="button" class="link nw-link" data-act="nw-goq">＋ أضف أسئلة ${esc(none[0])}</button>`;
   const gt = NW_GEN.filter(o => gen[o[0]] || sel.includes(o[0])).map(o => tile(o[0], o[1], o[2], gen[o[0]] ? gen[o[0]] + ' سؤال' : '', false)).join('');
-  return (mt || ot ? `${mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>` : ''}${afterMine || ''}${ot ? `<div class="nw-lbl">مواد أخرى</div><div class="nw-tiles">${ot}</div>` : ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : sl.less ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-mysubj">موادي بس</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة إضافية <small>اختياري · تنخلط مع أسئلة المادة</small></div><div class="nw-tiles nw-gen">${gt}</div>` : '');
+  return (mt || ot ? `${mt ? `<div class="nw-lbl">موادي</div><div class="nw-tiles">${mt}</div>` : ''}${afterMine || ''}${ot ? `<div class="nw-lbl">مواد أخرى</div><div class="nw-tiles">${ot}</div>` : ''}${sl.hid ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-allsubj">مادة ثانية؟</button>` : sl.less ? `<button type="button" class="link nw-link nw-more-subj" data-act="nw-mysubj">موادي بس</button>` : ''}` : '') + (gt ? `<div class="nw-lbl">أسئلة إضافية <small>اختياري · تنخلط مع أسئلة المادة</small></div><div class="nw-tiles nw-gen">${gt}</div>` : '') +
+    /* v997 (Khalid): subject + extras → one extra question per round, the rest from the subject */
+    (sel.some(k => NW_GEN.some(o => o[0] === k)) && sel.some(k => !NW_GEN.some(o => o[0] === k)) ? `<p class="nw-mixn">كل جولة: <b>${(c && (c.stage === 'primary' || stageOf(c.name || '') === 'p')) ? 2 : 3} أسئلة من المادة</b> + <b>سؤال واحد</b> إضافي</p>` : '');
 }
 ACTS['nw-goq'] = () => go('#/t/questions');
 async function tNew(fresh){
@@ -6031,6 +6033,8 @@ ACTS['cp-try'] = async t => {
     const seen = new Set(); pool = pool.filter(q => !seen.has(q.id) && seen.add(q.id));
     if (pool.length < 4) { t.removeAttribute('aria-busy'); return toast('ما فيه أسئلة كافية في «أسئلتي» لهذا التحدي، أضف دروس من بنك الأسئلة'); }
     for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    { const cq = pool.filter(q => (q.qtype || 'curriculum') === 'curriculum'), xq = pool.filter(q => (q.qtype || 'curriculum') !== 'curriculum'); /* v997: same as start_attempt, one extra question per round */
+      if (types.indexOf('curriculum') >= 0 && cq.length >= 3 && xq.length) { pool = cq.slice(0, 3); pool.splice(Math.floor(Math.random() * 4), 0, xq[0]); } }
     LS.set('mc_demoq', JSON.stringify(pool.slice(0, 4).map(q => ({ body: q.body, options: q.options, c: q.correct_index, payload: q.payload || null }))));
     t.removeAttribute('aria-busy'); themePreview(cls.style || k.style || 'mid');
   } catch(e){ t.removeAttribute('aria-busy'); toast(errMsg(e)); }
