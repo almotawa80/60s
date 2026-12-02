@@ -9297,9 +9297,9 @@ function bdDraw(){
   } else if (BD.st === 'q') {
     const q = BD.q, ans = BD.ans, N = BD_N[BD.len || 20] || 8, t0 = BD.teams[BD.turn], t = BD.teams[bdNow()], ll = t0.ll, opts = q.options.length;
     const lbl = BD.pass != null ? `↪️ ${esc(t0.n)} حوّلوا السؤال لـ ${esc(t.n)}` : `${esc(t.n)} · سؤال ${Math.floor(BD.k / BD.T) + 1} من ${N}`;
-    const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">${lbl}</span><span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span>${ans == null ? '<button type="button" class="bd-dice" data-act="bd-dice">🎲 غيره</button>' : ''}</div>`;
+    const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">${lbl}</span><span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span></div>`; /* v1051 (Khalid): no «غيره», absent students are removed on the teams screen */
     const reveal = ans != null, cut = BD.cut || [];
-    const lifes = ans == null && BD.pass == null ? `<div class="bd-ll"><button type="button" data-act="bd-ll" data-v="cut" ${ll.cut || opts < 4 ? 'disabled' : ''}><i>✂️</i><span>حذف إجابتين</span></button><button type="button" data-act="bd-ll" data-v="swap" ${ll.swap ? 'disabled' : ''}><i>🔄</i><span>تبديل السؤال</span></button>${BD.T > 1 ? `<button type="button" data-act="bd-ll" data-v="pass" ${ll.pass ? 'disabled' : ''}><i>↪️</i><span>حوّله لـ ${esc(BD.teams[(BD.turn + 1) % BD.T].n)}</span></button>` : ''}</div>` : '';
+    const lifes = ans == null && BD.pass == null ? `<div class="bd-ll"><button type="button" data-act="bd-ll" data-v="cut" ${ll.cut || opts < 4 ? 'disabled' : ''}><i class="bd-ff">50:50</i><span>حذف إجابتين</span></button><button type="button" data-act="bd-ll" data-v="swap" ${ll.swap ? 'disabled' : ''}>${BD_SV.swap}<span>تبديل السؤال</span></button>${BD.T > 1 ? `<button type="button" data-act="bd-ll" data-v="pass" ${ll.pass ? 'disabled' : ''}>${BD_SV.pass}<span>حوّله لـ ${esc(BD.teams[(BD.turn + 1) % BD.T].n)}</span></button>` : ''}</div>` : '';
     h = head + `<div class="bd-qrow"><div class="qbox bd-q${q.image ? ' has-img' : ''}">${q.image ? `<img class="bd-qimg" src="${esc(q.image)}" alt="">` : ''}<span>${esc(q.body)}</span></div><div class="bd-ring" id="bd-ring" style="--p:100"><b id="bd-left">${Math.max(0, Math.ceil((BD.end - Date.now()) / 1000))}</b></div></div>` +
       `<div class="bd-opts${opts === 2 ? ' tf' : ''}">${q.options.map((o, i) => `<button type="button" class="bd-opt oc${i}${cut.includes(i) ? ' cut' : ''}${reveal ? (i === q.correct_index ? ' good' : i === ans ? ' bad' : ' dim') : ''}" data-act="bd-ans" data-i="${i}" ${cut.includes(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` +
       lifes + `<div class="bd-fb">${BD.fb || ''}</div>` + (ans == null ? '' : `<button class="btn bd-next" data-act="bd-next">${bdNextTxt()}</button>`);
@@ -9314,6 +9314,8 @@ function bdDraw(){
   if (BD.st === 'end') setTimeout(() => FX.win && FX.win(false), 200);
   bdRoll();
 }
+/* v1051 lifeline line icons (Khalid: same line style as the tab bar, no colour emoji) */
+const BD_SV = { swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>', pass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H6"/><path d="M11 6l-6 6 6 6"/></svg>' };
 function bdNow(){ return BD.pass != null ? BD.pass : BD.turn; }
 function bdNextTxt(){ const N = BD_N[BD.len || 20] || 8; return BD.k + 1 >= N * BD.T ? '🏆 النتيجة' : 'دور ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
 ACTS['bd-move'] = t => { BD.cp = null; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
@@ -9357,8 +9359,8 @@ function bdTimer(){ const g = BD.gen; clearInterval(BD.tm);
     if (left <= 0) { clearInterval(BD.tm); bdDone(-1); } };
   run(); BD.tm = setInterval(run, 250); }
 ACTS['bd-ll'] = t => { if (BD.ans != null || BD.pass != null) return; const k = t.dataset.v, tm = BD.teams[BD.turn]; if (tm.ll[k]) return; haptic();
-  if (k === 'cut') { const q = BD.q; if (q.options.length < 4) return; tm.ll.cut = 1; BD.cut = bdShuffle(q.options.map((_, i) => i).filter(i => i !== q.correct_index)).slice(0, 2); BD.fb = '<span class="ll">✂️ انحذفت إجابتين</span>'; bdDraw(); }
-  else if (k === 'swap') { tm.ll.swap = 1; bdNextQ(); BD.fb = '<span class="ll">🔄 سؤال جديد، الوقت يكمل</span>'; bdDraw(); bdTimer(); }
+  if (k === 'cut') { const q = BD.q; if (q.options.length < 4) return; tm.ll.cut = 1; BD.cut = bdShuffle(q.options.map((_, i) => i).filter(i => i !== q.correct_index)).slice(0, 2); BD.fb = ''; bdDraw(); }
+  else if (k === 'swap') { tm.ll.swap = 1; bdNextQ(); BD.fb = '<span class="ll">سؤال جديد، الوقت يكمل</span>'; bdDraw(); bdTimer(); }
   else if (k === 'pass' && BD.T > 1) { tm.ll.pass = 1; BD.pass = (BD.turn + 1) % BD.T; bdPick(BD.pass); BD.cut = []; BD.gen++; BD.end = Date.now() + BD.secs * 1000; BD.fb = ''; bdDraw(); bdTimer(); } };
 function bdDone(v){ /* v: option index, -1 timeout */
   if (BD.ans != null) return; clearInterval(BD.tm); S.locked = true;
