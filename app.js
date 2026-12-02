@@ -9381,7 +9381,7 @@ function bdQ(){
 function bdTimer(){ const g = BD.gen; clearInterval(BD.tm);
   const run = () => { if (BD.gen !== g || BD.ans != null) return clearInterval(BD.tm);
     const left = Math.max(0, Math.ceil((BD.end - Date.now()) / 1000)), e = document.getElementById('bd-left'), r = document.getElementById('bd-ring');
-    if (e) e.textContent = left; if (left <= 5 && left > 0 && FX.tick && left !== BD.lastT) FX.tick(); BD.lastT = left;
+    if (e) e.textContent = left; if (left <= 5 && left > 0 && left !== BD.lastT) (FX.heart || FX.tick || (() => {}))(); /* v1053 (Khalid «ابي نبض»): heartbeat, not a tick */ BD.lastT = left;
     if (left <= 0) { clearInterval(BD.tm); bdDone(-1); } };
   run(); BD.tm = setInterval(run, 250);
   /* v1052 (Khalid): the bar slides smoothly (every frame) and goes green → yellow (half) → red (last 5 seconds) */
