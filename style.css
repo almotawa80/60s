@@ -8018,3 +8018,10 @@ html body:not(#a):not(#b) .bd .qbox.bd-q{flex:none}
 html body:not(#a):not(#b) .bd>*{position:relative;z-index:1}
 html body:not(#a):not(#b) .bd::after{content:"";position:fixed;left:0;right:0;bottom:0;height:70px;z-index:0;pointer-events:none;opacity:.35;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 70' preserveAspectRatio='none'%3E%3Cpath d='M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 V70 H0Z' fill='%2339C7CF' opacity='.35'/%3E%3Cpath d='M0 45 Q50 28 100 45 T200 45 T300 45 T400 45 V70 H0Z' fill='%23105762'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
 html body:not(#a):not(#b) .bd::before{display:none}
+/* v1029 team score cards */
+html body:not(#a):not(#b) .bd .bd-sc{background:#13283C;border:2px solid rgba(255,255,255,.06);border-bottom-width:2px;border-radius:20px;padding:10px 18px;box-shadow:0 5px 0 #0B1729;transition:transform .25s,box-shadow .25s,opacity .25s}
+html body:not(#a):not(#b) .bd .bd-sc span{display:flex;align-items:center;gap:10px}
+html body:not(#a):not(#b) .bd .bd-sc span::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent);flex:none}
+html body:not(#a):not(#b) .bd .bd-sc em{min-width:64px;text-align:center;background:rgba(245,183,43,.12);border-radius:14px;padding:2px 12px}
+html body:not(#a):not(#b) .bd .bd-top:has(.turn) .bd-sc:not(.turn){opacity:.6}
+html body:not(#a):not(#b) .bd .bd-sc.turn{background:color-mix(in srgb,var(--c) 26%,#13283C);border-color:var(--c);box-shadow:0 5px 0 #0B1729,0 0 24px color-mix(in srgb,var(--c) 55%,transparent);transform:translateY(-2px)}
