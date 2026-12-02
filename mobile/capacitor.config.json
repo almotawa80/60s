@@ -22,13 +22,13 @@
     "SplashScreen": {
       "launchShowDuration": 0,
       "launchAutoHide": true,
-      "backgroundColor": "#000000",
+      "backgroundColor": "#0B1729",
       "showSpinner": false,
       "splashFullScreen": true
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#000000"
+      "backgroundColor": "#0B1729"
     },
     "Keyboard": {
       "resizeOnFullScreen": true
