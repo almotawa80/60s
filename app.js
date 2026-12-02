@@ -3738,7 +3738,7 @@ async function noBankNote0(classes){
     return `<a class="h-nb" href="#/t/questions"><span class="e">📚</span><span class="grow"><b>ما عندنا أسئلة جاهزة لـ ${esc(bad.join('، '))}</b><small>ضيف أسئلتك أنت من «الأسئلة»، ونضيف الجاهزة قريب</small></span><i>‹</i></a>`;
   } catch (e) { return ''; }
 }
-async function tHome(){
+async function tHome(){ CL.chFrom = null;
   const gaP = rpc('live_t_active').catch(() => null);
   const [cl, cp, fin] = await Promise.all([
     sb.from('classes').select('*').eq('archived', false).order('created_at'),
@@ -4741,7 +4741,7 @@ function renderChallenge(gid){
     ${rows.length ? `<div class="ch-lh">${CL.chSel ? `<button class="ch-mini soft" data-act="ch-all">${CL.chSel.size === rows.length ? 'إلغاء الكل' : 'اختر الكل'}</button><button class="ch-mini soft" data-act="ch-sel-x">إلغاء</button>` : `<button class="ch-mini" data-act="ch-sel">✉️ إرسال رسالة</button><span></span>`}</div>
     <div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}</small>` : ''}</span><span class="cp-pts">${k.pts || '—'}</span></button>`; }).join('')}</div>`
       : `<div class="cl-empty sm"><b>ما فيه طلاب بعد</b><small>شارك رمز الصف من ⋯</small></div>`}</div>`;
-  view(String(c.title || 'التحدي').split('·').pop().trim(), body + (CL.chSel ? `<div class="ch-sendbar"><button class="btn" data-act="ch-send" ${CL.chSel.size ? '' : 'disabled'}>✉️ أرسل إلى ${CL.chSel.size}</button></div>` : ''), 'home', '', '#/t/home');
+  view(String(c.title || 'التحدي').split('·').pop().trim(), body + (CL.chSel ? `<div class="ch-sendbar"><button class="btn" data-act="ch-send" ${CL.chSel.size ? '' : 'disabled'}>✉️ أرسل إلى ${CL.chSel.size}</button></div>` : ''), CL.chFrom === gid ? 'classes' : 'home', '', CL.chFrom === gid ? '#/t/classes' : '#/t/home');
   chWarn(c); chStar(ks); chMsgLoad(gid, rows.map(x => x.id));
 }
 /* v1002: today's messages load together with the page data (one draw instead of a second redraw) */
@@ -4872,7 +4872,7 @@ function clsLive(k){ if (!k) return ''; const ph = phaseOf(k); if (ph === 'finis
   const d = ph === 'points' ? cfDays(todayKW(), k.points_end_date) : ph === 'knockout' ? cfDays(todayKW(), k.end_date) : null;
   const t = k.paused_at ? '⏸ متوقف' : ph === 'upcoming' ? '⏳ يبدأ قريب' : 'تحدي شغّال', sub = k.paused_at || d == null ? '' : d > 0 ? 'باقي ' + daysAr(d) : 'آخر يوم';
   return `<span class="cg-live${k.paused_at || ph === 'upcoming' ? ' off' : ''}" role="button" tabindex="0" data-act="cg-live" data-g="${esc(k.group_id || k.id)}"><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</span>`; }
-ACTS['cg-live'] = t => go('#/t/ch/' + encodeURIComponent(t.dataset.g));
+ACTS['cg-live'] = t => { CL.chFrom = t.dataset.g; go('#/t/ch/' + encodeURIComponent(t.dataset.g)); }; /* back from that challenge page returns to «الصفوف» */
 function clsRows(list){ const gs = clsGroups(list), cl = cgClosed();
   const row = c => { const st0 = CL.students[c.id] || [], comp = CL.comps[c.id], p = st0.filter(x => CST(x.id).today).length;
     const bn = (String(c.name).match(/[0-9٠-٩]+(?!.*[0-9٠-٩])/) || [String(c.name).trim().charAt(0)])[0];
