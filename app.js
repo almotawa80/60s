@@ -3830,7 +3830,7 @@ async function joinPrep(k){ const kc = (STP.classes || CL.classes || []).find(x 
   if (Object.keys(up).length) { const u = k.group_id ? await sb.from('competitions').update(up).eq('group_id', gid) : await sb.from('competitions').update(up).eq('id', k.id); if (u.error) throw u.error; }
   return { gid, title }; }
 ACTS['stp-new'] = () => { const ids = (STP.grp || []).map(c => c.id);
-  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
+  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
 ACTS['stp-join'] = async t => {
   const j = (STP.plan || []).filter(p => p.t), rest = (STP.plan || []).filter(p => !p.t); if (!j.length) return go('#/t/new');
   const by = {}; j.forEach(p => { const k = STP.classes.find(x => x.id === p.t.class_id); (by[k.name] = by[k.name] || []).push(p.c.name); });
@@ -3972,7 +3972,7 @@ ACTS['ob-open'] = () => obStart();
 ACTS['ob-demo'] = () => obStart(true);
 ACTS['ob-cardx'] = async () => { await saveSettings({ obCard: 1 }); rerender(); };
 /* ---- «تحدي جديد»: who → subject → how long → ready (one question per screen) ---- */
-const NW = { step: 1, cls: [], multi: false, cu: null, subj: '', days: 7, made: null, poll: null, startOff: 0, koQ: 0 };
+const NW = { step: 1, cls: [], multi: false, cu: null, subj: '', days: 5, made: null, poll: null, startOff: 0, koQ: 0 };
 /* v153 prizes: optional text for 1st/2nd/3rd (competitions.prizes text[]); the app only shows it, the teacher hands it over */
 const PZ_MD = ['🥇', '🥈', '🥉'], PZ_AR = ['الأول', 'الثاني', 'الثالث'];
 const pzVal = a => a && a.some(Boolean) ? { prizes: a.map(x => x || '') } : {};
@@ -4103,7 +4103,7 @@ async function tNew(fresh){
   const brd = location.hash.indexOf('#/t/new/board') === 0;
   /* v380 (Khalid): coming back within 10 minutes continues from the same step */
   const resume = NW.ts && Date.now() - NW.ts < 600000 && NW.step > 1 && NW.step < 4 && (NW.board === brd || !brd); /* v530: «تحدي مباشر» picked by the switch on #/t/new survives a swipe back from the lessons page */
-  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 7, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
+  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
   /* v423 (Khalid: ＋ تحدي slow): subjects/question counts load in the background; only step 2 waits for them */
   const prep = Promise.all([loadCurricula().catch(() => {}), qCounts().catch(() => {})]);
   NW.prepP = prep; prep.then(() => { if (NW.prepP === prep) NW.prepP = null; });
@@ -4121,7 +4121,9 @@ const WB_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" strok
 const nwModes = () => NW.board ? `<div class="nw-modes"><button class="${NW.phones !== false ? 'on' : ''}" data-act="nw-ph" data-v="1"><span class="e">📱</span><b>بجوالات الطلاب</b><small>السؤال على السبورة والجواب من جوالاتهم</small></button><button class="${NW.phones === false ? 'on' : ''}" data-act="nw-ph" data-v="0"><span class="e">🖥</span><b>بدون جوالات</b><small>فرق على السبورة والمعلم يضغط</small></button></div>` : '';
 const nwMode = () => `<div class="nw-mode" role="tablist"><button class="${NW.board ? '' : 'on'}" data-act="nw-mode" data-b="0">تحدي يومي</button><button class="${NW.board ? 'on' : ''}" data-act="nw-mode" data-b="1">${WB_IC}<span>تحدي مباشر</span></button></div>` + nwModes();
 const nwClsTiles = () => (gs => gs.map(g => (gs.length > 1 ? `<div class="cp-gh nw-gh"><b>${g.label}</b></div>` : '') + `<div class="nw-tiles">${g.items.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><span class="nw-e">👥</span><b>${esc(c.name)}</b><small>${busy ? 'عنده تحدي الحين' : STAGE_AR[c.stage] || ''}</small></button>`; }).join('')}</div>`).join(''))(clsGroups(NW.classes));
-const nwDaysTxt = d => d === 14 ? '14 يوم' : d + ' أيام';
+const nwDaysTxt = d => d >= 11 ? d + ' يوم' : d + ' أيام';
+const nwDayS = d => { const t = todayKW(); return d === t ? 'اليوم' : d === addDays(t, 1) ? 'بكرة' : new Date(d + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); };
+const nwRangeTxt = () => { const st = nwStart(), en = addDays(st, Math.max(1, NW.days || 5) - 1); return 'من ' + nwDayS(st) + ' لين ' + nwDayS(en); };
 function nwLesTxt(sel){ const cus = nwLesCus(sel); if (!cus.length || !QS.glob || !QS.pick) return 'كل الدروس';
   const p = cus.map(cu => { const by = q4By(cu), ls = q4VisLes(cu, by), on = ls.filter(l => by[l].some(q4On)).length; return on && on < ls.length ? [on, ls.length] : null; }).filter(Boolean);
   return !p.length ? 'كل الدروس' : cus.length === 1 ? p[0][0] + ' من ' + p[0][1] + ' دروس' : 'دروس مختارة'; }
@@ -4145,16 +4147,16 @@ function nwOne(){
     const sel = NW.sel || (NW.sel = []);
     subj = subjTiles(c, sel, 'nw-subj', undefined, ''); ready = sel.length > 0;
   }
-  const sel = NW.sel || [], sum = [nwDaysTxt(NW.days || 7), nwLesTxt(sel), nwDiffTxt()].join(' · ');
-  const opts = NW.more ? `<div class="nw-opts"><div class="nw-lbl">المدة</div><div class="nw-days">${[3, 7, 14].map(d => `<button class="${NW.days === d ? 'on' : ''}" data-act="nw-days" data-d="${d}">${nwDaysTxt(d)}</button>`).join('')}</div><p class="nw-note">${esc(nwEndTxt())}</p>
+  const sel = NW.sel || [], sum = [nwDaysTxt(NW.days || 5), nwLesTxt(sel), nwDiffTxt()].join(' · ');
+  const opts = !NW.board ? `<div class="nw-opts"><div class="nw-grp">
+        <button type="button" class="ce1-row nw-dur" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>مدة التحدي · ${esc(nwDaysTxt(NW.days || 5))}</b><small>${esc(nwRangeTxt())}${NW.open ? ' · تفتح ' + esc(openTxt(NW.open)) : ''}</small></span><span class="ce1-ch">←</span></button></div>
       ${ready ? nwLesRow(sel, 1) : ''}
       <div class="nw-grp">
-        <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
       </div></div>` : '';
   return nwMode() + `<div class="nw-one"><div class="nw-lbl nw-l1">الصف</div><div class="nw-tiles">${NW.classes.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><b>${esc(c.name)}</b>${busy ? '<small>عنده تحدي</small>' : ''}</button>`; }).join('')}</div>${subj}</div>
-    <button type="button" class="nw-sum1" data-act="nw-more" aria-expanded="${!!NW.more}"><span>${esc(sum)}</span><i>${NW.more ? '⌃' : '‹'}</i></button>${opts}
+    ${opts}
     <div class="nw-sp"></div><button class="btn nw-go" data-act="nw-go1" ${ready && NW.cls.length ? '' : 'disabled'}>ابدأ التحدي 🚀</button>`;
 }
 function nwRender(){
@@ -4231,7 +4233,7 @@ ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id; NW.clsTouched = true
     return nwRender(); }
   NW.cls = [id]; NW.step = 2; nwRender(); };
 ACTS['nw-ph'] = t => { NW.phones = t.dataset.v === '1'; nwRender(); };
-ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 7; NW.multi = false; NW.more = false;
+ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 5; NW.multi = false; NW.more = false;
   if (b) { NW.cls = NW.skip1 ? NW.cls : []; if (!NW.skip1) NW.step = 1; } else { NW.skip1 = false; NW.step = NW.classes.length ? 2 : 1; } /* v967: daily = one screen */ { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
 ACTS['nw-multi'] = () => { NW.multi = true; NW.cls = []; nwRender(); };
 ACTS['nw-next'] = () => { if (NW.cls.length) { NW.step = 2; nwRender(); } };
@@ -4340,7 +4342,7 @@ ACTS['nw-more'] = () => { NW.more = !NW.more; nwRender(); if (NW.more && !NW.boa
 function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24);
   return 'من ' + fmtDay(st) + ' إلى ' + fmtDay(sp.end_date) + (NW.koQ ? ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام مواجهات' : ''); }
 ACTS['nw-opt'] = t => { const k = t.dataset.k;
-  if (k === 'start') { NW.calM = nwStart().slice(0, 7); return modal(`<div class="aw-sheet nw-cal-s"><h3>يبدأ</h3><div id="nw-cal">${nwCal()}</div>
+  if (k === 'start') { NW.calM = nwStart().slice(0, 7); NW.pickEnd = false; return modal(`<div class="aw-sheet nw-cal-s"><h3>مدة التحدي</h3><div id="nw-cal">${nwCal()}</div>
     <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>${NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'}</small></span><span class="ot-w"><em>${NW.open ? esc(openTxt(NW.open)) : 'اختر الوقت'}</em><input type="time" step="900" value="${NW.open || ''}" data-change="nw-time" aria-label="وقت فتح الجولة"></span></label>${NW.open ? '<button type="button" class="link nw-open-x" data-act="nw-open-x">خلها طول اليوم</button>' : ''}
     <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
@@ -4355,16 +4357,18 @@ function nwCal(){
   const title = new Date(f + 'T12:00:00Z').toLocaleDateString('ar-KW-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const canPrev = m > td.slice(0, 7), lim = addDays(td, 90).slice(0, 7);
   let cells = ''; for (let i = 0; i < w0; i++) cells += '<i></i>';
-  for (let d = 1; d <= nd; d++) { const ds = m + '-' + String(d).padStart(2, '0'), off = ds < td || ds > addDays(td, 90), inr = ds >= st && ds <= en;
-    cells += `<button type="button" class="nc-d${off ? ' off' : ''}${inr ? ' in' : ''}${ds === st ? ' st' : ''}${ds === en ? ' en' : ''}${inr && ds > pe ? ' ko' : ''}${ds === td ? ' td' : ''}" ${off ? 'disabled' : `data-act="nw-cal-d" data-d="${ds}"`}>${d}</button>`; }
+  for (let d = 1; d <= nd; d++) { const ds = m + '-' + String(d).padStart(2, '0'), dn = cfDays(st, ds) + 1, off = ds < td || ds > addDays(td, 90) || (NW.pickEnd && ds > st && (dn < 3 || dn > 14)), inr = !NW.pickEnd && ds >= st && ds <= en || (NW.pickEnd && ds === st);
+    cells += `<button type="button" class="nc-d${off ? ' off' : ''}${inr ? ' in' : ''}${ds === st ? ' st' : ''}${ds === en && !NW.pickEnd ? ' en' : ''}${inr && ds > pe ? ' ko' : ''}${ds === td ? ' td' : ''}" ${off ? 'disabled' : `data-act="nw-cal-d" data-d="${ds}"`}>${d}</button>`; }
   return `<div class="nc-h"><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="-1" ${canPrev ? '' : 'disabled'} aria-label="الشهر اللي قبل">→</button><b>${esc(title)}</b><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="1" ${m < lim ? '' : 'disabled'} aria-label="الشهر الجاي">←</button></div>
-    <div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
-    <p class="nc-sum">${esc(NW.days ? nwEndTxt() : 'يبدأ ' + fmtDay(st))}${NW.koQ && NW.days ? '<small><i class="nc-k"></i> أيام المواجهة</small>' : ''}</p>`;
+    <p class="nc-hint">${NW.pickEnd ? '👆 الحين اختر يوم النهاية (من 3 لين 14 يوم)' : '👆 اضغط يوم البداية، بعدين يوم النهاية'}</p><div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
+    <p class="nc-sum">${esc(NW.pickEnd ? 'يبدأ ' + nwDayS(st) : NW.days ? nwRangeTxt() + ' · ' + nwDaysTxt(NW.days) : 'يبدأ ' + fmtDay(st))}${NW.koQ && NW.days ? '<small><i class="nc-k"></i> أيام المواجهة</small>' : ''}</p>`;
 }
 const nwCalRe = () => { const el = document.getElementById('nw-cal'); if (el) el.innerHTML = nwCal(); };
-ACTS['nw-cal-d'] = t => { const d = t.dataset.d, td = todayKW(); if (d === td) { NW.startOff = 0; NW.startDate = null; } else { NW.startOff = -1; NW.startDate = d; } nwCalRe(); };
+ACTS['nw-cal-d'] = t => { const d = t.dataset.d, td = todayKW(), st = nwStart();
+  if (NW.pickEnd && d > st && cfDays(st, d) + 1 >= 3 && cfDays(st, d) + 1 <= 14) { NW.days = cfDays(st, d) + 1; NW.pickEnd = false; return nwCalRe(); }
+  if (d === td) { NW.startOff = 0; NW.startDate = null; } else { NW.startOff = -1; NW.startDate = d; } NW.pickEnd = true; nwCalRe(); };
 ACTS['nw-cal-m'] = t => { const m = NW.calM || nwStart().slice(0, 7), d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + Number(t.dataset.n), 1)); NW.calM = d.toISOString().slice(0, 7); nwCalRe(); };
-ACTS['nw-cal-ok'] = () => { closeModals(); nwRender(); };
+ACTS['nw-cal-ok'] = () => { NW.pickEnd = false; closeModals(); nwRender(); };
 ACTS['nw-date'] = t => { const v = t.value; if (!v) return; NW.startDate = v < todayKW() ? todayKW() : v; NW.startOff = -1; closeModals(); nwRender(); };
 ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; const l = t.closest('.nw-dt'); if (l) { l.classList.toggle('on', !!NW.open); const e = l.querySelector('.ot-w em'), sm = l.querySelector('.grow small'); if (e) e.textContent = NW.open ? openTxt(NW.open) : 'اختر الوقت'; if (sm) sm.textContent = NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'; } if (!document.getElementById('nw-cal')) { closeModals(); nwRender(); } };
 ACTS['nw-open-x'] = t => { NW.open = null; if (document.getElementById('nw-cal')) { const m = t.closest('.modal'); closeModals(); ACTS['nw-opt']({ dataset: { k: 'start' } }); return; } closeModals(); nwRender(); };

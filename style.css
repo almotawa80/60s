@@ -7938,3 +7938,5 @@ html body:not(#a):not(#b) .ot-w{position:relative;flex:none;display:flex;align-i
 html body:not(#a):not(#b) .ot-w em{font-style:normal;font-weight:800;font-size:15px;color:#39C7CF;pointer-events:none}
 html body:not(#a):not(#b) .ot-w input{position:absolute;inset:0;width:100%;height:100%;opacity:.011;border:0;background:transparent;color:transparent;font-size:16px;-webkit-appearance:none;appearance:none}
 html body:not(#a):not(#b) .nw-cal-s .nw-open-x{display:block;margin:8px auto 0;color:var(--muted)}
+html body:not(#a):not(#b) .nw-cal-s .nc-hint{margin:2px 0 8px;text-align:center;font-size:13px;font-weight:700;color:#F5B72B}
+html body:not(#a):not(#b) .nw-dur small{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
