@@ -128,6 +128,11 @@ section{padding-block:44px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .phone{aspect-ratio:390/800;width:auto;height:min(697px,calc(100vh - 28px));height:min(697px,calc(100svh - 28px));max-width:100%;scroll-margin-top:14px}
+.ph-ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#0B1729,#105762);transition:opacity .4s;z-index:2}
+.ph-ld img{width:46%;animation:phP 1.4s ease-in-out infinite}
+.ph-ld i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#F5B72B;animation:phS .8s linear infinite}
+.ph-ld.off{opacity:0;pointer-events:none}
+@keyframes phP{50%{transform:scale(1.06)}}@keyframes phS{to{transform:rotate(360deg)}}
 .phone iframe{position:absolute;top:0;left:0;width:390px;height:800px;border:0;transform-origin:0 0;background:var(--bg)}
 .login{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:99px;background:rgba(11,46,76,.85);border:1.5px solid var(--line);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
 .hero .wrap{padding-top:64px}
@@ -151,7 +156,7 @@ section{padding-block:44px}
   <div class="sec-h"><h2>جرّبها بنفسك</h2><p>هذا التطبيق نفسه، مو صور. ادخل جزر الكويت والعب جولة.</p></div>
   <div class="demo">
     <div class="tip"><b>جزر الكويت</b><span>اضغط على الجزيرة، وتلعب 3 أسئلة ضد شيخ النواخذة، ٢٠ ثانية لكل سؤال.</span></div>
-    <div class="phone" id="phone"><iframe id="appf" title="جزر الكويت من تطبيق تحدي الستين" src="./#/p/kw" loading="lazy" scrolling="no"></iframe></div>
+    <div class="phone" id="phone"><iframe id="appf" title="جزر الكويت من تطبيق تحدي الستين" src="./#/p/kw" scrolling="no"></iframe><div class="ph-ld" id="phld"><img src="img/intro-a.webp?v=2" alt=""><i></i></div></div>
     <div></div>
   </div>
 </div></section>
@@ -174,6 +179,7 @@ section{padding-block:44px}
 </footer>
 
 <script>(function(){var p=document.getElementById('phone'),f=document.getElementById('appf');
+/* the loader covers the phone until the app has drawn the worlds */var ld=document.getElementById('phld');function hide(){if(ld)ld.classList.add('off')}var tries=0;(function chk(){try{var d=f.contentDocument;if(d&&d.getElementById('ar-orb')){var im=d.querySelector('#ar-orb .front img');if(!im||im.complete||tries>12)return setTimeout(hide,150)}}catch(e){return f.addEventListener('load',hide)}if(++tries<60)setTimeout(chk,250);else hide()})();
 function fit(){var s=p.clientWidth/390;f.style.transform='scale('+s+')';f.style.height=Math.ceil(p.clientHeight/s)+'px'}
 fit();window.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(p)})();
 /* keep the page where the visitor left it: the app inside the frame must not move this page while it loads */
