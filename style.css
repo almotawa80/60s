@@ -7790,3 +7790,10 @@ html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on){background
 html body:not(.wide):not(#a):not(#b) .sh.pvx .result .star-s:not(.on) .ico{display:block!important;width:44px;height:44px;fill:#2B6390;stroke:#2B6390;color:#2B6390}
 html body:not(.wide):not(#a):not(#b) .sh.pvx .result .cr-rk{background:#16354D;border-radius:50%;width:36px;height:36px;box-shadow:0 0 0 2px #F5C451;color:#F5C451;font-weight:800}
 html body:not(.wide):not(#a):not(#b):not(#c) .sh.pvx .sp-rival{border-color:rgba(255,255,255,.1)!important;box-shadow:none!important;background:rgba(19,40,60,.88)!important}
+/* v1000: report page navy */
+html body:not(.wide):not(#a):not(#b) .rp2-hero{background:#13283C!important;border:0!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b) .rp2-nums>div{background:rgba(255,255,255,.05)!important;border:0!important}
+html body:not(.wide):not(#a):not(#b) .rp2-nums>div b{color:#fff!important}
+html body:not(.wide):not(#a):not(#b) .rp2-note2{background:#13283C!important;border:0!important}
+.rp2-chips span{background:#13283C}.rp2-chips .k-w{border-color:#39C7CF}
+html body:not(.wide):not(#a):not(#b):not(#c) .sh.pvx .btn:is(.soft,.ghost):not(.s-del){border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;background:rgba(19,40,60,.88)!important;color:#fff!important}
