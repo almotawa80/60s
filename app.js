@@ -4341,7 +4341,7 @@ function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24)
   return 'من ' + fmtDay(st) + ' إلى ' + fmtDay(sp.end_date) + (NW.koQ ? ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام مواجهات' : ''); }
 ACTS['nw-opt'] = t => { const k = t.dataset.k;
   if (k === 'start') { NW.calM = nwStart().slice(0, 7); return modal(`<div class="aw-sheet nw-cal-s"><h3>يبدأ</h3><div id="nw-cal">${nwCal()}</div>
-    <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>فاضي = مفتوحة طول اليوم</small></span><input class="cf3-time" type="time" step="900" value="${NW.open || ''}" data-change="nw-time"></label>
+    <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>${NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'}</small></span><span class="ot-w"><em>${NW.open ? esc(openTxt(NW.open)) : 'اختر الوقت'}</em><input type="time" step="900" value="${NW.open || ''}" data-change="nw-time" aria-label="وقت فتح الجولة"></span></label>${NW.open ? '<button type="button" class="link nw-open-x" data-act="nw-open-x">خلها طول اليوم</button>' : ''}
     <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
   if (k === 'diff') { const cur = NW.diff || (T.settings || {}).difficulty || 'normal';
@@ -4366,8 +4366,8 @@ ACTS['nw-cal-d'] = t => { const d = t.dataset.d, td = todayKW(); if (d === td) {
 ACTS['nw-cal-m'] = t => { const m = NW.calM || nwStart().slice(0, 7), d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + Number(t.dataset.n), 1)); NW.calM = d.toISOString().slice(0, 7); nwCalRe(); };
 ACTS['nw-cal-ok'] = () => { closeModals(); nwRender(); };
 ACTS['nw-date'] = t => { const v = t.value; if (!v) return; NW.startDate = v < todayKW() ? todayKW() : v; NW.startOff = -1; closeModals(); nwRender(); };
-ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; const l = t.closest('.nw-dt'); if (l) l.classList.toggle('on', !!NW.open); if (!document.getElementById('nw-cal')) { closeModals(); nwRender(); } };
-ACTS['nw-open-x'] = () => { NW.open = null; closeModals(); nwRender(); };
+ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; const l = t.closest('.nw-dt'); if (l) { l.classList.toggle('on', !!NW.open); const e = l.querySelector('.ot-w em'), sm = l.querySelector('.grow small'); if (e) e.textContent = NW.open ? openTxt(NW.open) : 'اختر الوقت'; if (sm) sm.textContent = NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'; } if (!document.getElementById('nw-cal')) { closeModals(); nwRender(); } };
+ACTS['nw-open-x'] = t => { NW.open = null; if (document.getElementById('nw-cal')) { const m = t.closest('.modal'); closeModals(); ACTS['nw-opt']({ dataset: { k: 'start' } }); return; } closeModals(); nwRender(); };
 ACTS['nw-set'] = t => { const [k, v] = t.dataset.v.split(':');
   if (k === 'start') NW.startOff = Number(v); else if (k === 'diff') NW.diff = v; else if (k === 'ko') NW.koQ = Number(v);
   closeModals(); nwRender(); };
