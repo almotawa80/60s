@@ -9198,7 +9198,7 @@ if ('serviceWorker' in navigator) {
    the teacher. Optional memory games (same mini-games as the round). Nothing is saved to the server. ===== */
 const BD = { T: 2, split: 'rand', lv: 1, rn: 1, mg: false, teams: [], qs: [], st: 'teams', gen: 0 };
 const BD_LV = [[3, 20, '3 أسئلة', '20 ثانية · ابتدائي'], [4, 15, '4 أسئلة', '15 ثانية · متوسط'], [6, 10, '6 أسئلة', '10 ثواني · تحدي']];
-const BD_COL = [['الأحمر', '#FF453A'], ['الأزرق', '#0A84FF'], ['الأصفر', '#FFD60A'], ['الأخضر', '#30D158']];
+const BD_COL = [['الفريق الأول', '#FF453A'], ['الفريق الثاني', '#0A84FF'], ['الفريق الثالث', '#FFD60A'], ['الفريق الرابع', '#30D158']];
 const BD_MG = ['squares', 'seq', 'pairs', 'where', 'cups', 'diff', 'path', 'digits'];
 const bdTouch = () => (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
 function bdOpts(){
@@ -9226,7 +9226,7 @@ ACTS['bd-set-mg'] = () => { BD.mg = !BD.mg; nwRender(); };
 function bdShuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function bdSplit(){
   const st = bdShuffle(BD.students.slice());
-  BD.teams = BD_COL.slice(0, BD.T).map(c => ({ n: c[0], c: c[1], m: [], s: 0 }));
+  const nm = BD.names || []; BD.teams = BD_COL.slice(0, BD.T).map((c, i) => ({ n: nm[i] || c[0], c: c[1], m: [], s: 0 }));
   st.forEach((x, i) => BD.teams[i % BD.T].m.push(x));
 }
 ACTS['bd-go'] = async t => {
@@ -9260,27 +9260,27 @@ function bdDraw(){
   const L = BD_LV[BD.lv]; let h = '';
   if (BD.st === 'teams') {
     h = `<div class="bd-th"><button type="button" class="bd-tb" data-act="bd-x" aria-label="رجوع">${ic('back')}</button><div class="bd-tt"><h2 class="bd-h">الفرق</h2><p class="bd-sub">اضغط اسم أي طالب ينتقل ${BD.T === 2 ? 'للفريق الثاني' : 'للفريق اللي بعده'}</p></div><button type="button" class="bd-rs" data-act="bd-reshuf">🎲 قسّمهم من جديد</button></div>
-      <div class="bd-teams bd-t2">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b><span>فريق ${t.n}</span><small>${t.m.length}</small></b><div>${t.m.map(x => `<button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="bd-teams bd-t2">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b>${BD.ed === i ? `<input class="bd-tin" type="text" maxlength="16" value="${esc(t.n)}" data-change="bd-tname" data-t="${i}" aria-label="اسم الفريق" autofocus>` : `<span class="bd-tname">${esc(t.n)}</span><button type="button" class="bd-pen" data-act="bd-ed" data-t="${i}" aria-label="تعديل اسم الفريق">${ic('edit')}</button>`}<small>${t.m.length}</small></b><div>${t.m.map(x => `<button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="bd-go"><button class="btn" data-act="bd-start">ابدأ اللعبة</button></div>`;
   } else if (BD.st === 'intro') {
     const I = BD_PH[BD.ph];
     h = `${bdTop()}<div class="bd-call bd-intro"><div class="bd-em">${I[0]}</div><small>الجولة ${BD.ph} من 3</small><h2>${I[1]}</h2><p>${I[2]}</p><button class="btn" data-act="bd-ph-go">ابدأ الجولة</button></div>`;
   } else if (BD.st === 'q') {
     const L = BD_LV[BD.lv], q = BD.q, ans = BD.ans, P = BD.ph, cfg = BD_LEN[BD.len || 20], t = P === 2 ? (BD.sel != null ? BD.teams[BD.sel] : null) : BD.teams[BD.turn];
-    const lbl = P === 1 ? `🔥 الإحماء · فريق ${t.n} · سؤال ${BD.qr + 1}/${L[0]}` : P === 2 ? `⚡ السرعة · سؤال ${BD.k + 1}/${cfg.sp}` : `🎯 الحسم · فريق ${t.n}`;
+    const lbl = P === 1 ? `🔥 الإحماء · ${t.n} · سؤال ${BD.qr + 1}/${L[0]}` : P === 2 ? `⚡ السرعة · سؤال ${BD.k + 1}/${cfg.sp}` : `🎯 الحسم · ${t.n}`;
     const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">${lbl}</span>${P !== 2 ? `<span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span>${ans == null && BD.steal == null && !(P === 3 && !BD.bet) ? '<button type="button" class="bd-dice" data-act="bd-dice">🎲 غيره</button>' : ''}` : ''}</div>`;
-    if (P === 3 && !BD.bet) h = head + `<div class="bd-call"><div class="bd-em">🎯</div><h2>فريق ${t.n}، تراهنون بكم؟</h2><p>صح = ضعف الرهان · خطأ = ينخصم الرهان</p><div class="bd-row bd-bets">${[10, 20, 30].map(v => `<button type="button" class="bd-chip" data-act="bd-bet" data-v="${v}"><b>${v}</b><small>نقطة</small></button>`).join('')}</div></div>`;
+    if (P === 3 && !BD.bet) h = head + `<div class="bd-call"><div class="bd-em">🎯</div><h2>${t.n}، تراهنون بكم؟</h2><p>صح = ضعف الرهان · خطأ = ينخصم الرهان</p><div class="bd-row bd-bets">${[10, 20, 30].map(v => `<button type="button" class="bd-chip" data-act="bd-bet" data-v="${v}"><b>${v}</b><small>نقطة</small></button>`).join('')}</div></div>`;
     else {
       const reveal = ans != null && !BD.stealOffer;
       h = head + (P === 2 && ans == null ? `<div class="bd-race"><small>مين رفع يده أول؟</small><div class="bd-row">${BD.teams.map((x, i) => `<button type="button" class="bd-chip bd-tm-c${BD.sel === i ? ' on' : ''}" style="--c:${x.c}" data-act="bd-sel" data-v="${i}">${x.n}</button>`).join('')}</div></div>` : '') +
         `<div class="bd-qrow"><div class="qbox bd-q"><span>${esc(q.body)}</span></div><div class="bd-ring" id="bd-ring" style="--p:100"><b id="bd-left">${BD.secs}</b></div></div>` +
         `<div class="bd-opts${q.options.length === 2 ? ' tf' : ''}">${q.options.map((o, i) => `<button type="button" class="bd-opt oc${i}${reveal ? (i === q.correct_index ? ' good' : i === ans || i === BD.bad ? ' bad' : ' dim') : (i === BD.bad || (BD.stealOffer && i === ans)) ? ' bad' : ''}" data-act="bd-ans" data-i="${i}" ${i === BD.bad ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` +
         `<div class="bd-fb">${BD.fb || ''}</div>` +
-        (BD.stealOffer ? `<div class="bd-acts bd-steal"><button class="btn" data-act="bd-steal">🦊 فريق ${BD.teams[(BD.turn + 1) % BD.T].n} يسرق (+5)</button><button class="btn soft" data-act="bd-next">لا، كمّل ›</button></div>` : ans == null ? '' : `<button class="btn bd-next" data-act="bd-next">${bdNextTxt()}</button>`);
+        (BD.stealOffer ? `<div class="bd-acts bd-steal"><button class="btn" data-act="bd-steal">🦊 ${BD.teams[(BD.turn + 1) % BD.T].n} يسرق (+5)</button><button class="btn soft" data-act="bd-next">لا، كمّل ›</button></div>` : ans == null ? '' : `<button class="btn bd-next" data-act="bd-next">${bdNextTxt()}</button>`);
     }
   } else {
     const o = BD.teams.slice().sort((a, b) => b.s - a.s), tie = o[1] && o[0].s === o[1].s, stars = BD.students.filter(x => x.ok).sort((a, b) => b.ok - a.ok).slice(0, 3);
-    h = `<h2 class="bd-h center">${tie ? 'تعادل! 🤝' : '🏆 فاز فريق ' + o[0].n}</h2>
+    h = `<h2 class="bd-h center">${tie ? 'تعادل! 🤝' : '🏆 فاز ' + o[0].n}</h2>
       <div class="bd-pod">${[o[1], o[0], o[2]].filter(Boolean).map(t => `<div><b style="color:${t.c}">${t.n}</b><small>${t.s}</small><i style="--c:${t.c};height:${t === o[0] ? 150 : t === o[1] ? 110 : 80}px">${t === o[0] ? '🥇' : t === o[1] ? '🥈' : '🥉'}</i></div>`).join('')}</div>
       ${stars.length ? `<p class="bd-stars">نجوم الحصة: <b>${stars.map(x => esc(x.n.split(' ')[0])).join('، ')}</b></p>` : ''}
       <div class="bd-acts"><button class="btn soft" data-act="bd-again">جولة ثانية بنفس الفرق</button><button class="btn" data-act="bd-x">تم</button></div>`;
@@ -9294,6 +9294,8 @@ function bdNextTxt(){ const L = BD_LV[BD.lv], cfg = BD_LEN[BD.len || 20];
   const last = BD.turn + 1 >= BD.T && BD.dk + 1 >= cfg.d; return last ? '🏆 النتيجة' : 'دور فريق ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
 const BD_PH = { 1: ['🔥', 'الإحماء', 'كل فريق يجاوب بدوره. إذا غلط، الفريق اللي بعده يقدر يسرق السؤال وياخذ 5 نقاط.'], 2: ['⚡', 'السرعة', 'سؤال واحد للكل. أول فريق يرفع يده يجاوب. صح +10، غلط −5.'], 3: ['🎯', 'الحسم', 'كل فريق يراهن قبل سؤاله: صح ياخذ ضعف الرهان، غلط ينخصم منه الرهان.'] };
 ACTS['bd-move'] = t => { const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
+ACTS['bd-tname'] = t => { const i = Number(t.dataset.t), v = String(t.value || '').trim().slice(0, 16) || BD_COL[i][0]; BD.teams[i].n = v; (BD.names = BD.names || [])[i] = v; BD.ed = null; bdDraw(); };
+ACTS['bd-ed'] = t => { BD.ed = Number(t.dataset.t); bdDraw(); const e = document.querySelector('.bd-tin'); if (e) { e.focus(); e.select(); e.addEventListener('keydown', k => { if (k.key === 'Enter') e.blur(); }); } };
 ACTS['bd-reshuf'] = () => { bdSplit(); bdDraw(); };
 /* v358: iOS (iPhone/iPad, also the installed app) breaks the page layout after leaving fullscreen → no fullscreen button there;
    elsewhere only on big screens (boards/laptops) */
@@ -9305,7 +9307,7 @@ ACTS['bd-start'] = () => { if (BD.teams.some(t => !t.m.length)) return toast('ك
 ACTS['bd-ph-go'] = () => { BD.st = 'q'; bdQ(); };
 ACTS['bd-bet'] = t => { BD.bet = Number(t.dataset.v); BD.secs = BD_LV[BD.lv][1] + 5; bdDraw(); bdTimer(); };
 ACTS['bd-sel'] = t => { if (BD.ans != null) return; BD.sel = Number(t.dataset.v); haptic(); bdDraw(); };
-ACTS['bd-steal'] = () => { if (!BD.stealOffer) return; BD.bad = BD.ans; BD.ans = null; BD.stealOffer = false; BD.steal = (BD.turn + 1) % BD.T; BD.fb = `🦊 فريق ${BD.teams[BD.steal].n} يسرق!`; BD.secs = 10; BD.gen++; bdDraw(); bdTimer(); };
+ACTS['bd-steal'] = () => { if (!BD.stealOffer) return; BD.bad = BD.ans; BD.ans = null; BD.stealOffer = false; BD.steal = (BD.turn + 1) % BD.T; BD.fb = `🦊 ${BD.teams[BD.steal].n} يسرق!`; BD.secs = 10; BD.gen++; bdDraw(); bdTimer(); };
 ACTS['bd-again'] = () => ACTS['bd-start']();
 function bdPick(){ const t = BD.teams[BD.turn]; let left = t.m.filter(x => !t.used.includes(x.id)); if (!left.length) { t.used = []; left = t.m; } const w = left[Math.floor(Math.random() * left.length)]; t.used.push(w.id); BD.who = w; }
 ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(); const e = $app.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
