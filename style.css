@@ -8140,3 +8140,6 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .hcs.hv-list{backgro
 /* v1046 (Khalid «نوضح الصفوف»): classes list card same lifted navy as the home list */
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .cg-l{background:#1C3F5E!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07)!important}
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e) .cg-l .sw-main.cg-r{background:#1C3F5E!important}
+/* v1047 (Khalid «الزر مو ثابت»): iOS ignored sticky inside the scrolling board, pin «ابدأ اللعبة» to the screen bottom */
+html body:not(#a):not(#b):not(#c) .bd .bd-go{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:18px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(18,60,80,0),rgba(16,52,72,.94) 38%)}
+html body:not(#a):not(#b):not(#c) .bd:has(.bd-go){padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
