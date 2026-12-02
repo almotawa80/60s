@@ -3681,6 +3681,7 @@ async function teacherRoute(){
   setTheme('mid');
   const { data } = await sb.auth.getSession();
   if (!data.session) return teacherAuth();
+  if (!BD.resumeAsked) { BD.resumeAsked = 1; setTimeout(() => bdResumeAsk().catch(() => {}), 1200); }
   const parts = location.hash.replace(/^#\/t\/?/, '').split('/');
   const page = parts[0] || 'home';
   if (!ADM.st) pcLoad(data.session.user.id);
@@ -9312,8 +9313,30 @@ function bdDraw(){
   }
   $app.innerHTML = `<div class="bd"><div class="bd-bar">${BD.st === 'teams' ? '' : '<button type="button" class="bd-x" data-act="bd-x" aria-label="إغلاق">✕</button>'}${bdFsOk() ? '<button type="button" class="bd-fs" data-act="bd-fs">⛶ ملء الشاشة</button>' : ''}</div>${h}</div>`;
   if (BD.st === 'end') setTimeout(() => FX.win && FX.win(false), 200);
-  bdRoll();
+  bdRoll(); bdSave();
 }
+/* v1051 (Khalid «سوها»): the board game is saved on the device after every step; closing the app by mistake → «نكمل اللعبة؟» on return.
+   Leaving the app mid-question pauses the clock. */
+const BD_SAVE = 'mc_bd_save';
+function bdSave(){ try {
+  if (BD.st !== 'draw' && BD.st !== 'q') { localStorage.removeItem(BD_SAVE); return; }
+  const left = BD.st === 'q' && BD.ans == null ? Math.max(1000, BD.paused ? BD.left : BD.end - Date.now()) : 0;
+  localStorage.setItem(BD_SAVE, JSON.stringify({ at: Date.now(), T: BD.T, len: BD.len, lv: BD.lv, teams: BD.teams, students: BD.students, qs: BD.qs.slice(BD.qi, BD.qi + 300), q: BD.q,
+    k: BD.k, turn: BD.turn, pass: BD.pass, st: BD.st, drawW: BD.drawW, who: BD.who, ans: BD.ans, cut: BD.cut, fb: BD.fb, secs: BD.secs, left }));
+} catch(_){} }
+async function bdResumeAsk(){ let d; try { d = JSON.parse(localStorage.getItem(BD_SAVE) || 'null'); } catch(_){}
+  if (!d || Date.now() - d.at > 6 * 3600e3 || !Array.isArray(d.teams) || !d.teams.length) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
+  if (document.querySelector('.bd')) return;
+  if (!await ask(d.teams.map(t => t.n + ' ' + t.s).join(' · '), { title: 'نكمل لعبة السبورة؟', ok: 'نكمل', cancel: 'لا' })) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
+  Object.assign(BD, { T: d.T, len: d.len, lv: d.lv, teams: d.teams, students: d.students, qs: d.qs.length ? d.qs : [d.q], qi: 0, q: d.q, k: d.k, turn: d.turn, pass: d.pass, st: d.st, drawW: d.drawW,
+    ans: d.ans, cut: d.cut || [], fb: d.fb || '', secs: d.secs || bdSecs(), shown: [], paused: 0, resumed: true });
+  BD.who = (d.who && BD.students.find(x => x.id === d.who.id)) || d.who; BD.teams.forEach(t => { t.ll = t.ll || {}; t.used = t.used || []; t.m = (t.m || []).map(x => BD.students.find(y => y.id === x.id) || x); });
+  BD.gen++; clearInterval(BD.tm); S.locked = true; BD.end = Date.now() + (d.left || BD.secs * 1000); bdDraw(); if (BD.st === 'q' && BD.ans == null) bdTimer(); }
+addEventListener('pagehide', () => { if (document.querySelector('.bd')) bdSave(); });
+document.addEventListener('visibilitychange', () => { if (!document.querySelector('.bd') || BD.st !== 'q' || BD.ans != null) return;
+  if (document.hidden) { if (BD.paused) return; BD.left = Math.max(1000, BD.end - Date.now()); BD.paused = 1; BD.gen++; clearInterval(BD.tm); bdSave(); }
+  else if (BD.paused) { BD.paused = 0; BD.end = Date.now() + BD.left; bdTimer(); } });
+
 /* v1051 lifeline line icons (Khalid: same line style as the tab bar, no colour emoji) */
 const BD_SV = { swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>', pass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H6"/><path d="M11 6l-6 6 6 6"/></svg>' };
 function bdNow(){ return BD.pass != null ? BD.pass : BD.turn; }
@@ -9332,7 +9355,7 @@ ACTS['bd-reshuf'] = () => { bdSplit(); bdDraw(); };
 function bdFsOk(){ const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); return !!document.fullscreenEnabled && !ios && !(window.navigator.standalone) && innerWidth >= 900; }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setTimeout(() => { window.dispatchEvent(new Event('resize')); scrollTo(0, 0); }, 120); });
 ACTS['bd-fs'] = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
-ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); nwRender(); };
+ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; try { localStorage.removeItem(BD_SAVE); } catch(_){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (BD.resumed) { BD.resumed = false; BD.st = 'teams'; return location.hash === '#/t/home' ? teacherRoute() : go('#/t/home'); } nwRender(); };
 /* v1048 (Khalid board v2): draw picks the first team, then each question goes to one team in turn (no warm-up, speed round, steal or wager).
    Each team has 3 lifelines once per game: ✂️ remove two wrong answers, 🔄 swap the question (time keeps running), ↪️ pass it to the next team (fresh full time). */
 ACTS['bd-start'] = () => { if (BD.teams.some(t => !t.m.length)) return toast('كل فريق يحتاج طالب واحد على الأقل'); BD.teams.forEach(t => { t.s = 0; t.used = []; t.ll = {}; }); BD.students.forEach(x => { x.ok = 0; }); BD.k = 0; BD.turn = 0; BD.pass = null; BD.drawW = null; BD.shown = []; BD.st = 'draw'; bdDraw(); };
