@@ -1862,7 +1862,8 @@ function arQ(){
   const oa = (r.opp.ans || [])[r.pos]; if (oa) AR.ot = setTimeout(() => { if (AR.gen !== g || r.op[r.pos] !== undefined) return; r.op[r.pos] = !!oa.ok; arTug(); }, Math.max(800, oa.t * 1000));
   };
   /* v1141: read the question and answers first, then arena_ready restarts the server clock and the timer begins */
-  const go = () => { if (!qe || !FX.on()) return begin(); const box = document.getElementById('timer'); if (box) box.classList.add('qa-wait');
+  const go = () => { begin(); if (qe) QA.read(q, [...$app.querySelectorAll('.opts .opt')]); }; /* v1143: timer starts with the voice */
+  const go0 = () => { if (!qe || !FX.on()) return begin(); const box = document.getElementById('timer'); if (box) box.classList.add('qa-wait');
     QA.read(q, [...$app.querySelectorAll('.opts .opt')]).then(ok => { if (AR.gen !== g || AR.r !== r || AR.lock) return; if (box) box.classList.remove('qa-wait');
       (ok && !r.pv ? rpc('arena_ready', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {}) : Promise.resolve()).then(() => { if (AR.gen === g && AR.r === r) begin(); }); }); };
   if (!hpTip(go)) go();
@@ -2659,8 +2660,8 @@ function showQuestion(st){
     (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (qr && QA.get(o) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">🔈</span>' : '') + '</button>').join('') + '</div></div></div>');
   requestAnimationFrame(() => fitOpts());
   if (isGame) mgStart(st);
-  if (qr && !st.qaDone) return qaRead(st);
   runTimer(st.seconds_left, st.secs);
+  if (qr) QA.read(q, [...$app.querySelectorAll('.opts .opt')]); /* v1143 (Khalid «والوقت يبدأ مع الصوت»): the clock runs while the question is read; a tap answers at once */
 }
 /* v1137: read the question, then start the clock (server restarts it via attempt_ready); answers wait until the reading ends */
 async function qaRead(st){
