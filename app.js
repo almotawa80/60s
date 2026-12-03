@@ -428,6 +428,14 @@ async function appBadge(){ const B = BDG(); if (!B || !S.home || S.demo) return;
   if ((await B.checkPermissions()).display !== 'granted') return;
   n ? await B.set({ count: n }) : await B.clear(); } catch(e){} }
 function bellBadge(){ appBadge(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
+/* v1098 (Khalid «تمام، نفذ» preview update-popup3): app builds older than APP_LATEST get one centred «في تحديث جديد» window per new build.
+   Raise APP_LATEST only after the new build is live on the App Store (UA «Beat60sApp/N»). */
+const APP_LATEST = 1;
+function appUpdCheck(){ try { const m = /Beat60sApp\/(\d+)/.exec(navigator.userAgent), n = m ? +m[1] : 0; if (!m || n >= APP_LATEST || localStorage.getItem('mc_upd_skip') === String(APP_LATEST)) return;
+  popQ(0, () => { const el = modal('<div class="upd center"><img class="upd-lg" src="img/intro-a.webp?v=2" alt=""><h3>في تحديث جديد للتطبيق</h3><p class="sub">حدّثه عشان تشتغل معاك كل الأشياء الجديدة.</p><div class="upd-b"><a class="btn" href="' + APP_STORE + '" data-act="upd-go">حدّث الآن</a><button class="btn ghost" data-act="upd-later">لاحقاً</button></div></div>'); el.classList.add('mid'); }); } catch(e){} }
+ACTS['upd-later'] = t => { try { localStorage.setItem('mc_upd_skip', String(APP_LATEST)); } catch(e){} const m = t.closest('.modal-back'); if (m) m.remove(); };
+ACTS['upd-go'] = t => { const m = t.closest('.modal-back'); if (m) m.remove(); location.href = APP_STORE; }; /* Capacitor hands non-app domains to iOS → App Store */
+setTimeout(appUpdCheck, 2500);
 const tchF = () => { const t = ((S.prefs && S.prefs.teacher && S.prefs.teacher.title) || '').trim(); return /ة$/.test(t) ? true : /^(أستاذ|استاذ|المعلم|معلم|الأستاذ)$/.test(t) ? false : !!(S.home && S.home.student && S.home.student.gender === 'f'); }; /* «أ.» says nothing → student gender */
 ACTS['s-msgs'] = async () => {
   if (S.demo) return toast('رسائل المعلم تظهر في التحدي الفعلي');

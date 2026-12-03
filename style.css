@@ -8331,3 +8331,9 @@ html body[data-theme]:not(#a):not(#b):not(#c) .play.pv.pvx.cr .pv-pts{background
 .hw-f b{display:block;font-size:19px;color:#F2F6FA}
 .hw-pz{margin:12px 0 0;text-align:center;color:#F5C451;font-size:14px;font-weight:700}
 .hw .btn{margin-top:16px}
+/* v1098 app update window */
+.upd h3{margin:6px 0 4px}
+.upd .sub{margin:6px 0 20px!important}
+.upd-lg{width:130px;display:block;margin:-4px auto -12px;-webkit-mask-image:radial-gradient(farthest-side,#000 78%,transparent);mask-image:radial-gradient(farthest-side,#000 78%,transparent)}
+.upd-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.upd-b .btn{margin:0;text-decoration:none;display:flex;align-items:center;justify-content:center}
