@@ -1919,6 +1919,14 @@ function arWait(){ const r = AR.r; r.waiting = true;
 function arResult(sm){
   const r = AR.r, g = ++AR.gen, b = sm.before, a = sm.after, SEG = 14, f0 = Math.round(b.into / b.need * SEG), f1 = sm.up ? SEG : Math.round(a.into / a.need * SEG);
   r.done = true;
+  if (r.study) { const n = r.nq || 0, me = sm.me || 0, gf = ktG() === 'g', stn = me === n && n ? 3 : n && me / n >= .6 ? 2 : me ? 1 : 0, st = AR.st || {}, H = psHost('cur'), sb = r.subject && wdSrc(r.subject); /* v1126 Khalid «نفذ» preview study-result.png */
+    const ln = me === n ? 'ممتاز! كلها صح، شكل' + (gf ? 'ج جاهزة' : 'ك جاهز') + ' للاختبار' : me / n >= .6 ? 'زين! باقي ' + (n - me === 1 ? 'سؤال واحد' : (n - me) + ' أسئلة') + '، راجع' + (gf ? 'يه' : 'ه') + ' معي وجرّب' + (gf ? 'ي' : '') + ' مرة ثانية' : 'ولا يهمك! راجع' + (gf ? 'ي' : '') + ' أخطاءك معي وجرّب' + (gf ? 'ي' : '') + ' مرة ثانية';
+    $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="sr2"><div class="sr2-av"><img src="' + AR_HOST.cur[1] + '" alt=""></div><div class="sr2-bub">' + esc(ln) + '</div>' +
+      '<div class="sr2-st">' + [0, 1, 2].map(i => '<img src="img/ar/cr-star.webp?v=1" alt=""' + (i < stn ? '' : ' class="off"') + '>').join('') + '</div>' +
+      '<div class="sr2-sc">' + me + '<small> / ' + n + '</small></div><div class="sr2-l">إجابات صحيحة</div>' +
+      '<div class="sr2-chip">' + (sb ? '<img src="' + sb + '" alt="">' : '') + esc((r.subject ? arSubj(r.subject).n : '') + (st.g ? ' · ' + ST_GN[st.g] : '') + ' · ' + stLesTxt(st.l || [])) + '</div>' +
+      '<div class="sr2-b">' + rvBtn(r) + '<button class="btn" data-act="st-again">جولة ثانية</button><button class="btn ghost" data-act="cws-ls" data-s="' + esc(st.s || '') + '">غيّر الدروس</button><button class="sr2-bk" data-act="s-tab" data-t="ar">‹ رجوع للمناهج</button></div></div></div>';
+    if (me === n && n && FX.win) FX.win(); else FX.meh && FX.meh(); return; }
   if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
       '<p class="ar-vsbot">' + (r.study ? 'مذاكرة · بدون نقاط' : 'تدريب بدون نقاط') + '</p>' +
       rvBtn(r) + (r.study ? '<button class="btn" data-act="st-again">جولة ثانية</button><button class="btn ghost" data-act="cws-ls" data-s="' + esc(AR.st ? AR.st.s : '') + '">غيّر الدرس</button><div class="ar-rb2" style="display:flex;justify-content:center"><button class="ar-back" data-act="s-tab" data-t="ar">رجوع للمناهج</button></div>' : '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button>') + '</div>';
