@@ -9275,7 +9275,7 @@ function jnRender(step){
     <div id="jerr"></div><button class="btn" type="submit">التالي</button>${back}</form>`;
   else if (step === 'confirm') b = `<div class="card col center"><p class="sub">اسمك:</p><div class="jn-name">${esc(JN.name)}</div><b class="jn-q">صح؟</b>
     <div id="jerr"></div><button class="btn" data-act="jn-go">نعم صح ✓</button><button class="btn soft" data-act="${JN.pick ? 'jn-list' : 'jn-form'}">لا، أعدّل</button></div>`;
-  $app.innerHTML = head + '<div class="pad col">' + b + '</div>';
+  $app.innerHTML = head + '<div class="pad col">' + b + '<button class="link jn-back" data-act="jn-out" style="align-self:center;margin-top:6px">‹ رجوع لصفحة الدخول</button></div>';
   $app.querySelectorAll('.jn-in').forEach(el => el.addEventListener('input', () => { const raw = el.value.replace(/ک/g, 'ك').replace(/[یى](?=\S)/g, 'ي').replace(/ی/g, 'ى'), lat = /[A-Za-z]/.test(raw), v = raw.replace(/[^ء-ي ]/g, '').replace(/\s{2,}/g, ' '); if (v !== el.value) el.value = v;
     let h = el.parentNode.querySelector('.jn-hint'); if (lat && !h) { h = document.createElement('div'); h.className = 'jn-hint'; h.textContent = 'اكتب اسمك بالعربي (غيّر لوحة المفاتيح 🌐)'; el.after(h); } else if (!lat && h && v) h.remove(); }));
   const f = document.getElementById('jn-f'); if (f && !f.value) setTimeout(() => f.focus(), 60);
@@ -9298,6 +9298,8 @@ ACTS['jn-unlock'] = async f => { const code = f.code.value.toUpperCase().replace
     if (!r.student || r.student.id !== JN.lock.id) { box.innerHTML = '<div class="err" role="alert">هذا الرمز مو لهذا الاسم</div>'; btn.disabled = false; return; }
     closeModals(); profAdd({ token: r.token, name: r.student.name, cls: r.class && r.class.name, code }); history.replaceState(null, '', '#/s'); loadHome();
   } catch(e){ box.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; btn.disabled = false; } };
+/* v1114 (Khalid «علقت في التطبيق»): a way out of the class join screen */
+ACTS['jn-out'] = () => { history.replaceState(null, '', '#/s'); if (S.token) loadHome(); else studentLogin(); };
 ACTS['jn-code'] = () => { modal(`<form class="col" data-form="jn-code-go"><h3>ادخل برمزك</h3><p class="sub">إذا دخلت قبل من جهاز ثاني، اكتب رمزك الخاص وترجع لنقاطك.</p>
     <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
     <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
