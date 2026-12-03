@@ -1,0 +1,17 @@
+name: el
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tests/el_urls.txt', '.github/workflows/el.yml']
+permissions: { contents: write }
+jobs:
+  dl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir out && while read n u; do curl -sfL -o "out/$n" "$u" || echo "fail $n"; done < tests/el_urls.txt
+          ls out | wc -l
+          cd out && git init -q -b out && git add -A
+          git -c user.name=el -c user.email=el@users.noreply.github.com commit -qm "el sounds"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:claude/project-thread-safsp6-el
