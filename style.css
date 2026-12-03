@@ -8340,3 +8340,5 @@ html body[data-theme]:not(#a):not(#b):not(#c) .play.pv.pvx.cr .pv-pts{background
 /* v1101 send code: 3 ways in place of the button */
 .st1-snd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st1-snd.two{grid-template-columns:1fr 1fr}
 .st1-snd .st1-o{min-height:84px}.st1-snd .st1-o .ico{width:26px;height:26px}
+.ar-me3 .ar-lvb .r2 small{display:inline-flex;align-items:center;gap:4px}.ar-me3 .ar-lvb .r2 small .ico{width:14px;height:14px;color:#F5C542}
+html body .ar .ar-me3{position:relative;z-index:6}
