@@ -8288,3 +8288,6 @@ html.embed body.ar-lock #app { overflow: hidden; }
 .so-join .grow { display: flex; flex-direction: column; gap: 2px; }
 .so-join b { font-size: 17px; font-weight: 800; color: #F5B72B; }
 .so-join small { color: #9FB3C4; }
+/* v1086: the tapped answer shows at once while the server checks it */
+.opt.sent{outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;animation:optsent .6s ease-in-out infinite alternate}
+@keyframes optsent{from{opacity:1}to{opacity:.7}}

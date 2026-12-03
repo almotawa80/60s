@@ -2650,6 +2650,7 @@ async function submit(idx, seq){
   if (!st) return;
   const pop0 = document.getElementById('pop'); if (pop0) { pop0.className = 'pts-pop wait'; pop0.textContent = 'جارٍ تسجيل الإجابة…'; }
   $app.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+  { const pb = idx != null && !seq ? $app.querySelectorAll('.opt')[idx] : null; if (pb) pb.classList.add('sent'); }
   try {
     const res = await rpc('submit_answer', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position, p_chosen: idx });
     if (S.gen !== gen || S.cur !== st) return; // left the question meanwhile
@@ -2688,7 +2689,7 @@ async function submit(idx, seq){
   } catch(e){
     if (S.gen !== gen || S.cur !== st) return;
     S.locked = false;
-    toast('تعذّر تسجيل الإجابة. نتحقق من جولتك…');
+    { const pw = document.getElementById('pop'); if (pw) { pw.className = 'pts-pop wait'; pw.textContent = 'النت ضعيف… نحاول'; } }
     let nx = null;
     for (let k = 0; k < 4 && !nx; k++) {
       try { nx = await rpc('resume_attempt', { p_token: S.token, p_attempt: st.attempt_id }); }
