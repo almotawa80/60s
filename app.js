@@ -5016,19 +5016,19 @@ function chIdleLine(ks, st, ph){ if (ph !== 'points') return ''; const ids = chI
   return `<button class="ch-idle" data-act="ch-idle">⏰ ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'} ما لعبوا من 3 أيام<b>ذكّرهم</b></button>`; }
 ACTS['ch-idle'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
   const ids = chIdleIds(ks, chStudents().filter(x => x.approved !== false)); if (!ids.length) return;
-  CL.remIds = ids; CL.remTxt = `يا أبطال ⏱️ ما لعبتوا من فترة في «${c.title || 'تحدي الستين'}»، ارجعوا ولعبوا دقيقة وحدة اليوم!`;
+  CL.remIds = ids; CL.remTxt = `يا ${chStudents().length && chStudents().every(stF) ? 'بطلات' : 'أبطال'} ⏱️ ما لعبتوا من فترة في «${c.title || 'تحدي الستين'}»، ارجعوا ولعبوا دقيقة وحدة اليوم!`;
   modal(`<div class="s-avs center"><h3>⏰ ذكّر ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">ما لعبوا من 3 أيام أو أكثر. توصلهم رسالة داخل التطبيق.</p>
     <button class="btn" data-act="ch-rem-in">أرسل التذكير</button><button class="btn soft" data-act="ch-rem-wa">أو شارك بقروب الواتساب</button></div>`); };
 ACTS['ch-remind'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
   const cls = ks.filter(k => !CL.chCls || k.class_id === CL.chCls).map(k => CL.byId[k.class_id]).filter(Boolean), url = location.origin + location.pathname;
-  const txt = `يا أبطال ⏱️ لا تنسون جولة اليوم في «${c.title || 'تحدي الستين'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
+  const txt = `يا ${chStudents().length && chStudents().every(stF) ? 'بطلات' : 'أبطال'} ⏱️ لا تنسون جولة اليوم في «${c.title || 'تحدي الستين'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
   const left = chStudents().filter(x => x.approved !== false && !CST(x.id).today);
   CL.remTxt = txt; CL.remIds = left.map(x => x.id);
   modal(`<div class="s-avs center"><h3>🔔 ذكّر ${left.length} ${left.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">توصلهم رسالة داخل التطبيق، وإشعار للي مفعّل الإشعارات.</p>
     <button class="btn" data-act="ch-rem-in">أرسل التذكير</button><button class="btn soft" data-act="ch-rem-wa">أو شارك بقروب الواتساب</button></div>`); };
 ACTS['ch-rem-wa'] = () => { closeModals(); window.open('https://wa.me/?text=' + encodeURIComponent(CL.remTxt || ''), '_blank'); };
 ACTS['ch-rem-in'] = async t => { const ids = CL.remIds || []; if (!ids.length || t.disabled) return; t.disabled = true;
-  const rows = ids.map(id => { const s = chStudents().find(x => x.id === id) || { name: '' }; return { student_id: id, kind: 'encourage', body: `هلا ${String(s.name).split(' ')[0]} 👋 باقي لك جولة اليوم، دقيقة وحدة بس! ⏱️` }; });
+  const rows = ids.map(id => { const s = chStudents().find(x => x.id === id) || { name: '' }; return { student_id: id, kind: 'encourage', body: `هلا ${String(s.name).split(' ')[0]} 👋 باقي ${stF(s) ? 'لج' : 'لك'} جولة اليوم، دقيقة وحدة بس! ⏱️` }; });
   const { error } = await sb.from('messages').insert(rows); t.disabled = false;
   if (error) return toast(errMsg(error)); closeModals(); CL.chMsg = null; chRe(); toast('انرسل التذكير لـ ' + ids.length + ' 🔔'); };
 /* v181 pick some or all students on the challenge page, then the usual message composer (encourage / praise / advice) */
@@ -5044,15 +5044,16 @@ ACTS['ch-in'] = async t => { if (t.disabled) return; t.disabled = true;
   const { error } = await sb.from('messages').insert([{ student_id: t.dataset.id, kind: t.dataset.k, body: t.dataset.v }]); t.disabled = false;
   if (error) return toast(errMsg(error)); closeModals(); toast(t.dataset.n ? (t.dataset.k === 'praise' ? 'وصل التشجيع لـ ' : 'وصل التذكير لـ ') + t.dataset.n + ' ✓' : 'انرسلت ✓'); };
 ACTS['ch-stu'] = t => { const s = chStudents().find(x => x.id === t.dataset.id); if (!s) return; const k = CST(s.id), url = location.origin + location.pathname;
-  const inMsg = k.today ? `أحسنت يا ${s.name.split(' ')[0]} 🌟 لعبت جولة اليوم، استمر!` : `هلا ${s.name.split(' ')[0]} 👋 باقي لك جولة اليوم، دقيقة وحدة بس! ⏱️`;
-  const msg = k.today ? `أحسنت يا ${s.name.split(' ')[0]} 🌟 لعبت جولة اليوم، استمر!` : `هلا ${s.name.split(' ')[0]} 👋 باقي لك جولة اليوم في «تحدي الستين»، دقيقة وحدة بس!\nادخل من هنا:\n${url}#/c/${s.code}`;
+  const f = stF(s), n1 = s.name.split(' ')[0];
+  const inMsg = k.today ? (f ? `أحسنتِ يا ${n1} 🌟 لعبتي جولة اليوم، استمري!` : `أحسنت يا ${n1} 🌟 لعبت جولة اليوم، استمر!`) : `هلا ${n1} 👋 باقي ${f ? 'لج' : 'لك'} جولة اليوم، دقيقة وحدة بس! ⏱️`;
+  const msg = k.today ? inMsg : `هلا ${n1} 👋 باقي ${f ? 'لج' : 'لك'} جولة اليوم في «تحدي الستين»، دقيقة وحدة بس!\n${f ? 'ادخلي' : 'ادخل'} من هنا:\n${url}#/c/${s.code}`;
   modal(`<div class="st1"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
     <div class="st1-stats"><div><b>${k.pts}</b><small>نقطة</small></div><div><b>${k.rounds}</b><small>جولات</small></div></div>
-    <div class="st1-today ${k.today ? 'on' : ''}">${k.today ? 'لعب اليوم ✓' : 'ما لعب اليوم'}</div>
-    <div class="st1-msg"><small>${k.today ? 'رسالة تشجيع' : 'رسالة تذكير'} توصله داخل التطبيق:</small><p>${esc(inMsg)}</p></div>
+    <div class="st1-today ${k.today ? 'on' : ''}">${k.today ? (f ? 'لعبت اليوم ✓' : 'لعب اليوم ✓') : (f ? 'ما لعبت اليوم' : 'ما لعب اليوم')}</div>
+    <div class="st1-msg"><small>${k.today ? 'رسالة تشجيع' : 'رسالة تذكير'} ${f ? 'توصلها' : 'توصله'} داخل التطبيق:</small><p>${esc(inMsg)}</p></div>
     <button class="btn cp-share" data-act="ch-in" data-id="${esc(s.id)}" data-n="${esc(s.name.split(' ')[0])}" data-k="${k.today ? 'praise' : 'encourage'}" data-v="${esc(inMsg)}">${k.today ? 'أرسل التشجيع 🌟' : 'أرسل التذكير 🔔'}</button>
     <button class="btn soft" data-act="ch-wa" data-ph="${esc(s.phone || '')}" data-v="${esc(msg)}">أو أرسلها واتساب</button>
-    <button class="btn soft" data-act="s-rep" data-id="${esc(s.id)}">📊 تقريره</button>
+    <button class="btn soft" data-act="s-rep" data-id="${esc(s.id)}">📊 ${f ? 'تقريرها' : 'تقريره'}</button>
     <button class="btn ghost" data-act="ch-reset" data-id="${esc(s.id)}" data-n="${esc(s.name.split(' ')[0])}">🔁 أعد جولة اليوم</button></div>`); };
 /* v1100 (Khalid): teacher gives a student today's round again (net dropped etc.): today's official round → practice, points removed */
 ACTS['ch-reset'] = async t => { const n = t.dataset.n || '';
@@ -5379,7 +5380,9 @@ function selBar(){
   return `<div class="sel-bar"><button class="link" data-act="sel-cancel">إلغاء</button><b>${n ? `تم تحديد ${n}` : isC ? 'حدد الصفوف' : 'حدد الطلبة'}</b><button class="link" data-act="sel-all">الكل</button>
     <div class="sel-acts">${!isC ? `<button class="btn sm soft" data-act="sel-move" ${n && CL.classes.length > 1 ? '' : 'disabled'}>${ic('layers')} نقل</button><button class="btn sm soft" data-act="sel-export" ${n ? '' : 'disabled'}>${ic('download')} تصدير</button><button class="btn sm soft" data-act="sel-msg" ${n ? '' : 'disabled'}>${ic('mail')} رسالة</button>` : ''}<button class="btn sm danger" data-act="sel-del" ${n ? '' : 'disabled'}>${ic('trash')} حذف</button></div></div>`;
 }
-const clStu = (c, s) => { const l = (CL.students[c.id] || []).slice().sort((a, b) => CST(b.id).pts - CST(a.id).pts); const p = CST(s.id).pts; return { id: s.id, name: s.name, pts: p, rank: p ? l.findIndex(x => x.id === s.id) + 1 : '—', cls: c.name }; };
+/* v1102: girl? student gender, else her class gender (Farah's classes are f, students mostly null) */
+const stF = s => s && (s.gender ? s.gender === 'f' : ((CL.byId[s._cid || s.class_id] || {}).gender === 'f'));
+const clStu = (c, s) => { const l = (CL.students[c.id] || []).slice().sort((a, b) => CST(b.id).pts - CST(a.id).pts); const p = CST(s.id).pts; return { id: s.id, name: s.name, f: s.gender ? s.gender === 'f' : c.gender === 'f', pts: p, rank: p ? l.findIndex(x => x.id === s.id) + 1 : '—', cls: c.name }; };
 ACTS['s-msg'] = t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (s) msgSend([clStu(c, s)]); };
 ACTS['sel-msg'] = () => { const c = CL.byId[CL.sel.cid] || CL.classes.find(x => x.id === CL.sel.cid); if (!c) return; msgSend((CL.students[c.id] || []).filter(s => CL.sel.ids.has(s.id)).map(s => clStu(c, s))); };
 ACTS['sel-del'] = async () => {
@@ -5440,7 +5443,7 @@ function st1Order(c){ const comp = CL.comps[c.id], st0 = CL.students[c.id] || []
 function st1Html(c, s){
   const ord = st1Order(c), i = ord.findIndex(x => x.id === s.id), pv = ord[i - 1], nx = ord[i + 1], A = `data-id="${s.id}" data-cid="${c.id}"`;
   return `<div class="st1" data-cid="${c.id}" data-id="${s.id}"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
-    <button class="btn cp-share" data-act="s-snd" data-id="${s.id}">أرسل له رمز الدخول</button>
+    <button class="btn cp-share" data-act="s-snd" data-id="${s.id}">${stF(s) ? 'أرسل لها' : 'أرسل له'} رمز الدخول</button>
     <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ['nm-fix', ic('user'), 'أحد دخل باسمه؟'], ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
     <div class="st1-nav"><button class="icon-btn" data-act="s-go" data-id="${pv ? pv.id : ''}" ${pv ? '' : 'disabled'} aria-label="السابق">→</button><small>${i + 1} من ${ord.length}</small><button class="icon-btn" data-act="s-go" data-id="${nx ? nx.id : ''}" ${nx ? '' : 'disabled'} aria-label="التالي">←</button></div></div>`;
 }
@@ -8834,24 +8837,30 @@ const MSG_DEF = {
   praise: ['أحسنت يا {الاسم}! جمعت {النقاط} نقطة وترتيبك {الترتيب} في الصف 🌟', 'فخور فيك يا {الاسم}، أداؤك مميز في التحدي 👏'],
   advice: ['يا {الاسم}، راجع أخطاءك من «تدرّب على أخطائك» قبل الجولة القادمة', 'يا {الاسم}، اقرأ السؤال كامل قبل ما تختار، الدقة أهم من السرعة']
 };
-const tplList = k => (((T.settings || {}).msg_tpl || {})[k]) || MSG_DEF[k];
+const MSG_DEF_F = {
+  encourage: ['يا {الاسم}، أنتِ قادرة على الأفضل! جرّبي جولة اليوم وخلّينا نشوف إبداعج 💪', 'بداية حلوة يا {الاسم}، استمري وكل يوم بتتحسنين أكثر'],
+  praise: ['أحسنتِ يا {الاسم}! جمعتي {النقاط} نقطة وترتيبج {الترتيب} في الصف 🌟', 'فخورة فيج يا {الاسم}، أداؤج مميز في التحدي 👏'],
+  advice: ['يا {الاسم}، راجعي أخطاءج من «تدرّبي على أخطائك» قبل الجولة القادمة', 'يا {الاسم}، اقرئي السؤال كامل قبل ما تختارين، الدقة أهم من السرعة']
+};
+/* v1102: default templates follow the recipients (all girls → feminine); custom templates stay as the teacher wrote them */
+const tplList = (k, f) => (((T.settings || {}).msg_tpl || {})[k]) || ((f === undefined ? MS.to.length && MS.to.every(x => x.f) : f) ? MSG_DEF_F[k] : MSG_DEF[k]);
 const fillTpl = (s, st) => s.replace(/\{الاسم\}/g, fmtStu(st.name, 'first')).replace(/\{النقاط\}/g, st.pts != null ? st.pts : 0).replace(/\{الترتيب\}/g, st.rank || '—').replace(/\{الصف\}/g, st.cls || '');
 function tMsgTpl(){
-  view('قوالب الرسائل', Object.keys(MSG_K).map(k => sGrp(MSG_K[k][2] + ' ' + MSG_K[k][0], tplList(k).map((s, i) => sRow({ act: 'mt-edit', attrs: `data-k="${k}" data-i="${i}"`, label: `<span class="mt-txt">${esc(s)}</span>` }))
+  view('قوالب الرسائل', Object.keys(MSG_K).map(k => sGrp(MSG_K[k][2] + ' ' + MSG_K[k][0], tplList(k, false).map((s, i) => sRow({ act: 'mt-edit', attrs: `data-k="${k}" data-i="${i}"`, label: `<span class="mt-txt">${esc(s)}</span>` }))
       .concat(`<button class="set-row" data-act="mt-edit" data-k="${k}" data-i="-1"><span class="set-ic" style="background:#34C759">${ic('plus')}</span><span class="grow" style="color:var(--primary)">إضافة قالب</span></button>`))).join('') +
     sGrp('تلقائي', [swRow({ k: 'msg_auto', label: 'تقدير تلقائي للثلاثة الأوائل', sub: 'يوصلهم أول قالب تقدير لما يخلص التحدي' })],
       'تقدر تستخدم بالقوالب: {الاسم} و{النقاط} و{الترتيب} و{الصف}، وتتعبى تلقائياً لكل طالب.'), 'settings', '', '#/t/sset');
 }
 ACTS['mt-edit'] = t => {
-  const k = t.dataset.k, i = Number(t.dataset.i), s = i >= 0 ? tplList(k)[i] : '';
+  const k = t.dataset.k, i = Number(t.dataset.i), s = i >= 0 ? tplList(k, false)[i] : '';
   modal(`<h3>${i >= 0 ? 'تعديل قالب' : 'قالب جديد'} · ${MSG_K[k][0]}</h3><form class="col" data-form="mt-save" data-k="${k}" data-i="${i}"><textarea class="input" name="b" rows="4" maxlength="500" required>${esc(s)}</textarea>
     <div class="lv-chips">${['{الاسم}', '{النقاط}', '{الترتيب}', '{الصف}'].map(x => `<button type="button" data-act="mt-ins" data-v="${x}">${x}</button>`).join('')}</div>
     <button class="btn" type="submit">حفظ</button>${i >= 0 ? `<button type="button" class="btn soft dng-t" data-act="mt-del" data-k="${k}" data-i="${i}">${ic('trash')} حذف القالب</button>` : ''}</form>`);
 };
 ACTS['mt-ins'] = t => { const ta = t.closest('form').querySelector('textarea'), p = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, p) + t.dataset.v + ta.value.slice(p); ta.focus(); };
 async function saveTpl(k, list){ const all = Object.assign({}, (T.settings || {}).msg_tpl || {}); all[k] = list; await saveSettings({ msg_tpl: all }); }
-ACTS['mt-save'] = async f => { const k = f.dataset.k, i = Number(f.dataset.i), l = tplList(k).slice(), v = f.b.value.trim(); if (!v) return; if (i >= 0) l[i] = v; else l.push(v); await saveTpl(k, l); closeModals(); rerender(); };
-ACTS['mt-del'] = async t => { const k = t.dataset.k, l = tplList(k).slice(), i = Number(t.dataset.i);
+ACTS['mt-save'] = async f => { const k = f.dataset.k, i = Number(f.dataset.i), l = tplList(k, false).slice(), v = f.b.value.trim(); if (!v) return; if (i >= 0) l[i] = v; else l.push(v); await saveTpl(k, l); closeModals(); rerender(); };
+ACTS['mt-del'] = async t => { const k = t.dataset.k, l = tplList(k, false).slice(), i = Number(t.dataset.i);
   if (!await ask('سيُحذف هذا القالب من رسائلك الجاهزة. الرسائل المرسلة سابقاً لا تتأثر.', { title: 'حذف القالب؟', ok: 'حذف', danger: true, safe: true })) return;
   l.splice(i, 1);
   try { await saveTpl(k, l); } catch(e){ return toast('تعذّر حذف القالب. حاول مجدداً'); }
@@ -8883,7 +8892,7 @@ ACTS['ms-tpl'] = async t => {
 };
 ACTS['ms-send'] = async f => {
   const b = f.b.value.trim(); if (!b) return;
-  const rows = MS.to.map(s => ({ student_id: s.id, kind: MS.kind, body: MS.to.length === 1 ? b : fillTpl(b, s) }));
+  const rows = MS.to.map(s => { let t = b; const di = MS.i >= 0 && !MS.dirty && MS.to.length > 1 ? MSG_DEF[MS.kind].indexOf(b) : -1; if (di >= 0 && s.f) t = MSG_DEF_F[MS.kind][di]; return { student_id: s.id, kind: MS.kind, body: MS.to.length === 1 ? b : fillTpl(t, s) }; });
   const btn = f.querySelector('button[type=submit]'); if (btn.disabled) return; const lbl = btn.innerHTML; btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
   const { error } = await sb.from('messages').insert(rows); btn.disabled = false; btn.innerHTML = lbl;
   if (error) return toast(/relation|does not exist|schema cache/i.test(error.message || '') ? 'ميزة الرسائل غير مفعّلة بعد. تواصل مع الدعم' : 'تعذّر الإرسال، تأكد من الاتصال وحاول مجدداً. نصك محفوظ.');
@@ -8896,8 +8905,8 @@ async function autoPraise(classId, compId, rows){
     const done = (T.settings || {}).msg_done || []; if (done.includes(compId)) return;
     const top = rows.filter(r => r.pts > 0 && r.id).sort((a, b) => (a.r || 99) - (b.r || 99) || b.pts - a.pts).slice(0, 3);
     if (!top.length) return;
-    const tpl = tplList('praise')[0] || MSG_DEF.praise[0];
-    const { error } = await sb.from('messages').insert(top.map((r, i) => ({ student_id: r.id, kind: 'praise', body: fillTpl(tpl, { name: r.name, pts: r.pts, rank: r.r || i + 1, cls: r.cls }) })));
+    const fOf = r => { const st = Object.values(CL.students || {}).flat().find(x => x.id === r.id); return stF(st); };
+    const { error } = await sb.from('messages').insert(top.map((r, i) => ({ student_id: r.id, kind: 'praise', body: fillTpl(tplList('praise', fOf(r))[0] || MSG_DEF.praise[0], { name: r.name, pts: r.pts, rank: r.r || i + 1, cls: r.cls }) })));
     if (error) return;
     await saveSettings({ msg_done: done.concat(compId).slice(-200) }); toast('وصل التقدير للثلاثة الأوائل 🌟');
   } catch(e){}
