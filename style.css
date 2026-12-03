@@ -6840,7 +6840,7 @@ html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg,html body:not(#a):
 html body:not(#a):not(#b):not(#c):not(#d) .ta .lg-rays img.lg-wm,html body:not(#a):not(#b):not(#c):not(#d) .sh.sl .lg-rays img.lg-wm{margin:-2px auto 0!important}
 html body:not(#a):not(#b):not(#c):not(#d) .sh.sl{padding-top:0!important}
 /* v846: island screens show only the island name and one progress line */
-.ar-onm .kw-inf:not(.wd-inf),.ar-onm .kw-st{display:none!important}
+.ar-onm .kw-inf:not(.wd-inf),.ar-onm .kw-st:empty{display:none!important}
 .ar-ttb .avh,.ar-ttb .avs,.ar-ttb img{width:100%;height:100%;object-fit:contain;border-radius:50%}
 /* v847: per-world progress card + hint line (same look as the Kuwait islands) */
 .ar-onm .wx-hint{display:block;margin-top:4px;font-size:14px;color:rgba(230,238,245,.75)}
@@ -8342,3 +8342,6 @@ html body[data-theme]:not(#a):not(#b):not(#c) .play.pv.pvx.cr .pv-pts{background
 .st1-snd .st1-o{min-height:84px}.st1-snd .st1-o .ico{width:26px;height:26px}
 .ar-me3 .ar-lvb .r2 small{display:inline-flex;align-items:center;gap:4px}.ar-me3 .ar-lvb .r2 small .ico{width:14px;height:14px;color:#F5C542}
 html body .ar .ar-me3{position:relative;z-index:6}
+
+/* v1106 island station dots under the name in every world */
+.ar-onm .kw-st{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:6px auto 2px;max-width:300px}.ar-onm .kw-st i{width:12px;height:12px;border-radius:50%;background:#2C2C2E;border:2px solid #F5C542}.ar-onm .kw-st i.f{background:#F5C542}.ar-onm .kw-st i.n{background:#C8102E;border-color:#fff;box-shadow:0 0 8px #C8102E}
