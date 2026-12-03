@@ -8345,3 +8345,5 @@ html body .ar .ar-me3{position:relative;z-index:6}
 
 /* v1106 island station dots under the name in every world */
 .ar-onm .kw-st{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:6px auto 2px;max-width:300px}.ar-onm .kw-st i{width:12px;height:12px;border-radius:50%;background:#2C2C2E;border:2px solid #F5C542}.ar-onm .kw-st i.f{background:#F5C542}.ar-onm .kw-st i.n{background:#C8102E;border-color:#fff;box-shadow:0 0 8px #C8102E}
+/* v1107 device status line on the student card */
+.st1 .st1-dv{display:block;margin:-4px 0 12px;font-size:14px;font-weight:700;color:#8E8E93}.st1 .st1-dv.on{color:#30D158}

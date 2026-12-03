@@ -5441,8 +5441,9 @@ function st1Order(c){ const comp = CL.comps[c.id], st0 = CL.students[c.id] || []
 function st1Html(c, s){
   const ord = st1Order(c), i = ord.findIndex(x => x.id === s.id), pv = ord[i - 1], nx = ord[i + 1], A = `data-id="${s.id}" data-cid="${c.id}"`;
   return `<div class="st1" data-cid="${c.id}" data-id="${s.id}"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
+    <small class="st1-dv${s.device ? ' on' : ''}">${s.device ? '📱 ' + (stF(s) ? 'دخلت' : 'دخل') + ' من جهاز ✓' : (stF(s) ? 'ما دخلت بعد' : 'ما دخل بعد')}</small>
     <button class="btn cp-share" data-act="s-snd" data-id="${s.id}">${stF(s) ? 'أرسل لها' : 'أرسل له'} رمز الدخول</button>
-    <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ['nm-fix', ic('user'), 'أحد دخل باسمه؟'], ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
+    <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ...(s.device ? [['nm-fix', ic('lock'), 'فك الجهاز']] : []), ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
     <div class="st1-nav"><button class="icon-btn" data-act="s-go" data-id="${pv ? pv.id : ''}" ${pv ? '' : 'disabled'} aria-label="السابق">→</button><small>${i + 1} من ${ord.length}</small><button class="icon-btn" data-act="s-go" data-id="${nx ? nx.id : ''}" ${nx ? '' : 'disabled'} aria-label="التالي">←</button></div></div>`;
 }
 ACTS['s-go'] = t => { const c = ctx(t), id = t.dataset.id, s = id && (CL.students[c.id] || []).find(x => x.id === id); const el = document.querySelector('.st1'); if (!s || !el) return; el.outerHTML = st1Html(c, s); };
@@ -5490,10 +5491,11 @@ ACTS['s-parent'] = () => {
 ACTS['nm-fix'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (!s) return; closeModals();
   let i = {}; try { i = await rpc('teacher_name_info', { p_student: s.id }) || {}; } catch(e){ return toast(/function|schema cache/i.test(e.message || '') ? 'تحتاج تشغيل ملف name_claim.sql أول' : errMsg(e)); }
   const nm = esc(fmtStu(s.name)), d = i.since ? new Date(i.since).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' }) : '';
-  modal(`<div class="col nm1" data-cid="${c.id}"><h3>أحد دخل باسم «${nm}»؟</h3>
+  modal(`<div class="col nm1" data-cid="${c.id}"><h3>🔓 فك جهاز «${nm}»؟</h3>
     <p class="sub">${i.devices ? `دخل باسمه ${i.devices === 1 ? 'جهاز واحد' : i.devices + ' أجهزة'} من ${d}${i.rounds ? `، ولعب <b>${i.rounds} ${i.rounds === 1 ? 'جولة' : 'جولات'}</b> (${nf(i.points)} نقطة)` : i.arena ? '، ولعب في التحدي العام بس' : '، وما لعب شي'}.` : 'ما دخل أي جهاز بهالاسم للحين.'}</p>
-    ${i.rounds || i.arena ? `<label class="nm-wipe"><input type="checkbox" id="nm-w" checked><span>امسح كل اللي لعبه (الصف والتحدي)</span></label>` : ''}
-    <button class="btn" data-act="nm-go" data-id="${s.id}" data-cid="${c.id}">طلّعه وأعطِ «${nm}» رمز جديد</button>
+    ${i.rounds || i.arena ? `<label class="nm-wipe"><input type="checkbox" id="nm-w"><span>أحد ثاني لعب باسمه؟ امسح جولات هالجهاز</span></label>` : ''}
+    <p class="sub">الجهاز يطلع من الحساب، والاسم يرجع في قائمة الصف، ويتغيّر رمز الدخول. النقاط تبقى.</p>
+    <button class="btn" data-act="nm-go" data-id="${s.id}" data-cid="${c.id}">فك الجهاز</button>
     ${s.claim_at ? `<button class="btn ghost" data-act="nm-x" data-id="${s.id}" data-cid="${c.id}">مو مشكلة، تجاهل</button>` : ''}</div>`).classList.add('rt-mid'); };
 ACTS['nm-go'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (!s) return; const w = document.getElementById('nm-w');
   t.disabled = true; let r; try { r = await rpc('teacher_name_fix', { p_student: s.id, p_wipe: !!(w && w.checked) }); } catch(e){ t.disabled = false; return toast(errMsg(e)); }
