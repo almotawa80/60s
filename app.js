@@ -2333,10 +2333,10 @@ const FX = (() => {
   }
   return {
     reduce, on, ctx, play, /* v1093 (Khalid picks, ElevenLabs): one 5s clock clip for the last seconds, stopped when the question ends */
-    hurry(){ const c = ctx(); if (!c || !on() || !SFX.hurry) return false; try { FX._hs && FX._hs.stop(); } catch(e){} const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.hurry; g.gain.value = .12; s.connect(g).connect(c.destination); s.start(); FX._hs = s; return true; },
+    hurry(){ return false; /* v1122: last seconds use the arcade beep each second instead of the long hurry clip */ const c = ctx(); if (!c || !on() || !SFX.hurry) return false; try { FX._hs && FX._hs.stop(); } catch(e){} const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.hurry; g.gain.value = .12; s.connect(g).connect(c.destination); s.start(); FX._hs = s; return true; },
     hurryStop(){ try { FX._hs && FX._hs.stop(); } catch(e){} FX._hs = null; },
     toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
-    tick(final, soft){ if (play(final ? 'tick_final' : 'tick', soft ? .45 : .8)) return; tone(final ? 1100 : 880, .06, 'square', soft ? .035 : .06); },
+    tick(final, soft){ /* v1122 (Khalid picked «ألعاب أركيد» on https://claude.ai/artifact/9BBRs3Yc1Z2DU9YguW7dW6): arcade beep, the last one a short rising tune */ const v = soft ? .16 : .28; if (final) [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'square', v, i * .06)); else tone(660, .12, 'square', v); },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
       const k = Math.pow(1.122, Math.max(0, Math.min(3, (combo || 1) - 1)));
