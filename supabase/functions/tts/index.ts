@@ -2,7 +2,7 @@
 // Called from SQL (private.tts_kick) with header x-cron; the API key is the function secret ELEVENLABS_API_KEY.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const VOICES: Record<string, string> = { g: "UITfgoWi2bQkv0Mq1PS2", b: "7C8dCxvgHldOBCd4Liwe" };
+const VOICES: Record<string, string> = { g: "UITfgoWi2bQkv0Mq1PS2", b: "tzmJOQ58en3VtaVHoUAT" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 Deno.serve(async (req) => {
   const { data: cfg } = await db.rpc("push_cfg_get");
