@@ -1499,7 +1499,15 @@ function psDone(k){ const h = AR.h; if (!h) return [];
   const w = WD.find(x => x.k === k), p = w && w.isl && wxProg(w); return (w && w.isl || []).map((x, i) => !!p && (p.done || i < p.cur)); }
 function psKey(){ return 'mc_ps_' + String(S.token || 'x').slice(-8); }
 function psGet(){ try { return JSON.parse(LS.get(psKey()) || 'null'); } catch(e){ return null; } }
-function psSave(o){ LS.set(psKey(), JSON.stringify(o)); }
+function psSave(o){ LS.set(psKey(), JSON.stringify(o)); psPush(o); }
+/* v1087: the same memory is kept on the student's row (sql/student_ps.sql) so it follows the account; merged as a union, failures stay silent */
+let psPT = null;
+function psPush(o){ if (S.demo || !S.token) return; const t = S.token; clearTimeout(psPush.t); psPush.t = setTimeout(() => { rpc('student_ps_set', { p_token: t, p_ps: o }).then(() => {}, () => {}); }, 800); }
+function psMerge(a, b){ if (!a) return b; if (!b) return a; const o = Object.assign({}, a);
+  Object.keys(b).forEach(k => { const x = o[k], y = b[k]; o[k] = Array.isArray(x) && Array.isArray(y) ? Array.from(new Set(x.concat(y))) : (x && y && typeof x === 'object' && typeof y === 'object') ? Object.assign({}, y, x) : (x != null ? x : y); }); return o; }
+function psPull(){ const t = S.token; if (S.demo || !t) return Promise.resolve(); if (psPT && psPT.t === t) return psPT.p;
+  const p = rpc('student_ps_get', { p_token: t }).then(sv => { if (S.token !== t) return; const lo = psGet(), m = psMerge(lo, sv); if (m) { LS.set(psKey(), JSON.stringify(m)); if (JSON.stringify(m) !== JSON.stringify(sv)) psPush(m); } }).catch(() => {});
+  psPT = { t, p }; return p; }
 function psHost(k){ const H = AR_HOST[psHostK(k)]; return { n: H[0], img: 'img/ar/h/' + psHostK(k) + '.webp?v=2', e: H[2] }; }
 function psClose(){ document.querySelectorAll('.ps-ov').forEach(x => x.remove()); }
 function psOv(html, cls){ psClose(); const d = document.createElement('div'); d.className = 'ps-ov ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d); psType(d); return d; }
@@ -1516,7 +1524,8 @@ function psScene(k, island, title, text, btn, act){ const H = psHost(k);
     '<img class="ps-host" src="' + H.img + '" alt="" draggable="false"><p class="ps-who">' + esc(H.n) + ' يقول:</p><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
     '<button class="ps-ok" data-act="' + act + '">' + esc(btn) + '</button></div></div>'; }
 /* first entry to a world: the host welcomes once; otherwise a newly finished island is stamped (one at a time) */
-function psCheck(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h) return; const g = AR.gen;
+function psCheck(k){ psPull().then(() => psCheck0(k)); }
+function psCheck0(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h) return; const g = AR.gen;
   setTimeout(() => { if (AR.gen !== g || S.tab !== 'ar' || ((AR.w || 'isl') !== k && !(k === 'isl' && AR.w === 'isl')) || document.querySelector('.ps-ov,.modal')) return;
     let o = psGet(); const d = psDone(k); if (k === 'isl' && !AR.h.lvl) return;
     if (!o) { o = { hi: {} }; if (!AR.h.lvl) return; PS_W.forEach(w => { o[w] = psDone(w).map((x, i) => x ? i : -1).filter(i => i >= 0); }); psSave(o); }
