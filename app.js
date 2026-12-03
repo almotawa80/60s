@@ -400,6 +400,11 @@ async function loadHome(){ try { arPre(); } catch(e){}
     $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>';
     return;
   }
+  /* v1084: the class was deleted, the student stays as a player without a class with all progress */
+  if (!S.home.class || !S.home.class.id) { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].solo = true; a[i].cls = ''; profSave(a); }
+    S.solo = true; await soloLoad();
+    if (!LS.get('mc_cls_gone_' + S.token)) { LS.set('mc_cls_gone_' + S.token, '1'); modal('<h3 class="sheet-t">صفك القديم انتهى</h3><p class="so-sub">نقاطك ومستواك محفوظة كلها. عندك رمز صف جديد؟</p><button class="btn" data-act="so-join">عندي رمز</button><button class="btn ghost" data-act="close-modal">بعدين</button>'); }
+    return; }
   setTheme(S.home.class.style); LS.set('mc_theme', S.home.class.style || 'mid');
   document.body.dataset.stage = stageOf(S.home.class.name);
   { const a = profs(), i = a.findIndex(p => p.token === S.token), me = { token: S.token, name: S.home.student.name, cls: S.home.class.name, code: (i >= 0 && a[i].code) || LS.get('mc_code') };
@@ -1836,7 +1841,7 @@ function arResult(sm){
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (r.opp && r.opp.boss && AR.h) { AR.h.boss = AR.h.boss || {}; AR.h.boss[r.opp.hk] = { today: true, won: !!((AR.h.boss[r.opp.hk] || {}).won || sm.result === 'win') }; if (AR.h.wpts) AR.h.wpts[r.opp.hk] = (+AR.h.wpts[r.opp.hk] || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
-  if (S.solo) soloCodeAfter();
+  /* v1084 (Khalid «ما حد ينسخ الرمز»): no code popup after the first round; the code stays in «أنا» */
   if (S.kwd) kwdCta();
 }
 /* ===== v736 growth (Khalid «تمام» 2026-11-30): «تحدَّ ربعك» link with the same questions, story card, sql/arena_dare.sql ===== */
@@ -5313,8 +5318,8 @@ ACTS['s-msg'] = t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x =>
 ACTS['sel-msg'] = () => { const c = CL.byId[CL.sel.cid] || CL.classes.find(x => x.id === CL.sel.cid); if (!c) return; msgSend((CL.students[c.id] || []).filter(s => CL.sel.ids.has(s.id)).map(s => clStu(c, s))); };
 ACTS['sel-del'] = async () => {
   const ids = [...CL.sel.ids], isC = CL.sel.type === 'classes';
-  if (!await ask(isC ? `حذف ${ids.length} صف مع طلبتها ونتائجها نهائياً؟` : `حذف ${ids.length} طالب/ـة؟ نتائجهم تبقى محفوظة وتقدر ترجعهم من الإعدادات.`)) return;
-  if (isC) { const { error } = await sb.from('classes').delete().in('id', ids); if (error) return toast(errMsg(error)); }
+  if (!await ask(isC ? `حذف ${ids.length} صف؟ ${TRASH_TXT}` : `حذف ${ids.length} طالب/ـة؟ نتائجهم تبقى محفوظة وتقدر ترجعهم من الإعدادات.`)) return;
+  if (isC) { if (!await clsTrash(ids)) return; }
   else if (!await hideStu(ids)) return;
   CL.sel = null; toast('تم الحذف'); await tClasses();
 };
@@ -5465,7 +5470,7 @@ ACTS['c-archive'] = async t => { const c = ctx(t);
   if (!await ask(`أرشفة «${c.name}»؟ يختفي من القوائم وتبقى نتائجه، وتقدر تسترجعه من أسفل صفحة الصفوف.`, { ok: 'أرشفة' })) return;
   const { error } = await sb.from('classes').update({ archived: true }).eq('id', c.id); if (error) return toast(errMsg(error));
   closeModals(); CL.open.delete(c.id); toast('تمت الأرشفة'); await tClasses(); };
-ACTS['c-unarchive'] = async t => { const { error } = await sb.from('classes').update({ archived: false }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); await tClasses(); };
+ACTS['c-unarchive'] = async t => { const { error } = await sb.from('classes').update({ archived: false, deleted_at: null }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); await tClasses(); };
 function nextGradeName(n){
   const o = ORD.find(x => n.includes(x[0])); if (o) return o[1] >= 12 ? null : n.replace(o[0], GRADES[o[1]]);
   const m = String(n).match(/[0-9٠-٩]+/); if (!m) return null; /* v252: digits like 7G → 8G */
@@ -5483,12 +5488,14 @@ ACTS['c-joinshow'] = async t => { const c = ctx(t); if (!c || !c.self_join) retu
   let qr = ''; try { await loadJs(QRJS, 'qrcode'); qr = qrSvg(link); } catch(e){}
   const w = document.createElement('div'); w.className = 'joinshow'; w.innerHTML = `<button class="joinshow-x" aria-label="إغلاق">${ic('x')}</button><b>${esc(c.name)}</b><span>امسح الرمز بكاميرا الجوال للتسجيل</span>${qr ? `<div class="joinshow-qr">${qr}</div>` : ''}<code dir="ltr">${esc(link)}</code>`;
   w.querySelector('.joinshow-x').onclick = () => w.remove(); closeModals(); document.body.appendChild(w); };
+/* v1084 (Khalid «ابدا»): «حذف» a class = archive for 30 days (deleted_at), then the server deletes it and its students stay as players without a class with all their progress (trigger class_detach_students) */
+async function clsTrash(ids){ const { error } = await sb.from('classes').update({ archived: true, deleted_at: new Date().toISOString() }).in('id', ids); if (error) { toast(errMsg(error)); return false; } return true; }
+const TRASH_TXT = 'يروح للأرشيف، وتقدر ترجعه خلال ٣٠ يوم. والطلاب ما يخسرون تقدمهم أبداً.';
 ACTS['c-del-all'] = async () => {
   const n = CL.classes.length, st = Object.values(CL.students).reduce((x, s) => x + s.length, 0);
-  const v = await ask(`سيتم حذف ${n} صف و${st} طالب/ـة وكل النتائج والتحديات نهائياً.\nللتأكيد اكتب كلمة: حذف`, { title: 'حذف جميع الصفوف', input: '', placeholder: 'حذف', require: 'حذف', ok: 'حذف الكل' });
+  const v = await ask(`حذف ${n} صف و${st} طالب/ـة؟ ${TRASH_TXT}\nللتأكيد اكتب كلمة: حذف`, { title: 'حذف جميع الصفوف', input: '', placeholder: 'حذف', require: 'حذف', ok: 'حذف الكل' });
   if ((v || '').trim() !== 'حذف') return v === null ? null : toast('لم يتم الحذف');
-  const { error } = await sb.from('classes').delete().in('id', CL.classes.map(c => c.id));
-  if (error) return toast(errMsg(error));
+  if (!await clsTrash(CL.classes.map(c => c.id))) return;
   CL.open.clear(); toast('تم حذف جميع الصفوف'); await tClasses();
 };
 ACTS['c-rename'] = async f => {
@@ -5503,9 +5510,8 @@ ACTS['c-style'] = async t => {
 };
 ACTS['c-del'] = async t => {
   const c = ctx(t);
-  if (!await ask(`حذف «${c.name}» وكل طلبته ونتائجهم نهائياً؟`)) { document.querySelectorAll('.sw-main.open').forEach(x => { x.classList.remove('open'); x.style.transform = ''; x.dataset.off = 0; }); return; }
-  const { error } = await sb.from('classes').delete().eq('id', c.id);
-  if (error) return toast(errMsg(error)); closeModals(); CL.open.delete(c.id); await tClasses();
+  if (!await ask(TRASH_TXT, { title: `حذف «${c.name}»؟`, ok: 'حذف' })) { document.querySelectorAll('.sw-main.open').forEach(x => { x.classList.remove('open'); x.style.transform = ''; x.dataset.off = 0; }); return; }
+  if (!await clsTrash([c.id])) return; closeModals(); CL.open.delete(c.id); toast('انحذف، وتقدر ترجعه من الأرشيف'); await tClasses();
 };
 const GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
 const genderSeg = (name, cur, opts) => `<div class="tabs seg-g">${opts.map(x => `<label class="${(cur || '') === x[0] ? 'on' : ''}"><input type="radio" name="${name}" value="${x[0]}" ${(cur || '') === x[0] ? 'checked' : ''}>${x[1]}</label>`).join('')}</div>`;
@@ -8738,11 +8744,12 @@ function printTables(title, tables){
   setTimeout(() => window.print(), 50);
 }
 async function tArchive(){
-  const { data, error } = await sb.from('classes').select('id,name').eq('archived', true).order('created_at'); if (error) throw error;
-  view('الصفوف المؤرشفة', data.length ? sGrp('', data.map(c => `<div class="set-row"><span class="grow">${esc(c.name)}</span><button class="btn sm soft" data-act="ar-restore" data-id="${c.id}">استرجاع</button></div>`), 'الصفوف المؤرشفة ما تظهر بالقوائم، وبياناتها محفوظة.')
+  const { data, error } = await sb.from('classes').select('id,name,deleted_at').eq('archived', true).order('created_at'); if (error) throw error;
+  const left = c => Math.max(1, 30 - Math.floor((Date.now() - new Date(c.deleted_at)) / 864e5));
+  view('الصفوف المؤرشفة', data.length ? sGrp('', data.map(c => `<div class="set-row"><span class="grow">${esc(c.name)}${c.deleted_at ? `<small style="display:block;opacity:.7">🗑️ محذوف · ينحذف نهائياً بعد ${left(c)} يوم</small>` : ''}</span><button class="btn sm soft" data-act="ar-restore" data-id="${c.id}">استرجاع</button></div>`), 'الصفوف المؤرشفة ما تظهر بالقوائم، وبياناتها محفوظة.')
     : `<div class="cl-empty sm"><b>ما فيه صفوف مؤرشفة</b><small>تقدر تؤرشف صف من قائمة الصفوف، أو تبدأ سنة جديدة من الإعدادات.</small></div>`, 'settings', '', '#/t/sset');
 }
-ACTS['ar-restore'] = async t => { const { error } = await sb.from('classes').update({ archived: false }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); rerender(); };
+ACTS['ar-restore'] = async t => { const { error } = await sb.from('classes').update({ archived: false, deleted_at: null }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); rerender(); };
 
 /* ---- messages: templates + sending ---- */
 const MSG_K = { encourage: ['تشجيع', '#2F80ED', '💪'], praise: ['تقدير', '#E0A100', '🌟'], advice: ['توصية', '#1FA971', '💡'] };
