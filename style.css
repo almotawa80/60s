@@ -8386,3 +8386,11 @@ html body:not(#a):not(#b) .jn-back{color:#39C7CF!important;font-size:15px;font-w
 .cw-sl .ls{padding:6px 14px;border:0;border-radius:999px;background:rgba(57,199,207,.14);color:#E6EEF5;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .st-sh .st-tl{max-height:56vh;overflow:auto}
 .st-sh .st-tl .wd-gb{font-size:15px;padding:14px 10px;min-height:64px;justify-content:center}
+/* v1119 study window: grade circles + lesson tiles with ✓ */
+.st-sh .st-gc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+.st-sh .st-gc button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(57,199,207,.35);background:rgba(11,23,41,.6);color:#E6EEF5;font:inherit;font-size:18px;font-weight:800;cursor:pointer;padding:0}
+.st-sh .st-gc button.on{background:#2B6390;border-color:#F5B72B;color:#fff}
+.st-sh .st-tl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px;max-height:46vh;overflow:auto}
+.st-sh .st-tl .wd-gb{font-size:15px;padding:12px 8px;min-height:58px;justify-content:center;position:relative}
+.st-sh .st-tl .wd-gb.all{grid-column:1/-1;min-height:48px}
+.st-sh .st-tl .wd-gb.on:not(.all)::after{content:'✓';position:absolute;top:6px;left:8px;width:20px;height:20px;border-radius:50%;background:#F5B72B;color:#0B1729;font-size:13px;font-weight:900;display:grid;place-items:center}

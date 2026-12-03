@@ -1496,7 +1496,7 @@ function stLine(){ const nm = document.getElementById('ar-onm'); if (!nm) return
   if (!stOn() || !s) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'cw-sl'; nm.appendChild(el); ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(k => el.addEventListener(k, e => e.stopPropagation(), { passive: true })); } /* v1117: taps on this line never turn the islands */
   const c = stCur(s), l = c.l[0];
-  el.innerHTML = '<button class="ls" data-act="cws-gr">' + ST_GN[c.g] + ' ▾</button><button class="ls" data-act="cws-ls">' + esc(l ? (l.length > 16 ? l.slice(0, 15) + '…' : l) : 'كل الدروس') + ' ▾</button>';
+  el.innerHTML = '<button class="ls" data-act="cws-ls">' + ST_GN[c.g] + ' · ' + esc(stLesTxt(c.l)) + ' ✎</button>';
   if (!ST.info[s]) stInfo(s).then(() => stLine(), () => {}); }
 async function stInfo(s){ if (!ST.info[s]) ST.info[s] = await rpc('arena_study_info', { p_token: S.token, p_subject: s }); return ST.info[s]; }
 function stSegPlace(){ const sg = document.querySelector('.ar-cw .cw-seg'), c = document.querySelector('.ar-cw .cw-me'); if (sg && c) sg.style.top = (c.offsetTop + c.offsetHeight + 10) + 'px'; }
@@ -1506,11 +1506,18 @@ ACTS['cws-gr'] = async () => { const s = (document.querySelector('.ar-go.sb') ||
   const gs = stGrades(s), c = stCur(s); if (!gs.length) return toast('قريباً'); ST.s = s;
   modal('<div class="wd-gr st-sh"><h3>' + esc(arSubj(s).n) + ' · أي صف؟</h3><div class="wd-g4">' + gs.map(g => '<button class="wd-gb' + (g === c.g ? ' on' : '') + '" data-act="cws-gp" data-v="' + g + '"><b>' + g + '</b>' + ST_GN[g] + '</button>').join('') + '</div></div>'); };
 ACTS['cws-gp'] = t => { const s = ST.s, g = +t.dataset.v; stSet(s, { g, l: (stGet(s).g === g ? stGet(s).l : []) || [] }); closeModals(); stLine(); };
-ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; ST.s = s;
-  try { await stInfo(s); } catch (e) { return toast(errMsg(e)); } const c = stCur(s), gi = ST.info[s].g.find(x => x.g === c.g), les = gi ? gi.l.filter(x => x.n >= 4) : [];
-  ST.les = les.map(x => x.l);
-  modal('<div class="wd-gr st-sh"><h3>دروس ' + esc(arSubj(s).n) + ' · ' + ST_GN[c.g] + '</h3><p class="muted">اضغط الدرس وتبدأ الجولة</p><div class="wd-g4 st-tl">' +
-    '<button class="wd-gb' + (c.l.length ? '' : ' on') + '" data-act="st-lp" data-i="-1">كل الدروس</button>' + les.map((x, i) => '<button class="wd-gb' + (c.l[0] === x.l ? ' on' : '') + '" data-act="st-lp" data-i="' + i + '">' + esc(x.l) + '</button>').join('') + '</div></div>'); };
+/* v1119 (Khalid «نفذ» on /mnt/project-files/previews/study-v4.png): one window: grade circles (only this subject's grades), «كل الدروس» + lesson tiles with ✓ (many), one «يلا نذاكر · N دروس». */
+function stLesTxt(l){ const n = (l || []).length; return !n ? 'كل الدروس' : n === 1 ? (l[0].length > 14 ? l[0].slice(0, 13) + '…' : l[0]) : n === 2 ? 'درسين' : n + ' دروس'; }
+function stSheet(){ const s = ST.s, i = ST.info[s], gs = stGrades(s), gi = i.g.find(x => x.g === ST.g), les = gi ? gi.l.filter(x => x.n >= 4).map(x => x.l) : []; ST.les = les;
+  const html = '<div class="wd-gr st-sh"><h3>مذاكرة ' + esc(arSubj(s).n) + '</h3>' + (gs.length > 1 ? '<div class="st-gc">' + gs.map(g => '<button class="' + (g === ST.g ? 'on' : '') + '" data-act="cws-g" data-v="' + g + '" aria-label="الصف ' + ST_GN[g] + '">' + g + '</button>').join('') + '</div>' : '') +
+    '<div class="st-tl"><button class="wd-gb all' + (ST.sel.length ? '' : ' on') + '" data-act="cws-t" data-i="-1">كل الدروس</button>' + les.map((x, k) => '<button class="wd-gb' + (ST.sel.indexOf(x) >= 0 ? ' on' : '') + '" data-act="cws-t" data-i="' + k + '">' + esc(x) + '</button>').join('') + '</div>' +
+    '<button class="btn" data-act="cws-go">يلا نذاكر · ' + esc(ST.sel.length ? stLesTxt(ST.sel) : 'كل الدروس') + '</button></div>';
+  const m = document.querySelector('.modal-back .st-sh'); if (m) { const sc = (m.querySelector('.st-tl') || {}).scrollTop || 0; m.outerHTML = html; const t2 = document.querySelector('.modal-back .st-tl'); if (t2) t2.scrollTop = sc; } else modal(html); }
+ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; ST.s = s;
+  try { await stInfo(s); } catch (e) { return toast(errMsg(e)); } if (!stGrades(s).length) return toast('أسئلة هالمادة تنضاف قريب'); const c = stCur(s); ST.g = c.g; ST.sel = c.l.slice(); stSheet(); };
+ACTS['cws-g'] = t => { const g = +t.dataset.v; if (g === ST.g) return; ST.g = g; ST.sel = []; stSheet(); };
+ACTS['cws-t'] = t => { const i = +t.dataset.i; if (i < 0) ST.sel = []; else { const x = ST.les[i], k = ST.sel.indexOf(x); if (k >= 0) ST.sel.splice(k, 1); else ST.sel.push(x); if (ST.sel.length === ST.les.length) ST.sel = []; } stSheet(); };
+ACTS['cws-go'] = () => { const s = ST.s, c = { g: ST.g, l: ST.sel.slice() }; stSet(s, c); stLine(); stPlay(s, c.g, c.l); };
 ACTS['st-open'] = t => ACTS['cws-ls'](t);
 ACTS['st-lp'] = t => { const s = ST.s, c = stCur(s), i = +t.dataset.i, l = i < 0 ? [] : [ST.les[i]]; stSet(s, { g: c.g, l }); stLine(); stPlay(s, c.g, l); };
 ACTS['st-again'] = () => { const c = AR.st; if (c) stPlay(c.s, c.g, c.l); };
@@ -1683,7 +1690,7 @@ function wtCard(k){ const H = AR_HOST[k] || AR_HOST.isl, gd = wtGold(k), f = ktG
 /* v898 layout-jump fix: width/height of img/ar/kw/i1..i9.webp, so the search screen reserves the island's height before it loads */
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
-  if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s, c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
+  if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s; if (!stGet(s0).g) return ACTS['cws-ls']({ dataset: { s: s0 } }); const c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
   if (AR.w === 'cur' && !t.dataset.ok && rvIntro(t)) return;
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; AR.lastS = s; /* v875: «جولة ثانية» replays the same island */ stopTimer(); closeModals();
