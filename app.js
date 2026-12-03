@@ -321,8 +321,10 @@ function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.
   sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small></div>' +
     '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>درجتك</span><b>' + (l.n || 1) + '</b></div><button class="so-grrow" data-act="so-dch"><span>منطقتك</span><b>' + esc(m.district || 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button><button class="so-grrow" data-act="so-grch"><span>صفّك</span><b>' + (m.grade ? (SO_GR.find(x => x[0] === m.grade) || [0, m.grade])[1] : 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p>' +
+    '<button class="so-join" data-act="so-join"><span class="grow"><b>عندك رمز صف؟</b><small>انضم لصف معلمك وخذ تقدمك معك</small></span><span class="set-chev">' + ic('back') + '</span></button>' +
     '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
     '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div></div>'); }
+ACTS['so-join'] = async () => { const v = await ask('اكتب رمز الصف اللي عطاك إياه معلمك', { title: 'عندك رمز صف؟', input: '', placeholder: 'ABC123', ok: 'التالي' }); if (v == null) return; const c = normCode(String(v)).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('اكتب الرمز كامل'); location.hash = '#/j/' + c; };
 ACTS['so-grch'] = () => { const m = (S.home && S.home.me) || {};
   modal('<h3 class="sheet-t">أنت في أي صف؟</h3><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (m.grade === x[0] ? ' on' : '') + '" data-act="so-grset" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>'); };
 ACTS['so-dch'] = () => { const m = (S.home && S.home.me) || {};
@@ -5108,8 +5110,8 @@ function pstTxt(c){
   const f = c.gender === 'f', subj = (SG('prof_subject') || '').split('|').filter(Boolean), sj = subj.length === 1 ? subj[0] : '';
   const who = tName().trim();
   return { f, sj, who, h: f ? 'استعدّي للتحدي!' : 'استعدّ للتحدي!',
-    s1: f ? 'حمّلي التطبيق' : 'حمّل التطبيق', s1b: (f ? 'صوّري الرمز أو ادخلي ' : 'صوّر الرمز أو ادخل ') + 'beat60s.com/ios',
-    s2: f ? 'ادخلي برمز الصف' : 'ادخل برمز الصف', s2b: f ? 'واختاري اسمك من القائمة' : 'واختر اسمك من القائمة',
+    s1: f ? 'صوّري الرمز بالكاميرا' : 'صوّر الرمز بالكاميرا', s1b: f ? 'يفتح صفّك، واختاري اسمك من القائمة' : 'يفتح صفّك، واختر اسمك من القائمة',
+    s2: f ? 'أو ادخلي برمز الصف' : 'أو ادخل برمز الصف', s2b: 'في التطبيق: beat60s.com/ios',
     s3: f ? 'تدرّبي من الحين' : 'تدرّب من الحين', s3b: f ? 'جرّبي جولة تدريب وكوني جاهزة أول يوم 💪' : 'جرّب جولة تدريب وكن جاهز أول يوم 💪',
     foot: (f ? 'أندرويد أو كمبيوتر؟ ادخلي من ' : 'أندرويد أو كمبيوتر؟ ادخل من ') + 'beat60s.com',
     sub: 'جولة كل يوم في دقيقة وحدة' + (sj ? ' من دروس ' + sj : '') };
@@ -5147,7 +5149,7 @@ async function pstDraw(c){
     g.textAlign = 'center'; T(String(n), ny + 14, 38, 900, '#000', W - 70 - 30 - 33);
     g.textAlign = 'right'; T(t, ny - 4, 40, 900, '#fff', W - 70 - 30 - 66 - 26); T(s, ny + 40, 27, 700, '#C7C7CC', W - 70 - 30 - 66 - 26); g.textAlign = 'center'; };
   card(600, 218, 1, x.s1, x.s1b);
-  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(IOS_LINK); q.make(); const m = q.getModuleCount(), S = 170, X = 100, Y = 624;
+  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(c.join_code ? 'https://beat60s.com/#/j/' + c.join_code : IOS_LINK); /* v1077: the QR opens the class itself (the app if installed) */ q.make(); const m = q.getModuleCount(), S = 170, X = 100, Y = 624;
     rr(X, Y, S, S, 22); g.fillStyle = '#fff'; g.fill(); const cs = (S - 28) / m; g.fillStyle = '#000';
     for (let r = 0; r < m; r++) for (let k = 0; k < m; k++) if (q.isDark(r, k)) g.fillRect(X + 14 + k * cs, Y + 14 + r * cs, cs + .4, cs + .4); }
   card(836, 170, 2, x.s2, x.s2b);
@@ -9065,7 +9067,7 @@ async function studentJoin(code){
   try {
     const info = await rpc('class_join_info', { p_join: code });
     setTheme(info.style || 'mid'); LS.set('mc_theme', info.style || 'mid');
-    Object.assign(JN, { code, info, first: '', fam: '' });
+    Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null });
     jnRender((info.names || []).some(n => !n.taken) ? 'list' : 'form');
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
@@ -9117,10 +9119,20 @@ ACTS['jn-next'] = f => {
   if (JN.first.length < 2 || JN.fam.length < 2) { box.innerHTML = '<div class="err" role="alert">اكتب اسمك الأول واسم العائلة</div>'; return; }
   JN.pick = null; JN.name = JN.first + ' ' + JN.fam; jnRender('confirm');
 };
+/* v1077 (Khalid «اي نعم كمل» 2026-12-03): a no-code player on this phone who joins a class is asked once whether to carry his islands progress into the class account (rpc student_join_solo, sql/solo_to_class.sql) */
+function jnSolo(){ const a = profs(); return a.find(p => p.solo && p.token === S.token) || a.find(p => p.solo) || null; }
+async function jnSoloAsk(sp, t){ JN.soloAsk = sp; let lv = '';
+  try { const h = arH(await rpc('arena_home', { p_token: sp.token })); if (h && h.lvl && (h.games || 0) > 0) lv = 'الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9 · ' + (h.games || 0) + ' جولة'; } catch(e){}
+  modal('<div class="col center jn-so"><h3>عندك حساب على هالجهاز</h3><p class="sub">لعبت قبل بدون رمز باسم</p><div class="jn-so-c"><b dir="ltr">' + esc(nkT(sp.name || '')) + '</b>' + (lv ? '<small>' + esc(lv) + '</small>' : '') + '</div><p class="sub">ننقل تقدمك (مستواك ونقاطك وشخصيتك) لحسابك بالصف؟</p><button class="btn" data-act="jn-so" data-v="1">انقل تقدمي</button><button class="btn ghost" data-act="jn-so" data-v="0">لا، أبدأ من جديد</button></div>'); }
+ACTS['jn-so'] = t => { JN.merge = t.dataset.v === '1'; closeModals(); const b = $app.querySelector('[data-act="jn-go"]'); if (b) ACTS['jn-go'](b); };
 ACTS['jn-go'] = async t => {
-  if (t.disabled) return; t.disabled = true; t.textContent = 'لحظة…';
+  if (t.disabled) return;
+  if (JN.merge == null) { const sp = jnSolo(); if (sp) return jnSoloAsk(sp, t); }
+  t.disabled = true; t.textContent = 'لحظة…';
   try {
-    const r = await rpc('student_join', { p_join: JN.code, p_name: JN.pick ? null : JN.name, p_student: JN.pick || null, p_device: devId() });
+    const sp = JN.merge ? JN.soloAsk : null;
+    const r = await rpc(sp ? 'student_join_solo' : 'student_join', Object.assign({ p_join: JN.code, p_name: JN.pick ? null : JN.name, p_student: JN.pick || null, p_device: devId() }, sp ? { p_solo: sp.token } : {}));
+    if (r.merged && sp) { profSave(profs().filter(p => p.token !== sp.token)); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === sp.token) LS.del('mc_solo_last'); } catch(e){} S.solo = false; AR.h = null; toast('نقلنا تقدمك لحسابك بالصف ✓'); }
     profAdd({ token: r.token, name: r.student.name, cls: r.class.name, code: r.code });
     history.replaceState(null, '', '#/s'); loadHome();
   } catch(e){ const box = document.getElementById('jerr'), dt = String(e && e.message || '').match(/device_taken:(.+)/);

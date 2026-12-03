@@ -8278,3 +8278,13 @@ body.kwd .s-nav, body.kwd .s-top, body.kwd .ps-btn { display: none !important; }
 /* about page demo: the framed app never rubber-bands */
 html.embed, html.embed body, html.embed #app { overscroll-behavior: none; }
 html.embed body.ar-lock #app { overflow: hidden; }
+
+/* v-solo→class: carry progress sheet + «عندك رمز صف؟» row */
+.jn-so h3 { margin: 0 0 4px; }
+.jn-so-c { display: flex; flex-direction: column; gap: 2px; padding: 12px 18px; border-radius: 16px; background: rgba(57,199,207,.1); border: 1px solid rgba(57,199,207,.35); margin: 4px auto 6px; }
+.jn-so-c b { font-size: 20px; font-weight: 800; }
+.jn-so-c small { color: #9FB3C4; }
+.so-join { display: flex; align-items: center; gap: 10px; width: 100%; margin: 12px 0 4px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(245,183,43,.45); background: rgba(245,183,43,.08); color: inherit; text-align: right; font: inherit; }
+.so-join .grow { display: flex; flex-direction: column; gap: 2px; }
+.so-join b { font-size: 17px; font-weight: 800; color: #F5B72B; }
+.so-join small { color: #9FB3C4; }
