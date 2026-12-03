@@ -8,7 +8,10 @@
 html,body{height:100%;margin:0;color:#F5F5F7;font:17px/1.6 -apple-system,"SF Arabic",system-ui,sans-serif;background:#0B1729}
 body{background:radial-gradient(circle at 50% 36%,rgba(57,199,207,.55) 0,rgba(57,199,207,.28) 22%,rgba(57,199,207,.12) 45%,rgba(57,199,207,.04) 70%,transparent 90%),radial-gradient(50vmax 35vmax at 50% 36%,rgba(120,225,235,.25),transparent 60%),linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%)}
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));box-sizing:border-box}
-.logo{width:min(100vw,460px);display:block;margin:-6vh 0 -8vw;-webkit-mask-image:radial-gradient(farthest-side,#000 78%,transparent);mask-image:radial-gradient(farthest-side,#000 78%,transparent)}
+.hero{margin:-6vh 0 -8vw}
+.rays{position:fixed;inset:0;background:repeating-conic-gradient(from 0deg at 50% 36%,rgba(120,225,235,.2) 0deg 5deg,transparent 5deg 12deg);-webkit-mask-image:radial-gradient(circle at 50% 36%,#000 0,rgba(0,0,0,.55) 30%,transparent 62%);mask-image:radial-gradient(circle at 50% 36%,#000 0,rgba(0,0,0,.55) 30%,transparent 62%);pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+.logo{position:relative;width:min(100vw,460px);display:block;-webkit-mask-image:radial-gradient(farthest-side,#000 78%,transparent);mask-image:radial-gradient(farthest-side,#000 78%,transparent)}
 h1{font-size:24px;font-weight:800;margin:20px 0 6px}
 p{margin:0 0 26px;color:#B8CCD4;max-width:300px}
 button{font:inherit;font-size:18px;font-weight:800;color:#fff;background:#2B5E8C;border:0;border-radius:16px;padding:14px 40px;min-height:54px;min-width:220px;box-shadow:0 5px 0 #1B3F61}
@@ -18,7 +21,8 @@ small{display:block;margin-top:18px;color:#8FA9B8;font-size:14px;min-height:20px
 </head>
 <body>
 <main>
-<img class="logo" src="logo.webp" alt="">
+<i class="rays"></i>
+<div class="hero"><img class="logo" src="logo.webp" alt=""></div>
 <h1>النت مقطوع</h1>
 <p>تأكد من الواي فاي أو بيانات الجوال، ونرجع لك أول ما يرجع النت.</p>
 <button id="r">جرّب مرة ثانية</button>
