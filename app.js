@@ -1510,9 +1510,13 @@ ACTS['cws-gp'] = t => { const s = ST.s, g = +t.dataset.v; stSet(s, { g, l: (stGe
 /* v1120 (Khalid «عرض الصفوف وايد أرقام»): only the grades of the chosen grade's stage show; «⋯» opens the rest */
 const stStg = g => g <= 5 ? 0 : g <= 9 ? 1 : 2;
 ACTS['cws-allg'] = () => { ST.allG = true; stSheet(); };
+/* v1121 (Khalid «الأرقام مو مفهومة»): stage tabs ابتدائي/متوسط/ثانوي, then that stage's grades by name */
+ACTS['cws-stg'] = t => { const k = +t.dataset.v, gs = stGrades(ST.s).filter(g => stStg(g) === k), me = (ST.info[ST.s] || {}).me; if (!gs.length || stStg(ST.g) === k) return; ST.g = gs.indexOf(me) >= 0 ? me : gs[0]; ST.sel = []; stSheet(); };
 function stLesTxt(l){ const n = (l || []).length; return !n ? 'كل الدروس' : n === 1 ? (l[0].length > 14 ? l[0].slice(0, 13) + '…' : l[0]) : n === 2 ? 'درسين' : n + ' دروس'; }
 function stSheet(){ const s = ST.s, i = ST.info[s], gs = stGrades(s), gi = i.g.find(x => x.g === ST.g), les = gi ? gi.l.filter(x => x.n >= 4).map(x => x.l) : []; ST.les = les;
-  const html = '<div class="wd-gr st-sh"><h3>مذاكرة ' + esc(arSubj(s).n) + '</h3>' + (gs.length > 1 ? '<div class="st-gc">' + gs.filter(g => ST.allG || stStg(g) === stStg(ST.g)).map(g => '<button class="' + (g === ST.g ? 'on' : '') + '" data-act="cws-g" data-v="' + g + '" aria-label="الصف ' + ST_GN[g] + '">' + g + '</button>').join('') + (!ST.allG && gs.some(g => stStg(g) !== stStg(ST.g)) ? '<button class="more" data-act="cws-allg" aria-label="صفوف ثانية">⋯</button>' : '') + '</div>' : '') +
+  const html = '<div class="wd-gr st-sh"><h3>مذاكرة ' + esc(arSubj(s).n) + '</h3>' + (gs.length > 1 ? (() => { const stg = [0, 1, 2].filter(k => gs.some(g => stStg(g) === k)), cur = stStg(ST.g);
+      return (stg.length > 1 ? '<div class="cw-seg st-stg">' + stg.map(k => '<button class="' + (k === cur ? 'on' : '') + '" data-act="cws-stg" data-v="' + k + '">' + ['ابتدائي', 'متوسط', 'ثانوي'][k] + '</button>').join('') + '</div>' : '') +
+        '<div class="st-gc">' + gs.filter(g => stStg(g) === cur).map(g => '<button class="' + (g === ST.g ? 'on' : '') + '" data-act="cws-g" data-v="' + g + '">' + ST_GN[g] + '</button>').join('') + '</div>'; })() : '') +
     '<div class="st-tl"><button class="wd-gb all' + (ST.sel.length ? '' : ' on') + '" data-act="cws-t" data-i="-1">كل الدروس</button>' + les.map((x, k) => '<button class="wd-gb' + (ST.sel.indexOf(x) >= 0 ? ' on' : '') + '" data-act="cws-t" data-i="' + k + '">' + esc(x) + '</button>').join('') + '</div>' +
     '<button class="btn" data-act="cws-go">يلا نذاكر · ' + esc(ST.sel.length ? stLesTxt(ST.sel) : 'كل الدروس') + '</button></div>';
   const m = document.querySelector('.modal-back .st-sh'); if (m) { const sc = (m.querySelector('.st-tl') || {}).scrollTop || 0; m.outerHTML = html; const t2 = document.querySelector('.modal-back .st-tl'); if (t2) t2.scrollTop = sc; } else modal(html); }

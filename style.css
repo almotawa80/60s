@@ -8395,3 +8395,8 @@ html body:not(#a):not(#b) .jn-back{color:#39C7CF!important;font-size:15px;font-w
 .st-sh .st-tl .wd-gb.all{grid-column:1/-1;min-height:48px}
 .st-sh .st-tl .wd-gb.on:not(.all)::after{content:'✓';position:absolute;top:6px;left:8px;width:20px;height:20px;border-radius:50%;background:#F5B72B;color:#0B1729;font-size:13px;font-weight:900;display:grid;place-items:center}
 .st-sh .st-gc button.more{font-size:22px;color:#39C7CF;background:none}
+/* v1121 stage tabs + named grade pills */
+.st-sh .cw-seg.st-stg{display:flex;width:auto;max-width:300px;margin:12px auto 0;background:rgba(11,23,41,.7);border:1px solid rgba(57,199,207,.3);border-radius:999px;padding:4px}
+.st-sh .cw-seg.st-stg button{flex:1;border:0;background:none;padding:7px 0;border-radius:999px;font:inherit;font-size:15px;font-weight:700;color:#C9D6E0;cursor:pointer}
+.st-sh .cw-seg.st-stg button.on{background:#2B6390;color:#fff}
+.st-sh .st-gc button{width:auto;height:40px;border-radius:999px;padding:0 14px;font-size:15px;font-weight:700}
