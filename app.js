@@ -2296,7 +2296,7 @@ const FX = (() => {
   /* v1117 (Khalid «إذا طلعت ٥-١٠ دقايق ورجعت الصوت يروح»): iOS can hand back a context that says running/interrupted but stays silent after a long time away;
      after 45s+ away (or when iOS marks it interrupted) the next touch closes it and makes a fresh one (decoded sounds are reused) */
   let awayAt = 0, renew = false;
-  const ctx = (gest) => { if (ac && (renew || ac.state === 'interrupted') && gest) { renew = false; const old = ac; ac = null; try { old.close(); } catch(e){} }
+  const ctx = (gest) => { if (ac && (renew || ac.state === 'interrupted') && gest) { renew = false; const old = ac; ac = null; try { old.close(); } catch(e){} document.dispatchEvent(new Event('mc-audio-new')); }
     if (ac && ac.state === 'closed') ac = null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (ac && ac.state === 'running') document.dispatchEvent(new Event('mc-audio-on')); }; } catch(e){} } if (ac && ac.state !== 'running' && !document.hidden) { try { ac.resume(); } catch(e){} } return ac; };
   document.addEventListener('touchstart', () => ctx(true), { passive: true });
   document.addEventListener('click', () => ctx(true));
@@ -2421,7 +2421,7 @@ const MU = (() => {
     if (document.body.classList.contains('wide') || location.hash.indexOf('#/p/') === 0 || location.hash.indexOf('#/t') === 0) return null;
     const root = document.getElementById('app'); if (!root) return null;
     if (root.querySelector('.sl-red')) return null;
-    if (root.querySelector('.play.pv.pvx')) return 'mar'; /* v872 (Khalid picked «ماريمبا»): soft synth marimba + slow heartbeat during a round */
+    if (root.querySelector('.play.pv.pvx')) return 'round'; /* v1136: Khalid's Clockwork Treasure Trial track (v1133) replaces the synth marimba */ // /* v872 (Khalid picked «ماريمبا»): soft synth marimba + slow heartbeat during a round */
     if (root.querySelector('.sh.pvx')) return 'calm';
     return null;
   }
@@ -2454,6 +2454,8 @@ const MU = (() => {
   let tm = 0; const sched = () => { clearTimeout(tm); tm = setTimeout(ev, 150); };
   const root = document.getElementById('app'); if (root) new MutationObserver(sched).observe(root, { childList: true });
   addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); synStop(.1); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched);
+  /* v1135 (Khalid «انتقلت من التطبيق ورجعت الموسيقى ما طلعت»): when FX swaps in a fresh AudioContext, drop sources/synth tied to the old one, else play() saw t.src and never restarted */
+  document.addEventListener('mc-audio-new', () => { for (const n in T) { T[n].src = null; T[n].buf = null; } loading = {}; if (syn) { clearInterval(syn.iv); syn = null; } sched(); });
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
   setInterval(ev, 4000);
   return { eval: ev, on, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
