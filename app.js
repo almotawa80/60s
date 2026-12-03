@@ -2186,9 +2186,11 @@ const FX = (() => {
   const SFX = {}, SV = (document.querySelector('script[src*="app.js"]') || {}).src, SVER = (SV && SV.split('?v=')[1]) || '1';
   let sfxLoading = false;
   function sfxLoad(){ if (sfxLoading) return; const c = ctx(); if (!c || c.state !== 'running') return; sfxLoading = true;
-    ['tap','tick','tick_final','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh'].forEach(k =>
+    ['tap','tick','tick_final','hurry','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh'].forEach(k =>
       fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
+  /* v1093 (Khalid pick): soft tap on ordinary buttons; answers, rounds and games keep their own sounds */
+  let tapT = 0; document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button,.btn,[data-act]'); if (!b || b.closest('.play,.opts,.mg,.ar-round,.cin') || b.matches('.opt,[data-act="s-answer"]')) return; const n = Date.now(); if (n - tapT < 120) return; tapT = n; play('tap', .6); }, true);
   function play(k, vol, at){ const c = ctx(); if (!c || !on() || !SFX[k]) return false;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = (vol == null ? 1 : vol) * .12; /* v878 (Khalid «صوت المؤثرات عالي»): halved again */ /* v809 (Khalid): effects were too loud */ s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
   function tone(f, d, type, vol, at, slide){
@@ -2237,7 +2239,10 @@ const FX = (() => {
     })(t0);
   }
   return {
-    reduce, on, ctx, play, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
+    reduce, on, ctx, play, /* v1093 (Khalid picks, ElevenLabs): one 5s clock clip for the last seconds, stopped when the question ends */
+    hurry(){ const c = ctx(); if (!c || !on() || !SFX.hurry) return false; try { FX._hs && FX._hs.stop(); } catch(e){} const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.hurry; g.gain.value = .12; s.connect(g).connect(c.destination); s.start(); FX._hs = s; return true; },
+    hurryStop(){ try { FX._hs && FX._hs.stop(); } catch(e){} FX._hs = null; },
+    toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
     tick(final, soft){ if (play(final ? 'tick_final' : 'tick', soft ? .45 : .8)) return; tone(final ? 1100 : 880, .06, 'square', soft ? .035 : .06); },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
@@ -2413,7 +2418,7 @@ function demoSubmit(idx, seq){
 }
 
 /* ---- play ---- */
-function stopTimer(){ document.body.classList.remove('danger'); if (S.timer) { cancelAnimationFrame(S.timer.raf); S.timer = null; } }
+function stopTimer(){ document.body.classList.remove('danger'); FX.hurryStop && FX.hurryStop(); if (S.timer) { cancelAnimationFrame(S.timer.raf); S.timer = null; } }
 ACTS['s-start'] = async (t) => {
   if (S.starting) return;
   S.log = [];
@@ -2620,14 +2625,14 @@ function runTimer(secs, tot){
   const box = document.getElementById('timer'), fill = document.getElementById('tfill'), last = box.classList.contains('last');
   let shown = -1;
   const tick = () => {
-    if (S.timer !== state) return;
+    if (S.timer !== state) { FX.hurryStop && FX.hurryStop(); return; }
     const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left);
     num.textContent = sec;
     if (sec !== shown) {
       shown = sec;
       if (sec <= 5 && sec > 0) {
         box.classList.add('hurry'); box.classList.remove('beat'); void box.offsetWidth; box.classList.add('beat');
-        if (last) { FX.heart(); document.body.classList.add('danger'); } else FX.tick();
+        if (last) { FX.heart(); document.body.classList.add('danger'); } else if (!(sec === 5 && FX.hurry()) && !FX._hs) FX.tick();
       }
     }
     if (last && left <= 5) fill.style.transform = `scale(${Math.min(1, (5 - left) / 5)})`;
