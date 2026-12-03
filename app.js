@@ -493,7 +493,7 @@ const hsLine = t => '<div class="hs-line"><img class="hs-av" src="' + HS_IMG + '
 function hostWel(){ const h = S.home, c = h && h.competition; if (S.demo || !c || !c.id || S.tab !== 'home' || h.phase !== 'points' || h.played_today || h.in_progress_attempt) return;
   const k = 'mc_hw_' + c.id + '_' + (h.student.id || S.token.slice(0, 12)); if (LS.get(k)) return; LS.set(k, '1');
   const t = (S.prefs && S.prefs.teacher) || {}, tf = tchF(), sf = h.student.gender === 'f', nm = String(h.student.name || '').split(' ')[0];
-  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name && /[ء-ي]/.test(t.name) ? esc([tt || (tf ? 'أستاذة' : 'أستاذ'), String(t.name).split(' ')[0]].join(' ')) : (tf ? 'معلمتك' : 'معلمك');
+  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name ? (tt || (tf ? 'أستاذة' : 'أستاذ')) + ' <bdi>' + esc(String(t.name).trim().split(/\s+/)[0]) + '</bdi>' : (tf ? 'معلمتك' : 'معلمك');
   const dd = c.start_date && c.points_end_date ? Math.round((new Date(c.points_end_date) - new Date(c.start_date)) / 864e5) + 1 : 0;
   const pz = (c.prizes || [])[0];
   popQ(1, () => { const m = modal('<div class="hw"><div class="hw-r"><img class="hs-av hw-av" src="' + HS_IMG + '" alt=""><div><p class="hw-n">ابن سينا، مضيف التحدي</p><div class="hs-say">هلا <b>' + esc(nm) + '</b> 👋 ' + who + ' ' + (tf ? 'مجهزة' : 'مجهز') + ' لك ' + esc(c.title || 'تحدي') + '. كل يوم جولة وحدة، ' + (sf ? 'جاهزة' : 'جاهز') + '؟</div></div></div>' +
@@ -9162,7 +9162,7 @@ async function studentJoin(code){
 }
 function jnRender(step){
   JN.step = step;
-  const i = JN.info, head = `<div class="hero jn-h">${LOGO}<p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + esc(i.teacher) : ''}</p></div>`;
+  const i = JN.info, head = `<div class="hero jn-h">${LOGO}<p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + '<bdi>' + esc(i.teacher) + '</bdi>' : ''}</p></div>`;
   let b = '';
   /* v1095 (Khalid 👍): names already taken are hidden; a student who joined before comes back with her personal code */
   /* v1096 (Khalid «نطبق رقم ١»): a class with a name list has no «اسمي مو موجود»; the student asks the teacher to add her */
