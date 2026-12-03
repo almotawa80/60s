@@ -2220,7 +2220,7 @@ const FX = (() => {
       fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
   /* v1093 (Khalid pick): soft tap on ordinary buttons; answers, rounds and games keep their own sounds */
-  let tapT = 0; document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button,.btn,[data-act]'); if (!b || b.closest('.play,.opts,.mg,.ar-round,.cin') || b.matches('.opt,[data-act="s-answer"]')) return; const n = Date.now(); if (n - tapT < 120) return; tapT = n; play('tap', .6); }, true);
+  let tapT = 0; document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button,.btn,[data-act]'); if (!b || b.closest('.play,.opts,.mg,.ar-round,.cin') || b.matches('.opt,[data-act="s-answer"]')) return; if (document.body.classList.contains('wide') && LS.get('mc_tsnd') !== '1') return; /* v1103: teacher screens follow the teacher «الأصوات» switch */ const n = Date.now(); if (n - tapT < 120) return; tapT = n; play('tap', .6); }, true);
   function play(k, vol, at){ const c = ctx(); if (!c || !on() || !SFX[k]) return false;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = (vol == null ? 1 : vol) * .12; /* v878 (Khalid «صوت المؤثرات عالي»): halved again */ /* v809 (Khalid): effects were too loud */ s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
   function tone(f, d, type, vol, at, slide){
