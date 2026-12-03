@@ -4884,25 +4884,28 @@ function renderClasses(){
 /* challenge page (v109): big «played today», remind the rest, ranking; everything else under ⋯ */
 function renderChallenge(gid){
   const ks = (CL.allComps || []).filter(k => (k.group_id || k.id) === gid); if (!ks.length) return location.replace('#/t/home');
-  if (CL.chg !== gid) CL.chSel = null;
+  if (CL.chg !== gid) { CL.chSel = null; CL.chCls = null; }
+  if (CL.chCls && !(CL.allComps || []).some(k => (k.group_id || k.id) === gid && k.class_id === CL.chCls)) CL.chCls = null;
   const c = ks[0], ph = phaseOf(c), multi = ks.length > 1;
-  const st = ks.flatMap(k => (CL.students[k.class_id] || []).filter(x => x.approved !== false).map(x => Object.assign({ _c: (CL.byId[k.class_id] || {}).name }, x)));
+  const stAll = ks.flatMap(k => (CL.students[k.class_id] || []).filter(x => x.approved !== false).map(x => Object.assign({ _c: (CL.byId[k.class_id] || {}).name, _cid: k.class_id }, x)));
+  const st = multi && CL.chCls ? stAll.filter(x => x._cid === CL.chCls) : stAll;
+  const rkSort = (a, b) => CST(b.id).pts - CST(a.id).pts || a.name.localeCompare(b.name, 'ar'), allRk = new Map(stAll.slice().sort(rkSort).map((x, i) => [x.id, i + 1]));
   const n = st.length, played = st.filter(x => CST(x.id).today).length, left = n - played;
   const days = ph === 'points' ? cfDays(compDay(c), c.points_end_date) : ph === 'knockout' ? cfDays(compDay(c), c.end_date) : null;
   const meta = c.paused_at ? '⏸ متوقف مؤقتاً' : (PHASE_AR[ph] || '') + (days != null ? ' · ' + (days > 0 ? 'باقي ' + daysAr(days) : 'آخر يوم') : '') + (c.open_at ? ' · تفتح كل يوم ' + openTxt(c.open_at) : '');
-  const rows = st.slice().sort((a, b) => CST(b.id).pts - CST(a.id).pts || a.name.localeCompare(b.name, 'ar'));
+  const rows = st.slice().sort(rkSort);
   const names = ks.map(k => (CL.byId[k.class_id] || {}).name).filter(Boolean).join('، ');
   CL.chg = gid;
   const body = `<div class="ch1"><div class="ch-sub">${esc(names)}</div><div id="ch-warn"></div>
     <div class="ch-hero"><small>لعبوا اليوم</small><div class="ch-big"><b>${played}</b> <span>من ${n}</span></div><div class="ch-bar"><i style="width:${n ? played * 100 / n : 0}%"></i></div>
     ${left && !c.paused_at && ph === 'points' ? `<button class="btn ch-rem" data-act="ch-remind">🔔 ذكّر الباقين (${left})</button>` : ''}</div>
-    ${chJoinLine(ks)}${chIdleLine(ks, st, ph)}
+    ${multi ? chClsChips(ks, stAll) : ''}${chJoinLine(ks)}${chIdleLine(ks, st, ph)}
     <div class="ch-acts">${[['cp-try', '🎮', 'جرّب'], ['ch-code', '🔗', 'الرمز'], ['ch-edit', '✏️', 'تعديل'], ['ch-det', '📊', 'التفاصيل']].map(o => `<button class="ch-a" data-act="ch-run" data-a="${o[0]}" data-g="${esc(gid)}"><span>${o[1]}</span>${o[2]}</button>`).join('')}</div>
     <div class="ch-2">${c.paused_at ? `<button class="ch-b" data-act="cp-resume" data-g="${esc(gid)}">▶️ استئناف</button>` : `<button class="ch-b" data-act="cp-pause" data-g="${esc(gid)}">⏸ إيقاف مؤقت</button>`}<button class="ch-b end" data-act="cp-end" data-g="${esc(gid)}">🏁 إنهاء</button></div>
     <p class="ch-meta">${esc(meta)}</p><div id="ch-star">${(CL.starH || {})[gid] || ''}</div>
     ${rows.length && !CL.chSel ? chMsgLine(rows) : ''}
     ${rows.length ? `<div class="ch-lh">${CL.chSel ? `<button class="ch-mini soft" data-act="ch-all">${CL.chSel.size === rows.length ? 'إلغاء الكل' : 'اختر الكل'}</button><button class="ch-mini soft" data-act="ch-sel-x">إلغاء</button>` : `<button class="ch-mini" data-act="ch-sel">✉️ إرسال رسالة</button><span></span>`}</div>
-    <div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}</small>` : ''}</span><span class="cp-pts">${k.pts || '—'}</span></button>`; }).join('')}</div>`
+    <div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}${CL.chCls && k.pts ? ' · ' + allRk.get(x.id) + ' على الكل' : ''}</small>` : ''}</span><span class="cp-pts">${k.pts || '—'}</span></button>`; }).join('')}</div>`
       : `<div class="cl-empty sm"><b>ما فيه طلاب بعد</b><small>شارك رمز الصف من ⋯</small></div>`}</div>`;
   view(String(c.title || 'التحدي').split('·').pop().trim(), body + (CL.chSel ? `<div class="ch-sendbar"><button class="btn" data-act="ch-send" ${CL.chSel.size ? '' : 'disabled'}>✉️ أرسل إلى ${CL.chSel.size}</button></div>` : ''), CL.chFrom === gid ? 'classes' : 'home', '', CL.chFrom === gid ? '#/t/classes' : '#/t/home');
   chWarn(c); chStar(ks); chMsgLoad(gid, rows.map(x => x.id));
@@ -4959,7 +4962,11 @@ ACTS['ch-join'] = async t => { const ks = chComps(), b = chBare(ks); if (!ks.len
   for (const c of b) { if (!c.self_join || !c.join_code) try { await rpc('set_self_join', { p_class: c.id, p_on: true }); } catch(e){} }
   toast('انضمت ✓'); rerender(); };
 const chComps = () => (CL.allComps || []).filter(k => (k.group_id || k.id) === CL.chg);
-const chStudents = () => chComps().flatMap(k => CL.students[k.class_id] || []);
+const chStudents = () => chComps().filter(k => !CL.chCls || k.class_id === CL.chCls).flatMap(k => CL.students[k.class_id] || []);
+/* v1088 (Khalid «ضيف ونفذ»): a challenge of several classes shows chips «الكل · ٧أ · ٧ب»; a chip filters the list, ranks, counts, reminders and the message picker to that class */
+function chClsChips(ks, stAll){ const one = k => { const a = stAll.filter(x => x._cid === k.class_id); return `<button class="ch-chip${CL.chCls === k.class_id ? ' on' : ''}" data-act="ch-cls" data-id="${k.class_id}"><b>${esc((CL.byId[k.class_id] || {}).name || '')}</b><small>${a.filter(x => CST(x.id).today).length}/${a.length}</small></button>`; };
+  return `<div class="ch-chips"><button class="ch-chip${CL.chCls ? '' : ' on'}" data-act="ch-cls" data-id=""><b>الكل</b><small>${stAll.filter(x => CST(x.id).today).length}/${stAll.length}</small></button>${ks.map(one).join('')}</div>`; }
+ACTS['ch-cls'] = t => { CL.chCls = t.dataset.id || null; CL.chSel = null; chRe(); };
 /* v580 (Khalid): one alert for students who have not played for 3+ days */
 const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
 function chIdleIds(ks, st){ const td = todayKW(), c = ks[0]; if (!c || c.paused_at || !c.start_date || dayDiff(c.start_date, td) < 3) return [];
@@ -4972,7 +4979,7 @@ ACTS['ch-idle'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
   modal(`<div class="s-avs center"><h3>⏰ ذكّر ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">ما لعبوا من 3 أيام أو أكثر. توصلهم رسالة داخل التطبيق.</p>
     <button class="btn" data-act="ch-rem-in">أرسل التذكير</button><button class="btn soft" data-act="ch-rem-wa">أو شارك بقروب الواتساب</button></div>`); };
 ACTS['ch-remind'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
-  const cls = ks.map(k => CL.byId[k.class_id]).filter(Boolean), url = location.origin + location.pathname;
+  const cls = ks.filter(k => !CL.chCls || k.class_id === CL.chCls).map(k => CL.byId[k.class_id]).filter(Boolean), url = location.origin + location.pathname;
   const txt = `يا أبطال ⏱️ لا تنسون جولة اليوم في «${c.title || 'تحدي الستين'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
   const left = chStudents().filter(x => x.approved !== false && !CST(x.id).today);
   CL.remTxt = txt; CL.remIds = left.map(x => x.id);

@@ -8291,3 +8291,8 @@ html.embed body.ar-lock #app { overflow: hidden; }
 /* v1086: the tapped answer shows at once while the server checks it */
 .opt.sent{outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;animation:optsent .6s ease-in-out infinite alternate}
 @keyframes optsent{from{opacity:1}to{opacity:.7}}
+/* v1088 class chips on a multi-class challenge page */
+.ch-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
+.ch-chip{flex:0 0 auto;min-width:64px;border:1px solid var(--line,rgba(127,127,127,.3));background:transparent;color:inherit;border-radius:14px;padding:7px 14px;font:inherit;text-align:center;cursor:pointer}
+.ch-chip b{display:block;font-size:15px}.ch-chip small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.ch-chip.on{border-color:#39C7CF}.ch-chip.on b{color:#39C7CF}
