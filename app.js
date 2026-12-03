@@ -1178,9 +1178,12 @@ function lkUnlock(c, fallback, kind){ const ver = String((document.querySelector
     window.lkScene({ shell: 'img/ar/lks/shell-kw' + (c + 1) + '.webp?v=1', real: 'img/ar/kw/i' + (c + 1) + '.webp?v=1', name: KW[c][0], label: 'الجزيرة ' + (c + 1) + ' من 9', player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: kind || '', at: LK_AT['kw' + (c + 1)] }); }).catch(fallback); }
 /* v1138: islands of the other worlds play the same four scenes (stone hammer, ice heat blower, bronze cloth, iron magnet) with the same host; shells img/ar/lks/shell-<world>-<island>.webp */
 const LK_ATD = { ice: [.64, .4, .62], stone: [.56, .36], bronze: [.5, .55, .66], iron: [.5, .55, .66] };
-function lkUnlockW(s, w, n, tot, fallback){ const age = lkAge(s), ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
-  loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== w.k || document.querySelector('.lks-ov,.modal')) return fallback();
-    window.lkScene({ shell: 'img/ar/lks/shell-' + s.replace(':', '-') + '.webp?v=1', real: wdSrc(s), name: arSubj(s).n, label: 'الجزيرة ' + n + ' من ' + tot, player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT[s] || LK_ATD[age] }); }).catch(fallback); }
+function lkRun(key, real, name, label, ok, fallback, onDone){ const age = lkAge(key), ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
+  loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (!ok() || document.querySelector('.lks-ov,.modal')) return fallback();
+    window.lkScene({ shell: 'img/ar/lks/shell-' + key.replace(':', '-') + '.webp?v=1', real, name, label, player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT[key] || LK_ATD[age], onDone }); }).catch(fallback); }
+function lkUnlockW(s, w, n, tot, fallback){ lkRun(s, wdSrc(s), arSubj(s).n, 'الجزيرة ' + n + ' من ' + tot, () => S.tab === 'ar' && AR.w === w.k, fallback); }
+/* v1139: a whole world opening plays the scene too, then enters the world */
+function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=1', w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
 /* other worlds: a newly opened island plays its break once (after the passport stamp) */
 function lkWxCheck(w, p, list){ if (!p || S.demo || !S.token) return; const key = 'mc_lkw_' + String(S.token).slice(-8) + '_' + w.k, was = LS.get(key);
   LS.set(key, String(p.cur)); if (was === null || !(p.cur > Number(was))) return; const s = list[p.cur]; if (!lkAge(s)) return; const g = AR.gen;
@@ -1456,7 +1459,8 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
   try { localStorage.setItem(key, JSON.stringify(open)); } catch(e){}
   if (!Array.isArray(old)) return; const nw = open.filter(k => old.indexOf(k) < 0); if (!nw.length) return;
   const i = WD.findIndex(x => x.k === nw[0]), w = WD[i]; haptic && haptic(); setTimeout(() => { try { FX.win(); } catch(e){} haptic && haptic(); }, 1250);
-  modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>'); }
+  const pop = () => modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>');
+  lkUnlockWorld(w, i, pop); }
 /* v990: the unlock popup clears the smoke (it swells, spreads and fades while the world regains colour) */
 function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=1', 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
