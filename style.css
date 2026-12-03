@@ -8394,3 +8394,4 @@ html body:not(#a):not(#b) .jn-back{color:#39C7CF!important;font-size:15px;font-w
 .st-sh .st-tl .wd-gb{font-size:15px;padding:12px 8px;min-height:58px;justify-content:center;position:relative}
 .st-sh .st-tl .wd-gb.all{grid-column:1/-1;min-height:48px}
 .st-sh .st-tl .wd-gb.on:not(.all)::after{content:'✓';position:absolute;top:6px;left:8px;width:20px;height:20px;border-radius:50%;background:#F5B72B;color:#0B1729;font-size:13px;font-weight:900;display:grid;place-items:center}
+.st-sh .st-gc button.more{font-size:22px;color:#39C7CF;background:none}
