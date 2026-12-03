@@ -8376,3 +8376,13 @@ html body:not(#a):not(#b) .jn-h p{color:#E6EEF5!important;font-weight:600}
 html body:not(#a):not(#b) .jn-h p b{color:#39C7CF!important}
 html body:not(#a):not(#b) .jn-ask{color:#C9D6E0!important;font-size:15px;font-weight:600}
 html body:not(#a):not(#b) .jn-back{color:#39C7CF!important;font-size:15px;font-weight:700}
+/* v1116 study switch «تحدي | مذاكرة» + one line under the subject name + lesson tiles */
+.ar-cw{position:relative}
+.ar-cw .cw-seg{position:absolute;left:0;right:0;margin:0 auto;width:220px;display:flex;background:rgba(11,23,41,.7);border:1px solid rgba(57,199,207,.3);border-radius:999px;padding:4px;z-index:120}
+.ar-cw .cw-seg button{flex:1;border:0;background:none;padding:7px 0;border-radius:999px;font:inherit;font-size:15px;font-weight:700;color:#C9D6E0;cursor:pointer}
+.ar-cw .cw-seg button.on{background:#2B6390;color:#fff}
+.cw-sl{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 0;font-size:15px;font-weight:700;color:#E6EEF5;position:relative;z-index:5}
+.cw-sl .ar2{width:30px;height:30px;border-radius:50%;border:1px solid rgba(57,199,207,.4);background:none;display:grid;place-items:center;color:#39C7CF;font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0}
+.cw-sl .ls{padding:6px 14px;border:0;border-radius:999px;background:rgba(57,199,207,.14);color:#E6EEF5;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.st-sh .st-tl{max-height:56vh;overflow:auto}
+.st-sh .st-tl .wd-gb{font-size:15px;padding:14px 10px;min-height:64px;justify-content:center}
