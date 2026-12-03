@@ -1841,8 +1841,8 @@ function arQ(){
   const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); const isOrd = !isGame && !!q.ord; AR.ord = []; const qe = !isGame && !isOrd && QA.get(q.body), qv = t => { const e = qe && QA.get(t); return e ? e[0] : t; }; /* v1141 read-aloud (grades 1-2 Islamic) inside island rounds too */ /* v950 batch 3: true/false inside arena rounds */
   $app.innerHTML = '<div class="play pv pvx ar-round' + (qe ? ' qa-kid' : '') + '"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14"/><path d="M13 12H4.5M8.5 8 4.5 12l4 4"/></svg></button><button class="icon-btn pv-btn ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button>' + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
-    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (qe ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">🔊</button>' : '') + '</div><div class="pts-pop" id="pop"></div>' +
-    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (qe && QA.get(o) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">🔈</span>' : '') + '</button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
+    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (QA.au(qe) ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">🔊</button>' : '') + '</div><div class="pts-pop" id="pop"></div>' +
+    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (QA.au(qe) && QA.au(QA.get(o)) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">🔈</span>' : '') + '</button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
   /* v814 (Khalid 2026-11-30): exit = a small door button at the top, between the two players, away from the timer and the answers */
   AR.q0 = performance.now(); requestAnimationFrame(() => { fitOpts(); arFitQ(); });
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
@@ -2565,7 +2565,7 @@ const QA = (() => {
   const base = (window.APP_CONFIG && APP_CONFIG.SUPABASE_URL || '') + '/storage/v1/object/public/qa/', bufs = {};
   const load = () => map ? Promise.resolve(map) : loading || (loading = fetch('tts/qa.json?v=' + ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1]).then(r => r.ok ? r.json() : {}).then(m => (map = m)).catch(() => (map = {})));
   const young = () => !!(S.home && S.home.class && stageOf(S.home.class.name) === 'p') || !!S.demo;
-  const get = t => map && map[String(t || '').trim()];
+  const get = t => map && map[String(t || '').trim()]; const au = e => !!(e && e[1] && e[2] !== 0); /* v1144: grades 3-5 entries are [display, h, 0] = vowels only, no audio yet */
   const voice = () => (typeof ktG === 'function' ? ktG() : 'b');
   function buf(id){ const k = voice() + '/' + id; if (bufs[k]) return bufs[k]; const ac = FX.ctx();
     return bufs[k] = fetch(base + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete bufs[k]; return null; }); }
@@ -2573,13 +2573,13 @@ const QA = (() => {
   async function say(id, g){ const b = await Promise.race([buf(id), new Promise(r => setTimeout(() => r(null), 4000))]), ac = FX.ctx(); if (!b || !ac || g !== gen) return false;
     return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (b.duration + .5) * 1000); s.start(); }); }
   /* reads q (question object) aloud; resolves true when everything was read, false when skipped/stopped */
-  async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (!e || !FX.on() || !FX.ctx() || FX.ctx().state !== 'running') return false;
-    MU.duck && MU.duck(.25); const ids = q.options.map(o => (get(o) || [])[1]);
+  async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (!au(e) || !FX.on() || !FX.ctx() || FX.ctx().state !== 'running') return false;
+    MU.duck && MU.duck(.25); const ids = q.options.map(o => { const x = get(o); return au(x) ? x[1] : null; });
     buf(e[1]); ids.forEach(i => i && buf(i));
     if (!await say(e[1], g)) { if (g === gen) MU.duck && MU.duck(1); return false; }
     for (let i = 0; i < ids.length; i++) { if (g !== gen) return false; if (!ids[i]) continue; const b = opts && opts[i]; if (b) b.classList.add('rd'); await new Promise(r => setTimeout(r, 250)); await say(ids[i], g); if (b) b.classList.remove('rd'); }
     if (g === gen) MU.duck && MU.duck(1); return g === gen; }
-  return { load, young, get, read, stop, ready: () => !!map, say1(id){ const g = ++gen; return say(id, g); }, has: q => !!(map && get(q.body)) };
+  return { load, young, get, read, stop, ready: () => !!map, say1(id){ const g = ++gen; return say(id, g); }, has: q => !!(map && au(get(q.body))), au };
 })();
 function stopTimer(){ QA.stop(); document.body.classList.remove('danger'); FX.hurryStop && FX.hurryStop(); if (S.timer) { cancelAnimationFrame(S.timer.raf); S.timer = null; } }
 ACTS['s-start'] = async (t) => {
@@ -2657,7 +2657,7 @@ function showQuestion(st){
     '<div class="ar-clk cr-clk' + (st.position === st.total ? ' last' : '') + '" id="timer"><i id="tfill" hidden></i><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + Math.ceil(st.seconds_left) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (qr ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">🔊</button>' : '') + '<div class="pts-pop" id="pop"></div></div>' +
     (isOrd ? '<div class="ord-hint">اضغطها بالترتيب 1 ← ' + ['', '', '', '3', '4'][q.options.length] + '</div>' : '') +
-    (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (qr && QA.get(o) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">🔈</span>' : '') + '</button>').join('') + '</div></div></div>');
+    (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (qr && QA.au(QA.get(o)) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">🔈</span>' : '') + '</button>').join('') + '</div></div></div>');
   requestAnimationFrame(() => fitOpts());
   if (isGame) mgStart(st);
   runTimer(st.seconds_left, st.secs);
@@ -2677,8 +2677,8 @@ async function qaRead(st){
   runTimer(left, st.secs);
 }
 const qaCur = () => document.querySelector('.ar-x') ? (AR.tm && AR.r && AR.r.q) : (S.timer && S.cur && S.cur.question);
-ACTS['qa-q'] = () => { const q = qaCur(); const e = q && QA.get(q.body); if (e) QA.say1(e[1]); };
-ACTS['qa-o'] = t => { const q = qaCur(); const e = q && QA.get(q.options[Number(t.dataset.i)]); if (e) QA.say1(e[1]); };
+ACTS['qa-q'] = () => { const q = qaCur(); const e = q && QA.get(q.body); if (QA.au(e)) QA.say1(e[1]); };
+ACTS['qa-o'] = t => { const q = qaCur(); const e = q && QA.get(q.options[Number(t.dataset.i)]); if (QA.au(e)) QA.say1(e[1]); };
 /* ---- memory mini-games: question payload {kind:'game', g:'squares'|'seq'|'pairs'|'where'|'cups'|'diff'|'path'|'digits', lv} ----
    options are ['نجحت','ما نجحت'] with correct_index 0: the client plays the game and submits 0 (won) or 1 (lost). The round timer runs the whole time. */
 const MG = { tap: null };
