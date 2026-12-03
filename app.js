@@ -5465,7 +5465,9 @@ function nextGradeName(n){
 ACTS['c-promote'] = async t => { const c = ctx(t), nn = nextGradeName(c.name);
   const v = await ask(`نفس الطلبة ورموزهم ونقاطهم، بس يتغير اسم الصف. مثلاً في بداية السنة الجديدة.`, { title: 'ترقية «' + c.name + '» إلى:', input: nn || '', placeholder: 'اسم الصف الجديد', ok: 'ترقية' });
   const name = (v || '').trim(); if (!name || name === c.name) return;
-  const { error } = await sb.from('classes').update({ name }).eq('id', c.id); if (error) return toast(errMsg(error));
+  /* v1082: classes.grade moves up too (the islands and stage ranking read the class grade first since 2026-12-03) */
+  const up = { name }; if (c.grade && c.grade < 12) up.grade = c.grade + 1;
+  const { error } = await sb.from('classes').update(up).eq('id', c.id); if (error) return toast(errMsg(error));
   toast('تمت الترقية'); await tClasses(); };
 ACTS['c-joinshow'] = async t => { const c = ctx(t); if (!c || !c.self_join) return; const link = joinLink(c.join_code);
   let qr = ''; try { await loadJs(QRJS, 'qrcode'); qr = qrSvg(link); } catch(e){}
