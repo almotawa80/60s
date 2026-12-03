@@ -307,10 +307,19 @@ ACTS['so-go'] = async t => { if (t.disabled || !SO.av) return; t.disabled = true
     profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1');
     loadHome();
   } catch(e){ t.disabled = false; t.textContent = lbl; const b = document.getElementById('so-err'); if (b) b.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; } };
+/* v1083 (Khalid «نفذ», like Seesaw): a student login lasts a year and renews on every app open (rpc student_touch, server default 365 days);
+   if it still runs out, the app signs back in by itself with the personal code it kept on this phone, so the student never has to type it */
+async function sReLogin(){ const old = S.token, pr = profs().find(p => p.token === old); if (!pr || !pr.code || S.reLog === old) return false; S.reLog = old;
+  try { const r = await rpc('student_login', { p_code: pr.code }); if (!r || !r.token) return false;
+    profSave(profs().map(p => p.token === old ? Object.assign({}, p, { token: r.token }) : p)); S.token = r.token; LS.set('mc_token', r.token);
+    try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === old) { l.token = r.token; LS.set('mc_solo_last', JSON.stringify(l)); } } catch(e2){}
+    return true; } catch(e){ return false; } }
+function sTouch(){ if (!S.token || S.touched === S.token) return; S.touched = S.token; rpc('student_touch', { p_token: S.token }).catch(() => {}); }
 async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); setTheme('mid');
   if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>';
+  sTouch();
   let r; try { r = await rpc('solo_me', { p_token: S.token }); }
-  catch(e){ if (String(e.message || '').includes('invalid_session')) { try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
+  catch(e){ if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
     $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>'; return; }
   if (r && !r.solo) { const a = profs(), p = a.find(x => x.token === S.token); if (p) { delete p.solo; profSave(a); } S.solo = false; return loadHome(); } /* joined a class meanwhile */
@@ -383,9 +392,10 @@ async function loadHome(){ try { arPre(); } catch(e){}
   stopTimer(); S.gen = (S.gen || 0) + 1; clearTimeout(S.nextT); S.cur = null;
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="spin"></div>';
+  sTouch();
   try { S.home = await rpc('student_home', { p_token: S.token }); }
   catch(e){
-    if (String(e.message || '').includes('invalid_session')) { try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
+    if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
     $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>';
     return;
