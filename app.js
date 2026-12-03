@@ -5051,7 +5051,15 @@ ACTS['ch-stu'] = t => { const s = chStudents().find(x => x.id === t.dataset.id);
     <div class="st1-msg"><small>${k.today ? 'رسالة تشجيع' : 'رسالة تذكير'} توصله داخل التطبيق:</small><p>${esc(inMsg)}</p></div>
     <button class="btn cp-share" data-act="ch-in" data-id="${esc(s.id)}" data-n="${esc(s.name.split(' ')[0])}" data-k="${k.today ? 'praise' : 'encourage'}" data-v="${esc(inMsg)}">${k.today ? 'أرسل التشجيع 🌟' : 'أرسل التذكير 🔔'}</button>
     <button class="btn soft" data-act="ch-wa" data-ph="${esc(s.phone || '')}" data-v="${esc(msg)}">أو أرسلها واتساب</button>
-    <button class="btn soft" data-act="s-rep" data-id="${esc(s.id)}">📊 تقريره</button></div>`); };
+    <button class="btn soft" data-act="s-rep" data-id="${esc(s.id)}">📊 تقريره</button>
+    <button class="btn ghost" data-act="ch-reset" data-id="${esc(s.id)}" data-n="${esc(s.name.split(' ')[0])}">🔁 أعد جولة اليوم</button></div>`); };
+/* v1100 (Khalid): teacher gives a student today's round again (net dropped etc.): today's official round → practice, points removed */
+ACTS['ch-reset'] = async t => { const n = t.dataset.n || '';
+  if (!(await ask('تنحذف نقاط جولة اليوم ويلعبها من جديد.', { title: 'تعيد جولة اليوم لـ ' + n + '؟', ok: 'أعدها' }))) return;
+  try { const r = await rpc('teacher_reset_round', { p_student: t.dataset.id }); closeModals();
+    if (!r || !r.reset) return toast('ما بدأ جولة اليوم، يقدر يلعبها عادي');
+    toast('تم ✓ ' + n + ' يقدر يلعب جولة اليوم من جديد'); chRe();
+  } catch(e){ toast(errMsg(e)); } };
 ACTS['ch-wa'] = t => { let ph = (t.dataset.ph || '').replace(/[^0-9]/g, ''); if (ph.length === 8) ph = '965' + ph; else if (ph.startsWith('00')) ph = ph.slice(2); closeModals(); window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t.dataset.v), '_blank'); };
 ACTS['ch-more'] = () => { const ks = chComps(), c = ks[0]; if (!c) return; const g = c.group_id || c.id;
   const O = [c.paused_at ? ['cp-resume', '▶️', 'استئناف', `data-g="${g}"`] : ['cp-pause', '⏸', 'إيقاف مؤقت', `data-g="${g}"`], ['cp-end', '🏁', 'إنهاء', `data-g="${g}"`]];
