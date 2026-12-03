@@ -36,10 +36,9 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
   await expect(page.locator('.rp2-hero')).toBeVisible();
   await page.locator('.rp2-top .s-back').click();
 
-  // character picker: 3 tabs, switching works
+  // character picker: sailors grid shows
   await page.locator('[data-act="s-av"]').click();
-  await expect(page.locator('.av2-tabs button')).toHaveCount(await page.locator('.av2-tabs button').count());
-  await page.locator('.av2-tabs [data-k="t"]').click(); /* v718 removed the animals tab; v728 added «ألقابي» (9 per gender) */
+  /* one sailors page since v758: no tab row any more */
   await expect(page.locator('#av2-grid .s-avg button').first()).toBeVisible();
   await page.locator('[data-act="close-modal"]').first().click();
   w.check();
