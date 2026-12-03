@@ -8371,3 +8371,8 @@ html{overflow-x:clip}body{overflow-x:clip}
 .st-sh .st-row small{flex-shrink:0;color:#8E8E93;font-size:13px;font-weight:600}
 .st-sh .st-ls{max-height:46vh;overflow:auto;margin:4px 0 14px}
 .st-sh .btn{width:100%}
+/* v1113 (Khalid «باهت الخط»): join screen class line and help lines readable */
+html body:not(#a):not(#b) .jn-h p{color:#E6EEF5!important;font-weight:600}
+html body:not(#a):not(#b) .jn-h p b{color:#39C7CF!important}
+html body:not(#a):not(#b) .jn-ask{color:#C9D6E0!important;font-size:15px;font-weight:600}
+html body:not(#a):not(#b) .jn-back{color:#39C7CF!important;font-size:15px;font-weight:700}
