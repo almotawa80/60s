@@ -3901,7 +3901,7 @@ async function joinPrep(k){ const kc = (STP.classes || CL.classes || []).find(x 
   if (Object.keys(up).length) { const u = k.group_id ? await sb.from('competitions').update(up).eq('group_id', gid) : await sb.from('competitions').update(up).eq('id', k.id); if (u.error) throw u.error; }
   return { gid, title }; }
 ACTS['stp-new'] = () => { const ids = (STP.grp || []).map(c => c.id);
-  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
+  Object.assign(NW, { fixSt: null, ceF: null, board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
 ACTS['stp-join'] = async t => {
   const j = (STP.plan || []).filter(p => p.t), rest = (STP.plan || []).filter(p => !p.t); if (!j.length) return go('#/t/new');
   const by = {}; j.forEach(p => { const k = STP.classes.find(x => x.id === p.t.class_id); (by[k.name] = by[k.name] || []).push(p.c.name); });
@@ -4174,7 +4174,7 @@ async function tNew(fresh){
   const brd = location.hash.indexOf('#/t/new/board') === 0;
   /* v380 (Khalid): coming back within 10 minutes continues from the same step */
   const resume = NW.ts && Date.now() - NW.ts < 600000 && NW.step > 1 && NW.step < 4 && (NW.board === brd || !brd); /* v530: «تحدي مباشر» picked by the switch on #/t/new survives a swipe back from the lessons page */
-  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
+  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { fixSt: null, ceF: null, board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
   /* v423 (Khalid: ＋ تحدي slow): subjects/question counts load in the background; only step 2 waits for them */
   const prep = Promise.all([loadCurricula().catch(() => {}), qCounts().catch(() => {})]);
   NW.prepP = prep; prep.then(() => { if (NW.prepP === prep) NW.prepP = null; });
@@ -4437,7 +4437,7 @@ function nwSumTxt(){ const pz = NW.prizes && NW.prizes.some(Boolean); return [nw
 ACTS['nw-more'] = () => { NW.more = !NW.more; nwRender(); if (NW.more && !NW.board) { const e = document.querySelector('.nw-sum1'); if (e) window.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'smooth' }); } };
 function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24);
   return 'من ' + fmtDay(st) + ' إلى ' + fmtDay(sp.end_date) + (NW.koQ ? ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام مواجهات' : ''); }
-ACTS['nw-opt'] = t => { const k = t.dataset.k;
+ACTS['nw-opt'] = t => { const k = t.dataset.k; if (!(NW.ceF && document.body.contains(NW.ceF))) { NW.fixSt = null; NW.ceF = null; } /* v1080: closing the edit calendar with ✕ left the old challenge's start locked in the next new challenge */
   if (k === 'start') { NW.calM = nwStart().slice(0, 7); NW.pickEnd = false; return modal(`<div class="aw-sheet nw-cal-s"><h3>مدة التحدي</h3><div id="nw-cal">${nwCal()}</div>
     <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>${NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'}</small></span><span class="ot-w"><em>${NW.open ? esc(openTxt(NW.open)) : 'اختر الوقت'}</em><input type="time" step="900" value="${NW.open || ''}" data-change="nw-time" aria-label="وقت فتح الجولة"></span></label>${NW.open ? '<button type="button" class="link nw-open-x" data-act="nw-open-x">خلها طول اليوم</button>' : ''}
     <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
@@ -8041,7 +8041,7 @@ ACTS['r-again'] = async () => {
   const k = RS.k; if (!k) return;
   const { data } = await sb.from('competitions').select('class_id').eq('group_id', k.group_id);
   const days = cfDays(k.start_date, k.end_date) + 1;
-  Object.assign(NW, { keep: true, step: 2, clsTouched: true, selTouched: true, more: false, multi: false, cls: [...new Set((data || []).map(x => x.class_id))], cu: k.curriculum_id || null, cus: k.curricula && k.curricula.length ? k.curricula.slice() : k.curriculum_id ? [k.curriculum_id] : [], gtypes: (k.qtypes || ['general', 'quick']).filter(x => x !== 'curriculum'),
+  Object.assign(NW, { fixSt: null, ceF: null, keep: true, step: 2, clsTouched: true, selTouched: true, more: false, multi: false, cls: [...new Set((data || []).map(x => x.class_id))], cu: k.curriculum_id || null, cus: k.curricula && k.curricula.length ? k.curricula.slice() : k.curriculum_id ? [k.curriculum_id] : [], gtypes: (k.qtypes || ['general', 'quick']).filter(x => x !== 'curriculum'),
     subj: String(k.title || '').split('·').pop().trim() || 'منوعة', days: days > 21 ? 30 : days > 10 ? 14 : 7, made: null, prizes: k.prizes && k.prizes.length ? k.prizes.slice() : null, lessons: k.lessons && k.lessons.length ? k.lessons : null, les: {}, diff: k.difficulty || null });
   NW.sel = NW.cus.concat(NW.gtypes); NW.board = false;
   go('#/t/new');
