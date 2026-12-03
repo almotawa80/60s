@@ -3427,7 +3427,8 @@ async function lockCheck(){
 }
 { let hid = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 60000) { hid = 0; lockCheck(); } });
-  setTimeout(lockCheck, 200); }
+  setTimeout(() => { let sk = false; try { sk = sessionStorage.getItem('mc_nolock') === '1'; sessionStorage.removeItem('mc_nolock'); } catch(e){} if (!sk) lockCheck(); }, 200); } /* v1130 Khalid: admin switching accounts reloads the page; that reload must not ask Face ID again */
+const noLockReload = () => { try { sessionStorage.setItem('mc_nolock', '1'); } catch(e){} location.reload(); };
 ACTS['st-lock'] = async () => {
   if (LS.get('mc_lock') === '1') { LS.del('mc_lock'); toast('انوقف القفل'); return tAccount(); }
   if (!(await bioAvail())) return toast('فعّل ' + bioNm() + ' من إعدادات الجهاز أول');
@@ -3507,8 +3508,8 @@ ACTS['adm-w'] = async t => {
   if (on && !await ask('أي تعديل ينحفظ في حسابه وباسمك.', { title: 'تفعيل الدعم؟', ok: 'تفعيل', danger: false })) return;
   try { ADM.st = await rpc('admin_act', { p_teacher: a.teacher_id, p_write: on }); admApply(T.user.real); toast(on ? 'الدعم مفعّل 🛠' : 'رجعت للمشاهدة 👁'); } catch(e){ toast(errMsg(e)); }
 };
-ACTS['adm-exit'] = async () => { try { await rpc('admin_act', { p_teacher: null }); } catch(e){} location.hash = '#/t/admin'; location.reload(); };
-ACTS['adm-enter'] = async t => { try { await rpc('admin_act', { p_teacher: t.dataset.id, p_write: false }); location.hash = '#/t/home'; location.reload(); } catch(e){ toast(errMsg(e)); } };
+ACTS['adm-exit'] = async () => { try { await rpc('admin_act', { p_teacher: null }); } catch(e){} location.hash = '#/t/admin'; noLockReload(); };
+ACTS['adm-enter'] = async t => { try { await rpc('admin_act', { p_teacher: t.dataset.id, p_write: false }); location.hash = '#/t/home'; noLockReload(); } catch(e){ toast(errMsg(e)); } };
 ACTS['adm-tab'] = t => { ADM.tab = t.dataset.t; admRender(); };
 const admAgo = d => { if (!d) return '—'; const day = t => { const z = new Date(t); z.setHours(0, 0, 0, 0); return z.getTime(); }; const x = Math.round((day(Date.now()) - day(d)) / 864e5); return x <= 0 ? 'اليوم' : x === 1 ? 'أمس' : x < 30 ? `قبل ${x} يوم` : new Date(d).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' }); };
 const nf = n => Number(n || 0).toLocaleString('en-US');
