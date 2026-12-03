@@ -8347,3 +8347,10 @@ html body .ar .ar-me3{position:relative;z-index:6}
 .ar-onm .kw-st{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:6px auto 2px;max-width:300px}.ar-onm .kw-st i{width:12px;height:12px;border-radius:50%;background:#2C2C2E;border:2px solid #F5C542}.ar-onm .kw-st i.f{background:#F5C542}.ar-onm .kw-st i.n{background:#C8102E;border-color:#fff;box-shadow:0 0 8px #C8102E}
 /* v1107 device status line on the student card */
 .st1 .st1-dv{display:block;margin:-4px 0 12px;font-size:14px;font-weight:700;color:#8E8E93}.st1 .st1-dv.on{color:#30D158}
+/* v1108 class search + filters */
+.cl-srch{margin:4px 0 14px}.cl-srch input{width:100%;box-sizing:border-box;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:16px;padding:0 14px}
+body.wide:not(.dark) .cl-srch input{background:#fff;border-color:#D1D1D6}
+.cl-flt{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.cl-flt button{flex:none;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
+.cl-flt button.on{background:#C8102E;border-color:#C8102E;color:#fff}
+#cl-res{display:flex;flex-direction:column;gap:8px;margin-top:10px}#cl-res:empty{display:none}.cl-rn{color:#8E8E93;font-size:13px;font-weight:700}
+.cl-hit{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;border:1px solid rgba(127,127,127,.25);background:rgba(127,127,127,.08);color:inherit;font:inherit;border-radius:14px;padding:12px 14px;cursor:pointer}.cl-hit b{font-size:16px;min-width:0}.cl-hit small{flex:none;color:#8E8E93;font-weight:700}

@@ -5101,13 +5101,28 @@ ACTS['cg-tog'] = t => { const d = t.parentElement; d.open = !d.open; LS.set('mc_
 function classesList(){
   const top = CL.sel ? '' : `<button class="btn cl-add" data-act="aw-start">${ic('plus')} إضافة طلبة</button><div class="cl-newc"><button class="link" data-act="t-add-class">＋ صف جديد</button></div><input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
   const arch = CL.archived && CL.archived.length && !CL.sel ? `<a class="cl-arch cl-arch-l" href="#/t/archive">${ic('layers')} الصفوف المؤرشفة (${CL.archived.length})<span class="grow"></span>${ic('back')}</a>` : '';
-  if (!CL.sel) return (CL.classes.length ? `<div class="cl-toprow"><button class="btn cp-newc" data-act="c-addsheet">＋ صف جديد</button>${CL.classes.length > 1 ? '<button class="btn ghost cl-selb" data-act="c-select">تحديد</button>' : ''}</div>` + clsRows(CL.classes) : empNoCls('cls', 'ما عندك صفوف بعد', 'أضف صفك الأول، وبعدها تضيف الطلاب.', 'c-addsheet')) + arch + `<input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
+  if (!CL.sel) return (CL.classes.length ? `<div class="cl-toprow"><button class="btn cp-newc" data-act="c-addsheet">＋ صف جديد</button>${CL.classes.length > 1 ? '<button class="btn ghost cl-selb" data-act="c-select">تحديد</button>' : ''}</div>` + clSrchHtml() + '<div id="cl-rows">' + clsRows(CL.classes) + '</div>' : empNoCls('cls', 'ما عندك صفوف بعد', 'أضف صفك الأول، وبعدها تضيف الطلاب.', 'c-addsheet')) + arch + `<input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
   if (CL.sel.type === 'classes') return '<div class="cg-l cg-pickl">' + CL.classes.map(c => { const on = CL.sel.ids.has(c.id), st0 = CL.students[c.id] || [];
     return `<button class="cg-r cg-pick${on ? ' picked' : ''}" data-act="c-pick" data-id="${c.id}" aria-pressed="${on}"><span class="cg-ck">${on ? '✓' : ''}</span><span class="cg-t"><b>${esc(c.name)}</b><small>${st0.length} طالب</small></span></button>`; }).join('') + `</div><div style="height:120px"></div>`;
   if (!CL.classes.length) return top + `<div class="cl-empty">${ic('users')}<b>لا يوجد طلبة بعد</b><small>اضغط «إضافة طلبة» فوق، وصوّر كشف الأسماء أو الصقه، وخلال دقيقة يصير الصف جاهز.</small></div>` + arch;
   return top + CL.classes.map(classSection).join('') + arch;
 }
 const CST = id => CL.stat[id] || { pts: 0, rounds: 0, today: false };
+/* v1108 (Khalid «نفذ»): search a name across all classes + 3 filters (not joined / not played today / waiting approval) */
+const CL_F = [['in', 'ما دخلوا'], ['today', 'ما لعبوا اليوم'], ['pend', 'ينتظرون موافقتك']];
+function clSrchHtml(){ const f = CL.f2 || '';
+  return `<div class="cl-srch"><input id="cl-q" type="search" placeholder="ابحث عن طالب في كل الصفوف" value="${esc(CL.q2 || '')}" autocomplete="off" enterkeyhint="search"><div class="cl-flt">${CL_F.map(x => `<button class="${f === x[0] ? 'on' : ''}" data-act="cl-f" data-f="${x[0]}">${x[1]}</button>`).join('')}</div><div id="cl-res"></div></div>`; }
+function clSrchRun(){ const box = document.getElementById('cl-res'), rows = document.getElementById('cl-rows'); if (!box) return;
+  const q = nmKey(CL.q2 || ''), f = CL.f2 || ''; if (!q && !f) { box.innerHTML = ''; if (rows) rows.hidden = false; return; }
+  const hits = []; CL.classes.forEach(c => (CL.students[c.id] || []).forEach(st => { if (st.deleted_at) return;
+    if (q && nmKey(st.name).indexOf(q) < 0) return;
+    if (f === 'in' && st.device) return; if (f === 'pend' && st.approved !== false) return; if (f === 'today' && (!CL.comps[c.id] || st.approved === false || CST(st.id).today)) return;
+    hits.push([c, st]); }));
+  hits.sort((a, b) => a[1].name.localeCompare(b[1].name, 'ar'));
+  if (rows) rows.hidden = true;
+  box.innerHTML = `<small class="cl-rn">${hits.length ? hits.length + (hits.length > 10 || hits.length < 3 ? ' طالب' : ' طلاب') : 'ما فيه أحد'}</small>` + hits.slice(0, 200).map(([c, st]) => `<button class="cl-hit" data-act="s-card" data-id="${st.id}" data-cid="${c.id}"><b>${esc(st.name)}</b><small>${esc(c.name)}</small></button>`).join(''); }
+document.addEventListener('input', e => { if (e.target.id === 'cl-q') { CL.q2 = e.target.value; clSrchRun(); } });
+ACTS['cl-f'] = t => { CL.f2 = CL.f2 === t.dataset.f ? '' : t.dataset.f; document.querySelectorAll('.cl-flt button').forEach(b => b.classList.toggle('on', b.dataset.f === CL.f2)); clSrchRun(); };
 /* simple class page (v98): big code + one share button, new students, ranked list, add row; rest under ⋯ */
 function classPage(c){
   const st0 = CL.students[c.id] || [], comp = CL.comps[c.id];
