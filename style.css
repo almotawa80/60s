@@ -8337,3 +8337,6 @@ html body[data-theme]:not(#a):not(#b):not(#c) .play.pv.pvx.cr .pv-pts{background
 .upd-lg{width:130px;display:block;margin:-4px auto -12px;-webkit-mask-image:radial-gradient(farthest-side,#000 78%,transparent);mask-image:radial-gradient(farthest-side,#000 78%,transparent)}
 .upd-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .upd-b .btn{margin:0;text-decoration:none;display:flex;align-items:center;justify-content:center}
+/* v1101 send code: 3 ways in place of the button */
+.st1-snd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.st1-snd.two{grid-template-columns:1fr 1fr}
+.st1-snd .st1-o{min-height:84px}.st1-snd .st1-o .ico{width:26px;height:26px}

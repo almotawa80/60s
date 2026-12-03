@@ -95,6 +95,7 @@ const ICON = {
   mute:'<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
@@ -5439,7 +5440,7 @@ function st1Order(c){ const comp = CL.comps[c.id], st0 = CL.students[c.id] || []
 function st1Html(c, s){
   const ord = st1Order(c), i = ord.findIndex(x => x.id === s.id), pv = ord[i - 1], nx = ord[i + 1], A = `data-id="${s.id}" data-cid="${c.id}"`;
   return `<div class="st1" data-cid="${c.id}" data-id="${s.id}"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
-    <button class="btn cp-share" data-act="s-wa" data-id="${s.id}">أرسل له رمز الدخول</button>
+    <button class="btn cp-share" data-act="s-snd" data-id="${s.id}">أرسل له رمز الدخول</button>
     <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ['nm-fix', ic('user'), 'أحد دخل باسمه؟'], ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
     <div class="st1-nav"><button class="icon-btn" data-act="s-go" data-id="${pv ? pv.id : ''}" ${pv ? '' : 'disabled'} aria-label="السابق">→</button><small>${i + 1} من ${ord.length}</small><button class="icon-btn" data-act="s-go" data-id="${nx ? nx.id : ''}" ${nx ? '' : 'disabled'} aria-label="التالي">←</button></div></div>`;
 }
@@ -5509,6 +5510,16 @@ ACTS['s-wa'] = t => {
   window.open('https://wa.me/' + (ph || '') + '?text=' + encodeURIComponent(msg), '_blank');
   CL.sent.add(s.id); if (t.classList.contains('send-row')) { t.classList.add('sent'); t.querySelector('.send-ic').innerHTML = ic('check'); const sm = t.querySelector('small'); if (sm) sm.textContent = 'فُتح واتساب ✓'; }
 };
+/* v1101 (Khalid): «أرسل له رمز الدخول» opens 3 ways in place: واتساب · مشاركة (Teams, mail…) · نسخ */
+const sCodeMsg = s => `مرحباً ${s.name}\nرمز دخولك إلى «تحدي الستين»: ${s.code}\nللدخول مباشرة اضغط الرابط:\n${location.origin + location.pathname}#/c/${s.code}`;
+ACTS['s-snd'] = t => { const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
+  const sh = !!navigator.share, d = document.createElement('div'); d.className = 'st1-snd' + (sh ? '' : ' two');
+  d.innerHTML = `<button class="st1-o" data-act="s-wa" data-id="${s.id}"><span class="e">${ic('send')}</span><b>واتساب</b></button>` +
+    (sh ? `<button class="st1-o" data-act="s-share" data-id="${s.id}"><span class="e">${ic('share')}</span><b>مشاركة</b></button>` : '') +
+    `<button class="st1-o" data-act="copy" data-v="${esc(sCodeMsg(s))}"><span class="e">${ic('copy')}</span><b>نسخ</b></button>`;
+  t.replaceWith(d); };
+ACTS['s-share'] = async t => { const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
+  try { await navigator.share({ text: sCodeMsg(s) }); } catch(e){ if (!(e && e.name === 'AbortError')) { try { await navigator.clipboard.writeText(sCodeMsg(s)); toast('تم النسخ'); } catch(_){ copyBox(sCodeMsg(s)); } } } };
 /* v528 (Khalid «نفذ ١ ٣»): sharing codes for a class with no challenge warns, never blocks */
 ACTS['snd-new'] = () => { closeModals(); go('#/t/new'); };
 ACTS['c-send'] = t => { const c = ctx(t), only = t.dataset.only;
