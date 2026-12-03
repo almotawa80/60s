@@ -8358,3 +8358,6 @@ body.wide:not(.dark) .cl-srch input{background:#fff;border-color:#D1D1D6}
 html body:not(#a):not(#b):not(#c):not(#d) .jn-h .jn-lg{display:flex;justify-content:center;padding:6px 0 2px}
 html body:not(#a):not(#b):not(#c):not(#d) .jn-h .jn-lg img.lg{width:58%!important;max-width:240px!important;height:auto!important;max-height:none!important;margin:0 auto!important}
 html body:not(#a):not(#b):not(#c):not(#d) .jn-h .jn-lg{width:100%}
+/* v1110 join names: navy tiles like the app cards */
+html body .jn-names .jn-n{background:#16354D;border:1px solid rgba(120,175,230,.35);color:#fff;box-shadow:0 3px 0 #0C2233}
+html body .jn-names .jn-n:active{background:#2B6390;transform:translateY(2px);box-shadow:0 1px 0 #0C2233}
