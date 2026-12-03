@@ -5029,7 +5029,7 @@ async function chMsgLoad(gid, ids){
 }
 const chMsgs = id => (CL.chMsg && CL.chMsg.m[id]) || [];
 const chMb = id => { const L = chMsgs(id); if (!L.length) return ''; const x = L[0], rd = L.every(y => y.read_at);
-  return ` <span class="ch-mb${rd ? ' rd' : ''}" data-act="ch-msg" data-id="${id}" role="button" aria-label="رسائل اليوم">${(MSG_K[x.kind] || ['', '', '✉️'])[2]}${L.length > 1 ? '<em>' + L.length + '</em>' : ''}${rd ? '<u>✓</u>' : ''}</span>`; };
+  return ` <span class="ch-mb${rd ? ' rd' : ''}" data-act="ch-msg" data-id="${id}" role="button" aria-label="رسائل اليوم" title="${rd ? 'قرأت رسالتك' : 'ما قرأت رسالتك للحين'}">${ic('mail')}${L.length > 1 ? '<em>' + L.length + '</em>' : ''}${rd ? '<u>✓</u>' : ''}</span>`; };
 function chMsgLine(rows){ const sent = rows.filter(x => chMsgs(x.id).length).length; if (!sent) return '';
   const left = rows.length - sent, read = rows.filter(x => { const L = chMsgs(x.id); return L.length && L.every(y => y.read_at); }).length;
   return `<div class="ch-ml"><span class="grow"><b>✉️ أرسلت اليوم لـ ${sent} من ${rows.length}</b><small>قرأها ${read}${left ? ` · باقي ${left}` : ''}</small></span>${left ? '<button class="btn sm" data-act="ch-rest">أرسل للباقين</button>' : ''}</div>`; }
