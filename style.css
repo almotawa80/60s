@@ -8362,4 +8362,4 @@ html body:not(#a):not(#b):not(#c):not(#d) .jn-h .jn-lg{width:100%}
 html body .jn-names .jn-n{background:#16354D;border:1px solid rgba(120,175,230,.35);color:#fff;box-shadow:0 3px 0 #0C2233}
 html body .jn-names .jn-n:active{background:#2B6390;transform:translateY(2px);box-shadow:0 1px 0 #0C2233}
 /* v1111: no sideways page offset after the screen gets wider */
-html,body{overflow-x:hidden;max-width:100vw}
+html{overflow-x:clip}body{overflow-x:clip}
