@@ -328,7 +328,7 @@ async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); 
   S.home = { solo: true, tok: S.token, me: r, student: { id: r.id, name: r.nick || r.name, avatar: r.avatar, gender: r.gender }, class: null, phase: 'none' };
   { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].name = r.nick || r.name; a[i].code = r.code; profSave(a); } LS.set('mc_code', r.code); }
   LB.t = 'ar'; arHome(); gcSync(); }
-function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvl || {};
+function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvlAll || h.lvl || {};
   sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small></div>' +
     '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>مستواك</span><b>المستوى ' + (l.n || 1) + '</b></div><button class="so-grrow" data-act="so-dch"><span>منطقتك</span><b>' + esc(m.district || 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس مستواك.</p>' +
