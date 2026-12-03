@@ -1172,7 +1172,7 @@ const lkSrc = k => { const a = lkAge(k); return a ? 'img/ar/lk/lk-' + k.replace(
 function lkBreakHtml(real, k){ const src = lkSrc(k); if (!src) return '';
   return '<span class="lkb"><img class="lkb-r" src="' + real + '" alt="" draggable="false"><img class="lkb-a" src="' + src + '" alt="" draggable="false"><i class="lkb-f"></i></span>'; }
 /* where the host works inside each ice shell: [x, y, ground y] as fractions of the picture's box */
-const LK_AT = { kw2: [.66, .45, .64], kw3: [.64, .33, .6], kw6: [.5, .6, .66], kw7: [.5, .6, .7] };
+const LK_AT = { kw2: [.66, .45, .64], kw3: [.64, .33, .6], kw6: [.5, .6, .66], kw7: [.5, .6, .7], kw8: [.5, .55, .66], kw9: [.5, .5, .66] };
 function lkUnlock(c, fallback, kind){ const ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
   loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== 'isl' || document.querySelector('.lks-ov')) return;
     window.lkScene({ shell: 'img/ar/lks/shell-kw' + (c + 1) + '.webp?v=1', real: 'img/ar/kw/i' + (c + 1) + '.webp?v=1', name: KW[c][0], label: 'الجزيرة ' + (c + 1) + ' من 9', player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: kind || '', at: LK_AT['kw' + (c + 1)] }); }).catch(fallback); }
@@ -1235,7 +1235,7 @@ function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo || AR.w !== 'isl'
   LS.set(k, String(c)); if (was === null || !(c > Number(was))) return;
   const pop = () => { haptic && haptic(); FX.confetti && FX.confetti(2500);
     modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + (lkBreakHtml('img/ar/kw/i' + (c + 1) + '.webp?v=1', 'kw' + (c + 1)) || '<img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">') + '<b>' + esc(KW[c][0]) + '</b><small>الجزيرة ' + (c + 1) + ' من 9</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); };
-  const age = lkAge('kw' + (c + 1)); if (age === 'stone' || ((age === 'ice' || age === 'bronze') && LK_AT['kw' + (c + 1)])) return void lkUnlock(c, pop, age === 'stone' ? '' : age); pop(); }
+  const age = lkAge('kw' + (c + 1)); if (age === 'stone' || ((age === 'ice' || age === 'bronze' || age === 'iron') && LK_AT['kw' + (c + 1)])) return void lkUnlock(c, pop, age === 'stone' ? '' : age); pop(); }
 ACTS['ar-kw'] = t => ACTS['ar-isl'](t); /* v836: Kuwait islands play by tap too */
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
