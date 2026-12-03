@@ -567,12 +567,15 @@ let BIO_KIND = LS.get('mc_biok') || '';
 async function bioIcon(){ const set = () => { const b = document.getElementById('bio-ic'); if (b && BIO_KIND === 'finger') b.innerHTML = BIO_FING; }; set();
   if (!bioOn() || bioIcon.done) return; bioIcon.done = 1;
   try { const r = await BIO().isAvailable(), t = Number(r && r.biometryType); BIO_KIND = (t === 1 || t === 3) ? 'finger' : 'face'; LS.set('mc_biok', BIO_KIND); set(); } catch(e){} }
-async function bioAvail(){ try { const r = await BIO().isAvailable(); return !!(r && r.isAvailable); } catch(e){ return false; } }
+async function bioAvail(){ try { const r = await BIO().isAvailable(), t = Number(r && r.biometryType); if (t) { BIO_KIND = (t === 1 || t === 3) ? 'finger' : 'face'; LS.set('mc_biok', BIO_KIND); } return !!(r && r.isAvailable); } catch(e){ return false; } }
+/* v1081 (Khalid «عندي بصمة صبع وطالع لي افتح بالوجه»): every Face ID text follows the device: Touch ID phones/iPads say البصمة */
+const bioFg = () => BIO_KIND === 'finger', bioNm = () => bioFg() ? 'البصمة' : 'Face ID', bioBy = () => bioFg() ? 'بالبصمة' : 'بالوجه';
+setTimeout(() => { if (BIO()) bioAvail(); }, 800);
 async function bioSave(email, password){ try { await BIO().setCredentials({ username: email, password, server: BIO_SRV }); LS.set('mc_bio', '1'); return true; } catch(e){ return false; } }
 async function bioOff(){ try { await BIO().deleteCredentials({ server: BIO_SRV }); } catch(e){} LS.del('mc_bio'); }
 async function bioOffer(email, password){
   if (!BIO() || LS.get('mc_bio') || LS.get('mc_bio_no') || !(await bioAvail())) return;
-  if (await ask('تدخل المرة الجاية بالوجه أو البصمة بدون كتابة كلمة المرور.', { title: 'تفعيل Face ID؟', ok: 'فعّل', cancel: 'لا', danger: false })) { try { await BIO().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة' }); if (await bioSave(email, password)) toast('تفعّل الدخول بالبصمة ✓'); } catch(e){} }
+  if (await ask('تدخل المرة الجاية بالوجه أو البصمة بدون كتابة كلمة المرور.', { title: 'تفعيل ' + bioNm() + '؟', ok: 'فعّل', cancel: 'لا', danger: false })) { try { await BIO().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة' }); if (await bioSave(email, password)) toast('تفعّل الدخول بالبصمة ✓'); } catch(e){} }
   else LS.set('mc_bio_no', '1');
 }
 const NP = () => (isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications) || null;
@@ -1196,18 +1199,20 @@ function arOrb(){
   /* v1076 (Khalid «ظهور الكوكب بعد الكوكب مفاجئ… يظهر بسلاسة ونعومة فوق الكوكب الثاني»): when a world moving to the front passes a neighbour at the same depth,
      it no longer jumps on top: the real one stays just under the neighbour while a copy of it (.ar-gh) fades in on top over the next bit of the turn */
   const GH = red || n < 3 ? [] : els.map(e => { const g = e.cloneNode(true); g.classList.add('ar-gh'); g.removeAttribute('data-act'); g.setAttribute('aria-hidden', 'true'); g.tabIndex = -1; g.style.pointerEvents = 'none'; g.style.visibility = 'hidden'; g.__on = false; o.appendChild(g); return g; });
+  /* v1081 (Khalid «فيه ومضات»): two flashes came from the copy. 1) worlds were see-through (opacity .3–.7 in the middle), so «copy over neighbour over real» and «real over neighbour» were not the same picture and the hand-over blinked; worlds from the middle forward are now solid. 2) the front world's own animations restart when it becomes front, so the copy's pieces ran out of step; they are re-synced after every front change */
+  const ghSync = () => GH.forEach((g, i) => { if (!g.__on) return; try { const A = els[i].getAnimations({ subtree: true }), B = g.getAnimations({ subtree: true }); B.forEach((x, m) => { if (A[m]) x.currentTime = A[m].currentTime; }); } catch (er) {} });
   let pa = ang, dir = 1; const GD = .14;
   const place = () => { const k = AR.k || 1, RX = Math.min(150, o.offsetWidth * .34) * k, RY = 64 * k; let best = -2, bi = 0;
     if (ang !== pa) { dir = ang > pa ? 1 : -1; pa = ang; }
     const P = els.map((e, i) => { const a = ang + (kw || wd ? -i : i) * 2 * Math.PI / n, y = Math.cos(a); return { a, y, d: (y + 1) / 2, up: -Math.sin(a) * dir * (kw || wd ? 1 : 1) > 0 }; });
     els.forEach((e, i) => { const { a, y, d } = P[i], sc = (.38 + .67 * d) * k; /* v723: Kuwait trip runs right to left */
-      const tf = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')', op = .3 + .7 * d, fl = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')';
+      const tf = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')', op = GH.length ? Math.min(1, .3 + .7 * d / .45) : .3 + .7 * d, fl = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')';
       let z = d, gt = -1; if (GH.length && P[i].up && d > .45) { let lo = null; P.forEach((q, j) => { if (j !== i && !q.up && d - q.d >= 0 && d - q.d < GD && (!lo || q.d > lo.d)) lo = q; }); if (lo) { z = lo.d - .001; gt = (d - lo.d) / GD; } }
       e.style.transform = tf; e.style.zIndex = Math.round(z * 1000); e.style.opacity = op.toFixed(2); e.style.filter = fl; if (y > best) { best = y; bi = i; }
       const g = GH[i]; if (g) { if (gt >= 0) { if (!g.__on) { g.__on = true; g.style.visibility = ''; try { const A = e.getAnimations({ subtree: true }), B = g.getAnimations({ subtree: true }); B.forEach((x, m) => { if (A[m]) x.currentTime = A[m].currentTime; }); } catch (er) {} }
-          g.style.transform = tf; g.style.zIndex = Math.round(d * 1000); g.style.filter = fl; const t = gt * gt * (3 - 2 * gt); g.style.opacity = (op * t).toFixed(3); }
+          if (performance.now() - (g.__sy || 0) > 250) { g.__sy = performance.now(); try { const A = e.getAnimations({ subtree: true }), B = g.getAnimations({ subtree: true }); B.forEach((x, m) => { if (A[m] && x.currentTime !== A[m].currentTime) x.currentTime = A[m].currentTime; }); } catch (er) {} } g.style.transform = tf; g.style.zIndex = Math.round(d * 1000); g.style.filter = fl; const t = gt * gt * (3 - 2 * gt); g.style.opacity = (op * t).toFixed(3); }
         else if (g.__on) { g.__on = false; g.style.visibility = 'hidden'; } } });
-    if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => { e.classList.toggle('front', i === bi); if (GH[i]) GH[i].classList.toggle('front', i === bi); }); return; } const f = els[bi], x = ((AR.h && AR.h.subjects) || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
+    if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => { e.classList.toggle('front', i === bi); if (GH[i]) GH[i].classList.toggle('front', i === bi); }); if (GH.length) requestAnimationFrame(ghSync); return; } const f = els[bi], x = ((AR.h && AR.h.subjects) || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
       nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
@@ -3249,7 +3254,7 @@ ACTS['t-bio'] = async () => {
     await BIO().verifyIdentity({ reason: 'الدخول إلى تحدي الستين' });
     const c = await BIO().getCredentials({ server: BIO_SRV });
     const { error } = await sb.auth.signInWithPassword({ email: c.username, password: c.password });
-    if (error) { await bioOff(); teacherAuth(); const b = document.getElementById('aerr'); if (b) b.innerHTML = '<div class="err">تغيّرت كلمة المرور. سجّل دخولك مرة وحدة وفعّل Face ID من جديد.</div>'; return; }
+    if (error) { await bioOff(); teacherAuth(); const b = document.getElementById('aerr'); if (b) b.innerHTML = '<div class="err">تغيّرت كلمة المرور. سجّل دخولك مرة وحدة وفعّل الدخول ' + bioBy() + ' من جديد.</div>'; return; }
     go('#/t/home');
   } catch(e){ if (box && !/cancel/i.test(String((e && e.message) || ''))) box.innerHTML = '<div class="err">ما تأكدت البصمة. جرّب مرة ثانية أو ادخل بكلمة المرور.</div>'; }
 };
@@ -3259,7 +3264,7 @@ async function lockCheck(){
   if (!lockOn() || document.getElementById('lockov')) return;
   const o = document.createElement('div'); o.id = 'lockov';
   o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:#fff;font-family:inherit';
-  o.innerHTML = '<div style="font-size:64px">🔒</div><b style="font-size:20px">تحدي الستين مقفل</b><button class="btn" data-lk="open" style="max-width:280px;width:100%">افتح بالوجه</button><button class="link" data-lk="out" style="color:#C7C7CC">تسجيل الخروج</button>';
+  o.innerHTML = '<div style="font-size:64px">🔒</div><b style="font-size:20px">تحدي الستين مقفل</b><button class="btn" data-lk="open" style="max-width:280px;width:100%">افتح ' + bioBy() + '</button><button class="link" data-lk="out" style="color:#C7C7CC">تسجيل الخروج</button>';
   document.body.appendChild(o);
   const tryOpen = async () => { try { await BIO().verifyIdentity({ reason: 'فتح تحدي الستين' }); o.remove(); } catch(e){} };
   o.addEventListener('click', e => { const k = e.target.closest('[data-lk]'); if (!k) return; if (k.dataset.lk === 'open') tryOpen(); else { o.remove(); ACTS['t-logout'](); } });
@@ -3270,7 +3275,7 @@ async function lockCheck(){
   setTimeout(lockCheck, 200); }
 ACTS['st-lock'] = async () => {
   if (LS.get('mc_lock') === '1') { LS.del('mc_lock'); toast('انوقف القفل'); return tAccount(); }
-  if (!(await bioAvail())) return toast('فعّل Face ID من إعدادات الآيفون أول');
+  if (!(await bioAvail())) return toast('فعّل ' + bioNm() + ' من إعدادات الجهاز أول');
   try { await BIO().verifyIdentity({ reason: 'تفعيل القفل' }); LS.set('mc_lock', '1'); toast('تفعّل القفل ✓'); tAccount(); } catch(e){}
 };
 const pwBad = v => /[^\x20-\x7E]/.test(String(v || ''));
@@ -8489,8 +8494,8 @@ async function tAccount(){
     sGrp('تسجيل الدخول', [`<div class="set-row"><span class="grow">طريقة الدخول</span><span class="set-val">${PROV[prov] || esc(prov)}</span></div>`,
       `<div class="set-row"><span class="grow">البريد</span><span class="set-val" dir="ltr">${esc(T.user.email || '')}</span></div>`,
       prov === 'email' ? sRow({ act: 'st-pass', label: 'تغيير كلمة المرور' }) : '',
-      bioOn() ? sRow({ act: 'st-bio-off', label: 'إيقاف الدخول بـ Face ID' }) : (BIO() && prov === 'email' ? sRow({ act: 'st-bio-on', label: 'الدخول بـ Face ID', val: 'متوقف' }) : ''),
-      BIO() ? sRow({ act: 'st-lock', label: 'قفل التطبيق بالوجه', val: LS.get('mc_lock') === '1' ? 'مفعّل' : 'متوقف' }) : '']) +
+      bioOn() ? sRow({ act: 'st-bio-off', label: 'إيقاف الدخول ' + bioBy() }) : (BIO() && prov === 'email' ? sRow({ act: 'st-bio-on', label: 'الدخول ' + bioBy(), val: 'متوقف' }) : ''),
+      BIO() ? sRow({ act: 'st-lock', label: 'قفل التطبيق ' + bioBy(), val: LS.get('mc_lock') === '1' ? 'مفعّل' : 'متوقف' }) : '']) +
     sGrp('', [`<button class="set-row danger-row" data-act="st-logout-ask"><span class="grow center">تسجيل الخروج</span></button>`]) +
     sGrp('', [`<button class="set-row danger-row" data-act="st-del-acc"><span class="grow center">حذف الحساب</span></button>`], 'يحذف حسابك وكل صفوفك وطلبتك وأسئلتك نهائياً.'), 'settings', '', '#/t/settings');
   try {
@@ -9048,14 +9053,14 @@ ACTS['st-export'] = async () => {
 };
 /* v1078 (Khalid «فعلت البصمة وما يطلع»): Face ID login could only be turned on from the one-time offer after a password login; once refused (or after «قفل التطبيق بالوجه», a different thing) there was no way back. */
 ACTS['st-bio-on'] = async () => {
-  if (!(await bioAvail())) return toast('فعّل Face ID من إعدادات الآيفون أول');
-  const pw = await ask('اكتب كلمة المرور مرة وحدة، وبعدها تدخل بالوجه أو البصمة.', { title: 'الدخول بـ Face ID', input: '', pw: 1, dir: 'ltr', ok: 'فعّل', danger: false }); if (!pw) return;
+  if (!(await bioAvail())) return toast('فعّل ' + bioNm() + ' من إعدادات الجهاز أول');
+  const pw = await ask('اكتب كلمة المرور مرة وحدة، وبعدها تدخل بالوجه أو البصمة.', { title: 'الدخول ' + bioBy(), input: '', pw: 1, dir: 'ltr', ok: 'فعّل', danger: false }); if (!pw) return;
   const email = T.user && T.user.email; const { error } = await sb.auth.signInWithPassword({ email, password: pw });
   if (error) return toast('كلمة المرور غلط');
   try { await BIO().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة' }); } catch(e){ return; }
   if (await bioSave(email, pw)) { LS.del('mc_bio_no'); toast('تفعّل الدخول بالبصمة ✓'); tAccount(); } else toast('ما قدرنا نفعّله، جرّب مرة ثانية');
 };
-ACTS['st-bio-off'] = async () => { if (await ask('تدخل بكلمة المرور مثل قبل.', { title: 'إيقاف Face ID؟', ok: 'إيقاف' })) { await bioOff(); LS.set('mc_bio_no', '1'); toast('انوقف'); tAccount(); } };
+ACTS['st-bio-off'] = async () => { if (await ask('تدخل بكلمة المرور مثل قبل.', { title: 'إيقاف ' + bioNm() + '؟', ok: 'إيقاف' })) { await bioOff(); LS.set('mc_bio_no', '1'); toast('انوقف'); tAccount(); } };
 ACTS['st-logout-ask'] = async () => { if (await ask('تسجيل الخروج من الحساب؟')) ACTS['t-logout'](); };
 ACTS['t-save-name'] = async f => {
   const name = f.name.value.trim();
