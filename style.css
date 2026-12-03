@@ -8431,3 +8431,12 @@ html body .play.pv.pvx.ar-round:not(#a)>.ar-mu{position:absolute!important;top:a
 html body .play.pv.pvx.ar-round:not(#a)>.ar-mu svg{width:22px!important;height:22px!important}
 html body .play.pv.pvx.ar-round:not(#a)>.ar-mu.off{color:#8FA3AE!important;border-color:rgba(184,204,212,.3)!important}
 html body .play.pv.pvx.ar-round:not(#a)>.ar-mu:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0B1F2E!important}
+/* v1140 read-aloud for young kids: speaker buttons, the answer being read lights up, the clock waits while reading */
+html body .pv.pvx .pv-panel .qbox .qa-spk{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:50%;border:0;background:#2C2C2E;color:#fff;font-size:20px;line-height:42px;padding:0;box-shadow:0 3px 0 #000}
+html body .pv.pvx .pv-panel .qbox .qa-spk:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+html body .pv.pvx .opts .opt .qa-o{position:absolute;bottom:4px;left:8px;font-size:15px;opacity:.75;padding:4px}
+html body .pv.pvx .opts .opt{position:relative}
+html body[data-theme] .pv.pvx .opts .opt.rd{outline:4px solid #FFD54A!important;outline-offset:2px;transform:scale(1.04)}
+html body .play.pv.pvx .ar-clk.qa-wait{opacity:.55}
+html body[data-theme] .play.qa-kid .pv-panel .qbox>span{font-size:28px;line-height:1.7}
+html body[data-theme] .play.qa-kid .opts .opt .txt{font-size:24px!important;line-height:1.5}

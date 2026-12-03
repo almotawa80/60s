@@ -2467,7 +2467,9 @@ const MU = (() => {
   document.addEventListener('mc-audio-new', () => { for (const n in T) { T[n].src = null; T[n].buf = null; } loading = {}; if (syn) { clearInterval(syn.iv); syn = null; } sched(); });
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
   setInterval(ev, 4000);
-  return { eval: ev, on, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
+  /* v1137 read-aloud: lower the round music while a question is being read */
+  function duck(f){ const ac = FX.ctx(); if (!ac) return; for (const n in T) { const t = T[n]; if (t.gain) { try { t.gain.gain.cancelScheduledValues(ac.currentTime); t.gain.gain.setValueAtTime(t.gain.gain.value, ac.currentTime); t.gain.gain.linearRampToValueAtTime(t.vol * f, ac.currentTime + .3); } catch(e){} } } }
+  return { eval: ev, on, duck, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
 })();
 ACTS['s-sound'] = t => { const on = FX.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute'); toast(on ? 'الصوت مفعّل' : 'الصوت مكتوم'); };
 
@@ -2527,6 +2529,7 @@ function demoStart(th){
   renderHome();
 }
 function demoQ(pos){
+  if (!QA.ready()) return QA.load().then(() => demoQ(pos));
   if (pos === 1) { S.demo.pts = 0; S.demo.ok = 0; }
   const q = (S.demoQ || DEMO_Q)[pos - 1], ord = q.payload && q.payload.kind === 'order';
   S.demoPerm = ord ? q.options.map((_, k) => k).sort(() => Math.random() - .5) : null;
@@ -2549,7 +2552,31 @@ function demoSubmit(idx, seq){
 }
 
 /* ---- play ---- */
-function stopTimer(){ document.body.classList.remove('danger'); FX.hurryStop && FX.hurryStop(); if (S.timer) { cancelAnimationFrame(S.timer.raf); S.timer = null; } }
+/* v1137 read-aloud for young kids (Khalid 2026-12-03: grades 1-3 struggle to read). tts/qa.json maps a question/answer text as stored
+   to [vowelled text, audio id]; audio lives in the public bucket «qa» as b/<id>.mp3 (boy voice) and g/<id>.mp3 (girl voice), made by the «tts» edge function.
+   The question and each answer are read one by one (the answer being read lights up), then attempt_ready restarts the server clock so the timer starts after reading. */
+const QA = (() => {
+  let map = null, loading = null, gen = 0, src = null;
+  const base = (window.APP_CONFIG && APP_CONFIG.SUPABASE_URL || '') + '/storage/v1/object/public/qa/', bufs = {};
+  const load = () => map ? Promise.resolve(map) : loading || (loading = fetch('tts/qa.json?v=' + ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1]).then(r => r.ok ? r.json() : {}).then(m => (map = m)).catch(() => (map = {})));
+  const young = () => !!(S.home && S.home.class && stageOf(S.home.class.name) === 'p') || !!S.demo;
+  const get = t => map && map[String(t || '').trim()];
+  const voice = () => (typeof ktG === 'function' ? ktG() : 'b');
+  function buf(id){ const k = voice() + '/' + id; if (bufs[k]) return bufs[k]; const ac = FX.ctx();
+    return bufs[k] = fetch(base + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete bufs[k]; return null; }); }
+  function stop(){ gen++; if (src) { try { src.stop(); } catch(e){} src = null; } MU.duck && MU.duck(1); }
+  async function say(id, g){ const b = await Promise.race([buf(id), new Promise(r => setTimeout(() => r(null), 4000))]), ac = FX.ctx(); if (!b || !ac || g !== gen) return false;
+    return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (b.duration + .5) * 1000); s.start(); }); }
+  /* reads q (question object) aloud; resolves true when everything was read, false when skipped/stopped */
+  async function read(q, opts){ const g = ++gen, e = get(q.body); if (!e || !FX.on() || !FX.ctx() || FX.ctx().state !== 'running') return false;
+    MU.duck && MU.duck(.25); const ids = q.options.map(o => (get(o) || [])[1]);
+    buf(e[1]); ids.forEach(i => i && buf(i));
+    if (!await say(e[1], g)) { if (g === gen) MU.duck && MU.duck(1); return false; }
+    for (let i = 0; i < ids.length; i++) { if (g !== gen) return false; if (!ids[i]) continue; const b = opts && opts[i]; if (b) b.classList.add('rd'); await new Promise(r => setTimeout(r, 250)); await say(ids[i], g); if (b) b.classList.remove('rd'); }
+    if (g === gen) MU.duck && MU.duck(1); return g === gen; }
+  return { load, young, get, read, stop, ready: () => !!map, say1(id){ const g = ++gen; return say(id, g); }, has: q => !!(map && get(q.body)) };
+})();
+function stopTimer(){ QA.stop(); document.body.classList.remove('danger'); FX.hurryStop && FX.hurryStop(); if (S.timer) { cancelAnimationFrame(S.timer.raf); S.timer = null; } }
 ACTS['s-start'] = async (t) => {
   if (S.starting) return;
   S.log = [];
@@ -2561,6 +2588,7 @@ ACTS['s-start'] = async (t) => {
     if (resumed) { await countIn(gen, 'نكمل جولتك…'); if (S.gen !== gen) return; }
     const st = await rpc('start_attempt', { p_token: S.token, p_kind: t.dataset.kind });
     if (S.gen !== gen) return;
+    if (QA.young()) await QA.load();
     if (st.finished) { LS.del('mc_prac'); toast('أنهيت هذه الجولة'); return loadHome(); }
     if (t.dataset.kind !== 'official' && t.dataset.kind !== 'knockout') LS.set('mc_prac', String(Date.now()));
     if (!resumed && st.position === 1 && st.seconds_left >= 14) await countIn(gen);
@@ -2614,20 +2642,37 @@ function showQuestion(st){
   let dots = '';
   const L0 = S.log || [], lg = st.position > 1 ? L0.slice(-(st.position - 1)) : [], lo = st.position - 1 - lg.length;
   for (let i = 1; i <= st.total; i++) { const e = i < st.position && i - 1 - lo >= 0 ? lg[i - 1 - lo] : null; dots += '<span class="dot' + (i < st.position ? ' done' + (e ? (e.ok ? ' ok' : ' no') : '') : i === st.position ? ' cur' : '') + '"></span>'; }
-  const long = q.options.some(o => String(o).length > 22);
+  const long = q.options.some(o => String(o).length > 22), yg = !st.arena && !isGame && QA.young(), qv = t => { const e = yg && QA.get(t); return e ? e[0] : t; }, qr = yg && QA.has(q);
   $app.innerHTML =
-    '<div class="play pv pvx ar-round cr">' +
+    '<div class="play pv pvx ar-round cr' + (yg && QA.get(q.body) ? ' qa-kid' : '') + '">' +
     '<div class="play-top"><button class="icon-btn pv-btn" data-act="s-quit" aria-label="الخروج للرئيسية">' + ic('home') + '</button>' +
     '<div class="pv-head"><b class="pv-pill">السؤال ' + st.position + ' من ' + st.total + '</b><div class="dots">' + dots + '</div>' +
     (st.kind === 'practice' ? '<span class="pv-kind">تدريب</span>' : '') + (S.home && S.home.student && S.home.student.avatar && !S.demo ? '<span class="pv-av ' + lvlFrame() + '" id="pvav">' + avI(S.home.student.avatar) + '</span>' : '') + '<span class="pv-pts" id="pvpts">' + lg.reduce((a, x) => a + (x.p || 0), 0) + '</span></div>' +
     '<button class="icon-btn pv-btn pv-snd" data-act="s-sound" aria-label="الصوت">' + ic(FX.on() ? 'sound' : 'mute') + '</button></div>' +
     '<div class="ar-clk cr-clk' + (st.position === st.total ? ' last' : '') + '" id="timer"><i id="tfill" hidden></i><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + Math.ceil(st.seconds_left) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
-    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(q.body) + '</span><div class="pts-pop" id="pop"></div></div>' +
+    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (qr ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">🔊</button>' : '') + '<div class="pts-pop" id="pop"></div></div>' +
     (isOrd ? '<div class="ord-hint">اضغطها بالترتيب 1 ← ' + ['', '', '', '3', '4'][q.options.length] + '</div>' : '') +
-    (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div></div>');
-  runTimer(st.seconds_left, st.secs); requestAnimationFrame(() => fitOpts());
+    (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (qr && QA.get(o) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">🔈</span>' : '') + '</button>').join('') + '</div></div></div>');
+  requestAnimationFrame(() => fitOpts());
   if (isGame) mgStart(st);
+  if (qr && !st.qaDone) return qaRead(st);
+  runTimer(st.seconds_left, st.secs);
 }
+/* v1137: read the question, then start the clock (server restarts it via attempt_ready); answers wait until the reading ends */
+async function qaRead(st){
+  const gen = S.gen, box = document.getElementById('timer'), num = document.getElementById('tnum');
+  S.locked = true; if (box) box.classList.add('qa-wait'); if (num) num.textContent = Math.round(st.secs || 15);
+  const t0 = performance.now(), ok = await QA.read(st.question, [...$app.querySelectorAll('.opts .opt')]);
+  if (S.gen !== gen) return;
+  let left = Math.max(1, st.seconds_left - (performance.now() - t0) / 1000);
+  if (ok && !S.demo) { try { const r = await rpc('attempt_ready', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position }); if (r && r.ok) left = Number(r.seconds_left) || left; } catch(e){} }
+  else if (ok) left = st.secs || left;
+  if (S.gen !== gen) return;
+  st.qaDone = true; S.locked = false; if (box) box.classList.remove('qa-wait');
+  runTimer(left, st.secs);
+}
+ACTS['qa-q'] = () => { if (!S.cur || !S.timer) return; const e = QA.get(S.cur.question.body); if (e) QA.say1(e[1]); };
+ACTS['qa-o'] = t => { if (!S.cur || !S.timer) return; const e = QA.get(S.cur.question.options[Number(t.dataset.i)]); if (e) QA.say1(e[1]); };
 /* ---- memory mini-games: question payload {kind:'game', g:'squares'|'seq'|'pairs'|'where'|'cups'|'diff'|'path'|'digits', lv} ----
    options are ['نجحت','ما نجحت'] with correct_index 0: the client plays the game and submits 0 (won) or 1 (lost). The round timer runs the whole time. */
 const MG = { tap: null };
