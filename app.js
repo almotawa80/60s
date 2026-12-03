@@ -2771,7 +2771,7 @@ const SHK = {
   star: () => ['🌟', 'نجم الأسبوع في الصف', 'أعلى تحسّن هالأسبوع'],
   pts: (a) => [a.p ? '💯' : '🔥', 'حصلت على ' + a.n + ' نقطة', 'تقدر تفوز علي؟ 💪']
 };
-function shMe(){ const st = (S.home && S.home.student) || {}; const a = AV_OLD[st.avatar] || st.avatar || '', f = /^p\d/.test(a) ? a : AV_IMG[a]; return { n: String(st.name || '').trim().split(/\s+/)[0] || 'بطل', av: f ? '' : (a || '🙂'), img: f ? 'av/' + f + '.webp' : '' }; }
+function shMe(){ const st = (S.home && S.home.student) || {}; const a = AV_OLD[st.avatar] || st.avatar || (/^[fg]/.test(st.gender || '') ? 'sg1' : 'sb1'), /* v1090: no character (teacher «جرّب» or a student who skipped) → default sailor, never 🙂 */ f = /^p\d/.test(a) ? a : AV_IMG[a]; return { n: String(st.name || '').trim().split(/\s+/)[0] || 'بطل', av: f ? '' : (a || '🙂'), img: f ? 'av/' + f + '.webp' : '' }; }
 const shImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 function shLink(){ return location.origin + location.pathname + '#/w'; }
 async function shDraw(kind, a){
