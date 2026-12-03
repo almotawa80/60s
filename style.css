@@ -8426,3 +8426,8 @@ html body:not(#a):not(#b) .jn-back{color:#39C7CF!important;font-size:15px;font-w
 .ip-t{font-size:13px;font-weight:700;color:#C9D6E0}.ip-t b{color:#F5B72B}
 .ip-new{margin:8px auto 4px;padding:6px 14px;border-radius:99px;background:rgba(11,23,41,.55);border:1px solid rgba(57,199,207,.25);color:#E6EEF5;font-size:14px;font-weight:700;text-align:center;max-width:340px;width:max-content}
 .ip-new b{color:#F5B72B}
+/* v1134 round music mute: bottom-right, mirrors the exit door */
+html body .play.pv.pvx.ar-round:not(#a)>.ar-mu{position:absolute!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;right:18px!important;left:auto!important;width:44px!important;height:44px!important;border-radius:50%!important;z-index:5;padding:0!important;display:grid!important;place-items:center!important;color:#39C7CF!important;background:#16354D!important;border:2px solid rgba(57,199,207,.45)!important;box-shadow:0 4px 0 #0B1F2E,0 8px 14px rgba(0,0,0,.35)!important}
+html body .play.pv.pvx.ar-round:not(#a)>.ar-mu svg{width:22px!important;height:22px!important}
+html body .play.pv.pvx.ar-round:not(#a)>.ar-mu.off{color:#8FA3AE!important;border-color:rgba(184,204,212,.3)!important}
+html body .play.pv.pvx.ar-round:not(#a)>.ar-mu:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0B1F2E!important}
