@@ -9164,12 +9164,14 @@ function jnRender(step){
   JN.step = step;
   const i = JN.info, head = `<div class="hero jn-h">${LOGO}<p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + esc(i.teacher) : ''}</p></div>`;
   let b = '';
-  if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.map(n => `<button class="jn-n${n.taken ? ' off' : ''}" data-act="${n.taken ? 'jn-locked' : 'jn-pick'}" data-id="${n.id}">${esc(n.name)}${n.taken ? ' 🔒' : ''}</button>`).join('')}</div>
-    <button class="link" data-act="jn-form">اسمي مو موجود ‹</button></div>`;
+  /* v1095 (Khalid 👍): names already taken are hidden; a student who joined before comes back with her personal code */
+  const tk = (i.names || []).some(n => n.taken), back = tk ? '<button class="link jn-back" data-act="jn-code">دخلت قبل؟ ادخل برمزك ‹</button>' : '';
+  if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.filter(n => !n.taken).map(n => `<button class="jn-n" data-act="jn-pick" data-id="${n.id}">${esc(n.name)}</button>`).join('')}</div>
+    <button class="link" data-act="jn-form">اسمي مو موجود ‹</button>${back}</div>`;
   else if (step === 'form') b = `<form class="card col" data-form="jn-next"><b class="jn-q">اسمك؟</b>
     <div class="field"><label for="jn-f">اسمك الأول</label><input class="input jn-in" id="jn-f" name="first" required maxlength="25" autocomplete="off" value="${esc(JN.first)}"></div>
     <div class="field"><label for="jn-l">اسم العائلة</label><input class="input jn-in" id="jn-l" name="fam" required maxlength="25" autocomplete="off" value="${esc(JN.fam)}"></div>
-    <div id="jerr"></div><button class="btn" type="submit">التالي</button></form>`;
+    <div id="jerr"></div><button class="btn" type="submit">التالي</button>${back}</form>`;
   else if (step === 'confirm') b = `<div class="card col center"><p class="sub">اسمك:</p><div class="jn-name">${esc(JN.name)}</div><b class="jn-q">صح؟</b>
     <div id="jerr"></div><button class="btn" data-act="jn-go">نعم صح ✓</button><button class="btn soft" data-act="${JN.pick ? 'jn-list' : 'jn-form'}">لا، أعدّل</button></div>`;
   $app.innerHTML = head + '<div class="pad col">' + b + '</div>';
@@ -9195,6 +9197,14 @@ ACTS['jn-unlock'] = async f => { const code = f.code.value.toUpperCase().replace
     if (!r.student || r.student.id !== JN.lock.id) { box.innerHTML = '<div class="err" role="alert">هذا الرمز مو لهذا الاسم</div>'; btn.disabled = false; return; }
     closeModals(); profAdd({ token: r.token, name: r.student.name, cls: r.class && r.class.name, code }); history.replaceState(null, '', '#/s'); loadHome();
   } catch(e){ box.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; btn.disabled = false; } };
+ACTS['jn-code'] = () => { modal(`<form class="col" data-form="jn-code-go"><h3>ادخل برمزك</h3><p class="sub">إذا دخلت قبل من جهاز ثاني، اكتب رمزك الخاص وترجع لنقاطك.</p>
+    <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
+    <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
+    <p class="sub center">ما تعرف رمزك؟ اسأل معلمك، يلقاه في صفحة الصف عند اسمك.</p></form>`);
+  setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); };
+ACTS['jn-code-go'] = f => { const code = normCode(f.code.value).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 6) { document.getElementById('jlerr').innerHTML = '<div class="err">اكتب الرمز كامل (6 خانات)</div>'; return; }
+  closeModals(); location.hash = '#/c/' + code; };
 ACTS['jn-form'] = () => { JN.pick = null; jnRender('form'); };
 ACTS['jn-list'] = () => { JN.pick = null; jnRender('list'); };
 ACTS['jn-pick'] = t => { const n = JN.info.names.find(x => x.id === t.dataset.id); if (!n) return; JN.pick = n.id; JN.name = n.name; jnRender('confirm'); };
