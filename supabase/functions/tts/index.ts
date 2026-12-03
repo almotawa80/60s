@@ -2,11 +2,9 @@
 // Called from SQL (private.tts_kick) with header x-cron; the API key is the function secret ELEVENLABS_API_KEY.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const VOICES: Record<string, string> = { g: "UITfgoWi2bQkv0Mq1PS2", b: "tzmJOQ58en3VtaVHoUAT" };
-// Per-voice reading settings (Khalid 2026-12-03: girl cartoon voice «أوضح وأبطأ شوي»).
-const SET: Record<string, Record<string, number | boolean>> = {
-  GufjDqLOetuECc8m38r3: { stability: 0.75, similarity_boost: 0.85, style: 0, use_speaker_boost: true, speed: 0.8 },
-};
+const VOICES: Record<string, string> = { g: "GufjDqLOetuECc8m38r3", b: "tzmJOQ58en3VtaVHoUAT" };
+// Per-voice reading settings; null = the voice's own saved settings (Khalid 2026-12-03 preferred the girl's design sample over a slower tuned take).
+const SET: Record<string, Record<string, number | boolean> | null> = { GufjDqLOetuECc8m38r3: null };
 const DEF = { stability: 0.6, similarity_boost: 0.8, speed: 0.9 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 Deno.serve(async (req) => {
@@ -23,7 +21,7 @@ Deno.serve(async (req) => {
       const v = VOICES[j.voice] || j.voice;
       const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${v}?output_format=mp3_44100_64`, {
         method: "POST", headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
-        body: JSON.stringify({ text: j.txt, model_id: j.model, voice_settings: SET[v] || DEF }) });
+        body: JSON.stringify({ text: j.txt, model_id: j.model, ...(v in SET ? (SET[v] ? { voice_settings: SET[v] } : {}) : { voice_settings: DEF }) }) });
       if (!r.ok) throw new Error(r.status + " " + (await r.text()).slice(0, 200));
       const buf = new Uint8Array(await r.arrayBuffer());
       const up = await db.storage.from("qa").upload(`${j.voice}/${j.h}.mp3`, buf, { contentType: "audio/mpeg", upsert: true, cacheControl: "31536000" });
