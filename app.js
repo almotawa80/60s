@@ -162,7 +162,7 @@ function ask(msg, o){
     const danger = o.danger != null ? o.danger : /حذف|إنهاء|الخروج/.test(msg);
     const el = document.createElement('div'); el.className = 'dlg-back';
     el.innerHTML = `<div class="dlg${o.cls ? ' ' + o.cls : ''}" role="alertdialog" aria-modal="true"><div class="dlg-b">${o.title ? `<b>${esc(o.title)}</b>` : ''}<p>${esc(msg).replace(/\n/g, '<br>')}</p>${o.html || ''}` +
-      (o.input != null ? `<input class="dlg-in" ${o.readonly ? 'readonly' : ''} ${o.email ? 'type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"' : ''} dir="${o.dir || 'auto'}" value="${esc(o.input)}" placeholder="${esc(o.placeholder || '')}">` : '') +
+      (o.input != null ? `<input class="dlg-in" ${o.readonly ? 'readonly' : ''} ${o.email ? 'type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"' : ''} ${o.pw ? 'type="password" autocomplete="current-password" autocapitalize="off"' : ''} dir="${o.dir || 'auto'}" value="${esc(o.input)}" placeholder="${esc(o.placeholder || '')}">` : '') +
       `</div><div class="dlg-a">${o.alert ? '' : `<button type="button" data-r="0">${esc(o.cancel || 'إلغاء')}</button>`}<button type="button" data-r="1" class="${danger ? 'dng' : 'pri'}">${esc(o.ok || (danger ? (/حذف/.test(msg) ? 'حذف' : 'متابعة') : 'متابعة'))}</button></div></div>`;
     const inp = el.querySelector('.dlg-in'), ok = el.querySelector('[data-r="1"]');
     const need = o.require;
@@ -8486,7 +8486,7 @@ async function tAccount(){
     sGrp('تسجيل الدخول', [`<div class="set-row"><span class="grow">طريقة الدخول</span><span class="set-val">${PROV[prov] || esc(prov)}</span></div>`,
       `<div class="set-row"><span class="grow">البريد</span><span class="set-val" dir="ltr">${esc(T.user.email || '')}</span></div>`,
       prov === 'email' ? sRow({ act: 'st-pass', label: 'تغيير كلمة المرور' }) : '',
-      bioOn() ? sRow({ act: 'st-bio-off', label: 'إيقاف الدخول بـ Face ID' }) : '',
+      bioOn() ? sRow({ act: 'st-bio-off', label: 'إيقاف الدخول بـ Face ID' }) : (BIO() && prov === 'email' ? sRow({ act: 'st-bio-on', label: 'الدخول بـ Face ID', val: 'متوقف' }) : ''),
       BIO() ? sRow({ act: 'st-lock', label: 'قفل التطبيق بالوجه', val: LS.get('mc_lock') === '1' ? 'مفعّل' : 'متوقف' }) : '']) +
     sGrp('', [`<button class="set-row danger-row" data-act="st-logout-ask"><span class="grow center">تسجيل الخروج</span></button>`]) +
     sGrp('', [`<button class="set-row danger-row" data-act="st-del-acc"><span class="grow center">حذف الحساب</span></button>`], 'يحذف حسابك وكل صفوفك وطلبتك وأسئلتك نهائياً.'), 'settings', '', '#/t/settings');
@@ -9042,6 +9042,15 @@ ACTS['st-export'] = async () => {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['الصف', 'الاسم', 'رقم الطالب', 'النقاط', 'الجولات', 'الصحيحة']].concat(res.flatMap((r, i) => r.map(x => [c.data[i].name, x.name, x.student_no, x.pts, x.rounds, x.correct]))), 'النتائج'));
     XLSX.writeFile(wb, 'بيانات-تحدي-الدقيقة.xlsx');
   } catch(e){ toast(errMsg(e)); }
+};
+/* v1078 (Khalid «فعلت البصمة وما يطلع»): Face ID login could only be turned on from the one-time offer after a password login; once refused (or after «قفل التطبيق بالوجه», a different thing) there was no way back. */
+ACTS['st-bio-on'] = async () => {
+  if (!(await bioAvail())) return toast('فعّل Face ID من إعدادات الآيفون أول');
+  const pw = await ask('اكتب كلمة المرور مرة وحدة، وبعدها تدخل بالوجه أو البصمة.', { title: 'الدخول بـ Face ID', input: '', pw: 1, dir: 'ltr', ok: 'فعّل', danger: false }); if (!pw) return;
+  const email = T.user && T.user.email; const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+  if (error) return toast('كلمة المرور غلط');
+  try { await BIO().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة' }); } catch(e){ return; }
+  if (await bioSave(email, pw)) { LS.del('mc_bio_no'); toast('تفعّل الدخول بالبصمة ✓'); tAccount(); } else toast('ما قدرنا نفعّله، جرّب مرة ثانية');
 };
 ACTS['st-bio-off'] = async () => { if (await ask('تدخل بكلمة المرور مثل قبل.', { title: 'إيقاف Face ID؟', ok: 'إيقاف' })) { await bioOff(); LS.set('mc_bio_no', '1'); toast('انوقف'); tAccount(); } };
 ACTS['st-logout-ask'] = async () => { if (await ask('تسجيل الخروج من الحساب؟')) ACTS['t-logout'](); };
