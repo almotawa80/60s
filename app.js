@@ -416,7 +416,7 @@ async function loadHome(){ try { arPre(); } catch(e){}
   { const noA = S.noAuto; S.noAuto = false; const ip = S.home.in_progress_attempt, k = ip && JSON.stringify(ip); if (k && S.autoRes !== k && !noA) { S.autoRes = k; const b = $app.querySelector('[data-act="s-start"][data-kind="official"]'); if (b) { S.resuming = true; ACTS['s-start'](b); } }
     else if (!k && !S.demo && !noA) { const pt = Number(LS.get('mc_prac') || 0); if (pt && Date.now() - pt < 10 * 60 * 1000 && S.autoRes !== 'p' + pt) { S.autoRes = 'p' + pt; const b = document.createElement('button'); b.dataset.kind = 'practice'; S.resuming = true; ACTS['s-start'](b); } } }
   rpc('student_prefs', { p_token: S.token }).then(p => {
-    S.prefs = p || {};
+    S.prefs = p || {}; hostWel();
     if (p && p.remember === false && LS.get('mc_token')) { try { sessionStorage.setItem('mc_token', S.token); } catch(e){} LS.del('mc_token'); }
     bellBadge();
   }).catch(() => {});
@@ -487,6 +487,20 @@ function renderHome(){
   startCountdown();
   if ((ph === 'knockout' || ph === 'finished') && !S.demo) loadKo();
 }
+const HS_IMG = 'av/host-cur.webp?v=2';
+const hsLine = t => '<div class="hs-line"><img class="hs-av" src="' + HS_IMG + '" alt="" draggable="false"><div class="hs-say">' + t + '</div></div>';
+/* v1094 first welcome, once per challenge per student: the host speaks for the teacher */
+function hostWel(){ const h = S.home, c = h && h.competition; if (S.demo || !c || !c.id || S.tab !== 'home' || h.phase !== 'points' || h.played_today || h.in_progress_attempt) return;
+  const k = 'mc_hw_' + c.id + '_' + (h.student.id || S.token.slice(0, 12)); if (LS.get(k)) return; LS.set(k, '1');
+  const t = (S.prefs && S.prefs.teacher) || {}, tf = tchF(), sf = h.student.gender === 'f', nm = String(h.student.name || '').split(' ')[0];
+  const who = t.name ? esc([t.title || (tf ? 'أستاذة' : 'أستاذ'), String(t.name).split(' ')[0]].join(' ')) : (tf ? 'معلمتك' : 'معلمك');
+  const dd = c.start_date && c.points_end_date ? Math.round((new Date(c.points_end_date) - new Date(c.start_date)) / 864e5) + 1 : 0;
+  const pz = (c.prizes || [])[0];
+  popQ(1, () => { const m = modal('<div class="hw"><div class="hw-r"><img class="hs-av hw-av" src="' + HS_IMG + '" alt=""><div><p class="hw-n">ابن سينا، مضيف التحدي</p><div class="hs-say">هلا <b>' + esc(nm) + '</b> 👋 ' + who + ' ' + (tf ? 'مجهزة' : 'مجهز') + ' لك ' + esc(c.title || 'تحدي') + '. كل يوم جولة وحدة، ' + (sf ? 'جاهزة' : 'جاهز') + '؟</div></div></div>' +
+    '<div class="hw-f">' + (dd > 0 ? '<div><b>' + dd + '</b>' + (dd === 1 ? 'يوم' : dd === 2 ? 'يومين' : dd <= 10 ? 'أيام' : 'يوم') + '</div>' : '') + '<div><b>1</b>جولة باليوم</div><div><b>60</b>ثانية</div></div>' +
+    (pz ? '<p class="hw-pz">🎁 جائزة الأول' + (sf ? 'ى' : '') + ': ' + esc(pz) + '</p>' : '') +
+    '<button class="btn" data-act="hw-go">يلا نبدأ</button></div>'); m.classList.add('hw-b'); }); }
+ACTS['hw-go'] = t => { const m = t.closest('.modal-back'); if (m) m.remove(); const b = $app.querySelector('[data-act="s-start"][data-kind="official"]'); if (b) ACTS['s-start'](b); };
 /* redesigned student home (points phase): one huge play button */
 function renderHomeP(){
   const h = S.home, th = document.body.dataset.theme || 'mid', size = h.class.size || 0;
@@ -500,12 +514,15 @@ function renderHomeP(){
     '<button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>';
   else {
     /* v183: one line above «العب», rotating daily between what applies (rival / leader, prize, streak) */
-    const ln = [];
-    if (h.rank > 1 && h.gap != null) ln.push('<div class="sp-rival" id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى ' + (S.rivalNm ? esc(S.rivalNm) : 'اللي فوقك') + ' 👀' : 'أنت متعادل مع اللي فوقك، جولة وحدة تكفي! 👀') + '</div>');
-    else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول ' + ic('trophy') + ' حافظ عليها</div>');
-    const pz = pzLine((h.competition || {}).prizes, 'sp-prize'); if (pz) ln.push(pz);
+    /* v1094 host (Khalid «تمام» preview https://claude.ai/artifact/MZRPBARtjUhLnYVFFzrxEA): Ibn Sina says the day's line */
+    const ln = [], sf = h.student.gender === 'f', c0 = h.competition || {};
+    if (h.rank > 1 && h.gap != null) ln.push('<span id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة و' + (sf ? 'تتعدين ' : 'تتعدى ') + (S.rivalNm ? esc(S.rivalNm) : 'اللي فوقك') + ' 👀' : (sf ? 'أنتِ متعادلة' : 'أنت متعادل') + ' مع اللي فوقك، جولة وحدة تكفي! 👀') + '</span>');
+    else if (h.rank === 1 && h.total_points) ln.push(sf ? 'أنتِ الأولى في الصف 🏆 حافظي عليها' : 'أنت الأول في الصف 🏆 حافظ عليها');
+    const pz = (c0.prizes || []).filter(Boolean); if (pz.length) ln.push('🎁 جائزة الأول' + (sf ? 'ى' : '') + ': <b>' + esc(c0.prizes[0] || pz[0]) + '</b>');
+    if (days >= 2) ln.push('🔥 ' + days + ' أيام ورا بعض، لا ' + (sf ? 'تكسرينها' : 'تكسرها'));
+    if (c0.days_left_points != null) ln.push(c0.days_left_points > 0 ? 'باقي <b>' + c0.days_left_points + '</b> ' + (c0.days_left_points === 1 ? 'يوم' : c0.days_left_points === 2 ? 'يومين' : 'أيام') + ' على نهاية التحدي ⏳' : 'اليوم آخر يوم بالتحدي، لا ' + (sf ? 'تفوتينه' : 'تفوته') + ' ⏳');
     const di = Math.floor(Date.now() / 864e5);
-    mid = (ln.length ? ln[di % ln.length] : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
+    mid = (ln.length ? hsLine(ln[di % ln.length]) : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
   }
   sPut('<div class="sh sp pvx">' + (ciRows() ? '<button class="ci-bk" data-act="ci-back">' + ic('back') + 'كل موادي</button>' : '') +
     '<div class="s-head s-head2">' + (h.student.avatar ? '<button class="s-hav" data-act="s-tab" data-t="me" aria-label="أنا">' + avI(h.student.avatar) + '</button>' : '') + '<div class="who"><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
@@ -738,10 +755,14 @@ function ciRows(){ const h = S.home; if (!h || !h.class || !h.student || S.demo)
   S.islH = S.islH || {}; S.islH[S.token] = h;
   return ps.map(p => { const x = S.islH[p.token], t = x ? ((x.competition && x.competition.title) || '') + ' ' + x.class.name : (p.cls || ''); return { p, x, s: ciSubj(t), cls: x ? x.class.name : (p.cls || '') }; }); }
 function ciSt(x){ if (!x) return ''; return x.played_today ? 'لعبت اليوم ✓' : x.phase === 'points' ? 'جولة اليوم تنتظرك' : x.phase === 'upcoming' ? 'التحدي يبدأ قريب' : x.phase === 'knockout' ? 'مرحلة التصفيات' : 'معلمك يجهّز التحدي'; }
+function ciCap(rows){ const sf = S.home && S.home.student && S.home.student.gender === 'f', left = rows.filter(r => r.x && r.x.phase === 'points' && !r.x.played_today && !r.x.in_progress_attempt), all = rows.every(r => r.x);
+  const t = left.length ? 'باقي لك ' + (left.length === 1 ? 'جولة ' + esc(left[0].s) : left.length === 2 ? 'جولتين: ' + esc(left[0].s) + ' و' + esc(left[1].s) : left.length + ' جولات') + '. ' + (sf ? 'اضغطي' : 'اضغط') + ' على الجزيرة' :
+    all && rows.some(r => r.x.played_today) ? (sf ? 'خلصتي' : 'خلصت') + ' كل جولات اليوم ✨ نشوفك باجر' : (sf ? 'لفّي الجزر واضغطي' : 'لفّ الجزر واضغط') + ' على مادتك';
+  return '<div class="ci-cap ci-hs">' + hsLine(t) + '</div>'; }
 function ciDraw(){ const rows = ciRows(); if (!rows) return; S.tab = 'home';
   const subs = rows.map(r => ({ s: r.s })), ex = Object.keys(AR_IMG).filter(k => !rows.some(r => r.s === k));
-  sPut('<div class="sh sp pvx ci-pg"><div class="ar ar-cw"><div class="wd-top ci-top"><span class="ci-sp"></span><b>موادي</b><span class="wd-chip" id="ci-rk" hidden></span></div>' +
-    arOrbHtml(subs, ex, 'sb').replace('<span class="ar-pill" hidden>', '<span class="ci-st"></span><span class="ar-pill" hidden>') + '<p class="ar-cap ci-cap">لفّ الجزر واضغط على مادتك</p></div></div>' + sNav('home'));
+  sPut('<div class="sh sp pvx ci-pg"><div class="ar ar-cw"><div class="wd-top ci-top"><span class="ci-sp"></span><b>موادي</b><span class="wd-chip" id="ci-rk" hidden></span></div>' + ciCap(rows) +
+    arOrbHtml(subs, ex, 'sb').replace('<span class="ar-pill" hidden>', '<span class="ci-st"></span><span class="ar-pill" hidden>') + '</div></div>' + sNav('home'));
   const same = s => rows.filter(r => r.s === s).length > 1;
   document.querySelectorAll('#ar-orb .ar-isl').forEach((e, i) => { const r = rows[i]; if (!r) return; e.dataset.act = 'ci-isl'; e.dataset.t = r.p.token;
     if (r.s === 'عامة' || same(r.s)) e.dataset.n = r.s === 'عامة' ? r.cls : e.dataset.n + ' · ' + r.cls;
