@@ -428,7 +428,7 @@ async function appBadge(){ const B = BDG(); if (!B || !S.home || S.demo) return;
   if ((await B.checkPermissions()).display !== 'granted') return;
   n ? await B.set({ count: n }) : await B.clear(); } catch(e){} }
 function bellBadge(){ appBadge(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
-const tchF = () => { const t = (S.prefs && S.prefs.teacher && S.prefs.teacher.title) || ''; return t ? /ة$/.test(t.trim()) : !!(S.home && S.home.student && S.home.student.gender === 'f'); };
+const tchF = () => { const t = ((S.prefs && S.prefs.teacher && S.prefs.teacher.title) || '').trim(); return /ة$/.test(t) ? true : /^(أستاذ|استاذ|المعلم|معلم|الأستاذ)$/.test(t) ? false : !!(S.home && S.home.student && S.home.student.gender === 'f'); }; /* «أ.» says nothing → student gender */
 ACTS['s-msgs'] = async () => {
   if (S.demo) return toast('رسائل المعلم تظهر في التحدي الفعلي');
   const m = modal('<h3>' + ic('bell') + ' رسائل ' + (tchF() ? 'معلمتك' : 'معلمك') + '</h3><div class="spin"></div>');
@@ -493,7 +493,7 @@ const hsLine = t => '<div class="hs-line"><img class="hs-av" src="' + HS_IMG + '
 function hostWel(){ const h = S.home, c = h && h.competition; if (S.demo || !c || !c.id || S.tab !== 'home' || h.phase !== 'points' || h.played_today || h.in_progress_attempt) return;
   const k = 'mc_hw_' + c.id + '_' + (h.student.id || S.token.slice(0, 12)); if (LS.get(k)) return; LS.set(k, '1');
   const t = (S.prefs && S.prefs.teacher) || {}, tf = tchF(), sf = h.student.gender === 'f', nm = String(h.student.name || '').split(' ')[0];
-  const who = t.name ? esc([t.title || (tf ? 'أستاذة' : 'أستاذ'), String(t.name).split(' ')[0]].join(' ')) : (tf ? 'معلمتك' : 'معلمك');
+  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name && /[ء-ي]/.test(t.name) ? esc([tt || (tf ? 'أستاذة' : 'أستاذ'), String(t.name).split(' ')[0]].join(' ')) : (tf ? 'معلمتك' : 'معلمك');
   const dd = c.start_date && c.points_end_date ? Math.round((new Date(c.points_end_date) - new Date(c.start_date)) / 864e5) + 1 : 0;
   const pz = (c.prizes || [])[0];
   popQ(1, () => { const m = modal('<div class="hw"><div class="hw-r"><img class="hs-av hw-av" src="' + HS_IMG + '" alt=""><div><p class="hw-n">ابن سينا، مضيف التحدي</p><div class="hs-say">هلا <b>' + esc(nm) + '</b> 👋 ' + who + ' ' + (tf ? 'مجهزة' : 'مجهز') + ' لك ' + esc(c.title || 'تحدي') + '. كل يوم جولة وحدة، ' + (sf ? 'جاهزة' : 'جاهز') + '؟</div></div></div>' +
@@ -9153,7 +9153,7 @@ async function studentJoin(code){
     const info = await rpc('class_join_info', { p_join: code });
     setTheme(info.style || 'mid'); LS.set('mc_theme', info.style || 'mid');
     Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
-    jnRender((info.names || []).some(n => !n.taken) ? 'list' : 'form');
+    jnRender((info.names || []).some(n => !n.taken) ? 'list' : (info.names || []).length ? 'full' : 'form');
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
     if (/invalid_join/.test((e && e.message) || '') && code.length === 6) { location.hash = '#/c/' + code; return; }
@@ -9165,9 +9165,12 @@ function jnRender(step){
   const i = JN.info, head = `<div class="hero jn-h">${LOGO}<p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + esc(i.teacher) : ''}</p></div>`;
   let b = '';
   /* v1095 (Khalid 👍): names already taken are hidden; a student who joined before comes back with her personal code */
+  /* v1096 (Khalid «نطبق رقم ١»): a class with a name list has no «اسمي مو موجود»; the student asks the teacher to add her */
+  const who = /[ء-ي]/.test(i.teacher || '') ? esc(String(i.teacher).replace(/^(أ\.|ا\.)\s*/, '')) : 'معلمك';
   const tk = (i.names || []).some(n => n.taken), back = tk ? '<button class="link jn-back" data-act="jn-code">دخلت قبل؟ ادخل برمزك ‹</button>' : '';
   if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.filter(n => !n.taken).map(n => `<button class="jn-n" data-act="jn-pick" data-id="${n.id}">${esc(n.name)}</button>`).join('')}</div>
-    <button class="link" data-act="jn-form">اسمي مو موجود ‹</button>${back}</div>`;
+    <p class="sub center jn-ask">اسمك مو موجود؟ كلّم ${who} عشان ينضاف</p>${back}</div>`;
+  else if (step === 'full') b = `<div class="card col center"><b class="jn-q">كل أسماء الصف انختارت</b><p class="sub jn-ask">إذا دخلت قبل، ادخل برمزك. وإذا اسمك مو موجود، كلّم ${who} عشان ينضاف.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>`;
   else if (step === 'form') b = `<form class="card col" data-form="jn-next"><b class="jn-q">اسمك؟</b>
     <div class="field"><label for="jn-f">اسمك الأول</label><input class="input jn-in" id="jn-f" name="first" required maxlength="25" autocomplete="off" value="${esc(JN.first)}"></div>
     <div class="field"><label for="jn-l">اسم العائلة</label><input class="input jn-in" id="jn-l" name="fam" required maxlength="25" autocomplete="off" value="${esc(JN.fam)}"></div>
