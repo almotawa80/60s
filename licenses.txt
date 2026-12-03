@@ -1,0 +1,128 @@
+== src/kenney-ui-audio/LICENSE.txt
+	
+
+	UI SFX Set
+
+	by  Kenney Vleugels (Kenney.nl)
+
+			------------------------------
+
+	License (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You may use these assets in personal and commercial projects.
+	Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
+
+			------------------------------
+== src/kenney-ui-audio/addons/kenney_ui_audio/LICENSE.txt
+	
+
+	UI SFX Set
+
+	by  Kenney Vleugels (Kenney.nl)
+
+			------------------------------
+
+	License (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You may use these assets in personal and commercial projects.
+	Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
+
+			------------------------------
+== src/kenney-ui-audio/README.md
+# Kenney's UI audio pack
+
+**Kenney's UI audio pack, pre-packaged for use in Godot.**
+
+50 user interface sound effects including buttons, switches and generic clicks.
+
+Sounds were converted from Ogg Vorbis to WAV for lower CPU usage and better
+compatibility with Godot, at the cost of slightly larger file size. This is a
+lossless conversion which keeps the original sound quality.
+
+See [this page](https://kenney.nl/assets/ui-audio) for the original package.
+
+*Support the original artist to create more free game assets:*
+
+[![Support game assets!](https://kenney.nl/data/oga/donation.png)](http://donate.kenney.nl/)
+== src/kenney-rpg-audio-for-godot/LICENSE
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+
+Statement of Purpose
+
+== src/kenney-digital-audio-for-godot/LICENSE
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+
+Statement of Purpose
+
+== src/kenney-interface-sounds/LICENSE.txt
+	
+
+	Interface Sounds (1.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 11-02-2020
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+== src/kenney-interface-sounds/addons/kenney_interface_sounds/LICENSE.txt
+	
+
+	Interface Sounds (1.0)
+
+	Created/distributed by Kenney (www.kenney.nl)
+	Creation date: 11-02-2020
+
+			------------------------------
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
+
+== src/kenney-interface-sounds/README.md
+# Kenney's interface sound pack
+
+**Kenney's interface sound pack, pre-packaged for use in Godot.**
+
+This package includes 100 interface sounds like button clicks, snaps, minimize,
+maximize, confirmation sounds and more.
+
+Sounds were converted from Ogg Vorbis to WAV for lower CPU usage and better
+compatibility with Godot, at the cost of slightly larger file size. This is a
+lossless conversion which keeps the original sound quality.
+
+See [this page](https://kenney.nl/assets/interface-sounds) for the original package.
+
+*Support the original artist to create more free game assets:*
+
