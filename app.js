@@ -9217,7 +9217,7 @@ async function studentJoin(code){
 }
 function jnRender(step){
   JN.step = step;
-  const i = JN.info, head = `<div class="hero jn-h">${LOGO}<p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + '<bdi>' + esc(i.teacher) + '</bdi>' : ''}</p></div>`;
+  const i = JN.info, head = `<div class="hero jn-h"><div class="jn-lg lg-rays"><img class="lg" src="img/intro-a.webp?v=2" decoding="sync" alt="60s" draggable="false"></div><p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + '<bdi>' + esc(i.teacher) + '</bdi>' : ''}</p></div>`;
   let b = '';
   /* v1095 (Khalid 👍): names already taken are hidden; a student who joined before comes back with her personal code */
   /* v1096 (Khalid «نطبق رقم ١»): a class with a name list has no «اسمي مو موجود»; the student asks the teacher to add her */
