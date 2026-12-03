@@ -9160,6 +9160,10 @@ async function studentJoin(code){
   try {
     const info = await rpc('class_join_info', { p_join: code });
     setTheme(info.style || 'mid'); LS.set('mc_theme', info.style || 'mid');
+    /* v1099: a student already signed in on this device (saved profile for this class + her name is taken) goes straight home,
+       e.g. reopening the class link after the net dropped mid-round, instead of a join list where her name is now hidden */
+    { const tk = new Set((info.names || []).filter(n => n.taken).map(n => nmKey(n.name))), mine = profs().filter(p => !p.solo && p.cls === info.class && tk.has(nmKey(p.name)));
+      if (mine.length === 1) { const p = mine[0]; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); history.replaceState(null, '', '#/s'); return loadHome(); } }
     Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
     jnRender((info.names || []).some(n => !n.taken) ? 'list' : (info.names || []).length ? 'full' : 'form');
   } catch(e){
