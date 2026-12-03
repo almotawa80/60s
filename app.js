@@ -384,7 +384,7 @@ async function delPending(){ let d = null; try { d = await rpc('student_delete_s
   $app.innerHTML = '<div class="sh pvx s-delp"><div class="s-delp-i">🗑️</div><h2>حسابك بينحذف</h2><p>' + (u ? 'ينحذف نهائياً يوم ' + esc(u) + '.' : 'ينحذف نهائياً بعد 14 يوم.') + '<br>تقدر تتراجع قبلها.</p>' +
     '<button class="btn" data-act="s-del-undo">تراجع عن الحذف</button><button class="btn ghost" data-act="s-logout">خروج</button></div>'; }
 ACTS['s-del-undo'] = async t => { t.disabled = true; try { await rpc('student_delete_cancel', { p_token: S.token }); toast('رجع حسابك 👍'); loadHome(); } catch(e){ t.disabled = false; toast(errMsg(e)); } };
-function arPre(){ if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {};
+function arPre(){ try { QA.load(); } catch(e){} if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {};
   /* v704 (Khalid: islands appear late): preload the SAME files the orbit renders (k2.webp?v=4 + their moving parts), so they come from memory at once */
   const add = (k, src) => { if (AR.imgs[k]) return; const im = new Image(); im.alt = ''; im.draggable = false; im.dataset.k = k; im.src = src; if (im.decode) im.decode().catch(() => {}); AR.imgs[k] = im; };
   Object.values(AR_IMG).forEach(k => { if (typeof ISL_FX !== 'undefined' && ISL_FX[k]) { add(k + '2', 'img/ar/' + k + '2.webp?v=4'); (ISL_FX[k][1].match(/src="[^"]+"/g) || []).forEach(m => { const u = m.slice(5, -1); if (!AR.imgs['u:' + u]) { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); AR.imgs['u:' + u] = im; } }); } else add(k, 'img/ar/' + k + '.webp?v=2'); }); }
@@ -1838,11 +1838,11 @@ function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .
 function arFitQ(){ try { const b = document.querySelector('.ar-round .qbox'), t = b && b.querySelector(':scope > span'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 20, n = 0; const room = () => b.clientHeight - (b.querySelector('.ar-qimg') ? b.querySelector('.ar-qimg').offsetHeight + 6 : 0) - 20; while (t.scrollHeight > room() && fs > 13 && n++ < 12) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } } catch (e) {} }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
-  const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); const isOrd = !isGame && !!q.ord; AR.ord = []; /* v950 batch 3: true/false inside arena rounds */
-  $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14"/><path d="M13 12H4.5M8.5 8 4.5 12l4 4"/></svg></button><button class="icon-btn pv-btn ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button>' + arTugHtml() +
+  const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); const isOrd = !isGame && !!q.ord; AR.ord = []; const qe = !isGame && !isOrd && QA.get(q.body), qv = t => { const e = qe && QA.get(t); return e ? e[0] : t; }; /* v1141 read-aloud (grades 1-2 Islamic) inside island rounds too */ /* v950 batch 3: true/false inside arena rounds */
+  $app.innerHTML = '<div class="play pv pvx ar-round' + (qe ? ' qa-kid' : '') + '"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14"/><path d="M13 12H4.5M8.5 8 4.5 12l4 4"/></svg></button><button class="icon-btn pv-btn ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button>' + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
-    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
-    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
+    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (qe ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">🔊</button>' : '') + '</div><div class="pts-pop" id="pop"></div>' +
+    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (qe && QA.get(o) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">🔈</span>' : '') + '</button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
   /* v814 (Khalid 2026-11-30): exit = a small door button at the top, between the two players, away from the timer and the answers */
   AR.q0 = performance.now(); requestAnimationFrame(() => { fitOpts(); arFitQ(); });
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
@@ -1861,7 +1861,11 @@ function arQ(){
   /* the recorded opponent answers at the moment they really answered */
   const oa = (r.opp.ans || [])[r.pos]; if (oa) AR.ot = setTimeout(() => { if (AR.gen !== g || r.op[r.pos] !== undefined) return; r.op[r.pos] = !!oa.ok; arTug(); }, Math.max(800, oa.t * 1000));
   };
-  if (!hpTip(begin)) begin();
+  /* v1141: read the question and answers first, then arena_ready restarts the server clock and the timer begins */
+  const go = () => { if (!qe || !FX.on()) return begin(); AR.lock = true; const box = document.getElementById('timer'); if (box) box.classList.add('qa-wait');
+    QA.read(q, [...$app.querySelectorAll('.opts .opt')]).then(ok => { if (AR.gen !== g || AR.r !== r) return; AR.lock = false; if (box) box.classList.remove('qa-wait');
+      (ok && !r.pv ? rpc('arena_ready', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {}) : Promise.resolve()).then(() => { if (AR.gen === g && AR.r === r) begin(); }); }); };
+  if (!hpTip(go)) go();
 }
 /* v737 (Khalid «تمام خوش فكرة»): sea-heritage helps, one per round, each opens on an island (server arena_help) */
 const HP = [['fanar', 'الفنار', 'شال جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
@@ -1903,7 +1907,7 @@ ACTS['ar-ord'] = t => { if (AR.lock || !AR.r || !AR.r.q) return; const i = +t.da
   if (AR.ord.length === n) { AR.lock = true; AR.tm = null; let code = Math.pow(10, n); AR.ord.forEach((d, k) => { code += d * Math.pow(10, n - 1 - k); }); arSubmit(code); } };
 ACTS['ar-now'] = t => { AR.now = true; t.disabled = true; };
 ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_token: S.token, p_round: null }).catch(() => {}); arHome(); };
-ACTS['ar-quit'] = async () => { if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
+ACTS['ar-quit'] = async () => { QA.stop(); if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
 async function arSubmit(idx){
   const r = AR.r, g = AR.gen, pos = r.pos; AR.tm = null; MG.end = null; MG.tap = null;
   const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; }); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
@@ -2568,7 +2572,7 @@ const QA = (() => {
   async function say(id, g){ const b = await Promise.race([buf(id), new Promise(r => setTimeout(() => r(null), 4000))]), ac = FX.ctx(); if (!b || !ac || g !== gen) return false;
     return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (b.duration + .5) * 1000); s.start(); }); }
   /* reads q (question object) aloud; resolves true when everything was read, false when skipped/stopped */
-  async function read(q, opts){ const g = ++gen, e = get(q.body); if (!e || !FX.on() || !FX.ctx() || FX.ctx().state !== 'running') return false;
+  async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (!e || !FX.on() || !FX.ctx() || FX.ctx().state !== 'running') return false;
     MU.duck && MU.duck(.25); const ids = q.options.map(o => (get(o) || [])[1]);
     buf(e[1]); ids.forEach(i => i && buf(i));
     if (!await say(e[1], g)) { if (g === gen) MU.duck && MU.duck(1); return false; }
@@ -2671,8 +2675,9 @@ async function qaRead(st){
   st.qaDone = true; S.locked = false; if (box) box.classList.remove('qa-wait');
   runTimer(left, st.secs);
 }
-ACTS['qa-q'] = () => { if (!S.cur || !S.timer) return; const e = QA.get(S.cur.question.body); if (e) QA.say1(e[1]); };
-ACTS['qa-o'] = t => { if (!S.cur || !S.timer) return; const e = QA.get(S.cur.question.options[Number(t.dataset.i)]); if (e) QA.say1(e[1]); };
+const qaCur = () => document.querySelector('.ar-x') ? (AR.tm && AR.r && AR.r.q) : (S.timer && S.cur && S.cur.question);
+ACTS['qa-q'] = () => { const q = qaCur(); const e = q && QA.get(q.body); if (e) QA.say1(e[1]); };
+ACTS['qa-o'] = t => { const q = qaCur(); const e = q && QA.get(q.options[Number(t.dataset.i)]); if (e) QA.say1(e[1]); };
 /* ---- memory mini-games: question payload {kind:'game', g:'squares'|'seq'|'pairs'|'where'|'cups'|'diff'|'path'|'digits', lv} ----
    options are ['نجحت','ما نجحت'] with correct_index 0: the client plays the game and submits 0 (won) or 1 (lost). The round timer runs the whole time. */
 const MG = { tap: null };

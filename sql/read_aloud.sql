@@ -21,3 +21,7 @@ begin
 end $$;
 revoke all on function public.attempt_ready(uuid, uuid, int) from public;
 grant execute on function public.attempt_ready(uuid, uuid, int) to anon, authenticated;
+
+-- v1141: island rounds (arena) too: arena_ready restarts served_at once per position for grade 1-3 questions
+alter table public.arena_rounds add column if not exists ready_pos int;
+-- function public.arena_ready(p_token uuid, p_round uuid, p_pos int) applied as migration arena_read_aloud
