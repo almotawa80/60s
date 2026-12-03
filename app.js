@@ -1176,11 +1176,16 @@ const LK_AT = { kw2: [.66, .45, .64], kw3: [.64, .33, .6], kw6: [.5, .6, .66], k
 function lkUnlock(c, fallback, kind){ const ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
   loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== 'isl' || document.querySelector('.lks-ov')) return;
     window.lkScene({ shell: 'img/ar/lks/shell-kw' + (c + 1) + '.webp?v=1', real: 'img/ar/kw/i' + (c + 1) + '.webp?v=1', name: KW[c][0], label: 'الجزيرة ' + (c + 1) + ' من 9', player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: kind || '', at: LK_AT['kw' + (c + 1)] }); }).catch(fallback); }
+/* v1138: islands of the other worlds play the same four scenes (stone hammer, ice heat blower, bronze cloth, iron magnet) with the same host; shells img/ar/lks/shell-<world>-<island>.webp */
+const LK_ATD = { ice: [.64, .4, .62], stone: [.56, .36], bronze: [.5, .55, .66], iron: [.5, .55, .66] };
+function lkUnlockW(s, w, n, tot, fallback){ const age = lkAge(s), ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
+  loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== w.k || document.querySelector('.lks-ov,.modal')) return fallback();
+    window.lkScene({ shell: 'img/ar/lks/shell-' + s.replace(':', '-') + '.webp?v=1', real: wdSrc(s), name: arSubj(s).n, label: 'الجزيرة ' + n + ' من ' + tot, player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT[s] || LK_ATD[age] }); }).catch(fallback); }
 /* other worlds: a newly opened island plays its break once (after the passport stamp) */
 function lkWxCheck(w, p, list){ if (!p || S.demo || !S.token) return; const key = 'mc_lkw_' + String(S.token).slice(-8) + '_' + w.k, was = LS.get(key);
   LS.set(key, String(p.cur)); if (was === null || !(p.cur > Number(was))) return; const s = list[p.cur]; if (!lkAge(s)) return; const g = AR.gen;
   const show = () => { if (AR.gen !== g || S.tab !== 'ar' || AR.w !== w.k) return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(show, 1500);
-    haptic && haptic(); modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + lkBreakHtml(wdSrc(s), s) + '<b>' + esc(arSubj(s).n) + '</b><small>الجزيرة ' + (p.cur + 1) + ' من ' + list.length + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); };
+    haptic && haptic(); const pop = () => modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + lkBreakHtml(wdSrc(s), s) + '<b>' + esc(arSubj(s).n) + '</b><small>الجزيرة ' + (p.cur + 1) + ' من ' + list.length + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); lkUnlockW(s, w, p.cur + 1, list.length, pop); };
   setTimeout(show, 1800); }
 function arKwHtml(){
   const n = AR.h.lvl.n, cur = kwCur(n);
