@@ -1,4 +1,4 @@
-// Load test for «تحدي الستين»: waves of robot students (30 → 60 → 100) play today's round at the same minute.
+// Load test for «تحدي الستين»: waves of robot students (30 → 60 → 100) play today's round at the same minute. (multi-class run re-checked after the snapshot lock fix)
 // Talks straight to the database API like the app does (no browser). Measures speed, errors and correctness.
 // Test data: teacher «اختبار آلي», classes «ضغط 30/60/100», student codes LDA001.., LDB001.., LDC001..
 const fs = require('fs'), path = require('path');
