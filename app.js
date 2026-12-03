@@ -1511,7 +1511,7 @@ ACTS['cws-gp'] = t => { const s = ST.s, g = +t.dataset.v; stSet(s, { g, l: (stGe
 const stStg = g => g <= 5 ? 0 : g <= 9 ? 1 : 2;
 ACTS['cws-allg'] = () => { ST.allG = true; stSheet(); };
 /* v1121 (Khalid «الأرقام مو مفهومة»): stage tabs ابتدائي/متوسط/ثانوي, then that stage's grades by name */
-ACTS['cws-stg'] = t => { const k = +t.dataset.v, gs = stGrades(ST.s).filter(g => stStg(g) === k), me = (ST.info[ST.s] || {}).me; if (!gs.length || stStg(ST.g) === k) return; ST.g = gs.indexOf(me) >= 0 ? me : gs[0]; ST.sel = []; stSheet(); };
+ACTS['cws-stg'] = t => { const k = +t.dataset.v, gs = stGrades(ST.s).filter(g => stStg(g) === k), me = (ST.info[ST.s] || {}).me; if (!gs.length || stStg(ST.g) === k) return; ST.g = gs.indexOf(me) >= 0 ? me : gs[0]; ST.sel = []; stSave(); stSheet(); };
 function stLesTxt(l){ const n = (l || []).length; return !n ? 'كل الدروس' : n === 1 ? (l[0].length > 14 ? l[0].slice(0, 13) + '…' : l[0]) : n === 2 ? 'درسين' : n + ' دروس'; }
 function stSheet(){ const s = ST.s, i = ST.info[s], gs = stGrades(s), gi = i.g.find(x => x.g === ST.g), les = gi ? gi.l.filter(x => x.n >= 4).map(x => x.l) : []; ST.les = les;
   const html = '<div class="wd-gr st-sh"><h3>مذاكرة ' + esc(arSubj(s).n) + '</h3>' + (gs.length > 1 ? (() => { const stg = [0, 1, 2].filter(k => gs.some(g => stStg(g) === k)), cur = stStg(ST.g);
@@ -1522,8 +1522,9 @@ function stSheet(){ const s = ST.s, i = ST.info[s], gs = stGrades(s), gi = i.g.f
   const m = document.querySelector('.modal-back .st-sh'); if (m) { const sc = (m.querySelector('.st-tl') || {}).scrollTop || 0; m.outerHTML = html; const t2 = document.querySelector('.modal-back .st-tl'); if (t2) t2.scrollTop = sc; } else modal(html); }
 ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; ST.s = s;
   try { await stInfo(s); } catch (e) { return toast(errMsg(e)); } if (!stGrades(s).length) return toast('أسئلة هالمادة تنضاف قريب'); const c = stCur(s); ST.g = c.g; ST.sel = c.l.slice(); ST.allG = false; stSheet(); };
-ACTS['cws-g'] = t => { const g = +t.dataset.v; if (g === ST.g) return; ST.g = g; ST.sel = []; ST.allG = false; stSheet(); };
-ACTS['cws-t'] = t => { const i = +t.dataset.i; if (i < 0) ST.sel = []; else { const x = ST.les[i], k = ST.sel.indexOf(x); if (k >= 0) ST.sel.splice(k, 1); else ST.sel.push(x); if (ST.sel.length === ST.les.length) ST.sel = []; } stSheet(); };
+ACTS['cws-g'] = t => { const g = +t.dataset.v; if (g === ST.g) return; ST.g = g; ST.sel = []; ST.allG = false; stSave(); stSheet(); };
+ACTS['cws-t'] = t => { const i = +t.dataset.i; if (i < 0) ST.sel = []; else { const x = ST.les[i], k = ST.sel.indexOf(x); if (k >= 0) ST.sel.splice(k, 1); else ST.sel.push(x); if (ST.sel.length === ST.les.length) ST.sel = []; } stSave(); stSheet(); };
+function stSave(){ if (!ST.s || !ST.g) return; stSet(ST.s, { g: ST.g, l: ST.sel.slice() }); try { stLine(); } catch (e) {} } /* v1124 Khalid: every tick saves, ✕ keeps the choice */
 ACTS['cws-go'] = () => { const s = ST.s, c = { g: ST.g, l: ST.sel.slice() }; stSet(s, c); stLine(); stPlay(s, c.g, c.l); };
 ACTS['st-open'] = t => ACTS['cws-ls'](t);
 ACTS['st-lp'] = t => { const s = ST.s, c = stCur(s), i = +t.dataset.i, l = i < 0 ? [] : [ST.les[i]]; stSet(s, { g: c.g, l }); stLine(); stPlay(s, c.g, l); };
