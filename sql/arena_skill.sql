@@ -10,7 +10,7 @@ create table if not exists private.arena_skill (
   subj text not null,
   lv int not null default 1,
   n int not null default 0,
-  placing boolean not null default true,
+  plc boolean not null default true,
   updated_at timestamptz not null default now(),
   primary key (student_id, subj));
 alter table private.arena_skill enable row level security;
@@ -47,8 +47,8 @@ language plpgsql security definer set search_path to '' as $$
 declare v_f int := coalesce(private.arena_floor(p_sid), 1);
 begin
   update private.arena_skill set
-    lv = least(60, greatest(v_f, lv + case when placing then 5 * p_me when p_me >= p_nq then 2 when p_me * 2 >= p_nq then 1 else 0 end)),
-    placing = placing and p_me >= p_nq, n = n + 1, updated_at = now()
+    lv = least(60, greatest(v_f, lv + case when plc then 5 * p_me when p_me >= p_nq then 2 when p_me * 2 >= p_nq then 1 else 0 end)),
+    plc = plc and p_me >= p_nq, n = n + 1, updated_at = now()
   where student_id = p_sid and subj = p_subj;
 end $$;
 
