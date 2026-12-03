@@ -9103,7 +9103,7 @@ async function studentJoin(code){
   try {
     const info = await rpc('class_join_info', { p_join: code });
     setTheme(info.style || 'mid'); LS.set('mc_theme', info.style || 'mid');
-    Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null });
+    Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
     jnRender((info.names || []).some(n => !n.taken) ? 'list' : 'form');
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
@@ -9161,13 +9161,18 @@ async function jnSoloAsk(sp, t){ JN.soloAsk = sp; let lv = '';
   try { const h = arH(await rpc('arena_home', { p_token: sp.token })); if (h && h.lvl && (h.games || 0) > 0) lv = 'الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9 · ' + (h.games || 0) + ' جولة'; } catch(e){}
   modal('<div class="col center jn-so"><h3>عندك حساب على هالجهاز</h3><p class="sub">لعبت قبل بدون رمز باسم</p><div class="jn-so-c"><b dir="ltr">' + esc(nkT(sp.name || '')) + '</b>' + (lv ? '<small>' + esc(lv) + '</small>' : '') + '</div><p class="sub">ننقل تقدمك (مستواك ونقاطك وشخصيتك) لحسابك بالصف؟</p><button class="btn" data-act="jn-so" data-v="1">انقل تقدمي</button><button class="btn ghost" data-act="jn-so" data-v="0">لا، أبدأ من جديد</button></div>'); }
 ACTS['jn-so'] = t => { JN.merge = t.dataset.v === '1'; closeModals(); const b = $app.querySelector('[data-act="jn-go"]'); if (b) ACTS['jn-go'](b); };
+/* v1085 (Khalid «رقم ٣»): a class student who enters a HIGHER grade's class code can move with the same account (sql/move_class.sql); same/lower grade keeps the normal multi-class join */
+function jnMoveFrom(){ const cp = profs().find(p => !p.solo && p.token === S.token && p.cls) || profs().find(p => !p.solo && p.cls); if (!cp) return null; const a = nwGrade({ name: cp.cls }), b = nwGrade({ name: JN.info.class }); return a && b && b > a && cp.cls !== JN.info.class ? cp : null; }
+ACTS['jn-mv'] = t => { JN.mv = t.dataset.v === '1' ? JN.mvFrom : false; closeModals(); const b = $app.querySelector('[data-act="jn-go"]'); if (b) ACTS['jn-go'](b); };
 ACTS['jn-go'] = async t => {
   if (t.disabled) return;
   if (JN.merge == null) { const sp = jnSolo(); if (sp) return jnSoloAsk(sp, t); }
+  if (JN.mv == null && !JN.merge) { const cp = jnMoveFrom(); if (cp) { JN.mvFrom = cp; return modal('<div class="col center jn-so"><h3>انتقلت لهالصف؟</h3><p class="sub">أنت الحين في «' + esc(cp.cls) + '». ننقل حسابك لصف «' + esc(JN.info.class) + '» بنفس مستواك ونقاطك؟</p><button class="btn" data-act="jn-mv" data-v="1">انقلني بنفس حسابي</button><button class="btn ghost" data-act="jn-mv" data-v="0">لا، أضيف الصف بس</button></div>'); } }
   t.disabled = true; t.textContent = 'لحظة…';
   try {
-    const sp = JN.merge ? JN.soloAsk : null;
-    const r = await rpc(sp ? 'student_join_solo' : 'student_join', Object.assign({ p_join: JN.code, p_name: JN.pick ? null : JN.name, p_student: JN.pick || null, p_device: devId() }, sp ? { p_solo: sp.token } : {}));
+    const sp = JN.merge ? JN.soloAsk : null, mv = JN.mv || null;
+    const r = await rpc(mv ? 'student_move_class' : sp ? 'student_join_solo' : 'student_join', Object.assign({ p_join: JN.code, p_name: JN.pick ? null : JN.name, p_student: JN.pick || null, p_device: devId() }, sp ? { p_solo: sp.token } : {}, mv ? { p_old: mv.token } : {}));
+    if (r.moved && mv) { profSave(profs().filter(p => p.token !== mv.token)); toast('انتقلت لصفك الجديد بنفس حسابك ✓'); }
     if (r.merged && sp) { profSave(profs().filter(p => p.token !== sp.token)); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === sp.token) LS.del('mc_solo_last'); } catch(e){} S.solo = false; AR.h = null; toast('نقلنا تقدمك لحسابك بالصف ✓'); }
     profAdd({ token: r.token, name: r.student.name, cls: r.class.name, code: r.code });
     history.replaceState(null, '', '#/s'); loadHome();
