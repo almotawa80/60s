@@ -9736,3 +9736,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     box.addEventListener('click', run); document.body.appendChild(box); setInterval(run, 1500); run();
   } catch (e) {}
 })();
+/* v1111 (Khalid, iPhone Fold / iPad: unfolding or resizing left the page zoomed and pushed right): when the width changes, reset the zoom and the sideways scroll */
+(() => { let w0 = innerWidth; const fix = () => { if (Math.abs(innerWidth - w0) < 2) return; w0 = innerWidth; const m = document.querySelector('meta[name=viewport]'); if (m) { const c = m.content; m.content = c.replace('initial-scale=1', 'initial-scale=1.0001'); requestAnimationFrame(() => { m.content = c; }); }
+  if (scrollX) scrollTo(0, scrollY); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; };
+  addEventListener('resize', () => setTimeout(fix, 60)); addEventListener('orientationchange', () => setTimeout(fix, 250)); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) { w0 = -1; fix(); } }); })();
