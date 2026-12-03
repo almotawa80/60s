@@ -1,0 +1,31 @@
+name: sfx
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/sfx.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  sfx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: fetch CC0 Kenney packs and convert to short mp3
+        run: |
+          mkdir -p src out
+          for r in Calinou/kenney-interface-sounds Calinou/kenney-ui-audio Boyquotes/kenney-digital-audio-for-godot Boyquotes/kenney-rpg-audio-for-godot; do
+            git clone -q --depth 1 https://github.com/$r src/$(basename $r) || true
+          done
+          find src -type f \( -iname '*.ogg' -o -iname '*.wav' -o -iname '*.mp3' \) | while read f; do
+            pack=$(echo "$f" | cut -d/ -f2 | sed 's/kenney-//;s/-for-godot//'); n=$(basename "${f%.*}")
+            ffmpeg -loglevel error -y -i "$f" -t 3 -ac 1 -ar 44100 -b:a 96k "out/${pack}__${n}.mp3" || true
+          done
+          for f in out/*.mp3; do d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"); echo "$(basename "$f") $d"; done > out/list.txt
+          find src -iname 'license*' -o -iname 'readme*' | head -20 | while read l; do echo "== $l"; head -15 "$l"; done > out/licenses.txt
+          wc -l out/list.txt
+      - name: push to side branch
+        run: |
+          cd out && git init -q -b out && git add -A
+          git -c user.name=sfx -c user.email=sfx@users.noreply.github.com commit -qm "sfx candidates"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:claude/project-thread-safsp6-sfx
