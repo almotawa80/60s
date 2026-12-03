@@ -5,21 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تحدي الستين</title>
 <style>
-html,body{height:100%;margin:0;background:#000;color:#fff;font:17px/1.6 -apple-system,"SF Arabic",system-ui,sans-serif}
+html,body{height:100%;margin:0;color:#F5F5F7;font:17px/1.6 -apple-system,"SF Arabic",system-ui,sans-serif;background:#0B1729}
+body{background:linear-gradient(180deg,#0B1729 0%,#16354D 55%,#105762 100%)}
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));box-sizing:border-box}
-h1{font-size:22px;font-weight:800;margin:16px 0 6px}
-p{margin:0 0 24px;color:#C7C7CC;max-width:320px}
-button{font:inherit;font-size:18px;font-weight:700;color:#fff;background:#C8102E;border:0;border-radius:14px;padding:14px 36px;min-height:52px;box-shadow:0 5px 0 #8E0B21}
-.logo{width:96px;height:96px;border-radius:22px}
+.logo{width:104px;height:104px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{font-size:24px;font-weight:800;margin:20px 0 6px}
+p{margin:0 0 26px;color:#B8CCD4;max-width:300px}
+button{font:inherit;font-size:18px;font-weight:800;color:#fff;background:#2B5E8C;border:0;border-radius:16px;padding:14px 40px;min-height:54px;min-width:220px;box-shadow:0 5px 0 #1B3F61}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #1B3F61}
+small{display:block;margin-top:18px;color:#8FA9B8;font-size:14px;min-height:20px}
 </style>
 </head>
 <body>
 <main>
 <img class="logo" src="icon.png" alt="">
-<h1>ما في إنترنت</h1>
-<p>تأكد من الواي فاي أو بيانات الجوال، وجرّب مرة ثانية.</p>
-<button onclick="location.replace('https://beat60s.com/')">جرّب مرة ثانية</button>
+<h1>النت مقطوع</h1>
+<p>تأكد من الواي فاي أو بيانات الجوال، ونرجع لك أول ما يرجع النت.</p>
+<button id="r">جرّب مرة ثانية</button>
+<small id="s"></small>
 </main>
-<script>addEventListener("online",function(){location.replace("https://beat60s.com/")});</script>
+<script>
+var go=function(){document.getElementById('s').textContent='نحاول…';location.replace('https://beat60s.com/')};
+document.getElementById('r').onclick=go;
+addEventListener('online',go);
+setInterval(function(){if(navigator.onLine)go()},8000);
+</script>
 </body>
 </html>
