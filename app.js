@@ -1862,8 +1862,8 @@ function arQ(){
   const oa = (r.opp.ans || [])[r.pos]; if (oa) AR.ot = setTimeout(() => { if (AR.gen !== g || r.op[r.pos] !== undefined) return; r.op[r.pos] = !!oa.ok; arTug(); }, Math.max(800, oa.t * 1000));
   };
   /* v1141: read the question and answers first, then arena_ready restarts the server clock and the timer begins */
-  const go = () => { if (!qe || !FX.on()) return begin(); AR.lock = true; const box = document.getElementById('timer'); if (box) box.classList.add('qa-wait');
-    QA.read(q, [...$app.querySelectorAll('.opts .opt')]).then(ok => { if (AR.gen !== g || AR.r !== r) return; AR.lock = false; if (box) box.classList.remove('qa-wait');
+  const go = () => { if (!qe || !FX.on()) return begin(); const box = document.getElementById('timer'); if (box) box.classList.add('qa-wait');
+    QA.read(q, [...$app.querySelectorAll('.opts .opt')]).then(ok => { if (AR.gen !== g || AR.r !== r || AR.lock) return; if (box) box.classList.remove('qa-wait');
       (ok && !r.pv ? rpc('arena_ready', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {}) : Promise.resolve()).then(() => { if (AR.gen === g && AR.r === r) begin(); }); }); };
   if (!hpTip(go)) go();
 }
@@ -1898,7 +1898,7 @@ ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = 
   } catch(e){ if (AR.gen !== g) return; const m = String(e && e.message || ''); toast(m.includes('locked') ? 'هذي المساعدة تنفتح بجزيرة ' + x[3] + ' 🔒' : m.includes('help_used') ? 'مساعدة وحدة بس بالجولة' : errMsg(e));
     if (!r.help && !m.includes('help_used')) document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = false; }); }
   finally { r.hpBusy = false; } };
-ACTS['ar-ans'] = t => { if (AR.lock) return; AR.lock = true; AR.tm = null; arSubmit(Number(t.dataset.idx)); };
+ACTS['ar-ans'] = t => { if (AR.lock) return; QA.stop(); AR.lock = true; AR.tm = null; arSubmit(Number(t.dataset.idx)); };
 /* v953 batch 3: «رتّب» in the arena — tap in order (tap again to undo from that one); the server gets 10^n + display indices like the class round */
 ACTS['ar-ord'] = t => { if (AR.lock || !AR.r || !AR.r.q) return; const i = +t.dataset.idx, n = AR.r.q.options.length, at = AR.ord.indexOf(i);
   if (at >= 0) AR.ord.splice(at); else AR.ord.push(i);
@@ -2665,14 +2665,14 @@ function showQuestion(st){
 /* v1137: read the question, then start the clock (server restarts it via attempt_ready); answers wait until the reading ends */
 async function qaRead(st){
   const gen = S.gen, box = document.getElementById('timer'), num = document.getElementById('tnum');
-  S.locked = true; if (box) box.classList.add('qa-wait'); if (num) num.textContent = Math.round(st.secs || 15);
+  if (box) box.classList.add('qa-wait'); /* v1142 (Khalid «اي»): answers stay open while reading; a tap stops the voice */ if (num) num.textContent = Math.round(st.secs || 15);
   const t0 = performance.now(), ok = await QA.read(st.question, [...$app.querySelectorAll('.opts .opt')]);
-  if (S.gen !== gen) return;
+  if (S.gen !== gen || S.locked) return;
   let left = Math.max(1, st.seconds_left - (performance.now() - t0) / 1000);
   if (ok && !S.demo) { try { const r = await rpc('attempt_ready', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position }); if (r && r.ok) left = Number(r.seconds_left) || left; } catch(e){} }
   else if (ok) left = st.secs || left;
-  if (S.gen !== gen) return;
-  st.qaDone = true; S.locked = false; if (box) box.classList.remove('qa-wait');
+  if (S.gen !== gen || S.locked) return;
+  st.qaDone = true; if (box) box.classList.remove('qa-wait');
   runTimer(left, st.secs);
 }
 const qaCur = () => document.querySelector('.ar-x') ? (AR.tm && AR.r && AR.r.q) : (S.timer && S.cur && S.cur.question);
