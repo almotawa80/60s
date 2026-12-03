@@ -8363,3 +8363,11 @@ html body .jn-names .jn-n{background:#16354D;border:1px solid rgba(120,175,230,.
 html body .jn-names .jn-n:active{background:#2B6390;transform:translateY(2px);box-shadow:0 1px 0 #0C2233}
 /* v1111: no sideways page offset after the screen gets wider */
 html{overflow-x:clip}body{overflow-x:clip}
+/* v1112 study mode sheet: same tiles as the grade picker (.wd-gb) */
+.st-sh .wd-g4.st-g3{grid-template-columns:repeat(3,1fr);margin-top:10px}
+.st-sh .wd-gb.soon{opacity:.4;cursor:default}
+.st-sh .st-row{flex-direction:row;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:12px 14px;font-size:15px;text-align:start}
+.st-sh .st-row b{font-size:inherit;line-height:inherit;color:#39C7CF}
+.st-sh .st-row small{flex-shrink:0;color:#8E8E93;font-size:13px;font-weight:600}
+.st-sh .st-ls{max-height:46vh;overflow:auto;margin:4px 0 14px}
+.st-sh .btn{width:100%}

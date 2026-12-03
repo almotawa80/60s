@@ -1,0 +1,1 @@
+-- applied via MCP migration "arena_study" 2026-12-03: private.study_q, public.arena_study_info, public.arena_study_start (see migration for body)

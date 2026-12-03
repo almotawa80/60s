@@ -1260,7 +1260,7 @@ function arOrb(){
           if (performance.now() - (g.__sy || 0) > 250) { g.__sy = performance.now(); try { const A = e.getAnimations({ subtree: true }), B = g.getAnimations({ subtree: true }); B.forEach((x, m) => { if (A[m] && x.currentTime !== A[m].currentTime) x.currentTime = A[m].currentTime; }); } catch (er) {} } g.style.transform = tf; g.style.zIndex = Math.round(d * 1000); g.style.filter = fl; const t = gt * gt * (3 - 2 * gt); g.style.opacity = (op * t).toFixed(3); }
         else if (g.__on) { g.__on = false; g.style.visibility = 'hidden'; } } });
     if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => { e.classList.toggle('front', i === bi); if (GH[i]) GH[i].classList.toggle('front', i === bi); }); if (GH.length) requestAnimationFrame(ghSync); return; } const f = els[bi], x = ((AR.h && AR.h.subjects) || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
-      nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); { const ds = nm.querySelector('.kw-st'); if (ds) ds.innerHTML = p && !f.classList.contains('lk') && i === p.cur && !p.done ? Array.from({ length: WX_PER }, (_, k) => '<i class="' + (k < p.inSt ? 'f' : k === p.inSt ? 'n' : '') + '"></i>').join('') : ''; } ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
+      nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } const sb2 = document.querySelector('.cw-st'); if (sb2 && sb2.dataset.s !== f.dataset.s) { sb2.dataset.s = f.dataset.s; const c = sb2.querySelector('small'); if (c) c.textContent = stCap(f.dataset.s); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); { const ds = nm.querySelector('.kw-st'); if (ds) ds.innerHTML = p && !f.classList.contains('lk') && i === p.cur && !p.done ? Array.from({ length: WX_PER }, (_, k) => '<i class="' + (k < p.inSt ? 'f' : k === p.inSt ? 'n' : '') + '"></i>').join('') : ''; } ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
     else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !red && !S.kwd && (idle += dt) > 1500) ang += .00016 * dt; /* v860 all orbits turn counter-clockwise; v859 (Khalid): the worlds orbit turns slowly by itself like the island orbits */ }
@@ -1474,8 +1474,51 @@ ACTS['cw-rep-t'] = t => cwRepShow(+t.dataset.d);
 function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
   const chip = S.solo ? '' : '<button class="wd-chip" data-act="ar-isl">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
   sPage('ar', '<div class="ar ar-cw">' + wdTop('المناهج', chip) + cwMeHtml(h) +
-    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + stBtn(subs[0].s) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck('cur'); }
+/* v1112 (Khalid «تمام بس البناء يكون بشكل الثيم الحالي», preview https://claude.ai/artifact/6HwELJ4SLNDh9jizkU38Hg): «📖 مذاكرة» in each curriculum subject.
+   Pick the grade (any stage, defaults to the student's class) and lessons, then the same arena round against the host, no points, no level
+   (rpc arena_study_info / arena_study_start, sql migration arena_study; the round is opp.prac so arena_finish gives 0). Grades/lessons under 4 questions = «قريباً».
+   The last choice is kept per subject in LS mc_st_<subject>. */
+const ST_GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
+const ST_STG = [['ابتدائي', 1, 5], ['متوسط', 6, 9], ['ثانوي', 10, 12]];
+const ST = { info: {} };
+function stGet(s){ try { return JSON.parse(LS.get('mc_st_' + s) || 'null'); } catch (e) { return null; } }
+function stLes(l){ const n = (l || []).length; return !n ? 'كل الدروس' : n === 1 ? (l[0].length > 18 ? l[0].slice(0, 17) + '…' : l[0]) : n === 2 ? 'درسين' : n <= 10 ? n + ' دروس' : n + ' درس'; }
+function stCap(s){ const c = stGet(s); return c && c.g ? arSubj(s).n + ' · ' + ST_GN[c.g] + ' · ' + stLes(c.l) : 'بدون نقاط'; }
+function stBtn(s){ return '<button class="kw-mix cw-st" data-act="st-open" data-s="' + esc(s) + '">📖 مذاكرة <small id="cw-stc">' + esc(stCap(s)) + '</small></button>'; }
+function stSheet(){ const s = ST.s, inf = ST.info[s] || { g: [] }, G = {}; inf.g.forEach(x => { G[x.g] = x; });
+  const g = ST.g, gi = G[g], sel = ST.l, les = gi ? gi.l : [];
+  modal('<div class="wd-gr st-sh"><h3>📖 مذاكرة ' + esc(arSubj(s).n) + '</h3>' +
+    (ST.pick ? '<p class="muted">اختار المرحلة والصف</p><div class="wd-g4 st-g3">' + ST_STG.map((x, i) => '<button class="wd-gb' + (ST.stg === i ? ' on' : '') + '" data-act="st-stg" data-i="' + i + '">' + x[0] + '</button>').join('') + '</div>' +
+      '<div class="wd-g4">' + Array.from({ length: ST_STG[ST.stg][2] - ST_STG[ST.stg][1] + 1 }, (_, k) => { const n = ST_STG[ST.stg][1] + k, ok = G[n] && G[n].n >= 4;
+        return '<button class="wd-gb' + (n === g ? ' on' : '') + (ok ? '' : ' soon') + '" data-act="st-gr" data-v="' + n + '"><b>' + n + '</b>' + (ok ? ST_GN[n] : 'قريباً') + '</button>'; }).join('') + '</div>'
+    : '<button class="wd-gb st-row" data-act="st-pick"><span>الصف <b>' + ST_GN[g] + '</b></span><small>غيّر ‹</small></button>' +
+      '<div class="st-ls"><button class="wd-gb st-row' + (!sel.length ? ' on' : '') + '" data-act="st-all"><span>كل الدروس</span><small>' + (gi ? gi.n : 0) + ' سؤال</small></button>' +
+      les.map((x, i) => { const ok = x.n >= 4; return '<button class="wd-gb st-row' + (sel.indexOf(x.l) >= 0 ? ' on' : '') + (ok ? '' : ' soon') + '" data-act="st-les" data-i="' + i + '"><span>' + esc(x.l) + '</span><small>' + (ok ? x.n + ' سؤال' : 'قريباً') + '</small></button>'; }).join('') + '</div>' +
+      '<button class="btn" data-act="st-go">يلا نذاكر</button>') + '</div>'); }
+ACTS['st-open'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; ST.s = s;
+  if (!ST.info[s]) { try { ST.info[s] = await rpc('arena_study_info', { p_token: S.token, p_subject: s }); } catch (e) { return toast(errMsg(e)); } }
+  const inf = ST.info[s], c = stGet(s), has = n => inf.g.some(x => x.g === n && x.n >= 4);
+  ST.g = c && has(c.g) ? c.g : has(inf.me) ? inf.me : ((inf.g.find(x => x.n >= 4) || {}).g || inf.me || 7);
+  const gl = (inf.g.find(x => x.g === ST.g) || { l: [] }).l.map(x => x.l); ST.l = c && c.g === ST.g ? (c.l || []).filter(x => gl.indexOf(x) >= 0) : [];
+  ST.stg = ST.g <= 5 ? 0 : ST.g <= 9 ? 1 : 2; ST.pick = !has(ST.g); stSheet(); };
+ACTS['st-pick'] = () => { ST.pick = true; ST.stg = ST.g <= 5 ? 0 : ST.g <= 9 ? 1 : 2; stSheet(); };
+ACTS['st-stg'] = t => { ST.stg = +t.dataset.i; stSheet(); };
+ACTS['st-gr'] = t => { if (t.classList.contains('soon')) return; const n = +t.dataset.v; if (n !== ST.g) ST.l = []; ST.g = n; ST.pick = false; stSheet(); };
+ACTS['st-all'] = () => { ST.l = []; stSheet(); };
+ACTS['st-les'] = t => { if (t.classList.contains('soon')) return; const gi = (ST.info[ST.s].g.find(x => x.g === ST.g) || { l: [] }), x = gi.l[+t.dataset.i]; if (!x) return; const k = ST.l.indexOf(x.l);
+  if (k >= 0) ST.l.splice(k, 1); else ST.l.push(x.l); if (ST.l.length === gi.l.filter(y => y.n >= 4).length) ST.l = []; stSheet(); };
+ACTS['st-go'] = () => { LS.set('mc_st_' + ST.s, JSON.stringify({ g: ST.g, l: ST.l })); const c = document.getElementById('cw-stc'); if (c) c.textContent = stCap(ST.s); stPlay(ST.s, ST.g, ST.l.slice()); };
+ACTS['st-again'] = () => { const c = AR.st; if (c) stPlay(c.s, c.g, c.l); };
+async function stPlay(s, gr, les){
+  if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen; AR.lastS = s; AR.st = { s, g: gr, l: les }; stopTimer(); closeModals();
+  try { const r = await rpc('arena_study_start', { p_token: S.token, p_subject: s, p_grade: gr, p_lessons: les }); if (AR.gen !== g) return;
+    AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 3, q: r.question, study: true, live: false });
+    { const hk = arHostK(s); AR.r.opp.hk = hk; AR.r.opp.name = AR_HOST[hk][0]; AR.r.opp.av = 'bot:' + hk; AR.r.opp.avatar = null; }
+    haptic(); await arVs(g); if (AR.gen !== g) return; arQ();
+  } catch(e){ if (AR.gen === g) { toast(/no_questions/.test(String(e && e.message)) ? 'هالدروس ما فيها أسئلة كافية، اختار غيرها' : errMsg(e)); arHome(); } }
+  finally { AR.busy = false; } }
 function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
   /* v1104: no grade question; the hidden level finds each player's place */
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
@@ -1710,7 +1753,7 @@ ACTS['ar-prac'] = async t => {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hid = Date.now(); const n = document.querySelector('.play.cr #tnum'); clsLeft = n ? Number(n.textContent) || 0 : 0; return; }
     if (!hid) return; const away = Date.now() - hid; hid = 0;
-    const r = AR.r, inAr = r && !r.done && !r.dead && !r.prac && document.querySelector('.ar-round:not(.cr)');
+    const r = AR.r, inAr = r && !r.done && !r.dead && !r.prac && !r.study && document.querySelector('.ar-round:not(.cr)');
     if (inAr && away > 30000) { AR.gen++; AR.tm = null; clearTimeout(AR.ot); r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: r.round }).catch(() => {}); arHome(); setTimeout(() => toast('طلعت من الجولة فانتهت، وما انحسبت'), 400); return; }
     if (!inAr && clsLeft && away >= clsLeft * 1000 && document.querySelector('.play.cr #tnum')) setTimeout(() => toast('فاتك سؤال لأنك طلعت من التطبيق'), 300);
     clsLeft = 0; });
@@ -1727,7 +1770,7 @@ function arVs(g){
   $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + (wtGold(arHostK(r.subject)) ? '✨ ' : '') + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
     '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot ? '<small>' + (o.boss ? '👑 المواجهة الأخيرة' : 'مضيف ' + (WT_NAME[o.hk] || 'الجزر')) + '</small>' : '') + '</div>' /* v893 (Khalid «الأول احلى»): column layout, small gold countdown ring with room around it */ +
-    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
+    '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
       n.innerHTML = '<span class="cd">' + c + '</span>'; FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
@@ -1858,8 +1901,8 @@ function arResult(sm){
   const r = AR.r, g = ++AR.gen, b = sm.before, a = sm.after, SEG = 14, f0 = Math.round(b.into / b.need * SEG), f1 = sm.up ? SEG : Math.round(a.into / a.need * SEG);
   r.done = true;
   if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
-      '<p class="ar-vsbot">تدريب بدون نقاط</p>' +
-      rvBtn(r) + '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
+      '<p class="ar-vsbot">' + (r.study ? 'مذاكرة · بدون نقاط' : 'تدريب بدون نقاط') + '</p>' +
+      rvBtn(r) + (r.study ? '<button class="btn" data-act="st-again">جولة ثانية</button><button class="btn ghost" data-act="st-open" data-s="' + esc(AR.st ? AR.st.s : '') + '">غيّر الدروس</button><div class="ar-rb2" style="display:flex;justify-content:center"><button class="ar-back" data-act="s-tab" data-t="ar">رجوع للمناهج</button></div>' : '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button>') + '</div>';
     FX.meh && FX.meh(); return; }
   const head = { win: 'فزت!', draw: 'تعادل!', lose: 'قربت!' }[sm.result], hk = { win: 'trophy', draw: 'draw', lose: 'medal' }[sm.result] || 'medal';
   /* v637: result hero from the ChatGPT sheet: confetti, trophy / medal / shields, red ribbon with the title, three stars for a perfect round */
