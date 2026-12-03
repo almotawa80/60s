@@ -67,6 +67,7 @@ const ICON = {
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.8 1 2.8 2 3.2C12 9 11 6 12 3z"/>',
   trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   play:'<path d="M7 4l13 8-13 8V4z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -427,14 +428,15 @@ async function appBadge(){ const B = BDG(); if (!B || !S.home || S.demo) return;
   if ((await B.checkPermissions()).display !== 'granted') return;
   n ? await B.set({ count: n }) : await B.clear(); } catch(e){} }
 function bellBadge(){ appBadge(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
+const tchF = () => { const t = (S.prefs && S.prefs.teacher && S.prefs.teacher.title) || ''; return t ? /ة$/.test(t.trim()) : !!(S.home && S.home.student && S.home.student.gender === 'f'); };
 ACTS['s-msgs'] = async () => {
   if (S.demo) return toast('رسائل المعلم تظهر في التحدي الفعلي');
-  const m = modal('<h3>' + ic('bell') + ' رسائل المعلم/ـة</h3><div class="spin"></div>');
+  const m = modal('<h3>' + ic('bell') + ' رسائل ' + (tchF() ? 'معلمتك' : 'معلمك') + '</h3><div class="spin"></div>');
   try {
     const l = await rpc('student_messages', { p_token: S.token });
     if (S.prefs) S.prefs.unread = 0; bellBadge();
     const EM = { encourage: '💪', praise: '🌟', advice: '💡' };
-    m.querySelector('.modal').innerHTML = '<h3>' + ic('bell') + ' رسائل المعلم/ـة</h3>' + (l.length ? '<div class="s-msgs">' + l.map(x => '<div class="s-msg' + (x.new ? ' new' : '') + '"><span class="em">' + (EM[x.kind] || '✉️') + '</span><div class="grow">' + esc(x.body) + '<small>' + esc(fmtDate(String(x.at).slice(0, 10))) + '</small></div></div>').join('') + '</div>' : '<p class="muted center">لا توجد رسائل بعد.</p>') +
+    m.querySelector('.modal').innerHTML = '<h3>' + ic('bell') + ' رسائل ' + (tchF() ? 'معلمتك' : 'معلمك') + '</h3>' + (l.length ? '<div class="s-msgs">' + l.map(x => '<div class="s-msg' + (x.new ? ' new' : '') + '"><span class="em">' + (EM[x.kind] || '✉️') + '</span><div class="grow">' + esc(x.body) + '<small>' + esc(fmtDate(String(x.at).slice(0, 10))) + '</small></div></div>').join('') + '</div>' : '<p class="muted center">لا توجد رسائل بعد.</p>') +
       '<button class="btn soft" style="margin-top:14px" data-act="close-modal">إغلاق</button>';
   } catch(e){ m.remove(); toast(errMsg(e)); }
 };
@@ -812,7 +814,7 @@ const BG2 = [
   { k: 'fast', i: '⚡', n: 'البرق', d: 'إجابة صحيحة في أقل من 3 ثوانٍ', t: [1, 10, 50], u: 'إجابة' },
   { k: 'first', i: '🎯', n: 'أول جولة', d: 'أنهيت أول جولة رسمية', t: [1], u: 'جولة' },
   { k: 'practice', i: '🏆', n: 'المتدرّب', d: 'جولات تدريب', t: [10, 25, 50], u: 'جولة' },
-  { k: 'streak', i: '🔥', n: 'متتالي', d: 'أيام لعب وراء بعض', t: [3, 7, 30], u: 'يوم' },
+  { k: 'streak', i: ic('flame'), n: 'متتالي', d: 'أيام لعب وراء بعض', t: [3, 7, 30], u: 'يوم' },
   { k: 'perfect', i: '💯', n: 'كلها صح', d: 'جولة كل أسئلتها صح', t: [1, 5, 20], u: 'جولة' },
   { k: 'correct', i: '📚', n: 'المجتهد', d: 'إجابات صحيحة', t: [25, 100, 500], u: 'إجابة' }];
 const BG_LV = [['br', 'برونزي'], ['sv', 'فضي'], ['gd', 'ذهبي']];
@@ -897,7 +899,7 @@ function sNav(cur){ const TB = S.solo ? ['lb', 'ar', 'me'] : S_TABS, i = Math.ma
   setTimeout(() => requestAnimationFrame(() => lensMove(document.querySelector('.s-nav'), i)), 20);
   const sv = S.home && S.home.student; /* v612 (Khalid 👍): header like the teacher: my character (→ «أنا») + bell; logout moved to «أنا» */
   /* v673 (Khalid «نفذ»): the top bar (character + bell) only on a class student's «صفّي»; none on the arena, other tabs, or for solo players */
-  return (S.solo || cur !== 'home' ? '' : '<div class="s-top"><button class="avatar av-btn s-meav" data-act="s-tab" data-t="me" aria-label="أنا">' + (sv && sv.avatar ? avI(sv.avatar) : esc(((sv && sv.name) || '?').trim()[0] || '?')) + '</button>' + (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>') + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
+  return (S.solo || cur !== 'home' ? '' : '<div class="s-top">' + /* v1091: avatar already shows beside the name */ (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>') + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
 function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; document.body.classList.remove('ar-lock'); { const cur = $app.querySelector(':scope > .sh'); if (cur && !cur.querySelector('.s-back')) S.pgSnap = cur.outerHTML; } S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
   sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); bellBadge(); }
 /* ===== v275 الحلبة (public arena), phase 1: 60 levels on a stopwatch dial, duel vs a recorded round, tug of war =====
@@ -2148,6 +2150,10 @@ ACTS['s-leaders'] = async () => {
   } catch(e){ m.remove(); toast(errMsg(e)); }
 };
 
+function lbZero(n, me){ const f = S.home && S.home.student && S.home.student.gender === 'f', v = f ? 'ما لعبن بعد' : 'ما لعبوا بعد'; /* v1091: no «و0 آخرون», feminine for girls */
+  const cnt = k => k === 1 ? (f ? 'طالبة وحدة' : 'طالب واحد') : k === 2 ? (f ? 'طالبتين' : 'طالبين') : k + (k <= 10 ? (f ? ' طالبات' : ' طلاب') : (f ? ' طالبة' : ' طالب'));
+  if (me) return n <= 1 ? '<b>' + (f ? 'أنتِ ما لعبتِ بعد' : 'أنت ما لعبت بعد') + '</b>' : '<b>' + (f ? 'أنتِ و' : 'أنت و') + cnt(n - 1) + '</b> ' + v;
+  return '<b>' + cnt(n) + '</b> ' + (n === 1 ? (f ? 'ما لعبت بعد' : 'ما لعب بعد') : v); }
 function leadersHtml(rows, hidden, hp){
   const P = r => hp && !r.is_me ? '' : r.points;
   const th = document.body.dataset.theme || 'mid';
@@ -2161,7 +2167,7 @@ function leadersHtml(rows, hidden, hp){
   return '<div class="lbx pvx"><div class="lbx-top"><h3>🏆 المتصدرون</h3><span>' + esc(S.home.class.name) + '</span><button class="lbx-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button></div>' +
     (hidden ? '<div class="lbx-hid">المراكز تطلع لما يخلص التحدي 🤫<small>هذا مركزك أنت فقط</small></div>' : '') +
     (on.length ? pod + (list ? '<div class="lbx-list">' + list + '</div>' : '') : '<div class="lbx-empty"><span>🚀</span><b>العب وكن الأول!</b></div>') +
-    (on.length && zero.length && !hidden ? '<div class="lbx-zero">' + (meZero ? '<b>أنت و' + (zero.length - 1) + ' آخرون</b>' : '<b>' + zero.length + ' طالب/ـة</b>') + ' ما لعبوا بعد</div>' : '') +
+    (on.length && zero.length && !hidden ? '<div class="lbx-zero">' + lbZero(zero.length, meZero) + '</div>' : '') +
     '</div>';
 }
 
@@ -5586,7 +5592,7 @@ ACTS['nc2-st'] = t => { if (NC.stage !== t.dataset.v) NC.grade = null; NC.stage 
 ACTS['nc2-gr'] = t => { NC.grade = Number(t.dataset.v); NC.custom = ''; ncRender(); };
 ACTS['nc2-sec'] = t => { NC.sec = NC.sec === t.dataset.v ? '' : t.dataset.v; NC.custom = ''; ncRender(); };
 ACTS['nc2-stu'] = t => { NC.stu = t.dataset.v; ncRender(); };
-ACTS['nc2-gd'] = t => { NC.g = NC.g === t.dataset.v ? '' : t.dataset.v; ncRender(); };
+ACTS['nc2-gd'] = t => { NC.g = t.dataset.v; ncRender(); };
 document.addEventListener('change', e => { if (e.target.name !== 'start_date') return; const f = e.target.form, b = f && f.querySelector('.cf2-go'); if (b && /ابدأ التحدي|جدولة التحدي/.test(b.textContent)) b.textContent = e.target.value > todayKW() ? 'جدولة التحدي' : 'ابدأ التحدي'; });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nc2-det')) NC.det = e.target.open; }, true);
 ACTS['nc2-edit'] = () => { NC.editing = true; ncRender(); };

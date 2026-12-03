@@ -8297,3 +8297,16 @@ html.embed body.ar-lock #app { overflow: hidden; }
 .ch-chip b{display:block;font-size:15px}.ch-chip small{display:block;color:var(--muted);font-size:12px;font-weight:700}
 .ch-chip.on{border-color:#39C7CF}.ch-chip.on b{color:#39C7CF}
 .ch-chips{margin:4px 0 8px}
+/* v1091 student theme fixes (Khalid review 2026-12-03): navy + gold instead of red/black/grey */
+html body:not(.wide):not(#a):not(#b):not(#c) .cin-n[data-n]{color:#F5C451!important;text-shadow:0 0 36px rgba(245,196,81,.4)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .cin-t{background:rgba(16,40,62,.85)!important;border:1px solid #2A4D66!important;color:#fff!important}
+html body[data-theme]:not(#a):not(#b):not(#c) .play.pv.pvx .pv-pill{background:rgba(16,40,62,.9)!important;border:1px solid #2A4D66!important;box-shadow:none!important;color:#fff!important}
+html body[data-theme]:not(#a):not(#b):not(#c) .play.pv.pvx.cr .pv-pts{background:rgba(16,40,62,.9)!important;border:1.5px solid #F5C451!important;border-radius:999px!important;color:#F5C451!important}
+html body:not(#a):not(#b):not(#c) .bg2-next .bg2-md::before{background:rgba(57,199,207,.18)!important}
+html body:not(#a):not(#b):not(#c) .bg2-next .bg2-md::after{background:radial-gradient(#16354D,#0B1729)!important}
+.bg2-md .ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body:not(.wide):not(#a):not(#b):not(#c) .modal .btn.soft{background:#16354D!important;color:#fff!important;border:1px solid #2A4D66!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .lbx-zero{background:rgba(16,40,62,.85);border:1px solid #2A4D66}
+html body:not(.wide):not(#a):not(#b):not(#c) .input.jn-in{background:rgba(11,23,41,.7)!important;border:1px solid #2A4D66!important;color:#fff!important;box-shadow:none!important;outline:0!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .input.jn-in:focus{border-color:#39C7CF!important;box-shadow:0 0 0 3px rgba(57,199,207,.22)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .jn-h .logo,html body:not(.wide):not(#a):not(#b):not(#c) .jn-h .logo img{box-shadow:0 10px 28px rgba(0,0,0,.4)!important;filter:none!important}
