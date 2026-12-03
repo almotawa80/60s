@@ -1489,20 +1489,23 @@ function stOn(){ return LS.get('mc_st_on') === '1'; }
 function stGet(s){ try { return JSON.parse(LS.get('mc_st_' + s) || 'null') || {}; } catch (e) { return {}; } }
 function stSet(s, c){ LS.set('mc_st_' + s, JSON.stringify(c)); }
 function stGrades(s){ const i = ST.info[s]; return i ? i.g.filter(x => x.n >= 4).map(x => x.g) : []; }
-function stCur(s){ const c = stGet(s), i = ST.info[s], gs = stGrades(s); let g = c.g; if (i && gs.indexOf(g) < 0) g = gs.indexOf(i.me) >= 0 ? i.me : gs[0]; if (!g) g = (i && i.me) || (AR.h && AR.h.grade) || 7;
+function stCur(s){ const c = stGet(s), i = ST.info[s], gs = stGrades(s); let g = c.g; if (i && gs.indexOf(g) < 0) { const me = i.me || 7; g = gs.slice().sort((a, b) => Math.abs(a - me) - Math.abs(b - me) || a - b)[0]; } if (!g) g = (i && i.me) || (AR.h && AR.h.grade) || 7;
   const les = i ? ((i.g.find(x => x.g === g) || { l: [] }).l.filter(x => x.n >= 4).map(x => x.l)) : null; const l = (c.g === g ? c.l || [] : []).filter(x => !les || les.indexOf(x) >= 0); return { g, l }; }
 function stSegHtml(){ const on = stOn(); return '<div class="cw-seg" role="tablist"><button data-act="cws-mode" data-v="0" class="' + (on ? '' : 'on') + '">تحدي</button><button data-act="cws-mode" data-v="1" class="' + (on ? 'on' : '') + '">مذاكرة</button></div>'; }
 function stLine(){ const nm = document.getElementById('ar-onm'); if (!nm) return; let el = nm.querySelector('.cw-sl'); const go = document.querySelector('.ar-go.sb'), s = go && go.dataset.s;
   if (!stOn() || !s) { if (el) el.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.className = 'cw-sl'; nm.appendChild(el); }
+  if (!el) { el = document.createElement('div'); el.className = 'cw-sl'; nm.appendChild(el); ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(k => el.addEventListener(k, e => e.stopPropagation(), { passive: true })); } /* v1117: taps on this line never turn the islands */
   const c = stCur(s), l = c.l[0];
-  el.innerHTML = '<button class="ar2" data-act="st-gd" data-d="-1" aria-label="الصف السابق">‹</button><span>' + ST_GN[c.g] + '</span><button class="ar2" data-act="st-gd" data-d="1" aria-label="الصف التالي">›</button><button class="ls" data-act="cws-ls">' + esc(l ? (l.length > 16 ? l.slice(0, 15) + '…' : l) : 'كل الدروس') + ' ▾</button>';
+  el.innerHTML = '<button class="ls" data-act="cws-gr">' + ST_GN[c.g] + ' ▾</button><button class="ls" data-act="cws-ls">' + esc(l ? (l.length > 16 ? l.slice(0, 15) + '…' : l) : 'كل الدروس') + ' ▾</button>';
   if (!ST.info[s]) stInfo(s).then(() => stLine(), () => {}); }
 async function stInfo(s){ if (!ST.info[s]) ST.info[s] = await rpc('arena_study_info', { p_token: S.token, p_subject: s }); return ST.info[s]; }
 function stSegPlace(){ const sg = document.querySelector('.ar-cw .cw-seg'), c = document.querySelector('.ar-cw .cw-me'); if (sg && c) sg.style.top = (c.offsetTop + c.offsetHeight + 10) + 'px'; }
 ACTS['cws-mode'] = t => { LS.set('mc_st_on', t.dataset.v === '1' ? '1' : '0'); document.querySelectorAll('.cw-seg button').forEach(b => b.classList.toggle('on', b === t)); stLine(); haptic && haptic(); };
-ACTS['st-gd'] = async t => { const s = (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; try { await stInfo(s); } catch (e) { return toast(errMsg(e)); }
-  const gs = stGrades(s), c = stCur(s), i = gs.indexOf(c.g), j = i + (+t.dataset.d); if (j < 0 || j >= gs.length) return toast(gs.length ? 'ما فيه صفوف ثانية للحين' : 'قريباً'); stSet(s, { g: gs[j], l: [] }); stLine(); };
+/* v1117 (Khalid 👍): grade = a pill that lists only the grades this subject has; each subject keeps its own grade */
+ACTS['cws-gr'] = async () => { const s = (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; try { await stInfo(s); } catch (e) { return toast(errMsg(e)); }
+  const gs = stGrades(s), c = stCur(s); if (!gs.length) return toast('قريباً'); ST.s = s;
+  modal('<div class="wd-gr st-sh"><h3>' + esc(arSubj(s).n) + ' · أي صف؟</h3><div class="wd-g4">' + gs.map(g => '<button class="wd-gb' + (g === c.g ? ' on' : '') + '" data-act="cws-gp" data-v="' + g + '"><b>' + g + '</b>' + ST_GN[g] + '</button>').join('') + '</div></div>'); };
+ACTS['cws-gp'] = t => { const s = ST.s, g = +t.dataset.v; stSet(s, { g, l: (stGet(s).g === g ? stGet(s).l : []) || [] }); closeModals(); stLine(); };
 ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; ST.s = s;
   try { await stInfo(s); } catch (e) { return toast(errMsg(e)); } const c = stCur(s), gi = ST.info[s].g.find(x => x.g === c.g), les = gi ? gi.l.filter(x => x.n >= 4) : [];
   ST.les = les.map(x => x.l);
