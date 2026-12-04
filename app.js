@@ -53,6 +53,9 @@ function errMsg(e){
   if (/Failed to fetch|NetworkError/i.test(m)) return 'تعذّر الاتصال، تحقق من الإنترنت';
   return 'حدث خطأ، حاول مرة أخرى';
 }
+/* v1164 (Khalid: «حلاتها صورة موج ومقدمة سفينة»): student error screens = still dhow (no wind) + «الريح هدّت ⛵» instead of the pink error box */
+function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
+  return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
 async function rpc(name, args){ if (typeof S !== 'undefined' && S.kwd) return kwdRpc(name, args || {}); const { data, error } = await sb.rpc(name, args); if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
 let toastTimer;
 function toast(m){ $toast.textContent = m; $toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('show'), 2800); }
@@ -214,7 +217,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero lg-rays"><img class="lg" src="img/intro-a.webp?v=2" decoding="sync" alt="60s" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
+    '<div class="hero sl-hero sl-art"><img class="sl-art-i" src="img/st/hero.webp?v=1" decoding="sync" alt="" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
     '<div class="pad col">' + profPicker() +
     /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -324,7 +327,7 @@ async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); 
   let r; try { r = await rpc('solo_me', { p_token: S.token }); }
   catch(e){ if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
-    $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>'; return; }
+    $app.innerHTML = sErrHtml(e, 's-reload'); return; }
   if (r && !r.solo) { const a = profs(), p = a.find(x => x.token === S.token); if (p) { delete p.solo; profSave(a); } S.solo = false; return loadHome(); } /* joined a class meanwhile */
   S.home = { solo: true, tok: S.token, me: r, student: { id: r.id, name: r.nick || r.name, avatar: r.avatar, gender: r.gender }, class: null, phase: 'none' };
   { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].name = r.nick || r.name; a[i].code = r.code; profSave(a); } LS.set('mc_code', r.code); }
@@ -400,7 +403,7 @@ async function loadHome(){ try { arPre(); } catch(e){}
   catch(e){
     if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
-    $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>';
+    $app.innerHTML = sErrHtml(e, 's-reload');
     return;
   }
   /* v1084: the class was deleted, the student stays as a player without a class with all progress */
@@ -1111,7 +1114,7 @@ async function arHome(){
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
   try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); }
-  catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', '<div class="s-pgc col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-tab" data-t="ar">إعادة المحاولة</button></div>'); return; }
+  catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', sErrHtml(e, 's-tab', ' data-t="ar"')); return; }
   if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); setTimeout(champsPop, 1500); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
