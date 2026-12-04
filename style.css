@@ -8498,3 +8498,11 @@ html body:not(#a):not(#b) .modal-back:not(.asx){align-items:center;padding:12px}
 html body:not(#a):not(#b) .modal-back:not(.asx) .modal{border-radius:28px!important;border-bottom:1px solid rgb(63,101,128)!important;margin-bottom:0;max-height:calc(94dvh - var(--kb,0px))}
 }
 .cw-sl .ls small{display:block;font-size:11px;font-weight:700;color:#39C7CF;line-height:1.2;margin-bottom:1px}.cw-sl .ls{line-height:1.25}.cw-sl .ar2.stg{font-size:15px}
+/* v1154 practice in teacher views */
+.cp-pr{font-size:12px;font-weight:800;color:#39C7CF;background:rgba(57,199,207,.12);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.st1-stats.st1-3{grid-template-columns:1fr 1fr 1fr}
+.st1-pr{display:flex;gap:8px;margin-top:10px}
+.st1-pr>div{flex:1;background:var(--soft);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.st1-pr small{color:var(--muted);font-weight:700;font-size:12px}.st1-pr b{font-size:20px;font-weight:900}.st1-pr i{font-style:normal;font-size:11px;color:var(--muted)}
+.st1-pr .up b{color:#39C7CF}.st1-pr .dn b{color:#F5B72B}
+.st1-pr.none{display:block;text-align:center;color:var(--muted);font-size:13px;font-weight:700}

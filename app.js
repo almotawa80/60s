@@ -5124,6 +5124,9 @@ async function tClasses(pre){
     const td = todayKW();
     const kd = {}; k.data.forEach(x => { kd[x.id] = compDay(x); });
     (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === (kd[r.competition_id] || td)) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; });
+    /* v1154 (Khalid «تمام» + «عدد جولات التدريب والمستوى وتحسنه»): practice rounds (no points) per student for the teacher: count, best, level = % right in the last 5, first 5 vs last 5 */
+    const p = await sb.from('attempts').select('student_id,correct_count,nq,started_at').eq('kind', 'practice').eq('status', 'finished').in('competition_id', k.data.map(x => x.id)).order('started_at');
+    (p.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); (o.pr || (o.pr = [])).push(r.nq ? Math.round(100 * (r.correct_count || 0) / r.nq) : 0); o.prBest = Math.max(o.prBest || 0, r.correct_count || 0); o.prNq = r.nq || o.prNq || 4; });
   }
   if (location.hash.indexOf('#/t/ch/') === 0) loadCurricula().catch(() => {}); else await loadCurricula().catch(() => {});
   if (T.chPre) { await T.chPre.catch(() => {}); T.chPre = null; }
@@ -5168,7 +5171,7 @@ function renderChallenge(gid){
     <p class="ch-meta">${esc(meta)}</p><div id="ch-star">${(CL.starH || {})[gid] || ''}</div>
     ${rows.length && !CL.chSel ? chMsgLine(rows) : ''}
     ${rows.length ? `<div class="ch-lh">${CL.chSel ? `<button class="ch-mini soft" data-act="ch-all">${CL.chSel.size === rows.length ? 'إلغاء الكل' : 'اختر الكل'}</button><button class="ch-mini soft" data-act="ch-sel-x">إلغاء</button>` : `<button class="ch-mini" data-act="ch-sel">✉️ إرسال رسالة</button><span></span>`}</div>
-    ${multi ? chClsChips(ks, stAll) : ''}<div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}${CL.chCls && k.pts ? ' · ' + allRk.get(x.id) + ' على الكل' : ''}</small>` : ''}</span><span class="cp-pts">${k.pts || '—'}</span></button>`; }).join('')}</div>`
+    ${multi ? chClsChips(ks, stAll) : ''}<div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}${CL.chCls && k.pts ? ' · ' + allRk.get(x.id) + ' على الكل' : ''}</small>` : ''}</span>${k.pr ? `<span class="cp-pr" title="جولات تدريب">🏋️ ${k.pr.length}</span>` : ''}<span class="cp-pts">${k.pts || (k.rounds ? '0' : '—')}</span></button>`; }).join('')}</div>`
       : `<div class="cl-empty sm"><b>ما فيه طلاب بعد</b><small>شارك رمز الصف من ⋯</small></div>`}</div>`;
   view(String(c.title || 'التحدي').split('·').pop().trim(), body + (CL.chSel ? `<div class="ch-sendbar"><button class="btn" data-act="ch-send" ${CL.chSel.size ? '' : 'disabled'}>✉️ أرسل إلى ${CL.chSel.size}</button></div>` : ''), CL.chFrom === gid ? 'classes' : 'home', '', CL.chFrom === gid ? '#/t/classes' : '#/t/home');
   chWarn(c); chStar(ks); chMsgLoad(gid, rows.map(x => x.id));
@@ -5265,12 +5268,15 @@ ACTS['ch-send'] = () => { const ks = chComps(), list = [];
 ACTS['ch-in'] = async t => { if (t.disabled) return; t.disabled = true;
   const { error } = await sb.from('messages').insert([{ student_id: t.dataset.id, kind: t.dataset.k, body: t.dataset.v }]); t.disabled = false;
   if (error) return toast(errMsg(error)); closeModals(); toast(t.dataset.n ? (t.dataset.k === 'praise' ? 'وصل التشجيع لـ ' : 'وصل التذكير لـ ') + t.dataset.n + ' ✓' : 'انرسلت ✓'); };
+const prAvg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+function stPrLine(k, f){ if (!k.pr) return '<div class="st1-pr none">' + (f ? 'ما تدرّبت للحين' : 'ما تدرّب للحين') + '</div>'; const L = k.pr, n = Math.min(5, L.length), lv = prAvg(L.slice(-n)), a0 = prAvg(L.slice(0, n)), up = L.length >= 4 ? lv - a0 : null;
+  return '<div class="st1-pr"><div><small>المستوى بالتدريب</small><b>' + lv + '٪</b><i>صح بآخر ' + n + ' ' + (n === 1 ? 'جولة' : 'جولات') + '</i></div><div><small>أفضل جولة</small><b>' + k.prBest + ' من ' + k.prNq + '</b></div>' + (up != null ? '<div class="' + (up > 0 ? 'up' : up < 0 ? 'dn' : '') + '"><small>التحسّن</small><b>' + (up > 0 ? '▲ ' + up : up < 0 ? '▼ ' + (-up) : '—') + (up ? '٪' : '') + '</b><i>من ' + a0 + '٪ إلى ' + lv + '٪</i></div>' : '') + '</div>'; }
 ACTS['ch-stu'] = t => { const s = chStudents().find(x => x.id === t.dataset.id); if (!s) return; const k = CST(s.id), url = location.origin + location.pathname;
   const f = stF(s), n1 = s.name.split(' ')[0];
   const inMsg = k.today ? (f ? `أحسنتِ يا ${n1} 🌟 لعبتي جولة اليوم، استمري!` : `أحسنت يا ${n1} 🌟 لعبت جولة اليوم، استمر!`) : `هلا ${n1} 👋 باقي ${f ? 'لج' : 'لك'} جولة اليوم، دقيقة وحدة بس! ⏱️`;
   const msg = k.today ? inMsg : `هلا ${n1} 👋 باقي ${f ? 'لج' : 'لك'} جولة اليوم في «تحدي الستين»، دقيقة وحدة بس!\n${f ? 'ادخلي' : 'ادخل'} من هنا:\n${url}#/c/${s.code}`;
   modal(`<div class="st1"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
-    <div class="st1-stats"><div><b>${k.pts}</b><small>نقطة</small></div><div><b>${k.rounds}</b><small>جولات</small></div></div>
+    <div class="st1-stats${k.pr ? ' st1-3' : ''}"><div><b>${k.pts}</b><small>نقطة</small></div><div><b>${k.rounds}</b><small>جولات</small></div>${k.pr ? `<div><b>${k.pr.length}</b><small>تدريب</small></div>` : ''}</div>${stPrLine(k, f)}
     <div class="st1-today ${k.today ? 'on' : ''}">${k.today ? (f ? 'لعبت اليوم ✓' : 'لعب اليوم ✓') : (f ? 'ما لعبت اليوم' : 'ما لعب اليوم')}</div>
     <div class="st1-msg"><small>${k.today ? 'رسالة تشجيع' : 'رسالة تذكير'} ${f ? 'توصلها' : 'توصله'} داخل التطبيق:</small><p>${esc(inMsg)}</p></div>
     <button class="btn cp-share" data-act="ch-in" data-id="${esc(s.id)}" data-n="${esc(s.name.split(' ')[0])}" data-k="${k.today ? 'praise' : 'encourage'}" data-v="${esc(inMsg)}">${k.today ? 'أرسل التشجيع 🌟' : 'أرسل التذكير 🔔'}</button>
