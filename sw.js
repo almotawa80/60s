@@ -1,6 +1,6 @@
 // fast start: versioned files (?v=) and CDN libraries come from cache instantly;
 // pages are network-first with a short timeout, falling back to cache when slow or offline
-const CACHE = 'tahaddi-v1210';
+const CACHE = 'tahaddi-v1211';
 const IMG = 'tahaddi-img1'; /* v896: pictures live in their own cache that survives new versions, so islands don't load again one by one after an update */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
@@ -12,6 +12,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const cdn = u.hostname === 'cdn.jsdelivr.net';
   if (u.origin !== location.origin && !cdn) return;
+  if (u.origin === location.origin && /^\/story(\/|$)/.test(u.pathname)) return; // v1211: the story page is served straight from the network
   // v629: images and fonts show from cache at once and refresh in the background (no late icons)
   if (!cdn && (r.destination === 'image' || r.destination === 'font')) {
     e.respondWith(caches.match(r).then(m => {
