@@ -1991,7 +1991,10 @@ async function arSubmit(idx){
   const r = AR.r, g = AR.gen, pos = r.pos; AR.tm = null; MG.end = null; MG.tap = null;
   const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; }); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
   try {
-    const res = r.pv ? arPvRes(r, idx) : await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx });
+    /* v1186 (review point 2): a dropped connection retries the same answer twice; the server keys it by round + position, so it never counts twice */
+    let res; if (r.pv) res = arPvRes(r, idx); else for (let k = 0; ; k++) { try { res = await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx }); break; } catch (e) { const m = (e && e.message) || '';
+      if (k < 2 && /fetch|network|load failed|timeout|abort|offline/i.test(m)) { await new Promise(ok => setTimeout(ok, 900 * (k + 1))); if (AR.gen !== g) return; continue; }
+      if (k > 0 && /wrong_position/.test(m)) { toast('النت انقطع، وإجابتك انحسبت'); return arHome(); } throw e; } }
     if (AR.gen !== g) return;
     const ci = res.correct_index;
     if (res.order) { const mine = AR.ord || []; btns.forEach((b, i) => { const k = res.order.indexOf(i), sh = b.querySelector('.shp'); if (sh) sh.textContent = String(k + 1); b.classList.add(mine[k] === i ? 'good' : 'bad'); }); }
@@ -6789,7 +6792,7 @@ ACTS['cp-save'] = async f => {
     if (keep.length) chk(await sb.from('competitions').update(p).in('id', keep.map(c => c.id)));
     if (drop.length) { droppedIds = drop.map(c => c.id); chk(await sb.from('competitions').update({ status: 'finished' }).in('id', droppedIds)); }
     chk(await sb.from('classes').update({ qtypes: CC.qtypes, style: CC.style || 'mid' }).in('id', ids));
-    T.compEdit = null; toast('تم الحفظ'); if (location.hash.indexOf('#/t/new') === 0) { go('#/t/home'); return; } await tClasses();
+    T.compEdit = null; toast('تم الحفظ'); if (location.hash.indexOf('#/t/new') === 0) { go('#/t/home'); return; } /* v1186: the save is done here; a failed screen refresh must not undo it */ tClasses().catch(() => toast('انحفظ، بس تعذّر تحديث الشاشة. اسحب للتحديث'));
   } catch(e){
     let back = '';
     if (past) { try { if (addedIds.length) { const d = await sb.from('competitions').delete().in('id', addedIds); if (d.error) await sb.from('competitions').update({ status: 'finished' }).in('id', addedIds); } for (const x of snap) await sb.from('competitions').update(x.v).eq('id', x.id); if (droppedIds.length) await sb.from('competitions').update({ status: 'active' }).in('id', droppedIds); if (movedIds.length) await sb.from('competitions').update({ status: 'active' }).in('id', movedIds); back = ' رجع التحدي مثل ما كان.'; } catch(e4){ back = ' تنبيه: ما رجعت كل التغييرات، راجع التحدي.'; } }
