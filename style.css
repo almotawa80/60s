@@ -8523,3 +8523,13 @@ html body:not(#a):not(#b) .cl-srch .wq-top{position:relative}
 .cl-pop button.on{background:rgba(57,199,207,.14);color:#39C7CF}.cl-pop button i{font-style:normal}
 html body.wide:not(.dark):not(#a):not(#b) .cl-pop{background:#fff;border-color:#D5E3EC;box-shadow:0 12px 32px rgba(11,23,41,.18)}
 html body.wide:not(.dark):not(#a):not(#b) .cl-pop button{color:#0B1729}html body.wide:not(.dark):not(#a):not(#b) .cl-pop button.on{background:rgba(14,138,146,.1);color:#0E8A92}
+/* v1160 challenge days line */
+.ch-days{display:flex;gap:6px;justify-content:center;margin:12px 0 2px;flex-wrap:wrap}
+.ch-day{min-width:56px;border:1px solid rgba(57,199,207,.25);background:rgba(57,199,207,.06);border-radius:12px;padding:5px 8px;display:flex;flex-direction:column;align-items:center;gap:0;color:inherit;font:inherit;cursor:pointer}
+.ch-day small{font-size:11.5px;font-weight:700;color:var(--muted)}.ch-day b{font-size:17px;font-weight:900}
+.ch-day.now{border-color:#39C7CF}.ch-day.now small{color:#39C7CF}
+.ch-day.on{background:#2B6390;border-color:#2B6390;color:#fff}.ch-day.on small{color:#fff}
+.ch-day.fut{opacity:.4;cursor:default}
+html body.wide:not(.dark):not(#a):not(#b) .ch-day.on{background:#16354D;border-color:#16354D}
+.ch-days{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}.ch-days::-webkit-scrollbar{display:none}
+.ch-day{flex:1 0 40px;min-width:40px;padding:5px 1px}.ch-day small{font-size:10.5px;white-space:nowrap}

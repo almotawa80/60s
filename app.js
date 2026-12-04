@@ -5129,7 +5129,7 @@ async function tClasses(pre){
     const a = await sb.from('attempts').select('student_id,competition_id,play_date,total_points').eq('kind', 'official').eq('status', 'finished').in('competition_id', k.data.map(x => x.id));
     const td = todayKW();
     const kd = {}; k.data.forEach(x => { kd[x.id] = compDay(x); });
-    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === (kd[r.competition_id] || td)) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; });
+    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === (kd[r.competition_id] || td)) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; (o.d || (o.d = {}))[r.play_date] = 1; });
     /* v1154 (Khalid «تمام» + «عدد جولات التدريب والمستوى وتحسنه»): practice rounds (no points) per student for the teacher: count, best, level = % right in the last 5, first 5 vs last 5 */
     const p = await sb.from('attempts').select('student_id,correct_count,nq,started_at').eq('kind', 'practice').eq('status', 'finished').in('competition_id', k.data.map(x => x.id)).order('started_at');
     (p.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); (o.pr || (o.pr = [])).push(r.nq ? Math.round(100 * (r.correct_count || 0) / r.nq) : 0); o.prBest = Math.max(o.prBest || 0, r.correct_count || 0); o.prNq = r.nq || o.prNq || 4; });
@@ -5165,11 +5165,12 @@ function renderChallenge(gid){
   const n = st.length, played = st.filter(x => CST(x.id).today).length, left = n - played;
   const days = ph === 'points' ? cfDays(compDay(c), c.points_end_date) : ph === 'knockout' ? cfDays(compDay(c), c.end_date) : null;
   const meta = c.paused_at ? '⏸ متوقف مؤقتاً' : (PHASE_AR[ph] || '') + (days != null ? ' · ' + (days > 0 ? 'باقي ' + daysAr(days) : 'آخر يوم') : '') + (c.open_at ? ' · تفتح كل يوم ' + openTxt(c.open_at) : '');
-  const rows = st.slice().sort(rkSort);
+  if (CL.chDay && CL.chg !== gid) CL.chDay = null;
+  const rows = st.slice().sort(rkSort).filter(x => !CL.chDay || (CST(x.id).d || {})[CL.chDay]);
   const names = ks.map(k => (CL.byId[k.class_id] || {}).name).filter(Boolean).join('، ');
   CL.chg = gid;
   const body = `<div class="ch1"><div class="ch-sub">${esc(names)}</div><div id="ch-warn"></div>
-    <div class="ch-hero"><small>لعبوا اليوم</small><div class="ch-big"><b>${played}</b> <span>من ${n}</span></div><div class="ch-bar"><i style="width:${n ? played * 100 / n : 0}%"></i></div>
+    <div class="ch-hero"><small>لعبوا اليوم</small><div class="ch-big"><b>${played}</b> <span>من ${n}</span></div><div class="ch-bar"><i style="width:${n ? played * 100 / n : 0}%"></i></div>${chDaysLine(c, st)}
     ${left && !c.paused_at && ph === 'points' ? `<button class="btn ch-rem" data-act="ch-remind">🔔 ذكّر الباقين (${left})</button>` : ''}</div>
     ${chJoinLine(ks)}${chIdleLine(ks, st, ph)}
     <div class="ch-acts">${[['cp-try', '🎮', 'جرّب'], ['ch-code', '🔗', 'الرمز'], ['ch-edit', '✏️', 'تعديل'], ['ch-det', '📊', 'التفاصيل']].map(o => `<button class="ch-a" data-act="ch-run" data-a="${o[0]}" data-g="${esc(gid)}"><span>${o[1]}</span>${o[2]}</button>`).join('')}</div>
@@ -5238,6 +5239,14 @@ const chStudents = () => chComps().filter(k => !CL.chCls || k.class_id === CL.ch
 /* v1088 (Khalid «ضيف ونفذ»): a challenge of several classes shows chips «الكل · ٧أ · ٧ب»; a chip filters the list, ranks, counts, reminders and the message picker to that class */
 function chClsChips(ks, stAll){ const one = k => { const a = stAll.filter(x => x._cid === k.class_id); return `<button class="ch-chip${CL.chCls === k.class_id ? ' on' : ''}" data-act="ch-cls" data-id="${k.class_id}"><b>${esc((CL.byId[k.class_id] || {}).name || '')}</b><small>${a.filter(x => CST(x.id).today).length}/${a.length}</small></button>`; };
   return `<div class="ch-chips"><button class="ch-chip${CL.chCls ? '' : ' on'}" data-act="ch-cls" data-id=""><b>الكل</b><small>${stAll.filter(x => CST(x.id).today).length}/${stAll.length}</small></button>${ks.map(one).join('')}</div>`; }
+/* v1160 (Khalid «تقرير ملخص عن عدد اللي لعبوا امس واليوم، مختصر وبسيط»): one line of challenge days under «لعبوا اليوم», count per day; tap a day = list shows who played that day */
+const DAY_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function chDaysLine(c, st){ if (!c || !c.start_date || !c.points_end_date) return ''; const td = compDay(c), out = []; let d = c.start_date;
+  for (let i = 0; i < 21 && d <= c.points_end_date; i++) { const fut = d > td, n = fut ? 0 : st.filter(x => (CST(x.id).d || {})[d]).length, nm = d === td ? 'اليوم' : DAY_AR[new Date(d + 'T12:00:00Z').getUTCDay()];
+    out.push(`<button class="ch-day${d === td ? ' now' : ''}${fut ? ' fut' : ''}${CL.chDay === d ? ' on' : ''}" data-act="ch-day" data-d="${d}"${fut ? ' disabled' : ''}><small>${nm}</small><b>${fut ? '—' : n}</b></button>`);
+    d = new Date(new Date(d + 'T12:00:00Z').getTime() + 864e5).toISOString().slice(0, 10); }
+  return `<div class="ch-days">${out.join('')}</div>`; }
+ACTS['ch-day'] = t => { CL.chDay = CL.chDay === t.dataset.d ? null : t.dataset.d; CL.chSel = null; chRe(); };
 ACTS['ch-cls'] = t => { CL.chCls = t.dataset.id || null; CL.chSel = null; chRe(); };
 /* v580 (Khalid): one alert for students who have not played for 3+ days */
 const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
