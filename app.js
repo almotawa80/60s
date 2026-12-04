@@ -5152,7 +5152,7 @@ function renderChallenge(gid){
   const c = ks[0], ph = phaseOf(c), multi = ks.length > 1;
   const stAll = ks.flatMap(k => (CL.students[k.class_id] || []).filter(x => x.approved !== false).map(x => Object.assign({ _c: (CL.byId[k.class_id] || {}).name, _cid: k.class_id }, x)));
   const st = multi && CL.chCls ? stAll.filter(x => x._cid === CL.chCls) : stAll;
-  const rkSort = (a, b) => CST(b.id).pts - CST(a.id).pts || a.name.localeCompare(b.name, 'ar'), allRk = new Map(stAll.slice().sort(rkSort).map((x, i) => [x.id, i + 1]));
+  const rkSort = (a, b) => CST(b.id).pts - CST(a.id).pts || (+!!CST(b.id).rounds - +!!CST(a.id).rounds) || (+!!CST(b.id).today - +!!CST(a.id).today) || a.name.localeCompare(b.name, 'ar'), /* v1153 (Khalid): players with 0 points sit above those who never played */ allRk = new Map(stAll.slice().sort(rkSort).map((x, i) => [x.id, i + 1]));
   const n = st.length, played = st.filter(x => CST(x.id).today).length, left = n - played;
   const days = ph === 'points' ? cfDays(compDay(c), c.points_end_date) : ph === 'knockout' ? cfDays(compDay(c), c.end_date) : null;
   const meta = c.paused_at ? '⏸ متوقف مؤقتاً' : (PHASE_AR[ph] || '') + (days != null ? ' · ' + (days > 0 ? 'باقي ' + daysAr(days) : 'آخر يوم') : '') + (c.open_at ? ' · تفتح كل يوم ' + openTxt(c.open_at) : '');
@@ -5511,7 +5511,7 @@ function classSection(c){
     const link = joinLink(c.join_code), q = CL.q[c.id] || ''; let sort = CL.sort[c.id] || SG('stu_sort') || 'no'; if (sort === 'pts' && !comp) sort = 'no';
     let st = st0.map((x, i) => Object.assign({ _i: i + 1 }, x));
     if (sort === 'name') st.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-    if (sort === 'pts') st.sort((a, b) => CST(b.id).pts - CST(a.id).pts);
+    if (sort === 'pts') st.sort((a, b) => CST(b.id).pts - CST(a.id).pts || CST(b.id).rounds - CST(a.id).rounds);
     if (sort === 'idle') st.sort((a, b) => CST(a.id).today - CST(b.id).today || CST(a.id).rounds - CST(b.id).rounds);
     const selS = CL.sel && CL.sel.type === 'students' && CL.sel.cid === c.id;
     const fl = CL.flash && CL.flash.cid === c.id ? CL.flash : null;
@@ -8340,7 +8340,7 @@ function renderResults(){
   const rank = new Map(); let rk = 0, prev = null;
   byPts.forEach((r, i) => { if (r.pts !== prev) { rk = i + 1; prev = r.pts; } rank.set(r, rk); });
   if (!RS.all) { rows.forEach(r => { if (r.r) rank.set(r, r.r); }); byPts.sort((x, y) => (x.r || 0) - (y.r || 0)); }
-  const sorters = { pts: (x, y) => y.pts - x.pts, acc: (x, y) => acc(y) - acc(x), rounds: (x, y) => y.rounds - x.rounds, idle: (x, y) => (x.played_today - y.played_today) || (x.rounds - y.rounds) };
+  const sorters = { pts: (x, y) => y.pts - x.pts || y.rounds - x.rounds, acc: (x, y) => acc(y) - acc(x), rounds: (x, y) => y.rounds - x.rounds, idle: (x, y) => (x.played_today - y.played_today) || (x.rounds - y.rounds) };
   let list = rows.slice().sort(sorters.pts);
   const played = rows.filter(r => r.played_today).length;
   const tr = rows.reduce((a, r) => a + r.rounds, 0), tc = rows.reduce((a, r) => a + r.correct, 0);
