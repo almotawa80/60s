@@ -1500,10 +1500,13 @@ async function cwRepShow(d){ const box = document.getElementById('cw-rb'); if (!
 ACTS['cw-rep'] = () => { AR.cwC = {}; modal('<div class="cw-sh"><div class="cw-hd"><b>تقريري</b><button class="cw-x" data-act="close-modal" aria-label="إغلاق">✕</button></div><div class="cw-tabs" role="tablist">' + [1, 7, 30].map(d => '<button role="tab" data-act="cw-rep-t" data-d="' + d + '">' + CW_P[d][0] + '</button>').join('') + '</div><div id="cw-rb"></div></div>'); cwRepShow(7); };
 ACTS['cw-rep-t'] = t => cwRepShow(+t.dataset.d);
 function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
-  if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f; } /* v1148: study mode shows only «موادي» */
+  if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f;
+    /* v1178 (Khalid «اخترت صف ابتدائي وفيه مواد فيزيا او كيميا… شنو السيناريو؟»): with a grade chosen, only subjects that have lessons in that grade show; otherwise physics for a grade-1 child played the nearest grade (10th). Subject info loads once, then the world redraws. */
+    const g = stpG(); if (g) { const miss = subs.filter(x => !ST.info[x.s]); if (miss.length && !AR.stpL && !AR.stpF) { AR.stpL = 1; Promise.all(miss.map(x => stInfo(x.s).catch(() => { AR.stpF = 1; return null; }))).then(() => { AR.stpL = 0; if (AR.w === 'cur' && document.querySelector('.ar-cw')) arCurDraw(); }); }
+      else if (!miss.length) { const ok = subs.filter(x => stpLes(x.s, g).length); subs = ok; } } }
   const chip = S.solo ? '' : '<button class="wd-chip" data-act="ar-isl">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
   sPage('ar', '<div class="ar ar-cw">' + wdTop('مناهج الكويت', chip) + cwMeHtml(h) +
-    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">' + (stOn() && stpG() ? 'ما في مواد مختارة فيها دروس لـ' + ST_GN[stpG()] + '. غيّر موادك أو صفك من «أنا» ← مذاكرتي.' : 'أسئلة صفك تنضاف قريب.') + '</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); stSegPlace(); requestAnimationFrame(stSegPlace); setTimeout(stSegPlace, 450); stLine(); psCheck('cur'); }
 /* v1112 (Khalid «تمام بس البناء يكون بشكل الثيم الحالي», preview https://claude.ai/artifact/6HwELJ4SLNDh9jizkU38Hg): «📖 مذاكرة» in each curriculum subject.
    Pick the grade (any stage, defaults to the student's class) and lessons, then the same arena round against the host, no points, no level
