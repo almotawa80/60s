@@ -3019,7 +3019,7 @@ async function showResult(sm){
   const th = document.body.dataset.theme || 'mid';
   const me = shMe(), word = perfect ? 'ممتاز!' : cc * 2 >= qn ? 'زين!' : 'حاول بكرة';
   $app.innerHTML = '<div class="sh pvx">' +
-    '<div class="result rs3 ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="rs3-av">' + (me.img ? '<img src="' + me.img + '" alt="" draggable="false">' : '<span>' + esc(me.av) + '</span>') + '</div>' +
+    '<div class="result rs3 ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="rs3-art"><img src="img/st/' + (cc * 2 >= qn ? 'win' : 'lose') + '.webp?v=1" alt="" draggable="false"></div><div class="rs3-av">' + (me.img ? '<img src="' + me.img + '" alt="" draggable="false">' : '<span>' + esc(me.av) + '</span>') + '</div>' +
     '<h2 class="center res-h rs3-h">' + word + '</h2>' +
     (sm ? '<p class="center rs3-ok">جاوبت صح على <b>' + (sm.correct_count || 0) + ' من ' + qn + '</b>' + (sm.kind === 'practice' ? ' · تدريب' : sm.kind === 'knockout' ? ' · مواجهة التصفيات' : '') + '</p>' : '') +
     (sm && sm.kind === 'knockout' ? '<p class="center sub">تُحسم المواجهة بعدد الإجابات الصحيحة ثم السرعة، وتظهر النتيجة في الرئيسية عندما ينهي منافسك.</p>' : '') +
