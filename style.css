@@ -8491,3 +8491,4 @@ html body .pv.pvx .pv-panel .qbox .qa-spk:active,html body .pv.pvx .opts .opt .q
 .lp-l li.lp-d>i{background:#39C7CF;color:#06252a}
 .lp-c{background:rgba(57,199,207,.18)!important;outline:2px solid #39C7CF}
 .lp-l li.lp-c>i{background:#F5B72B;color:#2a1c00}
+.stp-ft{display:flex;gap:8px;margin-top:10px}.stp-ft .btn{flex:1}.stp-ft .ghost{background:transparent;border:1.5px solid #39C7CF;color:#39C7CF}

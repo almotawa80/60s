@@ -1603,14 +1603,14 @@ ACTS['stp-sp'] = t => { const s = t.dataset.s, a = stpSubs(), k = a.indexOf(s); 
 function stpLSheet(){ const mine = stpMine(STPX.all || []);
   const html = '<div class="wd-gr st-sh stp-sh"><h3>دروسي</h3><p class="stp-d">اختر المادة، واضغط آخر درس وصلتوا له بالمدرسة</p><div class="s-me-l stp-ls">' + mine.map(s => '<button data-act="stp-ls" data-s="' + esc(s) + '"><span class="grow">' + esc(arSubj(s).n) + '</span><b class="stp-v">' + esc(stpLTxt(s)) + '</b><span class="set-chev">' + ic('back') + '</span></button>').join('') + '</div></div>';
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
-ACTS['stp-l'] = async () => { if (await stpNeed()) stpLSheet(); };
+ACTS['stp-l'] = async () => { STPX.fromW = false; if (await stpNeed()) stpLSheet(); };
 function stpL1(s){ const g = stpG(), les = stpLes(s, g), c = stGet(s), n = c.g === g ? (c.l || []).length : 0; STPX.s = s; STPX.les = les;
   const html = '<div class="wd-gr st-sh stp-sh"><h3>' + esc(arSubj(s).n) + ' · وين وصلتوا؟</h3><p class="stp-d">اضغط آخر درس وصلتوا له، ونذاكر لين عنده</p><div class="st-tl stp-ll"><button class="wd-gb all' + (n ? '' : ' on') + '" data-act="stp-lp" data-i="-1">كل الدروس</button>' +
-    les.map((x, k) => '<button class="wd-gb' + (n && k < n ? ' on' : '') + (n && k === n - 1 ? ' last' : '') + '" data-act="stp-lp" data-i="' + k + '"><em>' + (k + 1) + '</em><span>' + esc(x) + '</span></button>').join('') + '</div></div>';
+    les.map((x, k) => '<button class="wd-gb' + (n && k < n ? ' on' : '') + (n && k === n - 1 ? ' last' : '') + '" data-act="stp-lp" data-i="' + k + '"><em>' + (k + 1) + '</em><span>' + esc(x) + '</span></button>').join('') + '</div><div class="stp-ft">' + (STPX.fromW ? '' : '<button class="btn ghost" data-act="stp-l">‹ المواد</button>') + '<button class="btn" data-act="close-modal">تم</button></div></div>';
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
-ACTS['stp-ls'] = t => stpL1(t.dataset.s);
+ACTS['stp-ls'] = t => { STPX.fromW = false; stpL1(t.dataset.s); };
 ACTS['stp-lp'] = t => { const i = +t.dataset.i, s = STPX.s, l = i < 0 ? [] : STPX.les.slice(0, i + 1); stSet(s, { g: stpG(), l: l.length === STPX.les.length ? [] : l }); stpRe(); try { stLine(); } catch (e) {}
-  if (STPX.fromW) { STPX.fromW = false; closeModals(); return; } stpL1(s); setTimeout(() => { if (document.querySelector('.modal-back .stp-ll')) stpLSheet(); }, 450); };
+  const ol = document.querySelector('.modal-back .stp-ll'), sc = ol ? ol.scrollTop : 0; stpL1(s); const nl = document.querySelector('.modal-back .stp-ll'); if (nl) nl.scrollTop = sc; }; /* v1149 (Khalid «النافذة تتسكر واردجع افتحها عشان اختار درس ثاني»): the window stays open after a tap; «المواد» goes back, «تم» closes */
 /* the world line «السابع · كل الدروس ✎» and the result's «غيّر الدروس» open the same one-tap lesson list */
 ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return;
   if (!(await stpNeed())) return; if (!stpLes(s, stpG()).length) return toast('هالمادة ما فيها أسئلة لصفك بعد'); STPX.fromW = true; stpL1(s); };
