@@ -2646,7 +2646,9 @@ const QA = (() => {
   async function say(id, g){ const b = await Promise.race([buf(id), new Promise(r => setTimeout(() => r(null), 4000))]), ac = FX.ctx(); if (!b || !ac || g !== gen) return false;
     return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (b.duration + .5) * 1000); s.start(); }); }
   /* reads q (question object) aloud; resolves true when everything was read, false when skipped/stopped */
-  async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (off() || !au(e) || !FX.on() || !FX.ctx() || FX.ctx().state !== 'running') return false;
+  async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (off() || !au(e) || !FX.ctx()) return false;
+    /* v1170 (Khalid «الصوت ما يشتغل الا لما اضغط ع السماعة»): the voice no longer depends on the effects switch (it has its own speaker toggle), and a context that is still waking up gets 2s to start instead of skipping the reading */
+    if (FX.ctx().state !== 'running') { try { FX.ctx().resume(); } catch(x){} for (let i = 0; i < 20 && FX.ctx().state !== 'running'; i++) await new Promise(r => setTimeout(r, 100)); if (g !== gen || FX.ctx().state !== 'running') return false; }
     MU.duck && MU.duck(.25); const ids = q.options.map(o => { const x = get(o); return au(x) ? x[1] : null; });
     buf(e[1]); ids.forEach(i => i && buf(i));
     if (!await say(e[1], g)) { if (g === gen) MU.duck && MU.duck(1); return false; }
@@ -3048,19 +3050,20 @@ function shLink(){ return location.origin + location.pathname + '#/w'; }
 async function shDraw(kind, a){
   const [icn, t1, t2] = SHK[kind](a || {}), me = shMe(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'system-ui', f = (w, s) => w + ' ' + s + 'px ' + F;
-  cvSea(x, W, H);
+  const bg = await shImg('img/st/share-bg.webp?v=1'); /* v1170: ChatGPT art (boy + gold stopwatch on the dhow); text sits in the empty sky */
+  if (bg) x.drawImage(bg, 0, 0, W, H); else cvSea(x, W, H);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  x.fillStyle = '#16354D'; x.beginPath(); x.arc(W / 2, 260, 150, 0, 7); x.fill(); x.lineWidth = 12; x.strokeStyle = '#F5C542'; x.stroke();
+  x.fillStyle = '#0C2862'; x.beginPath(); x.arc(W / 2, 165, 105, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5C542'; x.stroke();
   const im = await shImg(me.img);
-  if (im) { x.save(); x.beginPath(); x.arc(W / 2, 260, 144, 0, 7); x.clip(); x.drawImage(im, W / 2 - 144, 116, 288, 288); x.restore(); } else { x.font = f(400, 170); x.fillText(me.av || '🙂', W / 2, 272); }
-  x.fillStyle = '#fff'; x.font = f(800, 84); x.fillText(me.n, W / 2, 500);
-  x.font = f(400, 230); x.fillText(icn, W / 2, 750);
-  x.fillStyle = '#F5C542'; x.font = f(800, 66); x.fillText(t1, W / 2, 960, W - 120);
-  if (t2) { x.fillStyle = '#C7C7CC'; x.font = f(500, 44); x.fillText(t2, W / 2, 1040, W - 120); }
-  x.fillStyle = '#3F6580'; x.fillRect(80, 1170, W - 160, 3);
-  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = f(800, 52); x.fillText('تحدي', W - 90, 1250); const w1 = x.measureText('تحدي ').width;
-  x.fillStyle = '#F5C542'; x.fillText('الستين', W - 90 - w1, 1250);
-  x.textAlign = 'left'; x.fillStyle = '#C7C7CC'; x.font = f(500, 38); x.fillText(kind === 'pts' ? '👈 شارك الحين' : '👈 جرّبها مع صفك', 90, 1250);
+  if (im) { x.save(); x.beginPath(); x.arc(W / 2, 165, 100, 0, 7); x.clip(); x.drawImage(im, W / 2 - 100, 65, 200, 200); x.restore(); } else { x.font = f(400, 130); x.fillText(me.av || '🙂', W / 2, 175); }
+  x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 18;
+  x.fillStyle = '#fff'; x.font = f(800, 76); x.fillText(me.n, W / 2, 330);
+  x.fillStyle = '#F5C542'; x.font = f(900, 70); x.fillText((bg ? '' : icn + ' ') + t1, W / 2, 420, W - 100);
+  if (t2) { x.fillStyle = '#DCE6F5'; x.font = f(600, 44); x.fillText(t2, W / 2, 492, W - 120); }
+  const sh = x.createRadialGradient(W, H, 0, W, H, 520); sh.addColorStop(0, 'rgba(6,16,56,.9)'); sh.addColorStop(.6, 'rgba(6,16,56,.6)'); sh.addColorStop(1, 'rgba(6,16,56,0)'); x.shadowBlur = 0; x.fillStyle = sh; x.fillRect(0, 0, W, H);
+  x.shadowBlur = 14; x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = f(900, 64); x.fillText('تحدي', W - 60, 1270); const w1 = x.measureText('تحدي ').width;
+  x.fillStyle = '#F5C542'; x.fillText('الستين', W - 60 - w1, 1270);
+  x.fillStyle = '#DCE6F5'; x.font = f(600, 38); x.fillText(kind === 'pts' ? 'شارك الحين 👈' : 'جرّبها مع صفك 👈', W - 60, 1190); x.shadowBlur = 0;
   return { c, t1, me };
 }
 async function shareCard(kind, a){
