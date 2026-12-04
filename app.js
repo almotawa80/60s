@@ -1495,7 +1495,7 @@ function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => 
   if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f; } /* v1148: study mode shows only «موادي» */
   const chip = S.solo ? '' : '<button class="wd-chip" data-act="ar-isl">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
   sPage('ar', '<div class="ar ar-cw">' + wdTop('مناهج الكويت', chip) + cwMeHtml(h) +
-    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + stBarHtml() : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); stSegPlace(); requestAnimationFrame(stSegPlace); setTimeout(stSegPlace, 450); stLine(); psCheck('cur'); }
 /* v1112 (Khalid «تمام بس البناء يكون بشكل الثيم الحالي», preview https://claude.ai/artifact/6HwELJ4SLNDh9jizkU38Hg): «📖 مذاكرة» in each curriculum subject.
    Pick the grade (any stage, defaults to the student's class) and lessons, then the same arena round against the host, no points, no level
@@ -1517,7 +1517,7 @@ function stLine(){ const nm = document.getElementById('ar-onm'); if (!nm) return
   if (!stOn() || !s) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'cw-sl'; nm.appendChild(el); ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(k => el.addEventListener(k, e => e.stopPropagation(), { passive: true })); } /* v1117: taps on this line never turn the islands */
   const c = stCur(s), l = c.l[0];
-  el.innerHTML = '<button class="ls" data-act="cws-ls">' + ST_GN[c.g] + ' · ' + esc(c.l.length ? 'لين: ' + c.l[c.l.length - 1] : 'كل الدروس') + ' ✎</button>';
+  el.innerHTML = '<button class="ls" data-act="cws-ls"><small>📖 مذاكرة</small>' + ST_GN[c.g] + ' · ' + esc(c.l.length ? 'لين: ' + c.l[c.l.length - 1] : 'كل الدروس') + ' ✎</button><button class="ar2 stg" data-act="stp-me" aria-label="إعدادات المذاكرة">⚙</button>'; /* v1152 (Khalid): the floating «وضع المذاكرة شغّال» bar is gone (it covered the level card and islands in landscape); the mode shows as a label on the lesson pill and ⚙ opens the setup in «أنا» */
   if (!ST.info[s]) stInfo(s).then(() => stLine(), () => {}); }
 async function stInfo(s){ if (!ST.info[s]) ST.info[s] = await rpc('arena_study_info', { p_token: S.token, p_subject: s }); return ST.info[s]; }
 function stSegPlace(){ const sg = document.querySelector('.ar-cw .cw-seg'), c = document.querySelector('.ar-cw .cw-me'); if (sg && c) sg.style.top = (c.offsetTop + c.offsetHeight + 10) + 'px'; }

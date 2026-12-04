@@ -8497,3 +8497,4 @@ html body .pv.pvx .pv-panel .qbox .qa-spk:active,html body .pv.pvx .opts .opt .q
 html body:not(#a):not(#b) .modal-back:not(.asx){align-items:center;padding:12px}
 html body:not(#a):not(#b) .modal-back:not(.asx) .modal{border-radius:28px!important;border-bottom:1px solid rgb(63,101,128)!important;margin-bottom:0;max-height:calc(94dvh - var(--kb,0px))}
 }
+.cw-sl .ls small{display:block;font-size:11px;font-weight:700;color:#39C7CF;line-height:1.2;margin-bottom:1px}.cw-sl .ls{line-height:1.25}.cw-sl .ar2.stg{font-size:15px}
