@@ -8492,3 +8492,8 @@ html body .pv.pvx .pv-panel .qbox .qa-spk:active,html body .pv.pvx .opts .opt .q
 .lp-c{background:rgba(57,199,207,.18)!important;outline:2px solid #39C7CF}
 .lp-l li.lp-c>i{background:#F5B72B;color:#2a1c00}
 .stp-ft{display:flex;gap:8px;margin-top:10px}.stp-ft .btn{flex:1}.stp-ft .ghost{background:transparent;border:1.5px solid #39C7CF;color:#39C7CF}
+/* v1151 (Khalid): sheets are centred with all four corners round on wide screens and in landscape; bottom sheets only on portrait phones. The glass rule had higher specificity, so the bottom corners stayed square. */
+@media(min-width:700px),(orientation:landscape) and (max-height:600px){
+html body:not(#a):not(#b) .modal-back:not(.asx){align-items:center;padding:12px}
+html body:not(#a):not(#b) .modal-back:not(.asx) .modal{border-radius:28px!important;border-bottom:1px solid rgb(63,101,128)!important;margin-bottom:0;max-height:calc(94dvh - var(--kb,0px))}
+}
