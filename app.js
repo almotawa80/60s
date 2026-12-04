@@ -10012,3 +10012,16 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 (() => { let w0 = innerWidth; const fix = () => { if (Math.abs(innerWidth - w0) < 2) return; w0 = innerWidth; const m = document.querySelector('meta[name=viewport]'); if (m) { const c = m.content; m.content = c.replace('initial-scale=1', 'initial-scale=1.0001'); requestAnimationFrame(() => { m.content = c; }); }
   if (scrollX) scrollTo(0, scrollY); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; };
   addEventListener('resize', () => setTimeout(fix, 60)); addEventListener('orientationchange', () => setTimeout(fix, 250)); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) { w0 = -1; fix(); } }); })();
+
+/* v1172 SKY: twinkling stars + meteors behind student screens (Khalid). Stars sit in the upper sky, each with its own speed and delay. */
+(function SKY(){ try {
+  const sky = document.createElement('div'); sky.id = 'sky'; sky.setAttribute('aria-hidden', 'true'); const R = (a, b) => a + Math.random() * (b - a);
+  let h = ''; for (let n = 0; n < 46; n++) { const big = n < 9, top = Math.pow(Math.random(), 1.4) * 62, s = big ? R(2, 3) : R(1, 1.8);
+    h += '<i class="' + (big ? (n % 3 ? 'b' : 'g') : '') + '" style="left:' + R(1, 99).toFixed(1) + '%;top:' + top.toFixed(1) + '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;--d:' + R(2.2, 6.5).toFixed(2) + 's;--w:-' + R(0, 6).toFixed(2) + 's;--lo:' + R(.12, .45).toFixed(2) + '"></i>'; }
+  sky.innerHTML = h; document.body.appendChild(sky);
+  const met = () => { if (!document.hidden && !document.body.classList.contains('wide') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      const m = document.createElement('b'), d = R(.9, 1.5); m.style.cssText = 'left:' + R(35, 105).toFixed(0) + '%;top:' + R(2, 32).toFixed(0) + '%;--a:' + R(-38, -22).toFixed(0) + 'deg;--l:' + R(34, 58).toFixed(0) + 'vmax;--d:' + d.toFixed(2) + 's';
+      sky.appendChild(m); setTimeout(() => m.remove(), d * 1000 + 100); }
+    setTimeout(met, R(6000, 14000)); };
+  setTimeout(met, 2500);
+} catch(e){} })();

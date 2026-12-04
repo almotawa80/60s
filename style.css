@@ -8592,3 +8592,14 @@ html body #intro .in-wm{position:relative;z-index:1;margin:0 0 max(5vh,calc(env(
 @keyframes inArt{from{opacity:0;transform:translateX(-50%) scale(1.06)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){html body #intro .in-art{animation:none}}
 #cw-rb.ld{opacity:.55;transition:opacity .15s}
+/* v1172 (Khalid «نجوم تلمع… تومض ويقل وميضها كانها حقيقة» + «نيازك وشهب»): live sky behind student screens, each star twinkles on its own clock, a meteor crosses now and then (app.js SKY) */
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+body.wide #sky{display:none}
+#sky i{position:absolute;border-radius:50%;background:#fff;animation:skTw var(--d) ease-in-out var(--w) infinite;opacity:var(--lo)}
+#sky i.b{box-shadow:0 0 6px 1px rgba(200,220,255,.75)}
+#sky i.g{background:#FFF3C8;box-shadow:0 0 7px 1px rgba(255,220,140,.7)}
+@keyframes skTw{0%,100%{opacity:var(--lo);transform:scale(.8)}45%{opacity:1;transform:scale(1.15)}55%{opacity:.95;transform:scale(1)}}
+#sky b{position:absolute;height:2px;width:140px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(190,215,255,.55) 30%,transparent);transform-origin:0 50%;opacity:0;animation:skMet var(--d) cubic-bezier(.3,.1,.6,1) forwards}
+#sky b::before{content:"";position:absolute;left:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(210,230,255,.9)}
+@keyframes skMet{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scaleX(.3)}12%{opacity:1}70%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--l) * -1)) scaleX(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--l) * -1.25)) scaleX(.6)}}
+@media (prefers-reduced-motion:reduce){#sky i{animation:none;opacity:.8}#sky b{display:none}}
