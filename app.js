@@ -5347,7 +5347,11 @@ const CST = id => CL.stat[id] || { pts: 0, rounds: 0, today: false };
 /* v1108 (Khalid «نفذ»): search a name across all classes + 3 filters (not joined / not played today / waiting approval) */
 const CL_F = [['in', 'ما دخلوا'], ['today', 'ما لعبوا اليوم'], ['pend', 'ينتظرون موافقتك']];
 function clSrchHtml(){ const f = CL.f2 || '';
-  return `<div class="cl-srch"><input id="cl-q" type="search" placeholder="ابحث عن طالب في كل الصفوف" value="${esc(CL.q2 || '')}" autocomplete="off" enterkeyhint="search"><div class="cl-flt">${CL_F.map(x => `<button class="${f === x[0] ? 'on' : ''}" data-act="cl-f" data-f="${x[0]}">${x[1]}</button>`).join('')}</div><div id="cl-res"></div></div>`; }
+  const fic = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>', fl = CL_F.find(x => x[0] === f);
+  /* v1158 (Khalid «خانة البحث في الصفوف سوها نفس بحث اسئلة التحدي والفلتر نفسه»): same search box + filter button as the questions search; the 3 filters live in a sheet */
+  return `<div class="cl-srch"><div class="wq-top"><div class="wq-sb"><input id="cl-q" type="search" placeholder="🔍 ابحث عن طالب في كل الصفوف" value="${esc(CL.q2 || '')}" autocomplete="off" enterkeyhint="search"></div><button class="wq-fb${f ? ' on' : ''}" data-act="cl-fopen" aria-label="الفلتر">${fic}${f ? '<i>1</i>' : ''}</button></div>${fl ? `<div class="cl-flt cl-fon"><button class="on" data-act="cl-f" data-f="${f}">${fl[1]} ✕</button></div>` : ''}<div id="cl-res"></div></div>`; }
+ACTS['cl-fopen'] = () => { const f = CL.f2 || ''; modal(`<div class="cl-fsh"><h3 class="sheet-t">فلتر الطلاب</h3><div class="cl-flt">${[['', 'الكل']].concat(CL_F).map(x => `<button class="${f === x[0] ? 'on' : ''}" data-act="cl-fset" data-f="${x[0]}">${x[1]}</button>`).join('')}</div></div>`); };
+ACTS['cl-fset'] = t => { CL.f2 = t.dataset.f || ''; closeModals(); const w = document.querySelector('.cl-srch'); if (w) { const q = document.getElementById('cl-q'), v = q ? q.value : ''; w.outerHTML = clSrchHtml(); const q2 = document.getElementById('cl-q'); if (q2) q2.value = v; } clSrchRun(); };
 function clSrchRun(){ const box = document.getElementById('cl-res'), rows = document.getElementById('cl-rows'); if (!box) return;
   const q = nmKey(CL.q2 || ''), f = CL.f2 || ''; if (!q && !f) { box.innerHTML = ''; if (rows) rows.hidden = false; return; }
   const hits = []; CL.classes.forEach(c => (CL.students[c.id] || []).forEach(st => { if (st.deleted_at) return;
@@ -5358,7 +5362,7 @@ function clSrchRun(){ const box = document.getElementById('cl-res'), rows = docu
   if (rows) rows.hidden = true;
   box.innerHTML = `<small class="cl-rn">${hits.length ? hits.length + (hits.length > 10 || hits.length < 3 ? ' طالب' : ' طلاب') : 'ما فيه أحد'}</small>` + hits.slice(0, 200).map(([c, st]) => `<button class="cl-hit" data-act="s-card" data-id="${st.id}" data-cid="${c.id}"><b>${esc(st.name)}</b><small>${esc(c.name)}</small></button>`).join(''); }
 document.addEventListener('input', e => { if (e.target.id === 'cl-q') { CL.q2 = e.target.value; clSrchRun(); } });
-ACTS['cl-f'] = t => { CL.f2 = CL.f2 === t.dataset.f ? '' : t.dataset.f; document.querySelectorAll('.cl-flt button').forEach(b => b.classList.toggle('on', b.dataset.f === CL.f2)); clSrchRun(); };
+ACTS['cl-f'] = () => ACTS['cl-fset']({ dataset: { f: '' } });
 /* simple class page (v98): big code + one share button, new students, ranked list, add row; rest under ⋯ */
 function classPage(c){
   const st0 = CL.students[c.id] || [], comp = CL.comps[c.id];

@@ -8509,3 +8509,6 @@ html body:not(#a):not(#b) .modal-back:not(.asx) .modal{border-radius:28px!import
 html body.wide.dark:not(#a):not(#b) .modal .st1-pr>div{background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.035))!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:none!important}
 html body.wide:not(.dark):not(#a):not(#b) .modal .st1-pr .up b{color:#0E8A92}
 html body.wide:not(.dark):not(#a):not(#b) .cp-pr{color:#0E8A92;background:rgba(14,138,146,.1)}
+.cl-srch .wq-top{margin-bottom:6px}.cl-fon{margin-bottom:6px}.cl-fsh .cl-flt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 0 10px}
+html body:not(#a):not(#b) .cl-flt button.on{background:#2B6390;border-color:#2B6390;color:#fff}
+html body.wide:not(.dark):not(#a):not(#b) .cl-flt button.on{background:#16354D;border-color:#16354D}
