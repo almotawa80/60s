@@ -105,15 +105,12 @@ section{padding-block:44px}
 .row.me{outline:2px solid var(--gold)}
 
 /* ---- teacher ---- */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;counter-reset:s}
+.steps{display:grid;grid-template-columns:1fr;gap:14px;counter-reset:s}
+@media (min-width:600px){.steps{grid-template-columns:1fr 1fr}}@media (min-width:1000px){.steps{grid-template-columns:repeat(4,1fr)}}
 .step{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:6px}
 .step::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--gold);color:#000;font-weight:900;font-size:20px;display:grid;place-items:center}
 .step h3{font-size:20px;font-weight:900}
 .step p{color:var(--soft);font-weight:600}
-.today{margin:18px auto 0;max-width:420px;background:var(--card);border-radius:22px;padding:18px;text-align:center}
-.today small{color:var(--soft);font-weight:700}
-.today .big{font-size:34px;font-weight:900}
-.today .bar{margin-top:8px} .today .bar i{background:var(--ok);width:75%}
 .step::before{color:#061038}
 .end{text-align:center;padding-block:36px 56px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .end p{color:var(--soft);font-weight:700}
@@ -192,13 +189,13 @@ section{padding-block:44px}
 </div></section>
 
 <section><div class="wrap">
-  <div class="sec-h"><h2>للمعلم: ثلاث خطوات وتبدأ</h2><p>مجاني للمعلم، وما ياخذ من حصتك شي.</p></div>
+  <div class="sec-h"><h2>للمعلم: أربع خطوات وتبدأ</h2><p>مجاني للمعلم، وما ياخذ من حصتك شي.</p></div>
   <div class="steps">
     <div class="step"><h3>سوّ صفك</h3><p>اكتب أسماء طلابك أو صوّر الكشف، وشاركهم رمز الصف.</p></div>
     <div class="step"><h3>اختر الدروس</h3><p>أسئلة جاهزة من المنهج، أو ضيف أسئلتك من صورة أو ملف.</p></div>
     <div class="step"><h3>تابع المشاركة</h3><p>تشوف مين لعب اليوم ومين باقي، وتذكّرهم بضغطة.</p></div>
+    <div class="step"><h3>شوف النتائج</h3><p>تقرير لكل طالب ولكل درس، و«فنار الصف» يبين لك الدرس الصعب وتنشر لهم تدريب عليه بضغطة.</p></div>
   </div>
-  <div class="today"><small>لعبوا اليوم</small><div class="big">9 من 12</div><div class="bar"><i></i></div></div>
 </div></section>
 
 <footer class="wrap end">
