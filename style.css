@@ -8592,7 +8592,7 @@ html body #intro .in-wm{position:relative;z-index:1;margin:0 0 max(5vh,calc(env(
 @keyframes inArt{from{opacity:0;transform:translateX(-50%) scale(1.06)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 @media (prefers-reduced-motion:reduce){html body #intro .in-art{animation:none}}
 #cw-rb.ld{opacity:.55;transition:opacity .15s}
-/* v1172 (Khalid «نجوم تلمع… تومض ويقل وميضها كانها حقيقة» + «نيازك وشهب»): live sky behind student screens, each star twinkles on its own clock, a meteor crosses now and then (app.js SKY) */
+/* v1173 (Khalid «نجوم تلمع… تومض ويقل وميضها كانها حقيقة» + «نيازك وشهب»): live sky behind student screens, each star twinkles on its own clock, a meteor crosses now and then (app.js SKY) */
 #sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 body.wide #sky{display:none}
 #sky i{position:absolute;border-radius:50%;background:#fff;animation:skTw var(--d) ease-in-out var(--w) infinite;opacity:var(--lo)}
