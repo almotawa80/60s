@@ -8615,3 +8615,12 @@ body.wide #sky{display:none}
 .sr2-b{gap:8px}.sr2-b .btn{min-height:46px;padding-top:10px;padding-bottom:10px}
 .sr2-bk{padding:6px}
 }
+/* v1176 (Khalid «نخلي البطاقة مكان واحد ثابت ما تنزل وتصعد»): «تقريري» keeps one height for every tab; the body scrolls inside */
+.cw-sh{height:min(76dvh,640px)}
+html body #cw-rb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html body #cw-rb .cw-emp{margin:auto 0}
+/* v1176 (Khalid «لما أطفيه أبي الصفوف اللي تحتها تختفي، ولما أشغله ترجع تظهر») */
+html body .s-me-l.stp.off .stp-r{display:none!important}
+.s-me-l.stp.go .stp-r{animation:stpIn .3s ease-out both}
+.s-me-l.stp.go .stp-r:nth-child(3){animation-delay:.04s}.s-me-l.stp.go .stp-r:nth-child(4){animation-delay:.08s}.s-me-l.stp.go .stp-r:nth-child(5){animation-delay:.12s}
+@keyframes stpIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}

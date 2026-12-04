@@ -1589,7 +1589,7 @@ function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.fi
     '<button class="stp-r" data-act="stp-l"><i>' + ic('checkc') + '</i><span class="grow">دروسي</span>' + v(lim.length ? arSubj(lim[0]).n + ' ' + stpLTxt(lim[0]) + (lim.length > 1 ? ' +' + (lim.length - 1) : '') : 'كل الدروس') + ch + '</button>' +
     '<button class="stp-r" data-act="stp-t"><i>' + ic('clock') + '</i><span class="grow">الوقت<small>طفّه لو تبي تجاوب براحتك</small></span><em class="sw' + (stNT() ? '' : ' on') + '"></em></button></div></div>'; }
 function stpRe(){ const el = document.getElementById('stp'); if (el) el.outerHTML = stpCard(); }
-ACTS['stp-on'] = () => { const on = !stOn(); LS.set('mc_st_on', on ? '1' : '0'); stpRe(); haptic && haptic(); if (on && !stpG()) ACTS['stp-g'](); else toast(on ? 'وضع المذاكرة شغّال 📖' : 'رجعنا للتحدي بالنقاط'); };
+ACTS['stp-on'] = () => { const on = !stOn(); LS.set('mc_st_on', on ? '1' : '0'); stpRe(); if (on) { const c = document.querySelector('#stp .stp'); if (c) c.classList.add('go'); } haptic && haptic(); if (on && !stpG()) ACTS['stp-g'](); else toast(on ? 'وضع المذاكرة شغّال 📖' : 'رجعنا للتحدي بالنقاط'); };
 ACTS['stp-t'] = () => { const nt = !stNT(); LS.set('mc_st_nt', nt ? '1' : '0'); stpRe(); toast(nt ? 'بدون وقت: جاوب براحتك' : 'الوقت شغّال ⏱'); };
 const STPX = {};
 function stpGSheet(){ const all = STPX.all || [], gs = [...new Set([].concat(...all.map(s => stGrades(s))))].sort((a, b) => a - b), cur = STPX.stg != null ? STPX.stg : stStg(stpG() || (AR.h && AR.h.grade) || 7);
