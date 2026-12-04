@@ -2636,6 +2636,7 @@ function demoSubmit(idx, seq){
 /* v1137 read-aloud for young kids (Khalid 2026-12-03: grades 1-3 struggle to read). tts/qa.json maps a question/answer text as stored
    to [vowelled text, audio id]; audio lives in the public bucket «qa» as b/<id>.mp3 (boy voice) and g/<id>.mp3 (girl voice), made by the «tts» edge function.
    The question and each answer are read one by one (the answer being read lights up), then attempt_ready restarts the server clock so the timer starts after reading. */
+const QA_CUT = { 'b/aca624aea1cbce94': 4.1, 'b/da422447276c6a6b': 2.6, 'b/1d78a4212f8accff': 6.1, 'b/1e1ad01906c3a811': 6.4 }; /* v1175: boy recordings of «... » questions that end in a long hum (scan of all 4292 files 2026-12-04) */
 const QA = (() => {
   let map = null, loading = null, gen = 0, src = null;
   const base = (window.APP_CONFIG && APP_CONFIG.SUPABASE_URL || '') + '/storage/v1/object/public/qa/', bufs = {};
@@ -2647,7 +2648,9 @@ const QA = (() => {
     return bufs[k] = fetch(base + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete bufs[k]; return null; }); }
   function stop(){ gen++; if (src) { try { src.stop(); } catch(e){} src = null; } MU.duck && MU.duck(1); }
   async function say(id, g){ const b = await Promise.race([buf(id), new Promise(r => setTimeout(() => r(null), 4000))]), ac = FX.ctx(); if (!b || !ac || g !== gen) return false;
-    return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (b.duration + .5) * 1000); s.start(); }); }
+    const cut = QA_CUT[voice() + '/' + id], dur = cut ? Math.min(b.duration, cut) : b.duration; /* v1175 (Khalid «بعد أن يقول من الصوت يستمر في طنة»): some recordings end in a long hum; QA_CUT stops them where the speech ends, with a short fade */
+    return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (dur + .5) * 1000);
+      if (cut) { const t0 = ac.currentTime; v.gain.setValueAtTime(1, t0 + Math.max(0, dur - .25)); v.gain.linearRampToValueAtTime(0, t0 + dur); s.start(0, 0, dur); } else s.start(); }); }
   /* reads q (question object) aloud; resolves true when everything was read, false when skipped/stopped */
   async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (off() || !au(e) || !FX.ctx()) return false;
     /* v1170 (Khalid «الصوت ما يشتغل الا لما اضغط ع السماعة»): the voice no longer depends on the effects switch (it has its own speaker toggle), and a context that is still waking up gets 2s to start instead of skipping the reading */
