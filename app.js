@@ -847,13 +847,14 @@ function honorHtml(b){
     (pod.length ? '<div class="honor-l">' + pod.map((x, i) => '<div><span>' + ['🥇', '🥈', '🥉'][i] + '</span><b>' + esc(x.name) + '</b><small>' + x.pts + ' نقطة</small></div>').join('') + '</div><small class="honor-f">الأعلى نقاطاً في مرحلة جمع النقاط</small>' : '') + '</div>';
 }
 /* v154 badges with levels: student_home.badges = [{k, n}] (old format {k, on, n} still read) */
+const bgImg = n => '<img class="bg2-img no-si" src="img/bdg/' + n + '.webp?v=1" alt="" draggable="false">';
 const BG2 = [
-  { k: 'fast', i: '⚡', n: 'البرق', d: 'إجابة صحيحة في أقل من 3 ثوانٍ', t: [1, 10, 50], u: 'إجابة' },
-  { k: 'first', i: '🎯', n: 'أول جولة', d: 'أنهيت أول جولة رسمية', t: [1], u: 'جولة' },
-  { k: 'practice', i: '🏆', n: 'المتدرّب', d: 'جولات تدريب', t: [10, 25, 50], u: 'جولة' },
-  { k: 'streak', i: ic('flame'), n: 'متتالي', d: 'أيام لعب وراء بعض', t: [3, 7, 30], u: 'يوم' },
-  { k: 'perfect', i: '💯', n: 'كلها صح', d: 'جولة كل أسئلتها صح', t: [1, 5, 20], u: 'جولة' },
-  { k: 'correct', i: '📚', n: 'المجتهد', d: 'إجابات صحيحة', t: [25, 100, 500], u: 'إجابة' }];
+  { k: 'fast', i: bgImg('stopwatch'), n: 'السريع', d: 'إجابة صحيحة في أقل من 3 ثوانٍ', t: [1, 10, 50], u: 'إجابة' },
+  { k: 'first', i: bgImg('compass'), n: 'أول جولة', d: 'أنهيت أول جولة رسمية', t: [1], u: 'جولة' },
+  { k: 'practice', i: bgImg('sail'), n: 'المتدرّب', d: 'جولات تدريب', t: [10, 25, 50], u: 'جولة' },
+  { k: 'streak', i: bgImg('lighthouse'), n: 'متتالي', d: 'أيام لعب وراء بعض', t: [3, 7, 30], u: 'يوم' },
+  { k: 'perfect', i: bgImg('pearl'), n: 'كلها صح', d: 'جولة كل أسئلتها صح', t: [1, 5, 20], u: 'جولة' },
+  { k: 'correct', i: bgImg('pearls'), n: 'المجتهد', d: 'إجابات صحيحة', t: [25, 100, 500], u: 'إجابة' }];
 const BG_LV = [['br', 'برونزي'], ['sv', 'فضي'], ['gd', 'ذهبي']];
 function bgVals(){ const h = S.home || {}, v = {}; ((h.badges) || []).forEach(x => {
     const old = { practice10: 'practice', streak3: 'streak' }[x.k] || x.k;
