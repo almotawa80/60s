@@ -8646,3 +8646,25 @@ html body .ar-find .ar-fs{width:80px;height:80px;font-size:34px}
 }
 /* v1180 (Khalid, iPhone Duo inner screen portrait + landscape): the login art sat off-centre (the 560px picture overflowed its 448px column) with a hard right edge, and in landscape it pushed «أنا معلم؟» off the screen */
 @media(min-width:560px){html body:not(#q) .sh.sl .sl-hero.sl-art img.sl-art-i{margin:0 calc((100% - min(100vw,560px)) / 2)!important;height:min(470px,max(280px,calc(100dvh - 330px)))!important;object-position:50% 22%!important;-webkit-mask:linear-gradient(180deg,#000 60%,transparent),linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)!important;-webkit-mask-composite:source-in!important;mask:linear-gradient(180deg,#000 60%,transparent),linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)!important;mask-composite:intersect!important}}
+/* v1182 (Khalid «ليش شاشة البداية للحين جذي»): teacher onboarding (#ob, also the demo) moves from black + red to the teacher Night Sea (same vars as the teacher screens); no red anywhere */
+html body #ob{background:linear-gradient(180deg,var(--n0) 0%,#0F2E44 50%,var(--n2) 100%) fixed!important;background-color:var(--n0)!important;color:#fff;--card:var(--n1);--ink:#fff;--muted:var(--n7);--soft:var(--n5);--line:var(--n3)}
+html body #ob .obr-demo{background:rgba(255,255,255,.1)!important;color:#D8E6EE!important}
+html body #ob .obr-pill{background:var(--n1)!important;color:#fff!important;border:1px solid var(--n3)!important}
+html body #ob .obr-q{background:var(--n1)!important;border:1px solid var(--n3)!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
+html body #ob .obr-dots i{background:var(--n3)!important;box-shadow:none!important}html body #ob .obr-dots i.ok{background:#39C7CF!important}html body #ob .obr-dots i.cur{background:#F5B72B!important;box-shadow:0 0 0 3px rgba(245,183,43,.3)!important}
+html body #ob .ob-t{background:var(--n1)!important;border:1px solid var(--n3)!important;box-shadow:0 5px 0 var(--n0)!important;color:#fff!important}
+html body #ob .ob-t.on{background:var(--n6)!important;border-color:var(--tl)!important;color:#fff!important;box-shadow:0 5px 0 var(--n5)!important}
+html body #ob .obr-chk .ob-t::before{border-color:var(--n4)!important;background:transparent!important}
+html body #ob .obr-chk .ob-t.on::before{border-color:#fff!important;background:#fff!important;color:var(--n6)!important}
+html body #ob .ob-t.add,html body #ob .ob-g>button[data-act="ob-other"],html body #ob .ob-other{background:transparent!important;border:1.5px dashed var(--n4)!important;box-shadow:none!important}
+html body #ob .gp-seg{background:var(--n1)!important;border:1px solid var(--n3)}html body #ob .gp-seg button{color:var(--n7)!important}html body #ob .gp-seg button.on{background:var(--n6)!important;color:#fff!important}
+html body #ob .gp-t{background:var(--n1)!important;border:1.5px solid var(--n3)!important;color:#fff!important}html body #ob .gp-t.on{background:var(--n6)!important;border-color:var(--tl)!important}
+html body #ob .btn,html body #ob .obr-go:not(.soft){background:var(--n6)!important;color:#fff!important;box-shadow:0 5px 0 var(--n5)!important;border:0!important}
+html body #ob .obr-go:not(.soft){box-shadow:0 5px 0 var(--n5),0 -10px 24px 10px var(--n0)!important}
+html body #ob .btn:disabled{background:var(--n5)!important;color:var(--n7)!important;opacity:1!important}
+html body #ob .btn.soft{background:var(--n1)!important;border:1px solid var(--n3)!important;box-shadow:none!important;color:#fff!important}
+html body #ob .obr-cr{background:var(--n1)!important;border:1px solid var(--n3)}html body #ob .obr-cr .btn{background:var(--n6)!important;box-shadow:none!important}
+html body #ob .ob-in,html body #ob .obr-row,html body #ob .obr-sum,html body #ob .obr-cl{background:var(--n1)!important;border-color:var(--n3)!important;color:#fff!important}
+html body #ob .obr-code{color:#F5B72B!important}
+html body #ob .obr-nav{background:linear-gradient(rgba(16,87,98,0),var(--n2) 35%)!important}html body #ob .obr-nav .obr-go{box-shadow:0 5px 0 var(--n5)!important}
+html body #ob .obr-bk{background:var(--n1)!important;border:1px solid var(--n3)!important;box-shadow:none!important;color:#fff!important}
