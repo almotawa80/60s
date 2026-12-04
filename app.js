@@ -60,6 +60,7 @@ const ICON = {
   pad:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4"/><path d="M16 11.5h.01M18 13.5h.01"/>',
   pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
   home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  book:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
   layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -333,7 +334,7 @@ function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.
     '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>مستواك</span><b>المستوى ' + (l.n || 1) + '</b></div><button class="so-grrow" data-act="so-dch"><span>منطقتك</span><b>' + esc(m.district || 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس مستواك.</p>' +
     '<button class="so-join" data-act="so-join"><span class="grow"><b>عندك رمز صف؟</b><small>انضم لصف معلمك وخذ تقدمك معك</small></span><span class="set-chev">' + ic('back') + '</span></button>' +
-    '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+    stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
     '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div></div>'); }
 ACTS['so-join'] = async () => { const v = await ask('اكتب رمز الصف اللي عطاك إياه معلمك', { title: 'عندك رمز صف؟', input: '', placeholder: 'ABC123', ok: 'التالي' }); if (v == null) return; const c = normCode(String(v)).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('اكتب الرمز كامل'); location.hash = '#/j/' + c; };
 ACTS['so-grch'] = () => { const m = (S.home && S.home.me) || {};
@@ -1490,10 +1491,11 @@ async function cwRepShow(d){ const box = document.getElementById('cw-rb'); if (!
   catch (e) { if (AR.cwD === d && document.getElementById('cw-rb')) document.getElementById('cw-rb').innerHTML = '<p class="cw-emp">ما قدرنا نجيب التقرير الحين، جرّب بعد شوي.</p>'; } }
 ACTS['cw-rep'] = () => { modal('<div class="cw-sh"><div class="cw-hd"><b>تقريري</b><button class="cw-x" data-act="close-modal" aria-label="إغلاق">✕</button></div><div class="cw-tabs" role="tablist">' + [1, 7, 30].map(d => '<button role="tab" data-act="cw-rep-t" data-d="' + d + '">' + CW_P[d][0] + '</button>').join('') + '</div><div id="cw-rb"></div></div>'); cwRepShow(7); };
 ACTS['cw-rep-t'] = t => cwRepShow(+t.dataset.d);
-function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
+function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
+  if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f; } /* v1148: study mode shows only «موادي» */
   const chip = S.solo ? '' : '<button class="wd-chip" data-act="ar-isl">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
   sPage('ar', '<div class="ar ar-cw">' + wdTop('مناهج الكويت', chip) + cwMeHtml(h) +
-    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + stSegHtml() : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
+    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + stBarHtml() : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); stSegPlace(); requestAnimationFrame(stSegPlace); setTimeout(stSegPlace, 450); stLine(); psCheck('cur'); }
 /* v1112 (Khalid «تمام بس البناء يكون بشكل الثيم الحالي», preview https://claude.ai/artifact/6HwELJ4SLNDh9jizkU38Hg): «📖 مذاكرة» in each curriculum subject.
    Pick the grade (any stage, defaults to the student's class) and lessons, then the same arena round against the host, no points, no level
@@ -1515,7 +1517,7 @@ function stLine(){ const nm = document.getElementById('ar-onm'); if (!nm) return
   if (!stOn() || !s) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'cw-sl'; nm.appendChild(el); ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(k => el.addEventListener(k, e => e.stopPropagation(), { passive: true })); } /* v1117: taps on this line never turn the islands */
   const c = stCur(s), l = c.l[0];
-  el.innerHTML = '<button class="ls" data-act="cws-ls">' + ST_GN[c.g] + ' · ' + esc(stLesTxt(c.l)) + ' ✎</button>';
+  el.innerHTML = '<button class="ls" data-act="cws-ls">' + ST_GN[c.g] + ' · ' + esc(c.l.length ? 'لين: ' + c.l[c.l.length - 1] : 'كل الدروس') + ' ✎</button>';
   if (!ST.info[s]) stInfo(s).then(() => stLine(), () => {}); }
 async function stInfo(s){ if (!ST.info[s]) ST.info[s] = await rpc('arena_study_info', { p_token: S.token, p_subject: s }); return ST.info[s]; }
 function stSegPlace(){ const sg = document.querySelector('.ar-cw .cw-seg'), c = document.querySelector('.ar-cw .cw-me'); if (sg && c) sg.style.top = (c.offsetTop + c.offsetHeight + 10) + 'px'; }
@@ -1556,6 +1558,62 @@ async function stPlay(s, gr, les){
     haptic(); await arVs(g); if (AR.gen !== g) return; arQ();
   } catch(e){ if (AR.gen === g) { toast(/no_questions/.test(String(e && e.message)) ? 'هالدروس ما فيها أسئلة كافية، اختار غيرها' : errMsg(e)); arHome(); } }
   finally { AR.busy = false; } }
+/* v1148 (Khalid «تمام بس راعي الثيم» on /mnt/project-files/previews/study-setup.png; «طريقة اختيار الدروس خلها ابسط»): study mode is set up once from «أنا» → «مذاكرتي»:
+   on/off (mc_st_on), one grade for all subjects (mc_st_g), subjects (mc_st_subs, empty = all), lessons per subject = «وين وصلتوا؟» one tap (mc_st_<s>.l = the lessons up to it),
+   ⏱ الوقت (mc_st_nt = '1' → no clock; arena_answer accepts late answers in prac/study rounds). The curricula world then shows only those subjects and a bar instead of the «تحدي | مذاكرة» switch. */
+function stpG(){ return +LS.get('mc_st_g') || 0; }
+function stpSubs(){ try { return JSON.parse(LS.get('mc_st_subs') || '[]') || []; } catch (e) { return []; } }
+function stNT(){ return LS.get('mc_st_nt') === '1'; }
+function stBarHtml(){ return stOn() ? '<div class="cw-seg cw-stb"><button class="on" data-act="stp-me">📖 وضع المذاكرة شغّال · غيّر</button></div>' : ''; }
+ACTS['stp-me'] = () => ACTS['s-tab']({ dataset: { t: 'me' } });
+async function stpLoad(){ if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); const all = (AR.h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة').map(x => x.s);
+  await Promise.all(all.map(s => stInfo(s).catch(() => null))); return all; }
+function stpLes(s, g){ const i = ST.info[s], gi = i && i.g.find(x => x.g === g); return gi ? gi.l.filter(x => x.n >= 4).map(x => x.l) : []; }
+function stpMine(all){ const g = stpG(), sel = stpSubs(), has = all.filter(s => stpLes(s, g).length); const m = has.filter(s => sel.indexOf(s) >= 0); return m.length ? m : has; }
+function stpLTxt(s){ const c = stGet(s), l = c.g === stpG() ? c.l || [] : []; return l.length ? 'لين: ' + l[l.length - 1] : 'كل الدروس'; }
+function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.filter(s => (stGet(s).l || []).length && stGet(s).g === g);
+  const v = t => '<b class="stp-v">' + esc(t) + '</b>', ch = '<span class="set-chev">' + ic('back') + '</span>';
+  return '<div id="stp"><p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر صفك وموادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
+    '<div class="s-me-l stp' + (on ? '' : ' off') + '">' +
+    '<button data-act="stp-on"><i>' + ic('book') + '</i><span class="grow">وضع المذاكرة</span><em class="sw' + (on ? ' on' : '') + '"></em></button>' +
+    '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي</span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' +
+    '<button class="stp-r" data-act="stp-s"><i>' + ic('layers') + '</i><span class="grow">موادي</span>' + v(sel.length ? sel.map(s => arSubj(s).n).join('، ') : 'كل المواد') + ch + '</button>' +
+    '<button class="stp-r" data-act="stp-l"><i>' + ic('checkc') + '</i><span class="grow">دروسي</span>' + v(lim.length ? arSubj(lim[0]).n + ' ' + stpLTxt(lim[0]) + (lim.length > 1 ? ' +' + (lim.length - 1) : '') : 'كل الدروس') + ch + '</button>' +
+    '<button class="stp-r" data-act="stp-t"><i>' + ic('clock') + '</i><span class="grow">الوقت<small>طفّه لو تبي تجاوب براحتك</small></span><em class="sw' + (stNT() ? '' : ' on') + '"></em></button></div></div>'; }
+function stpRe(){ const el = document.getElementById('stp'); if (el) el.outerHTML = stpCard(); }
+ACTS['stp-on'] = () => { const on = !stOn(); LS.set('mc_st_on', on ? '1' : '0'); stpRe(); haptic && haptic(); if (on && !stpG()) ACTS['stp-g'](); else toast(on ? 'وضع المذاكرة شغّال 📖' : 'رجعنا للتحدي بالنقاط'); };
+ACTS['stp-t'] = () => { const nt = !stNT(); LS.set('mc_st_nt', nt ? '1' : '0'); stpRe(); toast(nt ? 'بدون وقت: جاوب براحتك' : 'الوقت شغّال ⏱'); };
+const STPX = {};
+function stpGSheet(){ const all = STPX.all || [], gs = [...new Set([].concat(...all.map(s => stGrades(s))))].sort((a, b) => a - b), cur = STPX.stg != null ? STPX.stg : stStg(stpG() || (AR.h && AR.h.grade) || 7);
+  const stg = [0, 1, 2].filter(k => gs.some(g => stStg(g) === k));
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>أنت في أي صف؟</h3><p class="stp-d">الأسئلة تجيك من منهج صفك</p>' + (stg.length > 1 ? '<div class="cw-seg st-stg">' + stg.map(k => '<button class="' + (k === cur ? 'on' : '') + '" data-act="stp-stg" data-v="' + k + '">' + ['ابتدائي', 'متوسط', 'ثانوي'][k] + '</button>').join('') + '</div>' : '') +
+    '<div class="st-gc">' + gs.filter(g => stStg(g) === cur || stg.length < 2).map(g => '<button class="' + (g === stpG() ? 'on' : '') + '" data-act="stp-gp" data-v="' + g + '">' + ST_GN[g] + '</button>').join('') + '</div></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-g'] = async () => { try { STPX.all = await stpLoad(); } catch (e) { return toast(errMsg(e)); } STPX.stg = null; stpGSheet(); };
+ACTS['stp-stg'] = t => { STPX.stg = +t.dataset.v; stpGSheet(); };
+ACTS['stp-gp'] = t => { const g = +t.dataset.v; LS.set('mc_st_g', String(g)); (STPX.all || []).forEach(s => { if (stGet(s).g !== g) stSet(s, { g, l: [] }); });
+  LS.set('mc_st_subs', JSON.stringify(stpSubs().filter(s => stpLes(s, g).length))); if (!stOn()) LS.set('mc_st_on', '1'); closeModals(); stpRe(); toast('صفك: ' + ST_GN[g] + ' ✓'); };
+async function stpNeed(){ try { STPX.all = await stpLoad(); } catch (e) { toast(errMsg(e)); return false; } if (!stpG()) { STPX.stg = null; stpGSheet(); return false; } return true; }
+function stpSSheet(){ const g = stpG(), has = (STPX.all || []).filter(s => stpLes(s, g).length), sel = stpSubs();
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>موادي</h3><p class="stp-d">علّم على المواد اللي تبي تذاكرها</p><div class="st-tl stp-sj">' + has.map(s => { const im = AR_IMG[s]; return '<button class="wd-gb' + (sel.indexOf(s) >= 0 ? ' on' : '') + '" data-act="stp-sp" data-s="' + esc(s) + '">' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<span>' + esc(arSubj(s).n) + '</span></button>'; }).join('') + '</div>' +
+    '<button class="btn" data-act="close-modal">تم · ' + (sel.length ? sel.length + (sel.length === 1 ? ' مادة' : ' مواد') : 'كل المواد') + '</button></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-s'] = async () => { if (await stpNeed()) stpSSheet(); };
+ACTS['stp-sp'] = t => { const s = t.dataset.s, a = stpSubs(), k = a.indexOf(s); if (k >= 0) a.splice(k, 1); else a.push(s); LS.set('mc_st_subs', JSON.stringify(a)); stpSSheet(); stpRe(); };
+function stpLSheet(){ const mine = stpMine(STPX.all || []);
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>دروسي</h3><p class="stp-d">اختر المادة، واضغط آخر درس وصلتوا له بالمدرسة</p><div class="s-me-l stp-ls">' + mine.map(s => '<button data-act="stp-ls" data-s="' + esc(s) + '"><span class="grow">' + esc(arSubj(s).n) + '</span><b class="stp-v">' + esc(stpLTxt(s)) + '</b><span class="set-chev">' + ic('back') + '</span></button>').join('') + '</div></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-l'] = async () => { if (await stpNeed()) stpLSheet(); };
+function stpL1(s){ const g = stpG(), les = stpLes(s, g), c = stGet(s), n = c.g === g ? (c.l || []).length : 0; STPX.s = s; STPX.les = les;
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>' + esc(arSubj(s).n) + ' · وين وصلتوا؟</h3><p class="stp-d">اضغط آخر درس وصلتوا له، ونذاكر لين عنده</p><div class="st-tl stp-ll"><button class="wd-gb all' + (n ? '' : ' on') + '" data-act="stp-lp" data-i="-1">كل الدروس</button>' +
+    les.map((x, k) => '<button class="wd-gb' + (n && k < n ? ' on' : '') + (n && k === n - 1 ? ' last' : '') + '" data-act="stp-lp" data-i="' + k + '"><em>' + (k + 1) + '</em><span>' + esc(x) + '</span></button>').join('') + '</div></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-ls'] = t => stpL1(t.dataset.s);
+ACTS['stp-lp'] = t => { const i = +t.dataset.i, s = STPX.s, l = i < 0 ? [] : STPX.les.slice(0, i + 1); stSet(s, { g: stpG(), l: l.length === STPX.les.length ? [] : l }); stpRe(); try { stLine(); } catch (e) {}
+  if (STPX.fromW) { STPX.fromW = false; closeModals(); return; } stpL1(s); setTimeout(() => { if (document.querySelector('.modal-back .stp-ll')) stpLSheet(); }, 450); };
+/* the world line «السابع · كل الدروس ✎» and the result's «غيّر الدروس» open the same one-tap lesson list */
+ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return;
+  if (!(await stpNeed())) return; if (!stpLes(s, stpG()).length) return toast('هالمادة ما فيها أسئلة لصفك بعد'); STPX.fromW = true; stpL1(s); };
 function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
   /* v1104: no grade question; the hidden level finds each player's place */
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
@@ -1717,7 +1775,7 @@ function wtCard(k){ const H = AR_HOST[k] || AR_HOST.isl, gd = wtGold(k), f = ktG
 /* v898 layout-jump fix: width/height of img/ar/kw/i1..i9.webp, so the search screen reserves the island's height before it loads */
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
-  if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s; if (!stGet(s0).g) return ACTS['cws-ls']({ dataset: { s: s0 } }); const c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
+  if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s; if (!stGet(s0).g && stpG()) stSet(s0, { g: stpG(), l: [] }); if (!stGet(s0).g) return ACTS['cws-ls']({ dataset: { s: s0 } }); const c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
   if (AR.w === 'cur' && !t.dataset.ok && rvIntro(t)) return;
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; AR.lastS = s; /* v875: «جولة ثانية» replays the same island */ stopTimer(); closeModals();
@@ -1850,6 +1908,7 @@ function arQ(){
   if (isGame) { S.locked = false; MG.end = ok => { if (AR.lock || AR.gen !== g || AR.r !== r) return; AR.lock = true; AR.tm = null; arSubmit(ok ? 0 : 1); }; mgStart({ question: q, arena: true }); }
   (r.opp.emo || []).forEach(e => { if (e.pos === r.pos) setTimeout(() => { if (AR.gen !== g || AR.r !== r || r.pos !== e.pos || arMuted()) return; arBubble('ar-oav', e.k); }, Math.max(700, (e.t || 1) * 1000)); });
   const begin = () => { if (AR.gen !== g || AR.r !== r) return;
+  if (r.study && stNT()) { if (!r.pv) rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {}); const bx = document.getElementById('timer'); if (bx) bx.classList.add('st-nt'); AR.tm = { add(){} }; return; } /* v1148 «بدون وقت»: no clock, the host waits */
   if (!r.pv) rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
   const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'), qi = document.querySelector('#ar-qimg.blur'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
@@ -2135,7 +2194,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
     return sPage('me', '<div class="s-pgc"><h3>أنا</h3><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span>' + (S.daily && S.daily.xp != null ? '<span><small>المستوى</small><b>' + lvlOf(S.daily.xp).n + '</b></span>' : '') + '</div></div>' +
       '<div class="s-me-o s-me-3">' + [['s-rep-me', 'chart', 'تقريري'], ['s-lvl', 'layers', 'مستواي'], ['s-profile', 'user', 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li">' + ic(o[1]) + '</i>' + o[2] + '</button>').join('') + '</div>' +
-      '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+      stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
       '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div>' +
       '</div>'); }

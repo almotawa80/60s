@@ -8450,3 +8450,27 @@ html body .play.pv.pvx.ar-round:not(#a)>.qa-tg:active{transform:translateY(3px)!
 html body .pv.pvx .pv-panel .qbox .qa-spk,html body .pv.pvx .opts .opt .qa-o{position:absolute;top:auto;bottom:6px;left:6px;width:32px;height:32px;border-radius:50%;padding:0;display:grid;place-items:center;color:#5FF3F7;background:#16354D;border:1.5px solid #39C7CF;box-shadow:0 2px 0 #0B1F2E;font-size:0;line-height:0;opacity:1}
 html body .pv.pvx .pv-panel .qbox .qa-spk svg,html body .pv.pvx .opts .opt .qa-o svg{width:20px;height:20px}
 html body .pv.pvx .pv-panel .qbox .qa-spk:active,html body .pv.pvx .opts .opt .qa-o:active{transform:translateY(2px);box-shadow:none}
+
+/* v1148 study setup in «أنا» (same list style as the settings below it) */
+#stp{margin-top:14px}
+.stp-h{margin:0 4px 2px;font-size:17px;font-weight:800;color:#fff}
+.stp-d{margin:0 4px 8px;font-size:13.5px;line-height:1.55;color:#C9D6E0}
+.s-me-l.stp{margin-top:0}
+.s-me-l .stp-v,.stp-ls .stp-v{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:#39C7CF}
+.s-me-l.stp button small{display:block;font-size:12px;font-weight:500;color:#8FA3AE;margin-top:2px}
+.s-me-l.stp.off .stp-r{opacity:.35;pointer-events:none}
+.s-me-l.stp i svg{width:22px;height:22px}
+.stp-sh .stp-d{text-align:center}
+.stp-sh .s-me-l{margin:10px 0 4px;text-align:start}
+.st-tl.stp-sj .wd-gb{display:flex;align-items:center;gap:8px}
+.st-tl.stp-sj .wd-gb img{width:34px;height:34px;object-fit:contain}
+.st-tl.stp-ll{grid-template-columns:1fr}
+.st-tl.stp-ll .wd-gb{flex-direction:row;min-height:50px;justify-content:flex-start;gap:10px;text-align:start;padding:10px 14px}
+.st-tl.stp-ll .wd-gb em{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(57,199,207,.15);color:#39C7CF;font-weight:800;font-size:14px}
+.st-tl.stp-ll .wd-gb.on em{background:#39C7CF;color:#0B1729}
+.st-tl.stp-ll .wd-gb.on:not(.all)::after{display:none}
+.st-tl.stp-ll .wd-gb.last{box-shadow:0 0 0 2px #F5B72B inset}
+.cw-seg.cw-stb{width:auto;max-width:300px;padding:3px}
+.cw-seg.cw-stb button{padding:7px 16px;font-size:14px}
+.ar-round .ar-clk.st-nt{visibility:hidden}
+.cw-sl .ls{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
