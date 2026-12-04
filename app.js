@@ -854,12 +854,16 @@ const BG2 = [
   { k: 'practice', i: bgImg('sail'), n: 'المتدرّب', d: 'جولات تدريب', t: [10, 25, 50], u: 'جولة' },
   { k: 'streak', i: bgImg('lighthouse'), n: 'متتالي', d: 'أيام لعب وراء بعض', t: [3, 7, 30], u: 'يوم' },
   { k: 'perfect', i: bgImg('pearl'), n: 'كلها صح', d: 'جولة كل أسئلتها صح', t: [1, 5, 20], u: 'جولة' },
-  { k: 'correct', i: bgImg('pearls'), n: 'المجتهد', d: 'إجابات صحيحة', t: [25, 100, 500], u: 'إجابة' }];
+  { k: 'correct', i: bgImg('pearls'), n: 'المجتهد', d: 'إجابات صحيحة', t: [25, 100, 500], u: 'إجابة' },
+  { k: 'explorer', i: bgImg('spyglass'), n: 'المستكشف', d: 'جزر جديدة فتحتها في الساحة', t: [1, 4, 10], u: 'جزيرة' },
+  { k: 'captain', i: bgImg('helm'), n: 'النوخذة', d: 'عوالم خلّصت كل جزرها', t: [1, 3, 6], u: 'عالم' }];
 const BG_LV = [['br', 'برونزي'], ['sv', 'فضي'], ['gd', 'ذهبي']];
 function bgVals(){ const h = S.home || {}, v = {}; ((h.badges) || []).forEach(x => {
     const old = { practice10: 'practice', streak3: 'streak' }[x.k] || x.k;
     v[old] = x.n != null ? Number(x.n) : x.on ? (old === 'streak' ? 3 : 1) : 0; });
   if (h.streak && (v.streak || 0) < h.streak) v.streak = h.streak;
+  /* v1206: explorer = islands finished, captain = worlds with every island finished (server student_home; arena iprog keeps it live) */
+  try { const ip = typeof AR !== 'undefined' && AR.h && AR.h.iprog; if (ip) { const w = {}; let e = 0; Object.keys(ip).forEach(k => { const d = ip[k][0] >= ip[k][1], g = k.split(':')[0]; if (d) e++; w[g] = (w[g] !== false) && d; }); const c = Object.values(w).filter(Boolean).length; v.explorer = Math.max(v.explorer || 0, e); v.captain = Math.max(v.captain || 0, c); } } catch (x) {}
   return BG2.map(b => Object.assign({ v: v[b.k] || 0 }, b)); }
 const bgLv = b => b.t.filter(x => b.v >= x).length;
 function bgCard(b){ const l = bgLv(b), max = l === b.t.length, nx = b.t[l], on = l > 0;
