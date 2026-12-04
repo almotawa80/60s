@@ -8538,3 +8538,5 @@ html body.wide.dark:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-l .sw-ma
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-l .cg-sw+.cg-sw,html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-l .sw-row+.sw-row{margin-top:10px}
 html body.wide:not(.dark):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-l .sw-main.cg-r{border:1px solid #D5E3EC!important;border-radius:18px!important}
 html body.wide.dark:not(#a):not(#b):not(#c):not(#d) .cg-l .cg-bd{color:#39C7CF!important;font-size:18px!important;font-weight:900!important}
+/* v1162: gap also between grade groups (each grade is its own .cg-l.cg-solo / details.cg-g) */
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-l+.cg-l,html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-l+.cg-g,html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-g+.cg-l,html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .cg-g+.cg-g{margin-top:10px!important}
