@@ -60,3 +60,11 @@ p{margin-bottom:10px}
 .foot{min-height:44px}
 
 .mast a.home{color:inherit;text-decoration:none}.mast a.home-l{color:#A9BEDF;text-decoration:none;border:1px solid #ffffff26;border-radius:999px;padding:5px 12px;font-weight:600}.mast a.home-l:active{background:#ffffff14}
+/* beat60s: wide short screens (phone/foldable landscape): picture beside the text, text scrolls if needed */
+@media (orientation:landscape) and (max-height:760px) and (min-width:640px){
+.page{flex:1 1 auto;flex-direction:row;align-items:stretch}
+.stage{flex:1 1 48%;height:auto;min-height:0;max-height:none}
+.stage img,.stage[data-art=room] img{height:100%;object-fit:cover}
+.words{flex:1 1 52%;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;max-width:none;margin:0;padding:14px clamp(14px,3vw,28px)}
+h1{font-size:clamp(1.5rem,3.6vw,2.4rem)}
+}
