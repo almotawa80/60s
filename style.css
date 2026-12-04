@@ -9982,3 +9982,20 @@ html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd b{position:absolute;l
 html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd .lbx-pts{position:absolute;left:0;right:0;top:calc(5.2cqw + clamp(15px,3.6cqw,21px));text-align:center;font-size:clamp(12px,2.9cqw,16px)!important}
 html body:not(.wide) .sh .comp .stat{background:#0B1D4D!important;box-shadow:none!important;border:1px solid rgba(124,196,255,.12)!important}
 html body:not(.wide) .sh .comp .stat b{color:#EAF2FF!important}
+/* v1201 badges: one royal palette (ChatGPT table, Khalid) */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.on{background:#142E55!important;border:1px solid #345B85!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.off{background:#0E2242!important;border:1px solid #203B60!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2 .bg2-md::before{background:#7CC4FF!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2 .bg2-md::after{background:radial-gradient(circle at 50% 40%,#2A56A8,#1C4085 75%)!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.on .bg2-md{filter:drop-shadow(0 0 10px #7CC4FF40)!important;color:#F1F8FF!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.off .bg2-md::before{background:#36577E!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.off .bg2-md::after{background:#192F52!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.off .bg2-md{filter:none!important;opacity:1!important;box-shadow:none!important;color:#8FAFD0!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-lv{color:#061038!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-lv.br{background:#B9A078!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-lv.sv{background:#C4D6E8!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-lv.gd{background:#FFD15C!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-bar{background:#263E61!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-bar i{background:#FFD15C!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-tier i{background:#36577E!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-tier i.br,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-tier i.sv,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-tier i.gd{background:#FFD15C!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-ok{background:#7CC4FF!important;color:#061038!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-cnt.done{background:#7CC4FF1A!important;color:#7CC4FF!important;border:1px solid #7CC4FF!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.on>b{color:#F4F8FF!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.off>b{color:#C4D6EE!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2>small{color:#A3BAD6!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-cnt:not(.done){color:#BDD1EA!important}
