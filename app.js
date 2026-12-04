@@ -1799,8 +1799,6 @@ function wtCard(k){ const H = AR_HOST[k] || AR_HOST.isl, gd = wtGold(k), f = ktG
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
   if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s; if (!stGet(s0).g && stpG()) stSet(s0, { g: stpG(), l: [] }); if (!stGet(s0).g) return ACTS['cws-ls']({ dataset: { s: s0 } }); const c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
-  /* v1188: challenge rounds of the curricula exist for grades 6-9 only for now; other grades study */
-  if (AR.w === 'cur' && !stOn() && !S.kwd && !S.demo && t.classList && t.classList.contains('ar-go')) { const g = stpG(); if (g && (g < 6 || g > 9)) { if (await ask('تقدر الحين تذاكر دروس صفك بوضع المذاكرة.', { title: 'تحدي مناهج صفك قريباً', ok: 'شغّل المذاكرة', cancel: 'لاحقاً' })) { LS.set('mc_st_on', '1'); arDraw(); } return; } }
   if (AR.w === 'cur' && !t.dataset.ok && rvIntro(t)) return;
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; AR.lastS = s; /* v875: «جولة ثانية» replays the same island */ stopTimer(); closeModals();
