@@ -1448,7 +1448,7 @@ function arWdHtml(){
 }
 function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
   nm.querySelector(':scope > b').textContent = w.n;
-  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : ''));
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && ((stOn() && stpG()) || h.grade) ? ' · الصف ' + ((stOn() && stpG()) || h.grade) : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
 /* v994 (Khalid «بايخ الدخان»): smoke removed; locked world = grey + dim + «n/m 🏝» pill, colour returns in the unlock popup. wdFog kept unused. v992: the smoke is now a real looping clip (Higgsfield, animated webp with alpha); each world turns it to its own angle/flip. v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */

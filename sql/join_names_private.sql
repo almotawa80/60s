@@ -1,6 +1,6 @@
 -- v1185 (Khalid 2026-12-04, ChatGPT review point 1): the class join link no longer shows full student names.
 -- 1) names are masked: first name + first letter of the second name + first letter of the family («محمد ع. ع.»)
--- 2) the name list closes 3 days after the teacher last added a name; then students enter with their personal code
+-- 2) the name list closes 5 days after the teacher last added a name; then students enter with their personal code
 create or replace function private.name_mask(p text, p_full2 boolean default false) returns text
 language plpgsql immutable set search_path to '' as $f$
 declare w text[]; n int; f text; i int := 2; ini text;
@@ -24,7 +24,7 @@ begin
   select display_name into t from public.teachers where id = v.teacher_id;
   select max(created_at) into v_last from public.students where class_id = v.id and approved;
   -- classes made before this change get their 3 days from the day it went live
-  v_closed := v_last is not null and greatest(v_last, timestamptz '2026-12-04 14:00+00') < now() - interval '3 days';
+  v_closed := v_last is not null and greatest(v_last, timestamptz '2026-12-04 14:00+00') < now() - interval '5 days';
   return jsonb_build_object('class', v.name, 'teacher', t, 'style', v.style, 'closed', v_closed,
     'names', case when v_closed then '[]'::jsonb else coalesce((
       with s as (select s.id, s.name, private.name_mask(s.name) m,
@@ -37,7 +37,7 @@ end $function$;
 -- picking a name from the list only works while the list is open
 create or replace function private.join_pick_open(p_class uuid) returns boolean
 language sql stable security definer set search_path to '' as $f$
-  select coalesce(greatest((select max(created_at) from public.students where class_id = p_class and approved), timestamptz '2026-12-04 14:00+00') >= now() - interval '3 days', true)
+  select coalesce(greatest((select max(created_at) from public.students where class_id = p_class and approved), timestamptz '2026-12-04 14:00+00') >= now() - interval '5 days', true)
 $f$;
 
 create or replace function private.student_join_impl(p_join text, p_name text, p_student uuid, p_device text)
