@@ -9732,11 +9732,19 @@ if ('serviceWorker' in navigator) {
   let reloaded = false, had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!had) { had = true; return; }
-    if (reloaded) return;
-    if (document.getElementById('app').querySelector('.play, .qbox, .timer')) return;
-    reloaded = true; try { if (!document.body.classList.contains('wide') && S.token && S.tab) sessionStorage.setItem('mc_stab', S.tab); } catch(e){}
-    /* v1072 (Khalid: blank screen after opening the app, gone only after a restart): a reload started while iOS has the app in the background can stall on an empty page, so wait until it is on screen */
-    if (document.hidden) { const go = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', go); location.reload(); } }; document.addEventListener('visibilitychange', go); } else location.reload();
+    if (reloaded) return; reloaded = true;
+    /* v1193 (ChatGPT review 9): check that a reload is safe right before it happens (also after coming back from the background), and retry on the next screen change instead of giving up.
+       Not safe: a round or its result/waiting screen, the opponent search/VS screen, an open sheet with typing, or a teacher form with unsaved text. v1072: never reload while iOS has the app hidden. */
+    const busy = () => { const a = document.getElementById('app'); if (!a) return false;
+      if (a.querySelector('.play, .qbox, .timer, .ar-fd, .ar-wait, .ar-vs2, .ar-vsbot, .ar-res')) return true;
+      if (document.querySelector('.modal input:not([type=checkbox]):not([type=radio]), .modal textarea')) return true;
+      const f = document.activeElement; if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return true;
+      return [...document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=search]), #app textarea')].some(i => i.value !== i.defaultValue); };
+    const go = () => { if (document.hidden || busy()) return;
+      ['visibilitychange', 'hashchange'].forEach(e => (e === 'hashchange' ? window : document).removeEventListener(e, later)); clearInterval(tk);
+      try { if (!document.body.classList.contains('wide') && S.token && S.tab) sessionStorage.setItem('mc_stab', S.tab); } catch(e){} location.reload(); };
+    const later = () => setTimeout(go, 400); let tk = 0;
+    document.addEventListener('visibilitychange', later); window.addEventListener('hashchange', later); tk = setInterval(go, 20000); go();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     const chk = () => reg.update().catch(() => {});
