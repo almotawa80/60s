@@ -58,3 +58,5 @@ p{margin-bottom:10px}
 .feedback{margin:4px 0 8px}
 .mast{padding-bottom:6px}
 .foot{min-height:44px}
+
+.mast a.home{color:inherit;text-decoration:none}.mast a.home-l{color:#A9BEDF;text-decoration:none;border:1px solid #ffffff26;border-radius:999px;padding:5px 12px;font-weight:600}.mast a.home-l:active{background:#ffffff14}
