@@ -1489,12 +1489,15 @@ function cwRepBody(d, rows){ const subs = (rows || []).filter(r => AR_SHOW.index
   return '<div class="cw-big"><b>' + tot + '</b><span>سؤال حليته ' + CW_P[d][1] + '</span></div>' + (best ? '<p class="cw-best">أقوى مادة: <b>' + esc(best.s) + '</b></p>' : '') +
     subs.map(r => { const im = AR_IMG[r.s], a = Math.round(100 * acc(r)); return '<div class="cw-row' + (r === wk ? ' w' : '') + '">' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '<i></i>') + '<div class="cw-rb"><div class="cw-rh"><b>' + esc(r.s) + '</b><span>' + r.n + ' سؤال' + (prim ? ' · ' + '★'.repeat(a >= 85 ? 3 : a >= 60 ? 2 : 1) : ' · ' + a + '٪') + '</span></div><div class="cw-pb"><i style="width:' + Math.max(6, Math.round(100 * r.n / mx)) + '%"></i></div></div></div>'; }).join('') +
     (wk ? '<button class="btn cw-prac" data-act="ar-play" data-s="' + esc(wk.s) + '" data-ok="1">تدرّب على ' + esc(wk.s) + '</button>' : ''); }
-async function cwRepShow(d){ const box = document.getElementById('cw-rb'); if (!box) return; AR.cwD = d;
+async function cwRepShow(d){ const box = document.getElementById('cw-rb'); if (!box) return; AR.cwD = d; const C = AR.cwC = AR.cwC || {};
+  /* v1171 (Khalid «تغلق وتفتح بسرعه النافذة مو ثابتة»): switching tabs keeps the old numbers (dimmed, same height) until the new ones come, and each period is kept so going back is instant */
   document.querySelectorAll('.cw-tabs button').forEach(b => b.setAttribute('aria-selected', +b.dataset.d === d ? 'true' : 'false'));
-  box.innerHTML = '<p class="cw-emp">لحظة…</p>';
-  try { const rows = await rpc('arena_report', { p_token: S.token, p_days: d }); if (AR.cwD === d && document.getElementById('cw-rb')) document.getElementById('cw-rb').innerHTML = cwRepBody(d, rows); }
-  catch (e) { if (AR.cwD === d && document.getElementById('cw-rb')) document.getElementById('cw-rb').innerHTML = '<p class="cw-emp">ما قدرنا نجيب التقرير الحين، جرّب بعد شوي.</p>'; } }
-ACTS['cw-rep'] = () => { modal('<div class="cw-sh"><div class="cw-hd"><b>تقريري</b><button class="cw-x" data-act="close-modal" aria-label="إغلاق">✕</button></div><div class="cw-tabs" role="tablist">' + [1, 7, 30].map(d => '<button role="tab" data-act="cw-rep-t" data-d="' + d + '">' + CW_P[d][0] + '</button>').join('') + '</div><div id="cw-rb"></div></div>'); cwRepShow(7); };
+  const put = h => { const el = document.getElementById('cw-rb'); if (AR.cwD !== d || !el) return; el.style.minHeight = ''; el.classList.remove('ld'); el.innerHTML = h; };
+  if (C[d]) put(C[d]); else if (box.children.length) { box.style.minHeight = box.offsetHeight + 'px'; box.classList.add('ld'); } else box.innerHTML = '<p class="cw-emp">لحظة…</p>';
+  try { const rows = await rpc('arena_report', { p_token: S.token, p_days: d }); C[d] = cwRepBody(d, rows); put(C[d]);
+    [1, 7, 30].forEach(k => { if (!C[k] && !(AR.cwP || (AR.cwP = {}))[k]) { AR.cwP[k] = 1; rpc('arena_report', { p_token: S.token, p_days: k }).then(r => { C[k] = cwRepBody(k, r); }).catch(() => {}).then(() => { AR.cwP[k] = 0; }); } }); }
+  catch (e) { if (!C[d]) put('<p class="cw-emp">ما قدرنا نجيب التقرير الحين، جرّب بعد شوي.</p>'); } }
+ACTS['cw-rep'] = () => { AR.cwC = {}; modal('<div class="cw-sh"><div class="cw-hd"><b>تقريري</b><button class="cw-x" data-act="close-modal" aria-label="إغلاق">✕</button></div><div class="cw-tabs" role="tablist">' + [1, 7, 30].map(d => '<button role="tab" data-act="cw-rep-t" data-d="' + d + '">' + CW_P[d][0] + '</button>').join('') + '</div><div id="cw-rb"></div></div>'); cwRepShow(7); };
 ACTS['cw-rep-t'] = t => cwRepShow(+t.dataset.d);
 function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
   if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f; } /* v1148: study mode shows only «موادي» */
