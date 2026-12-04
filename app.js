@@ -53,6 +53,8 @@ function errMsg(e){
   if (/Failed to fetch|NetworkError/i.test(m)) return 'تعذّر الاتصال، تحقق من الإنترنت';
   return 'حدث خطأ، حاول مرة أخرى';
 }
+/* v1166: slow student load (> 0.8 s) fades in the spyglass art under the spinner */
+const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=1" alt="" draggable="false"><p>نطالع الجزر… لحظة 🔭</p></div>';
 /* v1164 (Khalid: «حلاتها صورة موج ومقدمة سفينة»): student error screens = still dhow (no wind) + «الريح هدّت ⛵» instead of the pink error box */
 function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
   return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
@@ -322,7 +324,7 @@ async function sReLogin(){ const old = S.token, pr = profs().find(p => p.token =
     return true; } catch(e){ return false; } }
 function sTouch(){ if (!S.token || S.touched === S.token) return; S.touched = S.token; rpc('student_touch', { p_token: S.token }).catch(() => {}); }
 async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); setTheme('mid');
-  if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>';
+  if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>' + ST_LOAD;
   sTouch();
   let r; try { r = await rpc('solo_me', { p_token: S.token }); }
   catch(e){ if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
@@ -397,7 +399,7 @@ async function loadHome(){ try { arPre(); } catch(e){}
   { const pr = profs().find(p => p.token === S.token); S.solo = !!(pr && pr.solo); if (S.solo) return soloLoad(); }
   stopTimer(); S.gen = (S.gen || 0) + 1; clearTimeout(S.nextT); S.cur = null;
   document.body.classList.remove('wide');
-  $app.innerHTML = '<div class="spin"></div>';
+  $app.innerHTML = '<div class="spin"></div>' + ST_LOAD;
   sTouch();
   try { S.home = await rpc('student_home', { p_token: S.token }); }
   catch(e){
@@ -522,7 +524,7 @@ function renderHomeP(){
   if (sh.saved && !S.demo) { const k = 'mc_saved_' + (h.student.id || ''); if (LS.get(k) !== sh.saved) { LS.set(k, sh.saved); setTimeout(() => toast('🛡 درعك حمى سلسلتك!'), 600); } }
   let mid;
   /* v369 (Khalid): one card after playing = headline + countdown + ONE new-thing slot + practice */
-  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo">' + HG_SVG + '</div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
+  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo"><img class="sp-dd" src="img/st/daydone.webp?v=1" alt="" draggable="false"></div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
     '<div class="sp-cd"><small>الجولة الجاية بعد</small><b id="cd">' + cdText() + '</b></div><div id="bx-act" class="sp-slot" hidden></div>' +
     '<button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>';
   else {
@@ -2219,7 +2221,7 @@ function lbStgSet(on){ if (on === lbStgOn()) return false; on ? LS.set(lbStgKey(
 function lbStgHtml(d){ const rows = d.rows || [], me = d.me, md = ['🥇', '🥈', '🥉'], hp = !!d.hide_pts, st = (S.home && S.home.student) || {}, cl = (S.home && S.home.class) || {};
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av') +
     '<span class="lba-nm"><b>' + esc(r.name || '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + esc(r.cls || '') + '</small></span>' + (hp ? '' : '<b class="lba-p">' + nf(r.pts) + '</b>') + '</div>';
-  if (!rows.length) return '<div class="lbx-empty"><span>🚀</span><b>ما أحد لعب للحين</b><small>العب جولتك وكن أول المرحلة!</small></div>';
+  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب للحين</b><small>العب جولتك وكن أول المرحلة!</small></div>';
   return '<div class="lbx-list">' + rows.map(r => row(r, r.me)).join('') + '</div>' +
     (me && me.rank > 10 && me.pts > 0 ? '<div class="lba-me">' + row({ rank: me.rank, pts: me.pts, name: fmtStu(st.name, 'first'), avatar: st.avatar, cls: cl.name }, true) + '</div>' : '') +
     (me ? '<div class="lbx-zero">' + (me.pts > 0 ? 'مركزك ' + me.rank + ' من ' + d.total : 'العب جولتك عشان يطلع مركزك بين ' + d.total) + '</div>' : ''); }
@@ -2230,7 +2232,7 @@ function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls'; if (S.solo) L
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av', r.av) +
     '<span class="lba-nm"><b>' + esc(r.name || '') + (r.ok ? ' <i class="lba-ok" title="طالب في صف">✓</i>' : '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
-  if (!rows.length) return '<div class="lbx-empty"><span>🚀</span><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
+  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
   const h = AR.h || {}, st = (S.home && S.home.student) || {};
   return '<div class="lbx-list">' + rows.map(r => row(r, r.me)).join('') + '</div>' +
     (me ? '<div class="lba-me">' + (me.rank > 20 ? row({ rank: me.rank, pts: me.pts, name: h.nick || fmtStu(st.name, 'first'), avatar: st.avatar, av: h.av, ok: !!(S.home && S.home.class) }, true) : '') +
@@ -2365,7 +2367,7 @@ function leadersHtml(rows, hidden, hp){
   const meZero = me && !(me.points > 0);
   return '<div class="lbx pvx"><div class="lbx-top"><h3>🏆 المتصدرون</h3><span>' + esc(S.home.class.name) + '</span><button class="lbx-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button></div>' +
     (hidden ? '<div class="lbx-hid">المراكز تطلع لما يخلص التحدي 🤫<small>هذا مركزك أنت فقط</small></div>' : '') +
-    (on.length ? pod + (list ? '<div class="lbx-list">' + list + '</div>' : '') : '<div class="lbx-empty"><span>🚀</span><b>العب وكن الأول!</b></div>') +
+    (on.length ? pod + (list ? '<div class="lbx-list">' + list + '</div>' : '') : '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>العب وكن الأول!</b></div>') +
     (on.length && zero.length && !hidden ? '<div class="lbx-zero">' + lbZero(zero.length, meZero) + '</div>' : '') +
     '</div>';
 }
