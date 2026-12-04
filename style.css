@@ -8474,3 +8474,20 @@ html body .pv.pvx .pv-panel .qbox .qa-spk:active,html body .pv.pvx .opts .opt .q
 .cw-seg.cw-stb button{padding:7px 16px;font-size:14px}
 .ar-round .ar-clk.st-nt{visibility:hidden}
 .cw-sl .ls{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* v1149 level path */
+.wt-card .lp-open{background:transparent;border:1.5px solid #39C7CF;color:#39C7CF;margin-bottom:2px}
+.lp{display:flex;flex-direction:column;gap:8px}
+.lp-s{margin:0;text-align:center;color:var(--muted)}
+.lp-s b{color:#39C7CF}
+.lp-bar{height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden}
+.lp-bar i{display:block;height:100%;background:#39C7CF;border-radius:99px}
+.lp-l{position:relative;list-style:none;margin:0;padding:0;height:46vh;flex:0 0 auto;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.lp-l li{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:12px;background:rgba(127,127,127,.1)}
+.lp-l li>i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;background:rgba(127,127,127,.25)}
+.lp-l li span{flex:1;display:flex;flex-direction:column}
+.lp-l li small{color:var(--muted);font-size:12px}
+.lp-l li em{font-style:normal;font-size:18px}
+.lp-l li.lp-d>i{background:#39C7CF;color:#06252a}
+.lp-c{background:rgba(57,199,207,.18)!important;outline:2px solid #39C7CF}
+.lp-l li.lp-c>i{background:#F5B72B;color:#2a1c00}

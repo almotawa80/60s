@@ -1770,8 +1770,15 @@ function arKwDraw(){
 /* v662 (Khalid «تمام»): level card is one row; the three stages open in a sheet */
 /* v727: the chevron opens «ألقابي» */
 ACTS['ar-lvs'] = t => { if (!AR.h) return; wtCard((t && t.dataset && t.dataset.k) || 'isl'); };
+/* v1149 (Khalid «تمام توصيتك»): full 1-60 level path, opened from the title card; the level card itself still shows only the next level. Level n needs 100+10*(n-1) points. */
+const lvCum = n => 100 * (n - 1) + 5 * (n - 1) * (n - 2);
+ACTS['ar-lvp'] = () => { const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, cur = Math.min(60, l.n || 1), left = Math.max(0, (l.need || 0) - (l.into || 0)), rows = [];
+  for (let n = 1; n <= 60; n++) { const st = n < cur ? 'd' : n === cur ? 'c' : 'n', pts = 100 + 10 * (n - 1);
+    rows.push('<li class="lp-' + st + '"' + (n === cur ? ' id="lp-cur"' : '') + '><i>' + (st === 'd' ? '✓' : n) + '</i><span><b>المستوى ' + n + '</b><small>' + (st === 'c' ? 'أنت هنا · باقي ' + left + ' نقطة' : st === 'd' ? 'خلّصته' : 'يحتاج ' + pts + ' نقطة') + '</small></span>' + (n % 10 === 0 ? '<em>' + (n === 60 ? '🏁' : '⭐') + '</em>' : '') + '</li>'); }
+  modal('<div class="lp"><h3 class="sheet-t">مسار المستويات</h3><p class="lp-s">' + (cur >= 60 ? 'وصلت المستوى ٦٠ 🏁' : 'أنت في المستوى <b>' + cur + '</b> من ٦٠ · باقي <b>' + (60 - cur) + '</b> مستوى') + '</p><div class="lp-bar"><i style="width:' + Math.round(cur / 60 * 100) + '%"></i></div><ol class="lp-l">' + rows.join('') + '</ol><button class="btn" data-act="close-modal">تمام</button></div>');
+  setTimeout(() => { const e = document.getElementById('lp-cur'), L = e && e.parentNode; if (L) { const a = e.getBoundingClientRect(), b = L.getBoundingClientRect(); L.scrollTop += a.top - b.top - L.clientHeight / 2 + a.height / 2; } }, 60); };
 function wtCard(k){ const H = AR_HOST[k] || AR_HOST.isl, gd = wtGold(k), f = ktG() === 'g';
-  modal('<div class="wt-card' + (gd ? ' gold' : '') + '"><img src="' + H[1] + '" alt=""><small>لقبك في ' + esc(k === 'isl' ? 'جزر الكويت' : WT_NAME[k] || '') + '</small><b>' + (gd ? '✨ ' : '') + esc(wtTitle(k)) + '</b><p>' + (k === 'cur' ? 'لقبك يرافقك في كل مواد المناهج 📚' : gd ? (f ? 'هزمتي ' : 'هزمت ') + esc(WT1H[k] || '') + ' وسلّمك لقبه 🏅' : 'خلّص كل الجزر واهزم ' + esc(WT1H[k] || '') + ' في المواجهة الأخيرة، ويسلّمك لقبه ✨') + '</p><button class="btn" data-act="close-modal">تمام</button></div>'); }
+  modal('<div class="wt-card' + (gd ? ' gold' : '') + '"><img src="' + H[1] + '" alt=""><small>لقبك في ' + esc(k === 'isl' ? 'جزر الكويت' : WT_NAME[k] || '') + '</small><b>' + (gd ? '✨ ' : '') + esc(wtTitle(k)) + '</b><p>' + (k === 'cur' ? 'لقبك يرافقك في كل مواد المناهج 📚' : gd ? (f ? 'هزمتي ' : 'هزمت ') + esc(WT1H[k] || '') + ' وسلّمك لقبه 🏅' : 'خلّص كل الجزر واهزم ' + esc(WT1H[k] || '') + ' في المواجهة الأخيرة، ويسلّمك لقبه ✨') + '</p><button class="btn lp-open" data-act="ar-lvp">📈 مسار المستويات ١–٦٠</button><button class="btn" data-act="close-modal">تمام</button></div>'); }
 /* v898 layout-jump fix: width/height of img/ar/kw/i1..i9.webp, so the search screen reserves the island's height before it loads */
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
