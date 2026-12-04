@@ -9999,3 +9999,20 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-cnt.done{background:#7CC4FF1A!important;color:#7CC4FF!important;border:1px solid #7CC4FF!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.on>b{color:#F4F8FF!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.off>b{color:#C4D6EE!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2>small{color:#A3BAD6!important}html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2-cnt:not(.done){color:#BDD1EA!important}
+/* v1202 podium: ChatGPT art with engraved 1/2/3 (img/st/podium2.webp, 1536x1024); name + points in a box above each step, no avatar or medal */
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod{background:url(img/st/podium2.webp?v=1) center/100% 100% no-repeat!important;aspect-ratio:3/2!important;height:auto!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd{width:auto!important;min-width:19cqw;max-width:27cqw;height:auto!important;padding:1.2cqw 2.4cqw 1.4cqw!important;border-radius:3cqw;background:linear-gradient(180deg,rgba(12,30,74,.92),rgba(6,16,56,.92))!important;border:2px solid #C9864A;box-shadow:0 4px 14px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);text-align:center;transform:translate(-50%,calc(-100% - 1.4cqw))!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p1{left:50%;top:25.6cqw;border-color:#FFD15C;min-width:23cqw}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p2{left:68.4%;top:29.2cqw;border-color:#C4D6E8}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p3{left:31.9%;top:30.4cqw;border-color:#C9864A}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.me{box-shadow:0 0 0 3px rgba(124,196,255,.55),0 4px 14px rgba(0,0,0,.45)}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-av,html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-step{display:none!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd b{position:static!important;display:block;color:#F4F8FF!important;font-size:clamp(13px,3.6cqw,22px)!important;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd .lbx-pts{position:static!important;display:block;color:#7CE3FF!important;font-size:clamp(14px,4cqw,24px)!important;font-weight:900;line-height:1.15;text-shadow:none!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p1 b{font-size:clamp(14px,4.2cqw,26px)!important}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p1 .lbx-pts{font-size:clamp(15px,4.6cqw,28px)!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd .lbx-pts:empty{display:none}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd{min-width:15cqw!important;max-width:17.5cqw!important;padding:1cqw 1.6cqw 1.2cqw!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p1{min-width:17cqw!important;max-width:19.5cqw!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd b{font-size:clamp(12px,3.2cqw,20px)!important}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd .lbx-pts{font-size:clamp(12px,3.4cqw,21px)!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p1 b{font-size:clamp(13px,3.7cqw,23px)!important}html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p1 .lbx-pts{font-size:clamp(13px,4cqw,25px)!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd b.ln,html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd.p1 b.ln{font-size:clamp(10.5px,2.8cqw,18px)!important}
