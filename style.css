@@ -8687,3 +8687,10 @@ html body:not(#q):not(#r) .ta .ta-art img.lg-wm{margin:-70px auto 0!important;wi
 html body .ta > .pad{width:100%;max-width:460px;margin:0 auto!important;padding:0!important;align-self:center}
 }
 @media (orientation:landscape) and (min-width:640px) and (max-height:520px){html body:not(#q):not(#r) .ta .ta-art img.lg-wm{margin-top:-52px!important;width:min(50%,180px)!important}html body .ta > .pad{max-height:100dvh}}
+/* v1184: arena clock last 2 seconds = gold pulse (no red), the cue is the beat, not only the colour */
+html body .ar-round .ar-clk.crit .ar-swc{border-color:#FFD54A!important;box-shadow:0 0 0 3px rgba(255,213,74,.35),0 0 26px rgba(255,213,74,.7)!important;animation:arCrit .42s ease-in-out infinite alternate!important}
+html body .ar-round .ar-clk.crit .ar-swc b{color:#FFE9A8!important}
+@keyframes arCrit{from{transform:scale(1)}to{transform:scale(1.12)}}
+html body .play.pv.pvx.ar-round .qbox.q-long,html body[data-theme] .play.pv.pvx.ar-round .pv-panel .qbox.q-long{height:auto!important;max-height:none!important;flex:none!important} /* a question too long for the card at 15px: the card grows instead of shrinking the text */
+/* v1184 (Khalid: portrait form box was the old dark teacher card #12293D): the teacher login/signup form sits on the royal sea with no card, in every orientation */
+html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .ta .card:not(#z):not(#y):not(.on):not(.sel){background:transparent!important;border:0!important;box-shadow:none!important}
