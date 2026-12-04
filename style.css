@@ -8603,3 +8603,15 @@ body.wide #sky{display:none}
 #sky b::before{content:"";position:absolute;left:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(210,230,255,.9)}
 @keyframes skMet{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scaleX(.3)}12%{opacity:1}70%{opacity:1;transform:rotate(var(--a)) translateX(calc(var(--l) * -1)) scaleX(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(calc(var(--l) * -1.25)) scaleX(.6)}}
 @media (prefers-reduced-motion:reduce){#sky i{animation:none;opacity:.8}#sky b{display:none}}
+/* v1174 (Khalid, iPhone Duo outer screen ~470x690): study result fits short screens */
+@media (max-height:780px){
+.ar-pres .sr2{padding:max(14px,env(safe-area-inset-top)) 18px max(16px,env(safe-area-inset-bottom))}
+.sr2-av{width:78px;height:78px;padding:3px}
+.sr2-bub{margin-top:12px;font-size:15px;padding:8px 14px}
+.sr2-st{margin:12px 0 0}.sr2-st img{width:36px;height:36px}.sr2-st img:nth-child(2){width:46px;height:46px;margin-bottom:6px}
+.sr2-sc{font-size:42px}.sr2-sc small{font-size:22px}
+.sr2-l{font-size:13px}
+.sr2-chip{margin:10px 0 14px;padding:4px 12px 4px 6px}.sr2-chip img{width:24px;height:24px}
+.sr2-b{gap:8px}.sr2-b .btn{min-height:46px;padding-top:10px;padding-bottom:10px}
+.sr2-bk{padding:6px}
+}
