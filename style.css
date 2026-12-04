@@ -8668,3 +8668,7 @@ html body #ob .ob-in,html body #ob .obr-row,html body #ob .obr-sum,html body #ob
 html body #ob .obr-code{color:#F5B72B!important}
 html body #ob .obr-nav{background:linear-gradient(rgba(16,87,98,0),var(--n2) 35%)!important}html body #ob .obr-nav .obr-go{box-shadow:0 5px 0 var(--n5)!important}
 html body #ob .obr-bk{background:var(--n1)!important;border:1px solid var(--n3)!important;box-shadow:none!important;color:#fff!important}
+/* v1183 (Khalid «هذه بعد غيرها نفس الثيم الجديد»): the teacher login (.ta) and teacher signup (#ob) take the new royal night-sea palette of the student screens; teacher inner pages keep Night Sea for now («بعدين») */
+html:has(.ta),html:has(#ob),html body:has(.ta),html body:has(#ob),#ob{--n0:#061038;--n1:#0C2862;--n2:#134E90;--n3:#23437E;--n4:#3A5C9A;--n5:#0E2256;--n6:#2766C6;--n7:#A9BEDF;--tl:#7CC4FF;--tm:#2F7FD8}
+html body #ob{background:radial-gradient(120% 70% at 50% 0%,#134E90 0%,#0C2862 45%,#061038 100%) fixed!important;background-color:#061038!important}
+html body #ob .obr-nav{background:linear-gradient(rgba(6,16,56,0),#061038 35%)!important}
