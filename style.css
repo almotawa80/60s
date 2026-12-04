@@ -8696,3 +8696,9 @@ html body .play.pv.pvx.ar-round .qbox.q-long,html body[data-theme] .play.pv.pvx.
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .ta .card:not(#z):not(#y):not(.on):not(.sel){background:transparent!important;border:0!important;box-shadow:none!important}
 /* v1188: «صفي» sits above «مذاكرتي» and stays visible when study mode is off */
 html body #stp .stp-gr{margin-bottom:14px}
+/* v1190 (Khalid «الرموز مو محاذاة مع الكلام»): «أنا» row icons line up with the title line: two-line rows put the icon beside the title, not the row middle; Arabic text sits a little low, so icons drop 1px */
+html body .s-me-l>button>i,html body .s-me-l>div>i{display:grid;place-items:center;width:28px;flex:0 0 28px;transform:translateY(1px)}
+html body .s-me-l>button:has(.grow small)>i,html body .s-me-l>div:has(.grow small)>i{align-self:flex-start;margin-top:0}
+html body #stp .s-me-l.stp-gr>.stp-r{padding:11px 14px 10px!important}
+html body #stp .s-me-l.stp{padding:6px 4px!important}
+html body #stp .s-me-l.stp>button{padding-left:14px!important;padding-right:14px!important}
