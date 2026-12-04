@@ -8566,3 +8566,14 @@ html body .play.cr .cr-cap{position:absolute!important;left:14px!important;right
 html body .play.cr .cr-cap img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
 html body .play.cr .cr-cap.go{animation:crCap .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes crCap{0%{transform:scale(.6)}100%{transform:scale(1)}}
+/* v1168: gold island podium (ChatGPT art) — steps centred at 27/50/73% of the picture */
+html body:not(#a):not(#b):not(#c) .lbx-pod{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:0!important;align-items:end!important;aspect-ratio:1216/812;margin:8px -16px 6px!important;padding:0 15.5%!important;background:url(img/st/podium.webp?v=1) center/cover no-repeat!important;-webkit-mask:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
+html body .lbx-pod .lbx-pd{transform:none!important;align-self:end;gap:0}
+html body .lbx-pod .lbx-pd.p1{margin-bottom:calc(142% - 46px)}
+html body .lbx-pod .lbx-pd.p2{margin-bottom:calc(122% - 46px)}
+html body .lbx-pod .lbx-pd.p3{margin-bottom:calc(107% - 46px)}
+html body .lbx-pod .lbx-pd b{margin-top:22px!important;font-size:13px;color:#fff;text-shadow:0 1px 3px #000a}
+html body .lbx-pod .lbx-pd .lbx-pts{font-size:13px;color:#FFD54A;text-shadow:0 1px 3px #000a;line-height:1.1}
+html body .lbx-pod .lbx-av{width:48px;height:48px;font-size:20px}
+html body .lbx-pod .lbx-pd.p1 .lbx-av{width:58px;height:58px;font-size:24px}
+html body .lbx-pod .lbx-pd.empty{visibility:hidden}
