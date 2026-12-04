@@ -8694,3 +8694,5 @@ html body .ar-round .ar-clk.crit .ar-swc b{color:#FFE9A8!important}
 html body .play.pv.pvx.ar-round .qbox.q-long,html body[data-theme] .play.pv.pvx.ar-round .pv-panel .qbox.q-long{height:auto!important;max-height:none!important;flex:none!important} /* a question too long for the card at 15px: the card grows instead of shrinking the text */
 /* v1184 (Khalid: portrait form box was the old dark teacher card #12293D): the teacher login/signup form sits on the royal sea with no card, in every orientation */
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .ta .card:not(#z):not(#y):not(.on):not(.sel){background:transparent!important;border:0!important;box-shadow:none!important}
+/* v1188: «صفي» sits above «مذاكرتي» and stays visible when study mode is off */
+html body #stp .stp-gr{margin-bottom:14px}

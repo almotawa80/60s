@@ -1164,6 +1164,8 @@ const KW_FX = [
 function arLvl(p){ let n = 1, lo = 0, c = 100; for (;;) { c = 100 + 10 * (n - 1); if (n >= 60 || p < lo + c) break; lo += c; n++; } return { n, into: Math.min(Math.max(p - lo, 0), c), need: c, stars: n >= 60 ? Math.floor(Math.max(0, p - lo - c) / 1000) : 0 }; }
 function arH(h){ if (h && h.kpts != null && h.lvl) { h.lvlAll = h.lvl; h.lvl = arLvl(+h.kpts || 0); }
   if (h && h.iprog && h.lvlAll) { let i = KW_K.findIndex(k => { const p = h.iprog['isl:' + k]; return p && p[0] < p[1]; }); const p = i >= 0 ? h.iprog['isl:' + KW_K[i]] : null; h.lvl = i < 0 ? { n: 61, into: 1, need: 1, stars: 0 } : { n: KW[i][1], into: p[0], need: p[1], stars: 0 }; } /* v1129 (Khalid «نفذ 75», cap 60): Kuwait islands open by questions known (iprog), h.lvl.n = first level of the current island so kwCur() keeps working */
+  /* v1188: a solo player's older study-only grade (mc_st_g) becomes the one grade once */
+  try { const lg = +LS.get('mc_st_g') || 0; if (h && S.solo && lg && lg !== h.grade && !LS.get('mc_gsync')) { LS.set('mc_gsync', '1'); h.grade = lg; rpc('solo_set_grade', { p_token: S.token, p_grade: lg }).catch(() => {}); } } catch (e) {}
   return h; }
 /* v1129: island progress [known, need, total] from arena_home.iprog; ipBar = bar + «عرفت X من Y سؤال» */
 const ipr = s => { const h = AR.h || {}; return h.iprog && h.iprog[s] || null; };
@@ -1448,7 +1450,7 @@ function arWdHtml(){
 }
 function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
   nm.querySelector(':scope > b').textContent = w.n;
-  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && ((stOn() && stpG()) || h.grade) ? ' · الصف ' + ((stOn() && stpG()) || h.grade) : ''));
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
 /* v994 (Khalid «بايخ الدخان»): smoke removed; locked world = grey + dim + «n/m 🏝» pill, colour returns in the unlock popup. wdFog kept unused. v992: the smoke is now a real looping clip (Higgsfield, animated webp with alpha); each world turns it to its own angle/flip. v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */
@@ -1573,7 +1575,8 @@ async function stPlay(s, gr, les){
 /* v1148 (Khalid «تمام بس راعي الثيم» on /mnt/project-files/previews/study-setup.png; «طريقة اختيار الدروس خلها ابسط»): study mode is set up once from «أنا» → «مذاكرتي»:
    on/off (mc_st_on), one grade for all subjects (mc_st_g), subjects (mc_st_subs, empty = all), lessons per subject = «وين وصلتوا؟» one tap (mc_st_<s>.l = the lessons up to it),
    ⏱ الوقت (mc_st_nt = '1' → no clock; arena_answer accepts late answers in prac/study rounds). The curricula world then shows only those subjects and a bar instead of the «تحدي | مذاكرة» switch. */
-function stpG(){ return +LS.get('mc_st_g') || 0; }
+/* v1188 (Khalid 👍): ONE grade for challenge + study. A class student's grade comes from the class (teacher); a solo player's «صفي» is saved on the server (students.grade, solo_set_grade 1-12) */
+function stpG(){ const h = typeof AR !== 'undefined' && AR.h; return (h && h.grade) || +LS.get('mc_st_g') || 0; }
 function stpSubs(){ try { return JSON.parse(LS.get('mc_st_subs') || '[]') || []; } catch (e) { return []; } }
 function stNT(){ return LS.get('mc_st_nt') === '1'; }
 function stBarHtml(){ return stOn() ? '<div class="cw-seg cw-stb"><button class="on" data-act="stp-me">📖 وضع المذاكرة شغّال · غيّر</button></div>' : ''; }
@@ -1585,10 +1588,11 @@ function stpMine(all){ const g = stpG(), sel = stpSubs(), has = all.filter(s => 
 function stpLTxt(s){ const c = stGet(s), l = c.g === stpG() ? c.l || [] : []; return l.length ? 'لين: ' + l[l.length - 1] : 'كل الدروس'; }
 function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.filter(s => (stGet(s).l || []).length && stGet(s).g === g);
   const v = t => '<b class="stp-v">' + esc(t) + '</b>', ch = '<span class="set-chev">' + ic('back') + '</span>';
-  return '<div id="stp"><p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر صفك وموادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
+  return '<div id="stp">' +
+    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للتحدي والمذاكرة</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : '<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(g ? ST_GN[g] : '') + '</div>') + '</div>' +
+    '<p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر موادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
     '<div class="s-me-l stp' + (on ? '' : ' off') + '">' +
     '<button data-act="stp-on"><i>' + ic('book') + '</i><span class="grow">وضع المذاكرة</span><em class="sw' + (on ? ' on' : '') + '"></em></button>' +
-    '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي</span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' +
     '<button class="stp-r" data-act="stp-s"><i>' + ic('layers') + '</i><span class="grow">موادي</span>' + v(sel.length ? sel.map(s => arSubj(s).n).join('، ') : 'كل المواد') + ch + '</button>' +
     '<button class="stp-r" data-act="stp-l"><i>' + ic('checkc') + '</i><span class="grow">دروسي</span>' + v(lim.length ? arSubj(lim[0]).n + ' ' + stpLTxt(lim[0]) + (lim.length > 1 ? ' +' + (lim.length - 1) : '') : 'كل الدروس') + ch + '</button>' +
     '<button class="stp-r" data-act="stp-t"><i>' + ic('clock') + '</i><span class="grow">الوقت<small>طفّه لو تبي تجاوب براحتك</small></span><em class="sw' + (stNT() ? '' : ' on') + '"></em></button></div></div>'; }
@@ -1603,8 +1607,8 @@ function stpGSheet(){ const all = STPX.all || [], gs = [...new Set([].concat(...
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
 ACTS['stp-g'] = async () => { try { STPX.all = await stpLoad(); } catch (e) { return toast(errMsg(e)); } STPX.stg = null; stpGSheet(); };
 ACTS['stp-stg'] = t => { STPX.stg = +t.dataset.v; stpGSheet(); };
-ACTS['stp-gp'] = t => { const g = +t.dataset.v; LS.set('mc_st_g', String(g)); (STPX.all || []).forEach(s => { if (stGet(s).g !== g) stSet(s, { g, l: [] }); });
-  LS.set('mc_st_subs', JSON.stringify(stpSubs().filter(s => stpLes(s, g).length))); if (!stOn()) LS.set('mc_st_on', '1'); closeModals(); stpRe(); toast('صفك: ' + ST_GN[g] + ' ✓'); };
+ACTS['stp-gp'] = async t => { const g = +t.dataset.v; if (!S.solo) return closeModals(); try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); } catch (e) { return toast(errMsg(e)); } if (AR.h) AR.h.grade = g; if (S.home && S.home.me) S.home.me.grade = g; AR.stpF = 0; LS.set('mc_st_g', String(g)); (STPX.all || []).forEach(s => { if (stGet(s).g !== g) stSet(s, { g, l: [] }); });
+  LS.set('mc_st_subs', JSON.stringify(stpSubs().filter(s => stpLes(s, g).length))); closeModals(); stpRe(); toast('صفك: ' + ST_GN[g] + ' ✓'); };
 async function stpNeed(){ try { STPX.all = await stpLoad(); } catch (e) { toast(errMsg(e)); return false; } if (!stpG()) { STPX.stg = null; stpGSheet(); return false; } return true; }
 function stpSSheet(){ const g = stpG(), has = (STPX.all || []).filter(s => stpLes(s, g).length), sel = stpSubs();
   const html = '<div class="wd-gr st-sh stp-sh"><h3>موادي</h3><p class="stp-d">علّم على المواد اللي تبي تذاكرها</p><div class="st-tl stp-sj">' + has.map(s => { const im = AR_IMG[s]; return '<button class="wd-gb' + (sel.indexOf(s) >= 0 ? ' on' : '') + '" data-act="stp-sp" data-s="' + esc(s) + '">' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<span>' + esc(arSubj(s).n) + '</span></button>'; }).join('') + '</div>' +
@@ -1795,6 +1799,8 @@ function wtCard(k){ const H = AR_HOST[k] || AR_HOST.isl, gd = wtGold(k), f = ktG
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
   if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s; if (!stGet(s0).g && stpG()) stSet(s0, { g: stpG(), l: [] }); if (!stGet(s0).g) return ACTS['cws-ls']({ dataset: { s: s0 } }); const c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
+  /* v1188: challenge rounds of the curricula exist for grades 6-9 only for now; other grades study */
+  if (AR.w === 'cur' && !stOn() && !S.kwd && !S.demo && t.classList && t.classList.contains('ar-go')) { const g = stpG(); if (g && (g < 6 || g > 9)) { if (await ask('تقدر الحين تذاكر دروس صفك بوضع المذاكرة.', { title: 'تحدي مناهج صفك قريباً', ok: 'شغّل المذاكرة', cancel: 'لاحقاً' })) { LS.set('mc_st_on', '1'); arDraw(); } return; } }
   if (AR.w === 'cur' && !t.dataset.ok && rvIntro(t)) return;
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; AR.lastS = s; /* v875: «جولة ثانية» replays the same island */ stopTimer(); closeModals();
