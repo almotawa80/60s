@@ -10066,3 +10066,23 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .s-
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .s-me-st>span{background:#17336F!important;border:1px solid rgba(124,196,255,.14)!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .s-me-o.s-me-3>button,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .s-me-l{background:linear-gradient(180deg,rgba(18,42,104,.92),rgba(12,32,84,.92))!important;border:1px solid rgba(124,196,255,.14)!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .s-me-av{background:#1C4085!important}
+/* v1212 (Khalid «مو واضحة الصفوف»): new-challenge class chips readable on royal */
+html.t-royal body:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile{background:#16336E!important;border:1.5px solid rgba(124,196,255,.38)!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;color:#fff}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.busy small{color:#FFD15C!important;opacity:.95;font-weight:700}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.busy small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#FFD15C;margin-inline-end:5px;vertical-align:middle}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.on{background:#2766C6!important;border:2px solid #7CC4FF!important;box-shadow:0 0 0 3px rgba(124,196,255,.22)!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.on b::before{content:'✓ ';color:#fff}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d) .nw-one .nw-tile.on.busy small{color:#FFE08A!important}
+html body:not(#a):not(#b):not(#c) .nw-one .nw-lbl.nw-l1{margin-top:4px}
+html body:not(#a):not(#b):not(#c) .nw-one .nw-note{margin-top:12px}
+html body:not(#a):not(#b):not(#c) .nw-one .nw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+html body:not(#a):not(#b):not(#c) .nw-one .nw-tile{flex-direction:column;gap:2px;padding:10px 6px;min-height:60px;width:auto}
+html body:not(#a):not(#b):not(#c) .nw-one .nw-tile small{font-size:12px}
+/* v1212 (Khalid): swipe rows on royal: no black square behind the delete button, class groups without dark notches between cards */
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .sw-row,html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .sw-act{background:#0E2256!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l{background:#0E2256!important;border:1px solid rgba(124,196,255,.2)!important;overflow:hidden}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .sw-row,html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .cg-sw+.cg-sw,html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .sw-row+.sw-row{margin:0!important;border-radius:0!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .sw-main{border-radius:0!important;border:0!important;box-shadow:none!important;background:#0E2256!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .sw-main::after,html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .cg-r::after{display:none!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-live b{overflow:visible!important;padding-inline-start:2px}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-live b{gap:8px!important;display:inline-flex;align-items:center}
