@@ -8635,3 +8635,14 @@ html body .ar-vs2.vs4 .sw{width:70px;height:70px}
 html body .ar-vs2.vs4 .sw .cd{font-size:38px}
 html body .ar-vs2 .cap{margin-top:8px;font-size:13px}html body .ar-vs2 .cap img{width:30px;height:30px}
 }
+/* v1180 (Khalid, iPhone Duo outer screen): «ندوّر لك خصم» fits short screens */
+@media (max-height:780px){
+html body .ar-find.ar-fd{gap:8px!important;padding-top:max(10px,env(safe-area-inset-top))!important;padding-bottom:max(12px,env(safe-area-inset-bottom))!important;justify-content:center!important}
+html body .ar-rad2{width:200px;height:200px}
+html body .ar-rad2 .ar-me{width:96px;height:96px;margin:-48px 0 0 -48px;font-size:46px}
+html body .ar-fisl{width:78px;height:78px}
+html body .ar-find.ar-fd h2{font-size:24px}
+html body .ar-find .ar-fs{width:80px;height:80px;font-size:34px}
+}
+/* v1180 (Khalid, iPhone Duo inner screen portrait + landscape): the login art sat off-centre (the 560px picture overflowed its 448px column) with a hard right edge, and in landscape it pushed «أنا معلم؟» off the screen */
+@media(min-width:560px){html body:not(#q) .sh.sl .sl-hero.sl-art img.sl-art-i{margin:0 calc((100% - min(100vw,560px)) / 2)!important;height:min(470px,max(280px,calc(100dvh - 330px)))!important;object-position:50% 22%!important;-webkit-mask:linear-gradient(180deg,#000 60%,transparent),linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)!important;-webkit-mask-composite:source-in!important;mask:linear-gradient(180deg,#000 60%,transparent),linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)!important;mask-composite:intersect!important}}
