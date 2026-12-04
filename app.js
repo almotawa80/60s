@@ -3747,7 +3747,8 @@ function admMoreHtml(){
     sGrp('أدوات', [
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/rep"', icon: 'flag', label: 'البلاغات', sub: 'بلاغات الأسئلة والملاحظات' }),
     sRow({ act: 'go', attrs: 'data-h="#/t/admin/met"', icon: 'chart', label: 'القياس', sub: 'الرجوع · السلسلة · الصناديق' }),
-    sRow({ act: 'ob-demo', icon: 'play', label: 'جرّب جولة البداية' })]) +
+    sRow({ act: 'ob-demo', icon: 'play', label: 'جرّب جولة البداية' }),
+    sRow({ act: 'adm-royal', icon: 'star', label: 'جرّب اللون الجديد للمعلم', sub: 'معاينة على جهازك بس', val: LS.get('mc_t_royal') ? 'شغّال' : 'طافي' })]) +
     '';
 }
 /* ratings: in-app stars + optional comment (sql/ratings.sql) */
@@ -4360,6 +4361,10 @@ ACTS['ob-finish'] = async t => {
 ACTS['ob-close'] = () => { const el = document.getElementById('ob'); if (el) el.remove(); if (OB.demo) return; /* demo opens on top of the page you were on (admin dashboard): stay there */ location.hash = '#/t/home'; rerender(); };
 ACTS['ob-open'] = () => obStart();
 ACTS['ob-demo'] = () => obStart(true);
+/* v1192 (Khalid): admin-only preview of the royal colours on teacher screens; html.t-royal + generated rules at the end of style.css */
+function tRoyal(){ let on = false; try { on = !!localStorage.getItem('mc_t_royal'); } catch(e){} document.documentElement.classList.toggle('t-royal', on && location.hash.indexOf('#/t') === 0); }
+tRoyal(); window.addEventListener('hashchange', tRoyal);
+ACTS['adm-royal'] = () => { if (LS.get('mc_t_royal')) LS.del ? LS.del('mc_t_royal') : localStorage.removeItem('mc_t_royal'); else LS.set('mc_t_royal', '1'); tRoyal(); const v = document.querySelector('[data-act="adm-royal"] .set-val, [data-act="adm-royal"] .val'); if (v) v.textContent = LS.get('mc_t_royal') ? 'شغّال' : 'طافي'; toast(LS.get('mc_t_royal') ? 'اللون الجديد شغّال على جهازك' : 'رجع اللون القديم'); };
 ACTS['ob-cardx'] = async () => { await saveSettings({ obCard: 1 }); rerender(); };
 /* ---- «تحدي جديد»: who → subject → how long → ready (one question per screen) ---- */
 const NW = { step: 1, cls: [], multi: false, cu: null, subj: '', days: 5, made: null, poll: null, startOff: 0, koQ: 0 };
