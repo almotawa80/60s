@@ -17,10 +17,10 @@
 /* Layout: one column. Rays hero with the logo, then a phone you can play, then the teacher's three steps, then one call to action. */
 :root{
   color-scheme:dark;
-  --bg:#00132D; --card:#0B2E4C; --tile:#12385A; --line:#1E5578;
-  --ink:#fff; --soft:#9FC3D6; --red:#2B6390; --red-d:#16354D; --ray:rgba(120,200,235,.10);
-  --gold:#FFD84D; --ok:#34C759; --no:#FF453A;
-  --o0:#E0202E; --o1:#2F7BF6; --o2:#F5B72B; --o3:#34C759;
+  --bg:#061038; --card:#0E2256; --tile:#17336F; --line:#23437E;
+  --ink:#fff; --soft:#A9BEDF; --red:#2766C6; --red-d:#1B427D; --ray:rgba(124,196,255,.10);
+  --gold:#FFD15C; --ok:#5BE38A; --no:#6E86B5;
+  --o0:#7CC4FF; --o1:#2F7BF6; --o2:#F5B72B; --o3:#34C759;
   --font:'Cairo',-apple-system,system-ui,'Segoe UI',Tahoma,sans-serif;
 }
 *{box-sizing:border-box}
@@ -33,7 +33,7 @@ button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 .hero{position:relative;overflow:hidden;text-align:center}
-.hero{background:radial-gradient(ellipse at 50% 30%,#14466B 0,#0A2C4A 45%,var(--bg) 85%)}
+.hero{background:radial-gradient(ellipse at 50% 30%,#1B3F8F 0,#0C2862 45%,var(--bg) 85%)}
 .hero::before{content:"";position:absolute;inset:-20% -40%;
   background:repeating-conic-gradient(from 0deg at 50% 30%,var(--ray) 0 6deg,transparent 6deg 15deg);
   -webkit-mask-image:radial-gradient(closest-side at 50% 38%,#000 0,rgba(0,0,0,.55) 45%,transparent 100%);
@@ -74,9 +74,9 @@ section{padding-block:44px}
 .hello small{display:block;color:var(--soft);font-size:14px;font-weight:700}
 .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .play{width:168px;height:168px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:900;font-size:30px;line-height:1.2;
-  box-shadow:0 8px 0 var(--red-d),0 0 0 10px rgba(200,16,46,.22)}
+  box-shadow:0 8px 0 var(--red-d),0 0 0 10px rgba(124,196,255,.22)}
 .play small{display:block;font-size:14px;font-weight:700}
-.play:active{transform:translateY(4px);box-shadow:0 4px 0 var(--red-d),0 0 0 10px rgba(200,16,46,.22)}
+.play:active{transform:translateY(4px);box-shadow:0 4px 0 var(--red-d),0 0 0 10px rgba(124,196,255,.22)}
 .hint{color:var(--soft);font-weight:700;font-size:15px}
 /* countdown */
 .count{font-size:120px;font-weight:900;line-height:1}
@@ -116,7 +116,7 @@ section{padding-block:44px}
 .today small{color:var(--soft);font-weight:700}
 .today .big{font-size:34px;font-weight:900}
 .today .bar{margin-top:8px} .today .bar i{background:var(--ok);width:75%}
-.step::before{color:#00132D}
+.step::before{color:#061038}
 .end{text-align:center;padding-block:36px 56px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .end p{color:var(--soft);font-weight:700}
 .soon{color:var(--soft);font-size:15px;font-weight:700}
@@ -128,16 +128,27 @@ section{padding-block:44px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .phone{aspect-ratio:390/800;width:auto;height:min(697px,calc(100vh - 28px));height:min(697px,calc(100svh - 28px));max-width:100%;scroll-margin-top:14px}
-.ph-ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#0B1729,#105762);transition:opacity .4s;z-index:2}
+.ph-ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#061038,#134E90);transition:opacity .4s;z-index:2}
 .ph-ld img{width:46%;animation:phP 1.4s ease-in-out infinite}
 .ph-ld i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#F5B72B;animation:phS .8s linear infinite}
 .ph-ld.off{opacity:0;pointer-events:none}
 @keyframes phP{50%{transform:scale(1.06)}}@keyframes phS{to{transform:rotate(360deg)}}
 .phone iframe{position:absolute;top:0;left:0;width:390px;height:800px;border:0;transform-origin:0 0;background:var(--bg)}
-.login{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:99px;background:rgba(11,46,76,.85);border:1.5px solid var(--line);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+.login{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:99px;background:rgba(14,34,86,.85);border:1.5px solid var(--line);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
 .hero .wrap{padding-top:64px}
 .legal{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin-top:18px;font-size:15px;font-weight:700}
 .legal a{color:var(--soft)}
+
+/* v1211 story card */
+.story{padding-block:8px 8px}
+.st-card{display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#0E2256,#0B1D4D);border:1px solid rgba(124,196,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.45);text-decoration:none;color:var(--ink)}
+.st-card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.st-b{padding:16px 20px 20px;display:flex;flex-direction:column;gap:6px;text-align:right}
+.st-k{color:var(--gold);font-weight:900;font-size:15px}
+.st-b h2{font-size:clamp(26px,5vw,34px);color:#fff}
+.st-b p{color:var(--soft);font-weight:700}
+.st-go{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:14px;background:linear-gradient(#FFE18B,#F5BD48);color:#211a0d;font-weight:900}
+@media (min-width:820px){.st-card{grid-template-columns:1.2fr 1fr;align-items:center}.st-b{padding:28px}}
 </style>
 </head>
 <body style="margin:0">
@@ -151,6 +162,11 @@ section{padding-block:44px}
   </div>
   <a class="ios" href="https://apps.apple.com/app/id6837764184" aria-label="حمّل تحدي الستين من App Store"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>حمّله من</small><b>App Store</b></span></a>
 </div></header>
+
+<section class="story"><div class="wrap">
+  <a class="st-card" href="story/"><img src="story/art/island.webp" alt="النوخذة والولد على البوم وجدامهم فنار الساعة يضوّي" width="1086" height="724" loading="lazy">
+    <div class="st-b"><span class="st-k">حكاية تفاعلية</span><h2>الفنار طفى!</h2><p>اركب البوم مع النوخذة، زيح الضباب، وجاوب سؤال الفنار عشان يرجع ضوّه.</p><span class="st-go">اقرا الحكاية</span></div></a>
+</div></section>
 
 <section id="demo"><div class="wrap">
   <div class="sec-h"><h2>جرّبها بنفسك</h2><p>هذا التطبيق نفسه، مو صور. ادخل جزر الكويت والعب جولة.</p></div>
@@ -173,7 +189,7 @@ section{padding-block:44px}
 
 <footer class="wrap end">
   <h2>خل صفك يتحدى الدقيقة</h2>
-  <p>يشتغل من المتصفح على أي جهاز، أو حمّل التطبيق للآيفون والآيباد.</p>
+  <p>حمّل التطبيق للآيفون والآيباد. والطالب اللي عنده رمز صف من معلمه يقدر يدخل من أي متصفح.</p>
   <a class="btn" href="https://beat60s.com">ابدأ مجاناً</a>
   <nav class="legal"><a href="privacy.html">الخصوصية</a><a href="terms.html">الشروط والأحكام</a></nav>
 </footer>
