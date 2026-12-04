@@ -142,25 +142,41 @@ section{padding-block:44px}
 /* v1211 story card */
 .story{padding-block:8px 8px}
 .st-card{display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#0E2256,#0B1D4D);border:1px solid rgba(124,196,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.45);text-decoration:none;color:var(--ink)}
-.st-card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.st-card img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .st-b{padding:16px 20px 20px;display:flex;flex-direction:column;gap:6px;text-align:right}
 .st-k{color:var(--gold);font-weight:900;font-size:15px}
 .st-b h2{font-size:clamp(26px,5vw,34px);color:#fff}
 .st-b p{color:var(--soft);font-weight:700}
 .st-go{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:14px;background:linear-gradient(#FFE18B,#F5BD48);color:#211a0d;font-weight:900}
 @media (min-width:820px){.st-card{grid-template-columns:1.2fr 1fr;align-items:center}.st-b{padding:28px}}
+
+/* v1211 welcome hero art */
+.topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1000px;margin:0 auto;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.tb-logo{height:40px;width:auto}
+.hero .topbar .login{position:static}
+.hero::before{display:none}
+.hero{background:var(--bg)}
+.art{position:relative;max-width:1200px;margin:0 auto}
+.art img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:44% 60%}
+.art::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none}
+.hero .wrap{padding-top:4px!important;padding-bottom:40px;gap:12px}
+.kick{margin-top:-2px}
+.store{display:inline-flex;margin-top:4px}.store img{display:block;height:54px;width:auto}
+@media (min-width:700px){.art img{aspect-ratio:16/9;object-position:center}.art{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}.tb-logo{height:48px}}
 </style>
 </head>
 <body style="margin:0">
-<header class="hero"><a class="login" href="https://beat60s.com">دخول</a><div class="wrap">
-  <img class="logo" alt="شعار تحدي الستين فوق عوالم اللعبة: جزر الكويت والمنهج والرياضة" src="img/about-hero.webp?v=3" width="990" height="900">
-  <img class="wm" alt="تحدي الستين" src="img/wordmark2.webp" width="1000" height="276">
-  <h1>مسابقة صفك اليومية في دقيقة وحدة</h1>
-  <p class="lead">أسئلة من المنهج، جولة كل يوم، وترتيب يخلي الطلاب يتسابقون على المذاكرة. ومعها جزر وعوالم تتحدى فيها الكل.</p>
+<header class="hero">
+  <div class="topbar"><img class="tb-logo" alt="تحدي الستين" src="img/wordmark2.webp" width="1000" height="276"><a class="login" href="https://beat60s.com">دخول</a></div>
+  <div class="art"><img alt="النوخذة والولد على البوم يأشرون على فنار الساعة الذهبي وجزر الكويت حولهم" src="img/welcome-hero.webp?v=1" width="1664" height="936" fetchpriority="high"></div>
+  <div class="wrap">
+  <h1>دقيقة وحدة… وتبدأ المغامرة</h1>
+  <p class="kick">مسابقة صفك اليومية من المنهج</p>
+  <p class="lead">جولة كل يوم وترتيب يخلي الطلاب يتسابقون على المذاكرة. ومعها جزر وعوالم تتحدى فيها الكل.</p>
   <div class="cta">
-    <a class="btn" href="#phone">جرّب جولة الحين</a>
+    <a class="btn" href="#phone">جرّب جولة</a>
   </div>
-  <a class="ios" href="https://apps.apple.com/app/id6837764184" aria-label="حمّل تحدي الستين من App Store"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>حمّله من</small><b>App Store</b></span></a>
+  <a class="store" href="https://beat60s.com/ios" aria-label="نزّل تحدي الستين من App Store"><img src="img/app-store-badge.png" alt="Download on the App Store" width="200" height="60"></a>
 </div></header>
 
 <section class="story"><div class="wrap">
@@ -182,7 +198,7 @@ section{padding-block:44px}
   <div class="steps">
     <div class="step"><h3>سوّ صفك</h3><p>اكتب أسماء طلابك أو صوّر الكشف، وشاركهم رمز الصف.</p></div>
     <div class="step"><h3>اختر الدروس</h3><p>أسئلة جاهزة من المنهج، أو ضيف أسئلتك من صورة أو ملف.</p></div>
-    <div class="step"><h3>تابع بنظرة</h3><p>تشوف مين لعب اليوم ومين باقي، وتذكّرهم بضغطة.</p></div>
+    <div class="step"><h3>تابع المشاركة</h3><p>تشوف مين لعب اليوم ومين باقي، وتذكّرهم بضغطة.</p></div>
   </div>
   <div class="today"><small>لعبوا اليوم</small><div class="big">9 من 12</div><div class="bar"><i></i></div></div>
 </div></section>
