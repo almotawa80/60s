@@ -2687,6 +2687,7 @@ ACTS['s-start'] = async (t) => {
     if (resumed) { await countIn(gen, 'نكمل جولتك…'); if (S.gen !== gen) return; }
     const st = await rpc('start_attempt', { p_token: S.token, p_kind: t.dataset.kind });
     if (S.gen !== gen) return;
+    if (st && st.position > 1) { try { const sv = JSON.parse(LS.get('mc_rlog') || 'null'); if (sv && sv.a === st.attempt_id && Array.isArray(sv.L)) S.log = sv.L.filter(e => e.pos < st.position).sort((a, b) => a.pos - b.pos); } catch(e){} }
     if (QA.young()) await QA.load();
     if (st.finished) { LS.del('mc_prac'); toast('أنهيت هذه الجولة'); return loadHome(); }
     if (t.dataset.kind !== 'official' && t.dataset.kind !== 'knockout') LS.set('mc_prac', String(Date.now()));
@@ -2953,7 +2954,9 @@ async function submit(idx, seq){
     const res = await rpc('submit_answer', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position, p_chosen: idx });
     if (S.gen !== gen || S.cur !== st) return; // left the question meanwhile
     const r = res.result, ci = r.correct_index != null ? r.correct_index : (r.correct ? idx : null);
-    (S.log = S.log || []).push({ q: st.question.body, o: st.question.options, c: ci, x: seq ? null : idx, ok: !!r.correct, p: r.correct ? (r.points || 0) : 0 });
+    /* v1197 (ChatGPT review 10): a wrong ordering answer is «رتبتها غلط» (x -1, with the right order), not «خلص الوقت»; the log is kept per attempt so a resumed round still reviews its first answers */
+    (S.log = S.log || []).push({ q: st.question.body, o: st.question.options, c: ci, x: seq ? (r.timeout || !seq.length ? null : -1) : idx, ok: !!r.correct, p: r.correct ? (r.points || 0) : 0, ord: seq && Array.isArray(r.order) ? r.order : null, pos: st.position });
+    LS.set('mc_rlog', JSON.stringify({ a: st.attempt_id, L: S.log.filter(e => e.pos) }));
     { const pe = document.getElementById('pvpts'); if (pe && r.correct) { const L = (S.log || []).slice(-st.position); pe.textContent = '' + L.reduce((a, x) => a + (x.p || 0), 0); pe.classList.remove('bump'); void pe.offsetWidth; pe.classList.add('bump'); } }
     const btns = $app.querySelectorAll('.opt');
     const isGame = !!(st.question.payload && st.question.payload.kind === 'game'), mgEl = document.getElementById('mg');
@@ -3008,11 +3011,11 @@ function optMark(b, sym, sr){ if (b.querySelector('.opt-mk')) return; const m = 
 function reviewHtml(){
   /* v998 (Khalid): one folded row «راجع أخطاءك», memory games (نجحت/ما نجحت) left out, correct answers not listed */
   const L = (S.log || []).slice(-4).filter(x => !(Array.isArray(x.o) && x.o[0] === 'نجحت')); if (!L.length) return '';
-  const bad = L.filter(x => !x.ok), ans = x => Array.isArray(x.o) && x.c != null ? esc(x.o[x.c]) : '';
+  const bad = L.filter(x => !x.ok), ans = x => !Array.isArray(x.o) ? '' : x.ord ? x.ord.map(i => esc(x.o[i])).join(' ← ') : x.c != null && x.c >= 0 ? esc(x.o[x.c]) : '';
   if (!bad.length) return '<div class="rv3-all">ما غلطت في ولا سؤال</div>';
   return '<details class="rv3"><summary><span>راجع أخطاءك</span><em>' + bad.length + '</em><i class="rv3-ch">' + ic('back') + '</i></summary>' +
     bad.map(x => '<div class="rv3-w"><p>' + esc(x.q) + '</p>' +
-      '<div class="rv3-l rv3-n"><small>إجابتك</small>' + (x.x == null ? '<b>خلص الوقت</b>' : '<b>' + esc(x.o[x.x]) + '</b>') + '</div>' +
+      '<div class="rv3-l rv3-n"><small>إجابتك</small>' + (x.x == null ? '<b>خلص الوقت</b>' : x.x === -1 ? '<b>رتبتها غلط</b>' : '<b>' + esc(x.o[x.x]) + '</b>') + '</div>' +
       (ans(x) ? '<div class="rv3-l rv3-y"><small>الصحيحة</small><b>' + ans(x) + '</b></div>' : '') + '</div>').join('') +
     '<button class="rv3-dr" data-act="s-start" data-kind="review">' + ic('refresh') + ' تدرّب على أخطائك</button></details>';
 }
