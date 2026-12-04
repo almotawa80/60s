@@ -2611,6 +2611,7 @@ function demoQ(pos){
   S.demoPerm = ord ? q.options.map((_, k) => k).sort(() => Math.random() - .5) : null;
   showQuestion({ attempt_id: 0, kind: 'practice', position: pos, total: (S.demoQ || DEMO_Q).length, seconds_left: 15, question: { body: q.body, options: ord ? S.demoPerm.map(k => q.options[k]) : q.options, payload: q.payload || null } });
 }
+function crCap(ok, combo){ const cp = document.getElementById('crcap'); if (!cp) return; cp.querySelector('img').src = 'img/st/cap-' + (ok ? (combo >= 3 ? 'wow' : 'cheer') : 'oops') + '.webp?v=1'; cp.classList.remove('go'); void cp.offsetWidth; cp.classList.add('go'); }
 function demoSubmit(idx, seq){
   const st = S.cur, q = (S.demoQ || DEMO_Q)[st.position - 1], ok = seq ? seq.every((x, k) => S.demoPerm[x] === k) : idx === q.c, d = S.demo;
   const left = Number((document.getElementById('tnum') || {}).textContent) || 0, pts = ok ? 50 + left * 10 : 0;
@@ -2622,6 +2623,7 @@ function demoSubmit(idx, seq){
   if (q.payload && q.payload.kind === 'game') { if (ok) FX.correct(document.getElementById('mg'), pts); else FX.wrong(null, idx == null); }
   else if (seq) { if (ok) FX.correct(btns[seq[seq.length - 1]], pts); else FX.wrong(null, false); }
   else if (ok) FX.correct(btns[q.c], pts); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
+  crCap(ok, 1);
   const pop = document.getElementById('pop');
   if (pop) { pop.className = 'pts-pop ' + (ok ? 'good' : 'bad'); pop.textContent = ok ? '+' + pts + ' نقطة' : (idx == null ? 'انتهى الوقت' : 'إجابة غير صحيحة'); }
   setTimeout(() => { if (S.demo !== d || S.cur !== st || !$app.querySelector('.play')) return; const n = (S.demoQ || DEMO_Q).length; if (n === 1) { const x = document.getElementById('pv-x'); if (x) x.click(); return; } if (st.position >= n) showResult({ kind: 'practice', correct_count: S.demo.ok, total_points: S.demo.pts }); else demoQ(st.position + 1); }, 1500);
@@ -2727,6 +2729,7 @@ function showQuestion(st){
     '<div class="pv-head"><b class="pv-pill">السؤال ' + st.position + ' من ' + st.total + '</b><div class="dots">' + dots + '</div>' +
     (st.kind === 'practice' ? '<span class="pv-kind">تدريب</span>' : '') + (S.home && S.home.student && S.home.student.avatar && !S.demo ? '<span class="pv-av ' + lvlFrame() + '" id="pvav">' + avI(S.home.student.avatar) + '</span>' : '') + '<span class="pv-pts" id="pvpts">' + lg.reduce((a, x) => a + (x.p || 0), 0) + '</span></div>' +
     '<button class="icon-btn pv-btn pv-snd" data-act="s-sound" aria-label="الصوت">' + ic(FX.on() ? 'sound' : 'mute') + '</button></div>' +
+    '<span class="cr-cap" id="crcap" aria-hidden="true"><img src="img/st/cap-think.webp?v=1" alt="" draggable="false"></span>' + /* v1167 (Khalid idea list «تمام ١»): the captain watches the round: thinking → cheers / oops / wow on a streak */
     '<div class="ar-clk cr-clk' + (st.position === st.total ? ' last' : '') + '" id="timer"><i id="tfill" hidden></i><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + Math.ceil(st.seconds_left) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (qr ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">' + QA.ic() + '</button>' : '') + '<div class="pts-pop" id="pop"></div></div>' +
     (isOrd ? '<div class="ord-hint">اضغطها بالترتيب 1 ← ' + ['', '', '', '3', '4'][q.options.length] + '</div>' : '') +
@@ -2948,6 +2951,7 @@ async function submit(idx, seq){
     else if (seq) { if (r.correct) FX.correct(btns[seq[seq.length - 1]], r.points, combo); else FX.wrong(null, r.timeout); }
     else if (r.correct) FX.correct(btns[ci], r.points, combo); else FX.wrong(idx != null ? btns[idx] : null, idx == null || r.timeout);
     { const av = document.getElementById('pvav'); if (av) { av.classList.remove('hop', 'nope'); void av.offsetWidth; av.classList.add(r.correct ? 'hop' : 'nope'); } }
+    crCap(r.correct, combo);
     const dl = $app.querySelectorAll('.dots .dot')[st.position - 1]; if (dl) dl.classList.add('done', r.correct ? 'ok' : 'no');
     const pop = document.getElementById('pop');
     if (pop) {
