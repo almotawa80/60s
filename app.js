@@ -5350,8 +5350,11 @@ function clSrchHtml(){ const f = CL.f2 || '';
   const fic = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>', fl = CL_F.find(x => x[0] === f);
   /* v1158 (Khalid «خانة البحث في الصفوف سوها نفس بحث اسئلة التحدي والفلتر نفسه»): same search box + filter button as the questions search; the 3 filters live in a sheet */
   return `<div class="cl-srch"><div class="wq-top"><div class="wq-sb"><input id="cl-q" type="search" placeholder="🔍 ابحث عن طالب في كل الصفوف" value="${esc(CL.q2 || '')}" autocomplete="off" enterkeyhint="search"></div><button class="wq-fb${f ? ' on' : ''}" data-act="cl-fopen" aria-label="الفلتر">${fic}${f ? '<i>1</i>' : ''}</button></div>${fl ? `<div class="cl-flt cl-fon"><button class="on" data-act="cl-f" data-f="${f}">${fl[1]} ✕</button></div>` : ''}<div id="cl-res"></div></div>`; }
-ACTS['cl-fopen'] = () => { const f = CL.f2 || ''; modal(`<div class="cl-fsh"><h3 class="sheet-t">فلتر الطلاب</h3><div class="cl-flt">${[['', 'الكل']].concat(CL_F).map(x => `<button class="${f === x[0] ? 'on' : ''}" data-act="cl-fset" data-f="${x[0]}">${x[1]}</button>`).join('')}</div></div>`); };
-ACTS['cl-fset'] = t => { CL.f2 = t.dataset.f || ''; closeModals(); const w = document.querySelector('.cl-srch'); if (w) { const q = document.getElementById('cl-q'), v = q ? q.value : ''; w.outerHTML = clSrchHtml(); const q2 = document.getElementById('cl-q'); if (q2) q2.value = v; } clSrchRun(); };
+/* v1159 (Khalid «مابي الفلتر نافذة سفلية خله نافذة عائمة بجوار الفلتر»): small floating menu under the filter button */
+ACTS['cl-fopen'] = t => { const w = document.querySelector('.cl-srch .wq-top'), old = document.querySelector('.cl-pop'); if (old) return old.remove(); if (!w) return; const f = CL.f2 || '';
+  w.insertAdjacentHTML('beforeend', `<div class="cl-pop" role="menu">${[['', 'كل الطلاب']].concat(CL_F).map(x => `<button class="${f === x[0] ? 'on' : ''}" data-act="cl-fset" data-f="${x[0]}" role="menuitemradio"><span>${x[1]}</span>${f === x[0] ? '<i>✓</i>' : ''}</button>`).join('')}</div>`);
+  setTimeout(() => { const off = e => { if (!e.target.closest('.cl-pop,.wq-fb')) { const p = document.querySelector('.cl-pop'); if (p) p.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0); };
+ACTS['cl-fset'] = t => { CL.f2 = t.dataset.f || ''; const pp = document.querySelector('.cl-pop'); if (pp) pp.remove(); const w = document.querySelector('.cl-srch'); if (w) { const q = document.getElementById('cl-q'), v = q ? q.value : ''; w.outerHTML = clSrchHtml(); const q2 = document.getElementById('cl-q'); if (q2) q2.value = v; } clSrchRun(); };
 function clSrchRun(){ const box = document.getElementById('cl-res'), rows = document.getElementById('cl-rows'); if (!box) return;
   const q = nmKey(CL.q2 || ''), f = CL.f2 || ''; if (!q && !f) { box.innerHTML = ''; if (rows) rows.hidden = false; return; }
   const hits = []; CL.classes.forEach(c => (CL.students[c.id] || []).forEach(st => { if (st.deleted_at) return;
@@ -8388,7 +8391,7 @@ function renderResults(){
     (n ? `<div class="rs2-list" id="r-list">${items}</div>` : '');
   view('النتائج', body, 'home', `<button class="icon-btn" data-act="r-more" aria-label="المزيد">${ic('more')}</button>`, CL.chg && !past ? '#/t/ch/' + CL.chg : past ? '#/t/comps' : '#/t/home');
 }
-ACTS['r-more'] = () => modal(`<div class="aw-sheet"><h3>المزيد</h3><div class="st1-opts">
+ACTS['r-more'] = () => modal(`<div class="aw-sheet rs-more"><h3 class="sheet-t">المزيد</h3><div class="st1-opts${RS.k ? ' has-ag' : ''}">
   ${RS.k ? '<button class="st1-o rs2-again" data-act="r-run" data-a="r-again"><span>🔁</span>تحدي جديد بنفس الإعدادات</button>' : ''}
   <button class="st1-o" data-act="r-run" data-a="t-res-export"><span>📥</span>تنزيل Excel</button>
   <button class="st1-o" data-act="r-run" data-a="r-msg-all"><span>✉️</span>رسالة للصف</button></div></div>`);

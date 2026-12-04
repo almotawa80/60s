@@ -8512,3 +8512,14 @@ html body.wide:not(.dark):not(#a):not(#b) .cp-pr{color:#0E8A92;background:rgba(1
 .cl-srch .wq-top{margin-bottom:6px}.cl-fon{margin-bottom:6px}.cl-fsh .cl-flt{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:6px 0 10px}
 html body:not(#a):not(#b) .cl-flt button.on{background:#2B6390;border-color:#2B6390;color:#fff}
 html body.wide:not(.dark):not(#a):not(#b) .cl-flt button.on{background:#16354D;border-color:#16354D}
+/* v1159 (Khalid screenshot): results «المزيد» sheet = full-width «تحدي جديد» on top + Excel and message side by side; results hero navy, not red */
+html body:not(#a):not(#b) .rs-more .st1-opts.has-ag>.st1-o:last-child{grid-column:auto}
+html body:not(#a):not(#b) .rs-more h3{text-align:center}
+html body:not(#a):not(#b) .rs2-hero{background:linear-gradient(160deg,#2B6390,#16354D)!important;box-shadow:0 8px 24px rgba(11,23,41,.35)!important}
+html body:not(#a):not(#b) .cl-srch .wq-top{position:relative}
+.cl-pop{position:absolute;top:52px;left:0;z-index:40;min-width:210px;background:#13304A;border:1px solid #2A4D66;border-radius:16px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.45);display:flex;flex-direction:column;animation:clPop .15s ease-out;transform-origin:top left}
+@keyframes clPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.cl-pop button{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;color:#E6EEF5;font:inherit;font-size:15px;font-weight:700;padding:11px 12px;border-radius:11px;text-align:start;cursor:pointer}
+.cl-pop button.on{background:rgba(57,199,207,.14);color:#39C7CF}.cl-pop button i{font-style:normal}
+html body.wide:not(.dark):not(#a):not(#b) .cl-pop{background:#fff;border-color:#D5E3EC;box-shadow:0 12px 32px rgba(11,23,41,.18)}
+html body.wide:not(.dark):not(#a):not(#b) .cl-pop button{color:#0B1729}html body.wide:not(.dark):not(#a):not(#b) .cl-pop button.on{background:rgba(14,138,146,.1);color:#0E8A92}
