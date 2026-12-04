@@ -10060,3 +10060,4 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .ho
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .honor-f{color:#9FB3D1;opacity:1}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .honor-h{color:#fff}
 .honor + .ko2,.honor + .ko-wrap{margin-top:12px}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me-ct{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 8px;font-size:13.5px;font-weight:700;color:#9FC2EE}.s-me-ct .ico{width:15px;height:15px;color:#FFD15C}
