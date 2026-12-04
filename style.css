@@ -10059,3 +10059,4 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .ho
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .honor-l small{color:#FFD15C;opacity:1;font-weight:700}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .honor-f{color:#9FB3D1;opacity:1}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .honor-h{color:#fff}
+.honor + .ko2,.honor + .ko-wrap{margin-top:12px}

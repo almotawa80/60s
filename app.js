@@ -817,7 +817,8 @@ async function loadKo(){
   if (b.my_match && S.home.phase === 'knockout') top = b.my_match.played
     ? '<div class="ko-me done">لعبت مواجهة اليوم ضد <b>' + esc(b.my_match.opponent || '—') + '</b>. تظهر النتيجة عندما ينهي منافسك جولته.</div>'
     : '<div class="ko-me">مواجهتك اليوم ضد <b>' + esc(b.my_match.opponent || '—') + '</b></div><button class="btn accent" data-act="s-start" data-kind="knockout">' + ic('play') + ' ابدأ المواجهة</button>';
-  el.innerHTML = top + bracketHtml(b, b.me) + honorHtml(b);
+  /* v1207 (Khalid): once the challenge is over the honor board sits above the bracket */
+  el.innerHTML = S.home.phase === 'knockout' ? top + bracketHtml(b, b.me) + honorHtml(b) : top + honorHtml(b) + bracketHtml(b, b.me);
 }
 ACTS['s-ko-retry'] = () => loadKo();
 function bracketHtml(b, me){
@@ -8424,7 +8425,7 @@ function renderResults(){
       <span class="rs2-pts">${r.pts}</span></button>`; }).join('');
   if (RS.err) return view('النتائج', chips + `<div class="rs-empty rs-fail" role="alert">${ic('clock')}<div><b>تعذّر تحميل النتائج</b></div></div><button class="btn" data-act="r-retry">إعادة المحاولة</button>`, 'home', '', '#/t/home');
   /* v120: hero card (name, class, dates, champion), 3 numbers, medal list; ⋯ = again / Excel / message */
-  const ko = RS.ko ? `<div class="card col ko-card"><b>${ic('trophy')} التصفيات</b>${bracketHtml(RS.ko)}${honorHtml(RS.ko)}</div>` : '';
+  const ko = RS.ko ? `<div class="card col ko-card"><b>${ic('trophy')} التصفيات</b>${honorHtml(RS.ko)}${bracketHtml(RS.ko)}</div>` : '';
   const k = RS.k || {}, past = k.status === 'finished', top = top3[0];
   const hero = `<div class="rs2-hero"><div class="rs2-t">${esc(String(RS.title || '').split('·').pop().trim())}</div>
     <div class="rs2-s">${esc(RS.name)}${k.start_date ? ' · ' + esc(fmtDate(k.start_date)) + ' ← ' + esc(fmtDate(k.end_date)) : ''}${past ? ' · انتهى' : ''}</div>
