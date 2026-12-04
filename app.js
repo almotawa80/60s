@@ -495,12 +495,12 @@ function renderHome(){
   sPut('<div class="sh pvx">' +
     '<div class="s-head"><div class="who"><span class="sub">أهلاً 👋' + (h.streak ? ' <span class="streak" title="أيام متتالية">🔥 ' + h.streak + '</span>' : '') + '</span><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
     '</div>' +
-    '<div class="comp">' + strip + head + main + rest +
+    '<div class="comp">' + strip + head + main + rest + '<div id="lh-slot"></div>' +
     '<div class="s-row2"><button class="btn ghost" data-act="s-start" data-kind="practice">تدريب بلا نقاط</button>' +
     '</div></div>' +
     '</div>' + sNav('home'));
   livePoll();
-  startCountdown();
+  startCountdown(); lhStudent();
   if ((ph === 'knockout' || ph === 'finished') && !S.demo) loadKo();
 }
 const HS_IMG = 'av/host-cur.webp?v=2';
@@ -543,11 +543,11 @@ function renderHomeP(){
   sPut('<div class="sh sp pvx">' + (ciRows() ? '<button class="ci-bk" data-act="ci-back">' + ic('back') + 'كل موادي</button>' : '') +
     '<div class="s-head s-head2">' + (h.student.avatar ? '<button class="s-hav" data-act="s-tab" data-t="me" aria-label="أنا">' + avI(h.student.avatar) + '</button>' : '') + '<div class="who"><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
     '</div>' +
-    pills + '<div id="lv-slot"></div><div class="sp-mid">' + mid + '</div><div id="my-subj"></div>' +
+    pills + '<div id="lv-slot"></div><div class="sp-mid">' + mid + '</div><div id="lh-slot"></div><div id="my-subj"></div>' +
     (h.played_today ? '' : '<div class="sp-low"><button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>') +
     '</div>' + sNav('home'));
   startCountdown();
-  if (!S.demo) { loadDaily(); subjLoad(); avFirst(); }
+  if (!S.demo) { loadDaily(); subjLoad(); avFirst(); lhStudent(); }
   if (h.played_today && !S.demo && pushBtn() && !LS.get('mc_push_ask')) { LS.set('mc_push_ask', '1'); popQ(3, () => modal('<div class="s-avs center"><div class="lvl-up">🔔</div><h3>تبي نذكّرك؟</h3><p class="sub">نرسل لك تذكير وحد باليوم إذا ما لعبت، ورسائل معلمك توصلك على طول. وما فيه شي بالليل.</p><button class="btn" data-act="s-push">فعّل الإشعارات</button><button class="btn soft" data-act="close-modal">مو الحين</button></div>').classList.add('mid')); }
   if (!S.demo && S.token && (+LS.get('mc_rtn_' + String(S.token).slice(0, 12)) || 0) >= 3 && rtDue('s')) popQ(4, () => rateAsk('s'));
   if (!h.played_today && h.rank > 1 && h.gap > 0 && !S.demo) rpc('class_leaderboard', { p_token: S.token }).then(lb => {
@@ -883,7 +883,7 @@ ACTS['bg2-det'] = t => { const b = bgVals().find(x => x.k === t.dataset.k); if (
 /* post-round popups one at a time: badge (1) → level (2) → push ask (3) */
 const PQ = []; let pqT;
 function popQ(p, fn){ PQ.push([p, fn]); PQ.sort((a, b) => a[0] - b[0]); pqRun(); }
-function pqRun(){ clearTimeout(pqT); pqT = setTimeout(() => { if (!PQ.length) return; if (document.querySelector('.modal-back,.dlg-back,.bg2-win,.play')) return pqRun(); PQ.shift()[1](); pqRun(); }, 700); }
+function pqRun(){ clearTimeout(pqT); pqT = setTimeout(() => { if (!PQ.length) return; if (document.querySelector('.modal-back,.dlg-back,.bg2-win,.play,.lh-run')) return pqRun(); PQ.shift()[1](); pqRun(); }, 700); }
 function bgCheck(){ const h = S.home; if (!h || S.demo || !h.student || !h.student.id || !(h.badges || []).some(x => x.k === 'correct')) return;
   const key = 'mc_bg_' + h.student.id, bs = bgVals(), cur = {}; bs.forEach(b => cur[b.k] = bgLv(b));
   let old = null; try { old = JSON.parse(LS.get(key) || 'null'); } catch(e){}
@@ -3644,7 +3644,7 @@ ACTS['t-logout'] = async () => { T.loggedOut = 1; teacherAuth.asked = 1; if (LS.
 
 /* ---- admin: dashboard + support access (view only until «تفعيل الدعم») ---- */
 const ADM = { st: null, tab: 'act', d: null };
-const ADM_READ = /^(admin_|question_pool|question_stats|shared_preview|teacher_bracket|teacher_class_results|teacher_comp_bracket|teacher_comp_results|teacher_student_report)/;
+const ADM_READ = /^(admin_|question_pool|question_stats|shared_preview|teacher_bracket|teacher_class_results|teacher_comp_bracket|teacher_comp_results|teacher_student_report|lh_teacher_card|lh_teacher_preview)/;
 const admView = () => !!(ADM.st && ADM.st.act && !ADM.st.act.can_write && location.hash.indexOf('#/t') === 0);
 const admFake = new Proxy(function(){}, { get(t, k){ if (k === 'then') return r => r({ data: null, error: { message: 'adm_view' } }); return () => admFake; } });
 (function(){
@@ -8389,6 +8389,7 @@ async function tResults(classId, compId){
   RS.ko = null; RS.k = null;
   if (comp) { const { data: kk } = await sb.from('competitions').select('*').eq('id', RS.comp || comp.id).maybeSingle(); RS.k = kk || null; }
   if (comp && !RS.comp) { const { data: kc } = await sb.from('competitions').select('id,start_date,points_end_date,end_date,status').eq('id', comp.id).maybeSingle(); if (kc && phaseOf(kc) === 'finished') autoPraise(id, kc.id, RS.rows); }
+  await lhLoad();
   { try { const b = await (RS.comp ? rpc('teacher_comp_bracket', { p_class: id, p_comp: RS.comp }) : rpc('teacher_bracket', { p_class: id })); if (b && b.size && b.rounds.length && b.today >= b.rounds[0].day) RS.ko = b; } catch(e){} }
   renderResults();
 }
@@ -8425,12 +8426,59 @@ function renderResults(){
     ${top ? `<div class="rs2-win">🏆 <b>${esc(top.name)}</b><span>${top.pts} نقطة</span></div>` : ''}${pzLine(k.prizes, 'rs2-pz')}</div>`;
   const cert = past && top ? '<button class="btn rs2-cert" data-act="r-cert">🏅 شهادات المراكز الأولى</button>' : '';
   const nums = any ? `<div class="rs2-nums"><div><b>${n}</b><span>طالب</span></div><div><b>${past ? rows.filter(r => r.rounds).length : played}</b><span>${past ? 'شاركوا' : 'لعبوا اليوم'}</span></div><div><b>${tr ? Math.min(100, Math.round(tc * 100 / tq)) + '%' : '—'}</b><span>إجابات صح</span></div></div>` : '';
-  const body = chips + hero + cert + nums + ko +
+  const body = chips + hero + cert + nums + lhCardHtml() + ko +
     (!n ? `<div class="rs-empty">${ic('users')}<div><b>لا يوجد طلبة في هذا الصف</b></div></div>` :
      !any ? `<div class="rs-empty">${ic('clock')}<div><b>ما لعب أحد للحين</b></div></div>` : '') +
     (n ? `<div class="rs2-list" id="r-list">${items}</div>` : '');
   view('النتائج', body, 'home', `<button class="icon-btn" data-act="r-more" aria-label="المزيد">${ic('more')}</button>`, CL.chg && !past ? '#/t/ch/' + CL.chg : past ? '#/t/comps' : '#/t/home');
 }
+/* «فنار الصف» pilot (server: sql/lighthouse_pilot.sql, off unless an admin enables one class).
+   Teacher results: the lesson most of the class got wrong (aggregate counts only) → preview 3 bank questions → publish once.
+   Student home: optional «تدريب من معلمك» card → 60-second round played on the device only (no points, ranks, streaks or islands). */
+const LH_IC = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l1 4H9zM9 7h6l1.5 13h-9zM6 20h12M8.5 12h7M8 16h8M4 5.5 2 4.5M4 9 2 10M20 5.5l2-1M20 9l2 1"/></svg>';
+const LH = { st: null, stTok: null, run: null }, lhv = o => String(o == null ? '' : o);
+function lhStu(n){ const f = (RS.classes || []).find(c => c.id === RS.id), g = f && f.gender === 'f'; return n === 1 ? (g ? 'طالبة' : 'طالب') : n === 2 ? (g ? 'طالبتين' : 'طالبين') : n <= 10 ? (g ? 'طالبات' : 'طلاب') : (g ? 'طالبة' : 'طالب'); }
+function lhCardHtml(){ const c = RS.lh; if (!c) return '';
+  return '<div class="lh-card"><div class="lh-top"><span class="lh-ic">' + LH_IC + '</span><div class="grow"><small>فنار الصف' + (c.subject ? ' · ' + esc(c.subject) : '') + '</small><b>' + c.w + ' من ' + c.n + ' ' + lhStu(c.n) + ' غلطوا في «' + esc(c.lesson) + '»</b></div></div>' +
+    (c.published ? '<div class="lh-done">✓ نشرت لهم تدريب على هالدرس</div>' : '<button class="btn lh-go" data-act="lh-prev">جهّز تدريب</button>') + '</div>'; }
+async function lhLoad(){ RS.lh = null; const k = RS.k; if (!k || !RS.id || !(k.curriculum_id || (k.curricula || []).length)) return;
+  try { RS.lh = await rpc('lh_teacher_card', { p_class: RS.id, p_comp: k.id }); } catch(e){ RS.lh = null; } }
+ACTS['lh-prev'] = async t => { const k = RS.k; if (!k || !RS.lh) return; t.setAttribute('aria-busy', 'true');
+  let p; try { p = await rpc('lh_teacher_preview', { p_class: RS.id, p_comp: k.id }); } catch(e){ t.removeAttribute('aria-busy'); return toast('ما قدرنا نجهّز التدريب، جرّب مرة ثانية'); }
+  t.removeAttribute('aria-busy');
+  const qs = (p && p.qs) || [];
+  modal('<div class="lh-pv"><h3 class="sheet-t">تدريب «' + esc(p.lesson) + '»</h3><p class="so-sub">' + qs.length + ' أسئلة من بنك الأسئلة · دقيقة وحدة · بدون نقاط ولا ترتيب</p>' +
+    qs.map((q, i) => '<div class="lh-q"><b><span>' + (i + 1) + '</span>' + esc(q.body) + '</b><div class="lh-os">' + (q.options || []).map((o, j) => '<span class="' + (j === q.correct ? 'ok' : '') + '">' + (j === q.correct ? '✓ ' : '') + esc(lhv(o)) + '</span>').join('') + '</div>' + (q.fact ? '<p class="lh-f">' + esc(q.fact) + '</p>' : '') + '</div>').join('') +
+    '<button class="btn" data-act="lh-pub" data-l="' + esc(p.lesson) + '">انشر للصف</button><button class="btn ghost" data-act="close-modal">مو الحين</button></div>'); };
+ACTS['lh-pub'] = async t => { if (t.disabled) return; t.disabled = true; t.setAttribute('aria-busy', 'true'); const k = RS.k;
+  try { const r = await rpc('lh_publish', { p_class: RS.id, p_comp: k.id, p_lesson: t.dataset.l }); closeModals(); toast(r && r.dup ? 'هالتدريب منشور من قبل ✓' : 'وصل التدريب للصف ✓');
+    if (RS.lh) { RS.lh.published = true; } const el = document.querySelector('.lh-card'); if (el) el.outerHTML = lhCardHtml(); }
+  catch(e){ t.disabled = false; t.removeAttribute('aria-busy'); toast(/no_gap|few_questions/.test(String(e.message || '')) ? 'تغيّرت النتائج، افتح الصفحة من جديد' : 'ما انتشر، جرّب مرة ثانية'); } };
+/* student side */
+async function lhStudent(){ if (S.demo || !S.token || S.solo) return; const slot = document.getElementById('lh-slot'); if (!slot) return;
+  if (LH.stTok !== S.token || !LH.at || Date.now() - LH.at > 3e5) { try { LH.st = await rpc('lh_student_drill', { p_token: S.token }); } catch(e){ LH.st = null; } LH.stTok = S.token; LH.at = Date.now(); }
+  const d = LH.st, el = document.getElementById('lh-slot'); if (!el) return;
+  if (!d || !d.qs || d.qs.length < 3) { el.innerHTML = ''; return; }
+  const done = LS.get('mc_lh_' + d.id);
+  el.innerHTML = '<button class="lh-st" data-act="lh-play"><span class="lh-ic">' + LH_IC + '</span><span class="grow"><small>تدريب من ' + (tchF() ? 'معلمتك' : 'معلمك') + '</small><b>' + esc(d.lesson) + '</b><i>' + (done ? '✓ خلصته · العبه مرة ثانية' : 'دقيقة · بدون نقاط') + '</i></span><span class="lh-arr">' + ic('back') + '</span></button>'; }
+ACTS['lh-play'] = () => { const d = LH.st; if (!d) return; LH.run = { d, i: 0, ok: 0, end: Date.now() + (d.secs || 60) * 1000 };
+  const w = document.createElement('div'); w.className = 'lh-run sh pvx'; w.innerHTML = '<div class="lh-bar"><i></i></div><div class="lh-body"></div>'; document.body.appendChild(w); lhQ(); lhTick(); };
+function lhTick(){ const r = LH.run, w = document.querySelector('.lh-run'); if (!r || !w) return; const left = Math.max(0, r.end - Date.now()), b = w.querySelector('.lh-bar i');
+  if (b) b.style.width = (left / ((r.d.secs || 60) * 10)) + '%';
+  if (left <= 0 && !r.fin) return lhEnd(); clearTimeout(r.t); r.t = setTimeout(lhTick, 250); }
+function lhQ(){ const r = LH.run, q = r.d.qs[r.i], w = document.querySelector('.lh-run .lh-body'); if (!w) return; r.ans = false;
+  w.innerHTML = '<p class="lh-n">' + (r.i + 1) + ' من ' + r.d.qs.length + ' · ' + esc(r.d.lesson) + '</p><div class="lh-qb">' + (q.image ? '<img src="' + esc(q.image) + '" alt="">' : '') + '<b>' + esc(q.body) + '</b></div><div class="lh-opts">' +
+    q.options.map((o, j) => '<button class="lh-o" data-act="lh-ans" data-j="' + j + '">' + esc(lhv(o)) + '</button>').join('') + '</div><div class="lh-after"></div>'; }
+ACTS['lh-ans'] = t => { const r = LH.run; if (!r || r.ans || r.fin) return; r.ans = true; const q = r.d.qs[r.i], j = +t.dataset.j, good = j === q.correct; if (good) r.ok++;
+  document.querySelectorAll('.lh-o').forEach((b, k) => { b.disabled = true; if (k === q.correct) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
+  const last = r.i >= r.d.qs.length - 1;
+  document.querySelector('.lh-after').innerHTML = '<p class="lh-say">' + (good ? 'صح ✓' : 'الجواب الصحيح: <b>' + esc(lhv(q.options[q.correct])) + '</b>') + '</p>' + (q.fact ? '<p class="lh-f">' + esc(q.fact) + '</p>' : '') +
+    '<button class="btn" data-act="' + (last ? 'lh-fin' : 'lh-next') + '">' + (last ? 'خلصت' : 'التالي') + '</button>'; };
+ACTS['lh-next'] = () => { const r = LH.run; if (!r || r.fin) return; r.i++; lhQ(); };
+ACTS['lh-fin'] = () => lhEnd();
+function lhEnd(){ const r = LH.run, w = document.querySelector('.lh-run .lh-body'); if (!r || !w) return; r.fin = true; clearTimeout(r.t); LS.set('mc_lh_' + r.d.id, '1');
+  w.innerHTML = '<div class="lh-endc"><span class="lh-ic big">' + LH_IC + '</span><h3>خلصت تدريب ' + (tchF() ? 'معلمتك' : 'معلمك') + '</h3><p>عرفت <b>' + r.ok + '</b> من ' + r.d.qs.length + '</p><small>تدريب فقط، ما يأثر على نقاطك ولا ترتيبك</small><button class="btn" data-act="lh-close">رجوع</button></div>'; }
+ACTS['lh-close'] = () => { const r = LH.run; if (r) clearTimeout(r.t); LH.run = null; document.querySelectorAll('.lh-run').forEach(x => x.remove()); lhStudent(); };
 ACTS['r-more'] = () => modal(`<div class="aw-sheet rs-more"><h3 class="sheet-t">المزيد</h3><div class="st1-opts${RS.k ? ' has-ag' : ''}">
   ${RS.k ? '<button class="st1-o rs2-again" data-act="r-run" data-a="r-again"><span>🔁</span>تحدي جديد بنفس الإعدادات</button>' : ''}
   <button class="st1-o" data-act="r-run" data-a="t-res-export"><span>📥</span>تنزيل Excel</button>
