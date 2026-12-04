@@ -8,7 +8,8 @@ create table if not exists private.lh_cfg (
   class_id uuid,                       -- the ONE pilot class; null = feature off everywhere
   min_n int not null default 4,        -- at least this many students answered the lesson
   min_pct int not null default 50,     -- and at least this % of them got it wrong
-  from_day int not null default 2      -- card shows from this day of the challenge
+  from_day int not null default 2,     -- card shows from this day of the challenge
+  all_on boolean not null default false -- true = every class
 );
 insert into private.lh_cfg (id) values (1) on conflict (id) do nothing;
 
@@ -42,7 +43,7 @@ returns jsonb language plpgsql stable security definer set search_path = public,
 declare v_cfg private.lh_cfg; v_c public.competitions; v_r jsonb;
 begin
   select * into v_cfg from private.lh_cfg where id = 1;
-  if v_cfg.class_id is null or v_cfg.class_id <> p_class then return null; end if;
+  if not coalesce(v_cfg.all_on, false) and (v_cfg.class_id is null or v_cfg.class_id <> p_class) then return null; end if;
   select * into v_c from public.competitions where id = p_comp and class_id = p_class;
   if v_c.id is null or (v_c.curriculum_id is null and coalesce(cardinality(v_c.curricula), 0) = 0) then return null; end if;
   if current_date < v_c.start_date + (v_cfg.from_day - 1) then return null; end if;
@@ -146,7 +147,7 @@ declare v_sid uuid; v_cls uuid; v_d public.lh_drills;
 begin
   v_sid := private.student_from_token(p_token);
   select class_id into v_cls from public.students where id = v_sid and deleted_at is null;
-  if v_cls is null or v_cls is distinct from (select class_id from private.lh_cfg where id = 1) then return null; end if;
+  if v_cls is null or not exists (select 1 from private.lh_cfg c where c.id = 1 and (coalesce(c.all_on, false) or c.class_id = v_cls)) then return null; end if;
   select * into v_d from public.lh_drills where class_id = v_cls and created_at > now() - interval '7 days'
    order by created_at desc limit 1;
   if v_d.id is null then return null; end if;
