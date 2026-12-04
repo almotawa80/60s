@@ -18,6 +18,7 @@ const ERR = {
   bad_nick: 'اختر اسم من القائمة', bad_grade: 'اختر صفك', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'هالجهاز وصل حده من الحسابات. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
   round_not_found: 'الجولة انتهت، ابدأ جولة جديدة',
   name_taken: 'هذا الاسم مسجّل من جهاز ثاني. إذا هو اسمك قول لمعلمك.',
+  join_closed: 'قائمة الأسماء انقفلت. ادخل برمزك الخاص.',
   bad_name: 'اكتب اسمك الأول واسم العائلة بالعربي',
   comp_paused: 'التحدي متوقف من المعلم، يرجع قريب.',
   bad_code: 'رمز المشاركة غير صحيح',
@@ -9469,10 +9470,11 @@ async function studentJoin(code){
     setTheme(info.style || 'mid'); LS.set('mc_theme', info.style || 'mid');
     /* v1099: a student already signed in on this device (saved profile for this class + her name is taken) goes straight home,
        e.g. reopening the class link after the net dropped mid-round, instead of a join list where her name is now hidden */
-    { const tk = new Set((info.names || []).filter(n => n.taken).map(n => nmKey(n.name))), mine = profs().filter(p => !p.solo && p.cls === info.class && tk.has(nmKey(p.name)));
+    /* v1185: names come masked («محمد ع. ع.»), so a saved profile of this class is enough to go home */
+    { const mine = profs().filter(p => !p.solo && p.cls === info.class);
       if (mine.length === 1) { const p = mine[0]; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); history.replaceState(null, '', '#/s'); return loadHome(); } }
     Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
-    jnRender((info.names || []).some(n => !n.taken) ? 'list' : (info.names || []).length ? 'full' : 'form');
+    jnRender(info.closed ? 'closed' : (info.names || []).some(n => !n.taken) ? 'list' : (info.names || []).length ? 'full' : 'form');
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
     if (/invalid_join/.test((e && e.message) || '') && code.length === 6) { location.hash = '#/c/' + code; return; }
@@ -9489,6 +9491,8 @@ function jnRender(step){
   const tk = (i.names || []).some(n => n.taken), back = tk ? '<button class="link jn-back" data-act="jn-code">دخلت قبل؟ ادخل برمزك ‹</button>' : '';
   if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.filter(n => !n.taken).map(n => `<button class="jn-n" data-act="jn-pick" data-id="${n.id}">${esc(n.name)}</button>`).join('')}</div>
     <p class="sub center jn-ask">اسمك مو موجود؟ كلّم ${who} عشان ينضاف</p>${back}</div>`;
+  /* v1185 (Khalid): the name list closes 3 days after the teacher's last added name; late students use their personal code */
+  else if (step === 'closed') b = `<div class="card col center"><b class="jn-q">قائمة الأسماء انقفلت</b><p class="sub jn-ask">ادخل برمزك الخاص. وإذا ما عندك رمز، اطلبه من ${who}.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>`;
   else if (step === 'full') b = `<div class="card col center"><b class="jn-q">كل أسماء الصف انختارت</b><p class="sub jn-ask">إذا دخلت قبل، ادخل برمزك. وإذا اسمك مو موجود، كلّم ${who} عشان ينضاف.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>`;
   else if (step === 'form') b = `<form class="card col" data-form="jn-next"><b class="jn-q">اسمك؟</b>
     <div class="field"><label for="jn-f">اسمك الأول</label><input class="input jn-in" id="jn-f" name="first" required maxlength="25" autocomplete="off" value="${esc(JN.first)}"></div>
