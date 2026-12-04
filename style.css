@@ -9952,3 +9952,33 @@ html body .ad-rows .ad-tr:not(:last-child)::after{content:'';position:absolute;b
 /* v1197 (Khalid: the pill shade sat off the words): difficulty pills centre their text */
 html body .wq-l{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important;padding:5px 10px 6px!important;min-height:22px;box-sizing:border-box;vertical-align:middle}
 html body .wq-leg .wq-l{font-size:12.5px;padding:6px 12px 7px!important}
+/* v1200 (Khalid: the finished-challenge / knockout card still had the old grey-black and red): royal navy for the student class card and the bracket */
+html body:not(.wide) .sh.pvx:not(.ar-find):not(.ar-res):not(#z):not(#y):not(#x):not(#w) .comp,html body:not(.wide) .sh .comp{background:linear-gradient(180deg,rgba(18,42,104,.92),rgba(12,32,84,.92))!important;border:1px solid rgba(124,196,255,.14)!important}
+html body:not(.wide) .ko2-tabs{background:rgba(6,16,56,.6)!important}
+html body:not(.wide) .ko2-tabs button{color:#C9D6EE}
+html body:not(.wide) .ko2-tabs button.on{background:#2766C6!important;color:#fff!important}
+html body:not(.wide) .ko2-dot{background:#7CC4FF!important}
+html body:not(.wide) .ko2-m{background:#0B1D4D!important;border-color:transparent}
+html body:not(.wide) .ko2-m.me{border-color:#7CC4FF!important}
+html body:not(.wide) .ko2-tag{background:#2766C6!important;color:#fff!important}
+html body:not(.wide) .ko2-vs{background:rgba(255,255,255,.08)!important}
+html body:not(.wide) .ko2-vs i{background:#0B1D4D!important;color:#A9BEDF!important}
+html body:not(.wide) .ko2-p .ko-s{background:rgba(124,196,255,.16)}
+html body:not(.wide) .ko2-p.w{background:#17336F!important}
+html body:not(.wide) .ko2-ch{background:#0B1D4D!important;border:1px solid rgba(124,196,255,.14)!important}
+html body:not(.wide) .ko2-p.w .ko-s{background:#FFD15C!important;color:#2A1C00!important}
+/* v1200 (Khalid: podium names sat on the rims and medals covered the letters, mostly on wide screens): each place is pinned to its own podium in the picture, so it holds at any width.
+   Measured on img/st/podium.webp: rim tops at 49% (1st), 56% (2nd, right), 61% (3rd, left) of the height; centres at 49.7% / 72.4% / 27.6% of the width. Height = width / 1.497, so 1% of height = .668cqw */
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod{display:block!important;position:relative;padding:0!important;container-type:inline-size;height:auto}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd{position:absolute!important;margin:0!important;width:26%;height:0;transform:translateX(-50%)!important;display:block!important}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd.p1{left:49.7%;top:32.7cqw}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd.p2{left:72.4%;top:37.4cqw}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd.p3{left:27.6%;top:40.7cqw}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-av{position:absolute!important;left:50%;bottom:calc(2px + 2.4cqw);transform:translateX(-50%);width:clamp(40px,10cqw,64px)!important;height:clamp(40px,10cqw,64px)!important;font-size:clamp(17px,4.2cqw,26px)!important;margin:0!important}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd.p1 .lbx-av{width:clamp(48px,12cqw,76px)!important;height:clamp(48px,12cqw,76px)!important;font-size:clamp(20px,5cqw,32px)!important}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-md{width:clamp(24px,5.4cqw,34px)!important;height:clamp(24px,5.4cqw,34px)!important;bottom:calc(-1 * clamp(12px,2.8cqw,18px))!important;font-size:clamp(10px,2.2cqw,13px)!important}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd.p1 .lbx-md{width:clamp(28px,6.2cqw,40px)!important;height:clamp(32px,7cqw,45px)!important;bottom:calc(-1 * clamp(14px,3.2cqw,20px))!important}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd b{position:absolute;left:0;right:0;top:5.2cqw;margin:0!important;text-align:center;font-size:clamp(12px,3cqw,17px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(#a):not(#b):not(#c):not(#d) .lbx-pod .lbx-pd .lbx-pts{position:absolute;left:0;right:0;top:calc(5.2cqw + clamp(15px,3.6cqw,21px));text-align:center;font-size:clamp(12px,2.9cqw,16px)!important}
+html body:not(.wide) .sh .comp .stat{background:#0B1D4D!important;box-shadow:none!important;border:1px solid rgba(124,196,255,.12)!important}
+html body:not(.wide) .sh .comp .stat b{color:#EAF2FF!important}
