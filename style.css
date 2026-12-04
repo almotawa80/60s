@@ -10049,3 +10049,4 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e) .lbx-pod .lbx-pd b.ln,html bod
 .bg2-img{width:72px;height:72px;flex:none;object-fit:contain;position:relative;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));pointer-events:none}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .bg2.off .bg2-md .bg2-img{opacity:.85;filter:saturate(.75) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .bg2-next .bg2-md .bg2-img{width:44px;height:44px}.bg2-ds .bg2-md.big .bg2-img{width:76px;height:76px}.bg2-glow .bg2-img{width:110px;height:110px}
+.lh-top .lh-by{display:block;margin-top:4px;font-size:13px;font-weight:700;color:#9FC2EE}

@@ -8440,8 +8440,8 @@ const LH_IC = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="
 const LH = { st: null, stTok: null, run: null }, lhv = o => String(o == null ? '' : o);
 function lhStu(n){ const f = (RS.classes || []).find(c => c.id === RS.id), g = f && f.gender === 'f'; return n === 1 ? (g ? 'طالبة' : 'طالب') : n === 2 ? (g ? 'طالبتين' : 'طالبين') : n <= 10 ? (g ? 'طالبات' : 'طلاب') : (g ? 'طالبة' : 'طالب'); }
 function lhCardHtml(){ const c = RS.lh; if (!c) return '';
-  return '<div class="lh-card"><div class="lh-top"><span class="lh-ic">' + LH_IC + '</span><div class="grow"><small>فنار الصف' + (c.subject ? ' · ' + esc(c.subject) : '') + '</small><b>' + c.w + ' من ' + c.n + ' ' + lhStu(c.n) + ' غلطوا في «' + esc(c.lesson) + '»</b></div></div>' +
-    (c.published ? '<div class="lh-done">✓ نشرت لهم تدريب على هالدرس</div>' : '<button class="btn lh-go" data-act="lh-prev">جهّز تدريب</button>') + '</div>'; }
+  return '<div class="lh-card"><div class="lh-top"><span class="lh-ic">' + LH_IC + '</span><div class="grow"><small>فنار الصف' + (c.subject ? ' · ' + esc(c.subject) : '') + '</small><b>' + c.w + ' من ' + c.n + ' ' + lhStu(c.n) + ' غلطوا في «' + esc(c.lesson) + '»</b>' + (c.classes > 1 ? '<span class="lh-by">' + c.classes + ' صفوف مع بعض' + (c.by && c.by.length ? ' · أكثر غلط: ' + c.by.map(x => '<bdi>' + esc(x) + '</bdi>').join('، ') : '') + '</span>' : '') + '</div></div>' +
+    (c.published ? '<div class="lh-done">✓ نشرت ' + (c.classes > 1 ? 'لكل الصفوف' : 'لهم') + ' تدريب على هالدرس</div>' : '<button class="btn lh-go" data-act="lh-prev">جهّز تدريب</button>') + '</div>'; }
 async function lhLoad(){ RS.lh = null; const k = RS.k; if (!k || !RS.id || !(k.curriculum_id || (k.curricula || []).length)) return;
   try { RS.lh = await rpc('lh_teacher_card', { p_class: RS.id, p_comp: k.id }); } catch(e){ RS.lh = null; } }
 ACTS['lh-prev'] = async t => { const k = RS.k; if (!k || !RS.lh) return; t.setAttribute('aria-busy', 'true');
@@ -8450,9 +8450,9 @@ ACTS['lh-prev'] = async t => { const k = RS.k; if (!k || !RS.lh) return; t.setAt
   const qs = (p && p.qs) || [];
   modal('<div class="lh-pv"><h3 class="sheet-t">تدريب «' + esc(p.lesson) + '»</h3><p class="so-sub">' + qs.length + ' أسئلة من بنك الأسئلة · دقيقة وحدة · بدون نقاط ولا ترتيب</p>' +
     qs.map((q, i) => '<div class="lh-q"><b><span>' + (i + 1) + '</span>' + esc(q.body) + '</b><div class="lh-os">' + (q.options || []).map((o, j) => '<span class="' + (j === q.correct ? 'ok' : '') + '">' + (j === q.correct ? '✓ ' : '') + esc(lhv(o)) + '</span>').join('') + '</div>' + (q.fact ? '<p class="lh-f">' + esc(q.fact) + '</p>' : '') + '</div>').join('') +
-    '<button class="btn" data-act="lh-pub" data-l="' + esc(p.lesson) + '">انشر للصف</button><button class="btn ghost" data-act="close-modal">مو الحين</button></div>'); };
+    '<button class="btn" data-act="lh-pub" data-l="' + esc(p.lesson) + '">' + (RS.lh && RS.lh.classes > 1 ? 'انشر لكل صفوف التحدي' : 'انشر للصف') + '</button><button class="btn ghost" data-act="close-modal">مو الحين</button></div>'); };
 ACTS['lh-pub'] = async t => { if (t.disabled) return; t.disabled = true; t.setAttribute('aria-busy', 'true'); const k = RS.k;
-  try { const r = await rpc('lh_publish', { p_class: RS.id, p_comp: k.id, p_lesson: t.dataset.l }); closeModals(); toast(r && r.dup ? 'هالتدريب منشور من قبل ✓' : 'وصل التدريب للصف ✓');
+  try { const r = await rpc('lh_publish', { p_class: RS.id, p_comp: k.id, p_lesson: t.dataset.l }); closeModals(); toast(r && r.dup ? 'هالتدريب منشور من قبل ✓' : r && r.classes > 1 ? 'وصل التدريب لـ ' + r.classes + ' صفوف ✓' : 'وصل التدريب للصف ✓');
     if (RS.lh) { RS.lh.published = true; } const el = document.querySelector('.lh-card'); if (el) el.outerHTML = lhCardHtml(); }
   catch(e){ t.disabled = false; t.removeAttribute('aria-busy'); toast(/no_gap|few_questions/.test(String(e.message || '')) ? 'تغيّرت النتائج، افتح الصفحة من جديد' : 'ما انتشر، جرّب مرة ثانية'); } };
 /* student side */
