@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>سماع الأصوات</title><link rel="stylesheet" href="fonts.css?v=1">
+<style>
+:root{--bg:#001126;--card:#0B2340;--fg:#F2F5F9;--mut:#9DB0C6;--gold:#FFD66B;--line:#1C3A5C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Cairo,system-ui,sans-serif;padding:20px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:640px;margin:0 auto}h1{font-size:1.5rem;margin:8px 0}p.s{color:var(--mut);margin:0 0 18px;line-height:1.7}
+h2{font-size:1.05rem;color:var(--gold);margin:26px 0 10px}
+.r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.t{font-size:1.1rem;line-height:1.8;margin:0 0 8px}.t small{display:block;color:var(--mut);font-size:.85rem}
+.b{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:#1D4A78;color:var(--fg);cursor:pointer}button.on{background:var(--gold);color:#001126}
+.cp{background:var(--gold);color:#001126;font-weight:700;width:100%;padding:12px;margin-top:18px}
+input{width:100%;font:inherit;background:#06182E;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px}
+#ok{color:var(--gold);text-align:center;min-height:1.6em;margin-top:8px}
+</style></head><body><main>
+<h1>سماع الأصوات</h1>
+<p class="s">اضغط «ولد» أو «بنت» تسمع الصوت، واكتب ملاحظتك تحته. في الآخر اضغط «نسخ الملاحظات» وارسلها لي.</p>
+<div id="L"></div>
+<button class="cp" id="cp">نسخ الملاحظات</button><div id="ok"></div>
+</main>
+<script>
+var D=[{"h": "p_pick", "b": "يلا اختار!", "g": "يلا اختاري!", "p": true}, {"h": "p_ok1", "b": "أحسنت يا بطل!", "g": "أحسنتِ يا بطلة!", "p": true}, {"h": "p_ok2", "b": "كفو عليك!", "g": "كفو عليج!", "p": true}, {"h": "p_ok3", "b": "ممتاز!", "g": "ممتازة!", "p": true}, {"h": "p_no", "b": "الجواب الصح هو...", "g": "الجواب الصح هو...", "p": true}, {"h": "p_end", "b": "زين! كمّل وبتصير أشطر.", "g": "زينة! كمّلي وبتصيرين أشطر.", "p": true}, {"h": "p_end3", "b": "بطل! كل أجوبتك صح!", "g": "بطلة! كل أجوبتج صح!", "p": true}, {"h": "f64c5ffbdce9111d", "b": "أَيُّ رُكْنٍ هُوَ الْأَوَّلُ فِي الْحَدِيثْ؟", "g": "أَيُّ رُكْنٍ هُوَ الْأَوَّلُ فِي الْحَدِيثْ؟", "p": false}, {"h": "8cb47e78a4ff389d", "b": "مَاذَا نَقُولُ إِذَا ذُكِرَ اسْمُ الرَّسُولْ؟", "g": "مَاذَا نَقُولُ إِذَا ذُكِرَ اسْمُ الرَّسُولْ؟", "p": false}, {"h": "6b0d5a4923de696a", "b": "مَا مَعْنَى «لَا إِلَهَ إِلَّا اللهْ»؟", "g": "مَا مَعْنَى «لَا إِلَهَ إِلَّا اللهْ»؟", "p": false}, {"h": "1b666891875453d4", "b": "مَتَى أَقُولُ دُعَاءَ الْخَلَاءْ؟", "g": "مَتَى أَقُولُ دُعَاءَ الْخَلَاءْ؟", "p": false}, {"h": "c7189993d679a2b2", "b": "مَنْ قَالْ (السَّلَامُ عَلَيْكُمْ) كُتِبَ لَهُ كَمْ حَسَنَة؟", "g": "مَنْ قَالْ (السَّلَامُ عَلَيْكُمْ) كُتِبَ لَهُ كَمْ حَسَنَة؟", "p": false}, {"h": "200634f407ab05b0", "b": "أَيُّ مَا يَأْتِي كَلَامٌ طَيِّبْ؟", "g": "أَيُّ مَا يَأْتِي كَلَامٌ طَيِّبْ؟", "p": false}, {"h": "d455ae1215140b58", "b": "مَاذَا فَعَلَ إِبْرَاهِيمُ عَلَيْهِ السَّلَامُ بِالْأَصْنَامْ؟", "g": "مَاذَا فَعَلَ إِبْرَاهِيمُ عَلَيْهِ السَّلَامُ بِالْأَصْنَامْ؟", "p": false}, {"h": "82ac4315ec07e92e", "b": "مَاذَا أَكْرَمَ اللهُ بِهِ إِبْرَاهِيمَ عَلَيْهِ السَّلَامْ؟", "g": "مَاذَا أَكْرَمَ اللهُ بِهِ إِبْرَاهِيمَ عَلَيْهِ السَّلَامْ؟", "p": false}],B='https://jrgbwgswjfkquhkebvae.supabase.co/storage/v1/object/public/qa/',A=new Audio(),cur=null,N={};
+try{N=JSON.parse(localStorage.getItem('lsn')||'{}')}catch(e){}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var h='',last='';
+D.forEach(function(r,i){var sec=r.p?'العبارات الثابتة':'أسئلة للتجربة';if(sec!==last){h+='<h2>'+sec+'</h2>';last=sec}
+h+='<div class="r"><p class="t">'+esc(r.b)+(r.p&&r.g!==r.b?'<small>للبنت: '+esc(r.g)+'</small>':'')+'</p><div class="b"><button data-i="'+i+'" data-v="b">ولد</button><button data-i="'+i+'" data-v="g">بنت</button></div><input data-n="'+i+'" placeholder="ملاحظتك" value="'+esc(N[i]||'')+'"></div>'});
+document.getElementById('L').innerHTML=h;
+document.addEventListener('click',function(e){var t=e.target;if(t.dataset&&t.dataset.i){if(cur)cur.classList.remove('on');cur=t;t.classList.add('on');A.src=B+t.dataset.v+'/'+D[t.dataset.i].h+'.mp3';A.play().catch(function(){});A.onended=function(){t.classList.remove('on')}}});
+document.addEventListener('input',function(e){if(e.target.dataset.n!==undefined){N[e.target.dataset.n]=e.target.value;try{localStorage.setItem('lsn',JSON.stringify(N))}catch(x){}}});
+document.getElementById('cp').onclick=function(){var o=[];D.forEach(function(r,i){if(N[i])o.push(r.b+': '+N[i])});var s=o.join('\n')||'ما كتبت ملاحظات',m=document.getElementById('ok');
+(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(function(){m.textContent='اننسخت'},function(){m.textContent='حدد النص وانسخه: '+s.replace(/\n/g,' | ')})};
+</script></body></html>
