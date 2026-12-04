@@ -4367,8 +4367,9 @@ ACTS['ob-open'] = () => obStart();
 ACTS['ob-demo'] = () => obStart(true);
 /* v1192 (Khalid): admin-only preview of the royal colours on teacher screens; html.t-royal + generated rules at the end of style.css */
 /* v1194 (Khalid «عمم»): royal for every teacher and the admin panel */
-function tRoyal(){ document.documentElement.classList.toggle('t-royal', location.hash.indexOf('#/t') === 0); }
-tRoyal(); window.addEventListener('hashchange', tRoyal);
+function tRoyal(){ document.documentElement.classList.toggle('t-royal', location.hash.indexOf('#/t') === 0 || document.body.classList.contains('wide')); }
+/* v1199 (Khalid: old colours after reopening the app): the app opens without #/t and the router swaps the address without a hashchange, so also follow body.wide */
+tRoyal(); window.addEventListener('hashchange', tRoyal); try { new MutationObserver(tRoyal).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch(e){}
 ACTS['adm-royal'] = () => { if (LS.get('mc_t_royal')) LS.del ? LS.del('mc_t_royal') : localStorage.removeItem('mc_t_royal'); else LS.set('mc_t_royal', '1'); tRoyal(); const v = document.querySelector('[data-act="adm-royal"] .set-val, [data-act="adm-royal"] .val'); if (v) v.textContent = LS.get('mc_t_royal') ? 'شغّال' : 'طافي'; toast(LS.get('mc_t_royal') ? 'اللون الجديد شغّال على جهازك' : 'رجع اللون القديم'); };
 ACTS['ob-cardx'] = async () => { await saveSettings({ obCard: 1 }); rerender(); };
 /* ---- «تحدي جديد»: who → subject → how long → ready (one question per screen) ---- */
