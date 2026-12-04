@@ -68,3 +68,4 @@ p{margin-bottom:10px}
 .words{flex:1 1 52%;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;max-width:none;margin:0;padding:14px clamp(14px,3vw,28px)}
 h1{font-size:clamp(1.5rem,3.6vw,2.4rem)}
 }
+.choices button:disabled{cursor:default}.choices button:disabled:not([aria-pressed=true]){opacity:.35;filter:grayscale(.6)}.choices button:disabled[aria-pressed=true]{opacity:1}

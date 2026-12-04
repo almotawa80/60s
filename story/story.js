@@ -34,7 +34,7 @@ function gate(){
  if(page===2){el("fogRange").value=fog;el("effect").style.opacity=1-fog/100;el("feedback").textContent=fog>=75?"زين! هذي الجزيرة، بس الفنار للحين طافي.":""}
  if(page===3){stage.dataset.effect=solved?"lit":"quiz";const view=solved?"island":"sea";stage.dataset.art=view;const src="art/"+view+".webp";if(el("art").getAttribute("src")!==src)el("art").src=src;el("feedback").textContent=solved?"صح! كانوا يستخدمون شعلة نار عشان ينوّر الفنار.":attempt}
 }
-function move(step){if(step>0&&next.disabled)return;const p=page+step;if(p<0||p>=chapters.length)return;page=p;show(true)}
+function move(step){if(step>0&&next.disabled)return;const p=page+step;if(p<0||p>=chapters.length)return;page=p;if(p===3&&step<0){solved=false;attempt=""}show(true)}
 next.onclick=()=>move(1);back.onclick=()=>move(-1);
 restart.onclick=()=>{page=0;fog=0;solved=false;attempt="";show(true)};
 el("fogRange").oninput=e=>{fog=Number(e.target.value);gate()};
