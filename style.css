@@ -8432,11 +8432,21 @@ html body .play.pv.pvx.ar-round:not(#a)>.ar-mu svg{width:22px!important;height:2
 html body .play.pv.pvx.ar-round:not(#a)>.ar-mu.off{color:#8FA3AE!important;border-color:rgba(184,204,212,.3)!important}
 html body .play.pv.pvx.ar-round:not(#a)>.ar-mu:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0B1F2E!important}
 /* v1140 read-aloud for young kids: speaker buttons, the answer being read lights up, the clock waits while reading */
-html body .pv.pvx .pv-panel .qbox .qa-spk{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:50%;border:0;background:#2C2C2E;color:#fff;font-size:20px;line-height:42px;padding:0;box-shadow:0 3px 0 #000}
-html body .pv.pvx .pv-panel .qbox .qa-spk:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
-html body .pv.pvx .opts .opt .qa-o{position:absolute;bottom:4px;left:8px;font-size:15px;opacity:.75;padding:4px}
+
+
 html body .pv.pvx .opts .opt{position:relative}
 html body[data-theme] .pv.pvx .opts .opt.rd{outline:4px solid #FFD54A!important;outline-offset:2px;transform:scale(1.04)}
 html body .play.pv.pvx .ar-clk.qa-wait{opacity:.55}
 html body[data-theme] .play.qa-kid .pv-panel .qbox>span{font-size:28px;line-height:1.7}
 html body[data-theme] .play.qa-kid .opts .opt .txt{font-size:24px!important;line-height:1.5}
+
+/* v1146 read-aloud (Khalid): one drawn icon, teal like the other round buttons; on = lit, off = dim */
+html body .play.pv.pvx.ar-round:not(#a)>.qa-tg{position:absolute!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important;right:18px!important;left:auto!important;width:44px!important;height:44px!important;border-radius:50%!important;z-index:5;padding:0!important;display:grid!important;place-items:center!important;color:#5FF3F7!important;background:#16354D!important;border:2px solid #39C7CF!important;box-shadow:0 4px 0 #0B1F2E,0 0 14px rgba(57,199,207,.55),0 8px 14px rgba(0,0,0,.35)!important}
+html body .play.pv.pvx.ar-round.cr:not(#a)>.qa-tg{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important}
+html body .play.pv.pvx.ar-round:not(#a)>.qa-tg svg{width:24px!important;height:24px!important;filter:drop-shadow(0 0 4px rgba(95,243,247,.7))}
+html body .play.pv.pvx.ar-round:not(#a)>.qa-tg.off{color:#5E7480!important;background:#10273A!important;border-color:rgba(94,116,128,.45)!important;box-shadow:0 4px 0 #0B1F2E,0 8px 14px rgba(0,0,0,.35)!important}
+html body .play.pv.pvx.ar-round:not(#a)>.qa-tg.off svg{filter:none}
+html body .play.pv.pvx.ar-round:not(#a)>.qa-tg:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0B1F2E!important}
+html body .pv.pvx .pv-panel .qbox .qa-spk,html body .pv.pvx .opts .opt .qa-o{position:absolute;top:auto;bottom:6px;left:6px;width:32px;height:32px;border-radius:50%;padding:0;display:grid;place-items:center;color:#5FF3F7;background:#16354D;border:1.5px solid #39C7CF;box-shadow:0 2px 0 #0B1F2E;font-size:0;line-height:0;opacity:1}
+html body .pv.pvx .pv-panel .qbox .qa-spk svg,html body .pv.pvx .opts .opt .qa-o svg{width:20px;height:20px}
+html body .pv.pvx .pv-panel .qbox .qa-spk:active,html body .pv.pvx .opts .opt .qa-o:active{transform:translateY(2px);box-shadow:none}
