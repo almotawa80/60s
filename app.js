@@ -3324,6 +3324,7 @@ function actsPin(ms){
 }
 const pageEls = () => [...$app.querySelectorAll(':scope > .t-top, :scope > .t-body, :scope > .sh.s-tabpg')];
 function view(title, body, active, top, back){
+  if (active && location.hash !== '#/t/' + active && navTops().includes(location.hash)) return; /* v1165: a slow tab (e.g. المشرف الرئيسية) that finishes after you tapped another tab must not draw itself over it and pull the lens back */
   const h = location.hash, prev = NS.cur, first = h !== prev;
   if (first && body.indexOf('<div class="spin"></div>') === 0) {
     if ((!NS.pend || NS.pend.h !== h) && $app.querySelector(':scope > .t-body')) NS.pend = { h, html: pageEls().map(e => e.outerHTML).join(''), y: scrollY };
