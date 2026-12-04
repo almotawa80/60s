@@ -1589,7 +1589,7 @@ function stpLTxt(s){ const c = stGet(s), l = c.g === stpG() ? c.l || [] : []; re
 function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.filter(s => (stGet(s).l || []).length && stGet(s).g === g);
   const v = t => '<b class="stp-v">' + esc(t) + '</b>', ch = '<span class="set-chev">' + ic('back') + '</span>';
   return '<div id="stp">' +
-    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للتحدي والمذاكرة</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : '<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(g ? ST_GN[g] : '') + '</div>') + '</div>' +
+    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة بدون نقاط</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : '<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(g ? ST_GN[g] : '') + '</div>') + '</div>' +
     '<p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر موادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
     '<div class="s-me-l stp' + (on ? '' : ' off') + '">' +
     '<button data-act="stp-on"><i>' + ic('book') + '</i><span class="grow">وضع المذاكرة</span><em class="sw' + (on ? ' on' : '') + '"></em></button>' +

@@ -8702,3 +8702,6 @@ html body .s-me-l>button:has(.grow small)>i,html body .s-me-l>div:has(.grow smal
 html body #stp .s-me-l.stp-gr>.stp-r{padding:11px 14px 10px!important}
 html body #stp .s-me-l.stp{padding:6px 4px!important}
 html body #stp .s-me-l.stp>button{padding-left:14px!important;padding-right:14px!important}
+/* v1191: «حذف حسابي» without red (Khalid: no red anywhere) */
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me-x .s-del{color:#9FB3D1!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .s-me-x .s-del .ico{color:#9FB3D1!important;stroke:#9FB3D1!important}
