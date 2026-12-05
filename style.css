@@ -10141,3 +10141,6 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav{background:rgba(14,25,56,.92)!important;border:1px solid rgba(39,102,198,.30)!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav .lens,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav button.on{background:#182751!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav button:not(.on){color:#B9C5DB!important}
+/* v1221 (Khalid screenshot): logout button + delete link in the royal tone */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-me-x .s-me-out{background:linear-gradient(180deg,#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16)!important;color:#F4F8FF!important;box-shadow:0 6px 18px rgba(3,10,35,.3)!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-me-x .s-del{background:transparent!important;border:0!important;box-shadow:none!important;color:#A9BEDF!important}
