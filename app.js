@@ -3466,6 +3466,9 @@ function viewRaw(title, body, active, top, back){
   const back = d => { if (!d || !d.lens || !d.nav.isConnected) return; const k = items(d.nav).findIndex(el => el.classList.contains('on')); if (k >= 0) { d.lens.style.setProperty('--i', k); d.nav.dataset.cur = String(k); } };
   const reset = () => { if (drag && drag.lens) { drag.lens.classList.remove('drag', 'live'); back(drag); } if (drag) items(drag.nav).forEach(el => el.classList.remove('hover')); drag = null; };
   document.addEventListener('touchcancel', reset, { passive: true });
+  /* v1228 (Khalid screenshot): swiping the iPhone home bar starts a touch on the tab bar and iOS never sends touchend → glass lens stuck on «الرئيسية». Reset when the app hides/blurs, and after 1.5s of a still finger. */
+  document.addEventListener('visibilitychange', reset); window.addEventListener('blur', reset); window.addEventListener('pagehide', reset);
+  let still = 0; document.addEventListener('touchstart', () => { clearTimeout(still); still = setTimeout(() => { if (drag && !drag.moved) reset(); }, 1500); }, { passive: true });
   document.addEventListener('touchstart', e => {
     reset();
     const nav = e.target.closest && e.target.closest('.t-nav,.s-nav'); if (!nav || e.touches.length > 1) return;
