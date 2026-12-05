@@ -10167,3 +10167,6 @@ html body:not(#a):not(#b):not(#c) .nw-pk .nw-pkh + .nw-pkh::before{content:"";po
 html body:not(#a):not(#b):not(#c) .nw-pk .nw-pkh.shut i{transform:rotate(180deg)}
 html body:not(#a):not(#b):not(#c) .nw-pk .nw-pkh:not(.shut) i{transform:rotate(90deg)}
 html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-pk .q4-rows:has(> .nw-pkh){background:#EEF3FB}
+/* v1229 (Khalid «موكبيرة العدسة!!»): on wide bars (iPad, 3-tab solo bar) the lens is capped at 116px and centred on its tab, so the drag zoom stays small */
+html body:not(#a):not(#b) :is(.t-nav,.s-nav) .lens{--w:calc((100% - 12px) / var(--n));width:min(var(--w),116px);right:calc(6px + var(--w) * var(--i) + (var(--w) - min(var(--w),116px)) / 2)}
+html body:not(#a):not(#b) :is(.t-nav,.s-nav) .lens:is(.drag,.move){transform:scale(1.16,1.1)}
