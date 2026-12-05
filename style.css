@@ -10133,3 +10133,7 @@ html body .sh.sl .who-pick .who-av{width:52px;height:52px;flex:none;display:grid
 html body .sh.sl .who-pick .who-av .avi{width:52px!important;height:52px!important}
 html body .sh.sl .who-pick .who-chev{display:grid;place-items:center;width:28px;height:28px;color:#A9BEDF;flex:none}
 html body .sh.sl .who-pick .who-chev .ico{width:20px;height:20px}
+/* v1219 (Khalid «لونهم صح؟» on المراكز): ranking rows + notes in the royal card tone */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lbx-r:not(.me),html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lbx-zero,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lbx-empty,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lba-next{background:linear-gradient(180deg,#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16)!important;box-shadow:0 6px 18px rgba(3,10,35,.3)!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lbx-r.me{background:linear-gradient(180deg,#1E4590,#16336E)!important;border:1.5px solid #E8B13A!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lba-me{background:rgba(14,34,86,.94)!important;border:1px solid rgba(124,196,255,.2)!important}
