@@ -340,8 +340,8 @@ function soLvBar(l){ const n = l.n || 1, need = l.need || 0, into = l.into || 0;
   const pc = Math.max(3, Math.min(100, Math.round(into * 100 / need)));
   return '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + n + '</span><small>' + (n < 60 ? 'باقي ' + Math.max(0, need - into).toLocaleString('en-US') + ' نقطة للمستوى ' + (n + 1) : 'وصلت آخر مستوى') + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
 function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvlAll || h.lvl || {};
-  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small>' + soLvBar(l) + '</div><button class="btn s-me-play" data-act="s-tab" data-t="ar">العب جولة الحين</button>' +
-    '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div>' + (l.need ? '' : '<div><span>مستواك</span><b>المستوى ' + (l.n || 1) + '</b></div>') + '<button class="so-grrow" data-act="so-dch"><span>منطقتك</span><b>' + esc(m.district || 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
+  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b>' + soLvBar(l) + '</div><button class="btn s-me-play" data-act="s-tab" data-t="ar">العب جولة الحين</button>' +
+    '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div>' + (l.need ? '' : '<div><span>مستواك</span><b>المستوى ' + (l.n || 1) + '</b></div>') + '</div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس مستواك.</p>' +
     '<button class="so-join" data-act="so-join"><span class="grow"><b>عندك رمز صف؟</b><small>انضم لصف معلمك وخذ تقدمك معك</small></span><span class="set-chev">' + ic('back') + '</span></button>' +
     stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
@@ -2107,7 +2107,7 @@ async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 108
   cvRing(x, ch, W - 280, 480, 150);
   cvTxt(x, m.nick, W / 2, 1190, 900, 70, '#fff');
   cvTxt(x, a.result === 'win' ? 'فزت ' + a.me + ' من ' + a.nq + ' ⚡' : a.me + ' من ' + a.nq + ' صح ⚡', W / 2, 1300, 900, 104, '#F5B72B', W - 80);
-  const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(m.dist ? ['📍 ' + m.dist] : []).concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
+  const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
   x.font = '800 38px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const ws = chips.map(t => x.measureText(t).width + 60), tot = ws.reduce((p, q) => p + q, 0) + 16 * (chips.length - 1); let cx = W / 2 + tot / 2;
   chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#16354D'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = '#3F6580'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
   cvTxt(x, 'تقدر تغلبني؟', W / 2, 1640, 900, 76, '#fff');
