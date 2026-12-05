@@ -3351,7 +3351,9 @@ function snapLayer(html, y, cls){
   /* v1055 (Khalid: settings rows looked small then jumped bigger): with the teacher font size (html zoom) the measured px got zoomed twice; copy #app's own centred max-width instead */
   const mw = getComputedStyle($app).maxWidth;
   const L = document.createElement('div'); L.className = 'pg-layer ' + (cls || '');
-  L.innerHTML = `<div class="pg-in" style="left:0;right:0;margin:0 auto;max-width:${mw}"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
+  /* v1223 (Khalid video: settings rows small then bigger on swipe back): the snapshot keeps the settings-page sizing (#app.set-pg) */
+  const sp = /[" ]set-(profile|grp)[" ]/.test(String(html));
+  L.innerHTML = `<div class="pg-in${sp ? ' set-pg' : ''}" style="left:0;right:0;margin:0 auto;max-width:${sp && document.body.classList.contains('wide') ? '760px' : mw}"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
   document.body.appendChild(L);
   const tt = L.querySelector('.pg-sc > .t-top'); if (tt && y > 0) { const c = tt.cloneNode(true); c.classList.add('pg-tt'); L.firstChild.prepend(c); tt.style.visibility = 'hidden'; }
   return L;
