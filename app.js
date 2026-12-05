@@ -364,12 +364,14 @@ function devId(){ let d = LS.get('mc_dev'); if (!d) { d = Math.random().toString
 const nmKey = s => String(s || '').replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
 /* v340: the same student in several classes (several teachers) = one person */
 function profSame(name){ const k = nmKey(name); return profs().filter(p => k && nmKey(p.name) === k); }
+/* v1217 (Khalid screenshot of «مين يلعب؟»): remember each player's character so the picker shows it instead of a letter */
+function profAv(tok, av){ if (!tok || !av) return; const a = profs(), i = a.findIndex(p => p.token === tok); if (i >= 0 && a[i].av !== av) { a[i].av = av; profSave(a); } }
 function profPicker(){
   const seen = {}, a = [];
   profs().forEach(p => { const k = nmKey(p.name) || p.token; if (seen[k]) { if (p.cls) seen[k].cls = (seen[k].cls ? seen[k].cls + ' · ' : '') + p.cls; return; } seen[k] = Object.assign({}, p); a.push(seen[k]); });
   if (!a.length) return '';
   return '<div class="card col who-pick"><b style="font-size:20px">مين يلعب؟</b>' + a.map(p =>
-    '<button class="who-b" data-act="s-pick" data-t="' + esc(p.token) + '"><span class="av">' + esc(String(p.name || '؟').trim().charAt(0)) + '</span><span class="grow"><b>' + esc(p.name || 'طالب') + '</b><small>' + esc(p.cls || '') + '</small></span><span aria-hidden="true">‹</span></button>').join('') + '</div>';
+    '<button class="who-b" data-act="s-pick" data-t="' + esc(p.token) + '">' + (p.av ? '<span class="who-av">' + avI(p.av) + '</span>' : '<span class="av">' + esc(String(p.name || '؟').trim().charAt(0)) + '</span>') + '<span class="grow"><b>' + esc(p.name || 'طالب') + '</b>' + (p.cls ? '<small>' + esc(p.cls) + '</small>' : '') + '</span><span class="set-chev who-chev" aria-hidden="true">' + ic('back') + '</span></button>').join('') + '</div>';
 }
 ACTS['s-pick'] = t => { const p = profs().find(x => x.token === t.dataset.t); if (!p) return; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); loadHome(); };
 ACTS['s-switch'] = () => { closeModals(); LS.del('mc_token'); S.token = null; S.home = null; studentLogin(); };
@@ -406,7 +408,7 @@ async function loadHome(){ try { arPre(); } catch(e){}
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="spin"></div>' + ST_LOAD;
   sTouch();
-  try { S.home = await rpc('student_home', { p_token: S.token }); }
+  try { S.home = await rpc('student_home', { p_token: S.token }); profAv(S.token, S.home && S.home.student && S.home.student.avatar); }
   catch(e){
     if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
@@ -2362,7 +2364,7 @@ function avFirst(){ const h = S.home; if (!h || S.demo || h.student.avatar) retu
   popQ(1, () => { if (!S.home || S.home.student.avatar) return; S.avPick = (S.home.student.gender === 'f' ? 'sg1' : 'sb1'); S.avTab = 'p'; modal(avHtml(true)); }); }
 ACTS['av-skip'] = () => { LS.set('mc_av1_' + String(S.token || '').slice(0, 12), '1'); closeModals(); };
 ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avPick; if (S.demo) { S.home.student.avatar = v; closeModals(); return ACTS['s-tab']({ dataset: { t: 'me' } }); }
-  try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
+  try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; profAv(S.token, v); closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
 ACTS['s-profile'] = () => { closeModals();
   const h = S.home;
   const code = LS.get('mc_code');
