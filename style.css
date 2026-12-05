@@ -10086,3 +10086,11 @@ html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h
 html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .sw-main::after,html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-l .cg-r::after{display:none!important}
 html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-live b{overflow:visible!important;padding-inline-start:2px}
 html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cg-live b{gap:8px!important;display:inline-flex;align-items:center}
+/* v1213 (Khalid «ليش ما ضبطتها»): swipe actions = full-height iOS-style blocks, label never clipped */
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act{padding:0!important;align-items:stretch!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act .sw-r,html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act .sw-l{height:auto!important;align-self:stretch!important;display:flex}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act button{width:78px!important;height:100%;border-radius:0!important;padding:0!important;gap:4px!important;justify-content:center!important;color:#fff!important;font-size:12.5px!important;font-weight:700;line-height:1.1}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act .del{background:#2766C6!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act .wa{background:#1FA971!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act button i{background:none!important;box-shadow:none!important;width:22px!important;height:22px!important}
+html.t-royal body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sw-act button i .ico{width:20px!important;height:20px!important}
