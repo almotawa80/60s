@@ -10139,7 +10139,8 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lba-me{background:rgba(14,34,86,.94)!important;border:1px solid rgba(124,196,255,.2)!important}
 /* v1220 (Khalid «لون الشريط السفلي في شاشة الطالب مختلف عن شاشة المعلم»): student tab bar = exact teacher royal bar */
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav{background:rgba(14,25,56,.92)!important;border:1px solid rgba(39,102,198,.30)!important}
-html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav .lens,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav button.on{background:#182751!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav .lens{background:#182751!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav button.on{background:transparent!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-nav button:not(.on){color:#B9C5DB!important}
 /* v1221 (Khalid screenshot): logout button + delete link in the royal tone */
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-me-x .s-me-out{background:linear-gradient(180deg,#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16)!important;color:#F4F8FF!important;box-shadow:0 6px 18px rgba(3,10,35,.3)!important}
@@ -10150,3 +10151,19 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .wd-bk{background:#16336E!important;border:1px solid rgba(124,196,255,.2)!important;color:#7CC4FF!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .ar-me3 .cw-bar{background:#0A1A45!important}
 html body.wide:not(#a):not(#b):not(#c):not(#d):not(#e) .pg-in.set-pg .set-row:not(#z){font-size:18px;min-height:64px}
+/* v1227 compact inline pickers (Khalid): ≤4 choices = segmented row; number wheel 3 rows */
+html body:not(#a):not(#b) .np-inl.np-seg{padding:4px 14px 2px}
+html body:not(#a):not(#b) .np-sg{display:flex;gap:4px;padding:4px;margin:6px 0 8px;border-radius:14px;background:#0E1938;border:1px solid rgba(124,196,255,.14)}
+html body:not(#a):not(#b) .np-sg button{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:#A9BEDF;font:inherit;font-size:15px;font-weight:700;padding:0 4px;white-space:nowrap}
+html body:not(#a):not(#b) .np-sg button.on{background:#2766C6;color:#fff;box-shadow:0 2px 8px rgba(3,10,35,.35)}
+html body:not(#a):not(#b) .np-inl .np-wheel,html body:not(#a):not(#b) .np-inl .np-list{height:132px}
+html body:not(#a):not(#b) .np-inl .np-list{padding:44px 0;scroll-padding-top:44px}
+html body:not(#a):not(#b) .np-inl .np-band{top:44px}
+html body.wide:not(.dark):not(#a):not(#b) .np-sg{background:#EEF3FB;border-color:#D5E0F0}html body.wide:not(.dark):not(#a):not(#b) .np-sg button{color:#3658B8}
+/* v1227 (Khalid): lessons sheet section headers = one card with inset lines; closed chevron points left, open points down */
+html body:not(#a):not(#b):not(#c) .nw-pk .q4-rows:has(> .nw-pkh){background:#1A3D82;border-radius:16px;padding:0 4px}
+html body:not(#a):not(#b):not(#c) .nw-pk .nw-pkh{margin:0;border-radius:0;background:transparent!important;min-height:56px;position:relative}
+html body:not(#a):not(#b):not(#c) .nw-pk .nw-pkh + .nw-pkh::before{content:"";position:absolute;top:0;right:12px;left:12px;height:1px;background:rgba(124,196,255,.14)}
+html body:not(#a):not(#b):not(#c) .nw-pk .nw-pkh.shut i{transform:rotate(180deg)}
+html body:not(#a):not(#b):not(#c) .nw-pk .nw-pkh:not(.shut) i{transform:rotate(90deg)}
+html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-pk .q4-rows:has(> .nw-pkh){background:#EEF3FB}

@@ -8673,6 +8673,17 @@ function pickInline(o){
     const vals = []; for (let v = o.min; v <= o.max + 1e-9; v += o.step) vals.push(Math.round(v * 100) / 100);
     const fmt = o.fmt || (v => String(v)); let idx = vals.indexOf(o.value); if (idx < 0) idx = vals.reduce((b, v, i) => Math.abs(v - o.value) < Math.abs(vals[b] - o.value) ? i : b, 0); const start = idx;
     const el = document.createElement('div'); el.className = 'np-inl';
+    /* v1227 (Khalid «عجلة ما تاخذ مكان»): up to 4 choices = one row of buttons, one tap picks and closes */
+    if (vals.length <= 4) {
+      el.classList.add('np-seg');
+      el.innerHTML = `<div class="np-sg">${vals.map((v, i) => `<button type="button" class="${i === idx ? 'on' : ''}">${esc(fmt(v))}</button>`).join('')}</div>${o.sub ? `<div class="set-f center np-sub">${esc(o.sub(vals[idx]))}</div>` : ''}`;
+      const a = o.anchor; a.after(el); a.classList.add('np-open');
+      requestAnimationFrame(() => el.classList.add('in'));
+      const bs = [...el.querySelectorAll('.np-sg button')];
+      bs.forEach((b, i) => b.addEventListener('click', e => { e.stopPropagation(); bs[idx].classList.remove('on'); b.classList.add('on'); idx = i; haptic(); const vl = a.querySelector('.set-val, .nw-v, #cf3-dv'); if (o.live && vl) vl.textContent = fmt(vals[idx]); const se = el.querySelector('.np-sub'); if (se && o.sub) se.textContent = o.sub(vals[idx]); setTimeout(npiClose, 260); }));
+      NPI.cur = { el, anchor: a, close: () => { a.classList.remove('np-open'); el.classList.remove('in'); setTimeout(() => el.remove(), 220); res(idx === start ? null : vals[idx]); } };
+      return;
+    }
     el.innerHTML = `<div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.sub || o.hint ? `<div class="set-f center np-sub">${esc(o.sub ? o.sub(vals[idx]) : o.hint)}</div>` : ''}`;
     const a = o.anchor; a.after(el); a.classList.add('np-open');
     const list = el.querySelector('.np-list'), H = 44, items = [...list.children];
