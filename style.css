@@ -10144,3 +10144,8 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not
 /* v1221 (Khalid screenshot): logout button + delete link in the royal tone */
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-me-x .s-me-out{background:linear-gradient(180deg,#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16)!important;color:#F4F8FF!important;box-shadow:0 6px 18px rgba(3,10,35,.3)!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .s-me-x .s-del{background:transparent!important;border:0!important;box-shadow:none!important;color:#A9BEDF!important}
+/* v1222 (Khalid screenshot): world screen level card + back button in the royal tone */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .ar-me.ar-me3{background:linear-gradient(180deg,#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16)!important;box-shadow:0 6px 18px rgba(3,10,35,.35)!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .ar-me3 .ar-lvb .bar,html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .ar-me3 .ar-lvb .segs i:not(.f){background:#0A1A45!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .wd-bk{background:#16336E!important;border:1px solid rgba(124,196,255,.2)!important;color:#7CC4FF!important}
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .ar-me3 .cw-bar{background:#0A1A45!important}
