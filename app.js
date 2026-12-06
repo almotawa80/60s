@@ -2546,6 +2546,7 @@ const MU = (() => {
     if (document.body.classList.contains('wide') || location.hash.indexOf('#/p/') === 0 || location.hash.indexOf('#/t') === 0) return null;
     const root = document.getElementById('app'); if (!root) return null;
     if (root.querySelector('.sl-red')) return null;
+    if (document.getElementById('sp-ov') && !document.querySelector('#sp-ov .sp-res')) return 'round'; /* beta: Kuwait speed challenge overlay lives outside #app */
     if (root.querySelector('.play.pv.pvx')) return 'round'; /* v1136: Khalid's Clockwork Treasure Trial track (v1133) replaces the synth marimba */ // /* v872 (Khalid picked «ماريمبا»): soft synth marimba + slow heartbeat during a round */
     if (root.querySelector('.sh.pvx')) return 'calm';
     return null;
@@ -2578,7 +2579,7 @@ const MU = (() => {
     if (k && k !== 'mar' && ac && ac.state === 'running') play(k); }
   let tm = 0; const sched = () => { clearTimeout(tm); tm = setTimeout(ev, 150); };
   const root = document.getElementById('app'); if (root) new MutationObserver(sched).observe(root, { childList: true });
-  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); synStop(.1); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched);
+  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); synStop(.1); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched); document.addEventListener('mc-mu', sched);
   /* v1135 (Khalid «انتقلت من التطبيق ورجعت الموسيقى ما طلعت»): when FX swaps in a fresh AudioContext, drop sources/synth tied to the old one, else play() saw t.src and never restarted */
   document.addEventListener('mc-audio-new', () => { for (const n in T) { T[n].src = null; T[n].buf = null; } loading = {}; if (syn) { clearInterval(syn.iv); syn = null; } sched(); });
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
@@ -10143,7 +10144,7 @@ async function spStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
     '<div class="sp-clk" id="sp-clk"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="arc"/></svg><div><b>' + SP.secs + '</b><small>ثانية</small></div></div>' +
     '<div class="sp-pl op"><span class="sp-av"><img src="' + ho[1] + '" alt=""></span><small>' + esc(ho[0]) + '</small></div></div>' +
     '<div class="sp-row" id="sp-row">' + spDots() + '</div><div class="sp-q" id="sp-q"></div><div class="sp-opts" id="sp-opts"></div><div class="sp-combo" id="sp-combo"></div><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); pearlChip();
+  document.body.appendChild(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
   for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await new Promise(z => setTimeout(z, 800)); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove();
   SP.t0 = performance.now(); spShow();
@@ -10173,8 +10174,8 @@ async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); }
-function spClose(){ clearInterval(SP.iv); SP.done = true; AR.gen++; const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); document.dispatchEvent(new Event('mc-mu')); }
+function spClose(){ clearInterval(SP.iv); SP.done = true; AR.gen++; const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
 ACTS['sp-close'] = () => spClose();
 ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
