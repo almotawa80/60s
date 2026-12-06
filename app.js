@@ -2118,14 +2118,12 @@ async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 108
   x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#2766C6', '#17396B');
   return c; }
 async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, boom, wm] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(m.ch), shImg('img/ar/boom.webp?v=1'), shImg('img/wordmark2.webp?v=1')]); /* v1232 (Khalid «الشعار مو مضبوط»): same logo + wordmark as the class poster, clear of the top edge */
+  const [lg, ch, boom, wm] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(m.ch), null, shImg('img/wordmark2.webp?v=1')]); /* v1232 (Khalid «الشعار مو مضبوط»): same logo + wordmark as the class poster, clear of the top edge */
   cvBg(x, W, H, 540); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   cvWm(x, wm, W / 2, cvLogo(x, lg, W / 2, 30, 230) + 10, 190);
   cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 322, 900, 70, '#F5B72B', W - 80);
   cvRing(x, ch, W - 225, 515, 135);
   x.fillStyle = '#0E2256'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
-  const sg = x.createLinearGradient(0, 545, 0, 589); sg.addColorStop(0, '#36c3f0'); sg.addColorStop(1, '#0b6fb8'); x.fillStyle = sg; x.beginPath(); x.roundRect(370, 545, W - 740, 44, 22); x.fill();
-  if (boom) x.drawImage(boom, W / 2 - 85, 410, 170, 170 * boom.height / boom.width);
   x.direction = 'ltr'; cvTxt(x, d.nick || m.nick, W - 225, 690, 800, 34, '#fff'); x.direction = 'rtl'; cvTxt(x, 'أنت', 225, 690, 800, 34, '#fff');
   cvTxt(x, 'جاب ' + d.me + ' من ' + d.nq + (d.t ? ' بـ' + d.t + ' ثانية' : '') + '، نفس الأسئلة تنتظرك', W / 2, 800, 800, 44, '#C7C7CC', W - 80);
   cvPill(x, 'اقبل التحدي 👆', W / 2, 970, 52, '#2766C6', '#17396B');
