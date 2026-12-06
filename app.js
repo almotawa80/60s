@@ -2124,6 +2124,7 @@ async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = 
   cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 322, 900, 70, '#F5B72B', W - 80);
   cvRing(x, ch, W - 225, 515, 135);
   x.fillStyle = '#0E2256'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
+  { const vg = x.createLinearGradient(0, 445, 0, 585); vg.addColorStop(0, '#FFE08A'); vg.addColorStop(1, '#F5B72B'); x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 24; x.shadowOffsetY = 6; x.fillStyle = vg; x.beginPath(); x.arc(W / 2, 515, 70, 0, 7); x.fill(); x.restore(); x.lineWidth = 6; x.strokeStyle = '#0E2256'; x.stroke(); x.direction = 'ltr'; cvTxt(x, 'VS', W / 2, 520, 900, 64, '#0E2256'); x.direction = 'rtl'; } /* v1234 (Khalid): gold VS circle between the two pictures */
   x.direction = 'ltr'; cvTxt(x, d.nick || m.nick, W - 225, 690, 800, 34, '#fff'); x.direction = 'rtl'; cvTxt(x, 'أنت', 225, 690, 800, 34, '#fff');
   cvTxt(x, 'جاب ' + d.me + ' من ' + d.nq + (d.t ? ' بـ' + d.t + ' ثانية' : '') + '، نفس الأسئلة تنتظرك', W / 2, 800, 800, 44, '#C7C7CC', W - 80);
   cvPill(x, 'اقبل التحدي 👆', W / 2, 970, 52, '#2766C6', '#17396B');
