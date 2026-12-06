@@ -10063,7 +10063,7 @@ function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play');
   if (!on) { if (c) c.hidden = true; plGift(); return; }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
-  c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>'; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
+  c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>'; if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
 }
 /* beta (Khalid 2026-12-06, like the gift button in a known Kuwaiti game): round shell button fixed bottom-left above the nav, home tab only; glows when ready, countdown when not */
 function plGift(){ let g = document.getElementById('pl-gift');

@@ -10203,3 +10203,12 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not
 #pl-gift.pl-rdy img{filter:drop-shadow(0 2px 6px rgba(245,197,66,.5));animation:plWob 1.6s ease-in-out infinite}
 #pl-gift .pl-dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#F5C542;animation:plDot 1.4s infinite}
 #pl-gift:active{transform:scale(.94)}
+/* v-pearls chip v2 (Khalid «حسن طريقة عرض اللؤلؤ»): game-style counter bar, big pearl overlapping its edge */
+#pl-chip{top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;gap:0;padding:0 14px 0 30px;height:32px;min-width:96px;justify-content:center;border-radius:12px;background:linear-gradient(180deg,#0E1938,#081230);border:1px solid rgba(124,196,255,.22);box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 4px 12px rgba(6,16,56,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+#pl-chip .pl-ic{position:absolute;left:-10px;top:50%;width:40px;height:40px;transform:translateY(-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.5)) drop-shadow(0 0 6px rgba(200,230,255,.35))}
+#pl-chip b{color:#fff;font:900 17px/1 Cairo,sans-serif;letter-spacing:.5px;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+#pl-chip{position:fixed}
+#pl-chip:active{transform:scale(.96)}
+#pl-chip.pl-up b{animation:plUp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes plUp{0%{transform:scale(1)}40%{transform:scale(1.3);color:#F5C542}100%{transform:scale(1)}}
+#pl-gift{top:calc(env(safe-area-inset-top,0px) + 58px)}
