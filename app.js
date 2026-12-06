@@ -10118,6 +10118,7 @@ ACTS['pk-go'] = async b => { if (b.disabled) return; b.disabled = true; const i 
   try { const r = await rpc('pearl_enter', { p_token: S.token, p_isl: i });
     if (!r.ok) { b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
     PL.bal = r.bal; PL.tk = { id: r.ticket, i, prize: r.prize, fee: r.fee }; pearlChip(); closeModals();
+    if (PK[i][0] === 'speed') return spStart(PL.tk);
     const go = document.querySelector('.ar-go.kwg') || document.createElement('button'); go.classList.add('ar-go'); go.dataset.s = 'isl:' + KW_K[i]; go.dataset.paid = '1'; ACTS['ar-play'](go);
   } catch(e){ b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
 { const _r = arResult; arResult = function(sm){ const out = _r(sm); const tk = PL.tk, r = AR.r;
@@ -10125,6 +10126,57 @@ ACTS['pk-go'] = async b => { if (b.disabled) return; b.disabled = true; const i 
       rpc('pearl_settle', { p_token: S.token, p_ticket: tk.id, p_round: r.round }).then(x => { if (!x || !x.ok) return; PL.bal = x.bal; pearlChip();
         if (x.got > 0) setTimeout(() => toast((x.status === 'won' ? 'كسبت ' : 'رجعت لك ') + x.got + ' لؤلؤة 🎉'), 1200); }).catch(() => {}); }
     return out; }; }
+/* beta (Khalid 2026-12-06): «تحدي السرعة» on Kuwait islands 1-3. 10 questions, 60s, one row of 20 circles (mine from the right, opponent's from the left), pearl = right, dark = wrong. Server sql/kw_speed.sql scores and pays. */
+const SP = {};
+const spHost = () => AR_HOST.isl;
+function spDots(){ const me = SP.me, op = SP.op, c = (x, o) => '<i class="' + (x === 1 ? 'ok' : x === 0 ? 'no' : '') + (o ? ' op' : '') + '">' + (x === 1 ? '<img src="img/mg/pearl.webp?v=1" alt="">' : '') + '</i>';
+  return Array.from({ length: 10 }, (_, k) => c(me[k], 0)).join('') + '<b></b>' + Array.from({ length: 10 }, (_, k) => c(op[9 - k], 1)).join(''); }
+function spClk(){ const left = Math.max(0, SP.secs - (performance.now() - SP.t0) / 1000), e = document.getElementById('sp-clk'); if (!e) return left;
+  e.querySelector('b').textContent = Math.ceil(left); e.querySelector('.arc').style.strokeDashoffset = (276.5 * (1 - left / SP.secs)).toFixed(1); e.classList.toggle('hurry', left <= 10); return left; }
+async function spStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
+  try { r = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ return toast('النت ضعيف… جرّب مرة ثانية'); }
+  if (AR.gen !== g) return; PL.tk = null;
+  Object.assign(SP, { g, run: r.run, q: r.q, k: r.k.map((x, n) => (((x - 7 * (n + 1)) % 4) + 4) % 4), bot: r.bot || [], secs: r.secs || 60, i: 0, me: [], op: [], ans: [], streak: 0, done: false, tk, isl: tk.i });
+  const h = AR.h || {}, ho = spHost();
+  const ov = document.createElement('div'); ov.className = 'play sp-ov'; ov.id = 'sp-ov';
+  ov.innerHTML = '<div class="sp-top"><div class="sp-pl"><span class="sp-av">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1') + '</span><small>أنت</small></div>' +
+    '<div class="sp-clk" id="sp-clk"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="arc"/></svg><div><b>' + SP.secs + '</b><small>ثانية</small></div></div>' +
+    '<div class="sp-pl op"><span class="sp-av"><img src="' + ho[1] + '" alt=""></span><small>' + esc(ho[0]) + '</small></div></div>' +
+    '<div class="sp-row" id="sp-row">' + spDots() + '</div><div class="sp-q" id="sp-q"></div><div class="sp-opts" id="sp-opts"></div><div class="sp-combo" id="sp-combo"></div><div class="sp-cin" id="sp-cin"><b>3</b></div>';
+  document.body.appendChild(ov); pearlChip();
+  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await new Promise(z => setTimeout(z, 800)); }
+  const ci = document.getElementById('sp-cin'); if (ci) ci.remove();
+  SP.t0 = performance.now(); spShow();
+  SP.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SP.iv);
+    const left = spClk(), el = SP.secs - left; let ch = false;
+    while (SP.op.length < SP.bot.length && SP.bot[SP.op.length].t <= el) { SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); ch = true; }
+    if (ch) { const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots(); }
+    if (left <= 0 || (SP.me.length >= 10 && (SP.op.length >= SP.bot.length))) spEnd(); }, 100); }
+function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (!q || !qe) return;
+  qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10</small><h2>' + esc(q.b) + '</h2>';
+  oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join(''); SP.lock = false; }
+ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 100) / 10, ok = n === SP.k[SP.i];
+  SP.ans.push({ a: n, t }); SP.me.push(ok ? 1 : 0); SP.streak = ok ? SP.streak + 1 : 0; haptic();
+  document.querySelectorAll('#sp-opts button').forEach((x, k) => x.classList.add(k === SP.k[SP.i] ? 'ok' : k === n ? 'no' : 'off'));
+  try { ok ? FX.correct() : FX.wrong(); } catch(e){}
+  const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
+  const cb = document.getElementById('sp-combo'); if (cb) cb.textContent = SP.streak >= 3 ? '🔥 ' + SP.streak + ' صح ورا بعض' : '';
+  setTimeout(() => { if (SP.done) return; SP.i++; if (SP.i >= 10) { const oe = document.getElementById('sp-opts'), qe = document.getElementById('sp-q'); if (oe) oe.innerHTML = ''; if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>'; return; } spShow(); }, ok ? 350 : 650); };
+async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv); const g = SP.g;
+  while (SP.op.length < SP.bot.length && SP.bot[SP.op.length].t <= SP.secs) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0);
+  const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
+  let x = null; for (let k = 0; k < 3 && !x; k++) { try { x = await rpc('kw_speed_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){ await new Promise(z => setTimeout(z, 1200)); } }
+  if (AR.gen !== g) return;
+  if (!x) { toast('النت ضعيف… النتيجة تنحسب أول ما يرجع'); return spClose(); }
+  if (x.bal != null) { PL.bal = x.bal; } const w = x.result === 'win', d = x.result === 'draw';
+  try { w ? FX.win(false) : FX.meh(); } catch(e){}
+  const ov = document.getElementById('sp-ov'); if (!ov) return;
+  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); }
+function spClose(){ clearInterval(SP.iv); SP.done = true; AR.gen++; const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+ACTS['sp-close'] = () => spClose();
+ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
