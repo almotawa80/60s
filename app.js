@@ -10131,6 +10131,7 @@ ACTS['pk-go'] = async b => { if (b.disabled) return; b.disabled = true; const i 
     PL.bal = r.bal; PL.tk = { id: r.ticket, i, prize: r.prize, fee: r.fee }; pearlChip(); closeModals();
     if (PK[i][0] === 'speed') return spStart(PL.tk);
     if (PK[i][0] === 'grid' && GD_ON) return gdStart(PL.tk);
+    if (PK[i][0] === 'split' && SM_ON) return smStart(PL.tk);
     const go = document.querySelector('.ar-go.kwg') || document.createElement('button'); go.classList.add('ar-go'); go.dataset.s = 'isl:' + KW_K[i]; go.dataset.paid = '1'; ACTS['ar-play'](go);
   } catch(e){ b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
 { const _r = arResult; arResult = function(sm){ const out = _r(sm); const tk = PL.tk, r = AR.r;
@@ -10186,12 +10187,12 @@ async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
-function spClose(){ clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+function spClose(){ clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
 ACTS['sp-close'] = () => spClose();
 ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
 /* beta (Khalid 2026-12-06): «شبكة الجزيرة» on Kuwait islands 4-6. 3x3 quiz tic-tac-toe, a Kuwait topic per cell (island picture), turns, each player's own 60s clock (ring round his picture) runs only on his turn.
    Right = cell is yours, wrong = stays empty and the turn passes. Line of 3 wins, else most cells. Server sql/kw_grid.sql (kw_grid_start / pick / answer) runs the opponent and pays. Markers: GD_MK (طفاحية for me, هلب for him; placeholders until Khalid's art). */
-const GD_ON = true; /* grid not finished: islands 4-6 still use the old round */
+const GD_ON = true;
 const GD = {}, GD_MK = ['img/mg/gd-o.webp?v=1', 'img/mg/gd-x.webp?v=1'];
 const GD_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const gdLine = (b, p) => GD_L.find(l => l.every(i => b[i] === p));
@@ -10256,6 +10257,55 @@ async function gdEnd(x){ if (GD.done) return; GD.done = true; SP.done = true; cl
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.line ? (x.line === 1 ? '٣ على خط واحد!' : 'خصمك سوّى خط') : x.me + ' مربعات مقابل ' + x.opp) + '</p>' +
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+  if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+/* beta (Khalid 2026-12-06): «الدقيقة المقسومة» on Kuwait islands 7-9. Chess clock, 30s each, one question per turn, wrong = -5s, first clock at 0 loses. Server sql/kw_split.sql (kw_split_start / kw_split_answer) plays the opponent and pays. */
+const SM_ON = false; /* waiting for Khalid's OK on the preview */
+const SM = {};
+function smCard(cls, img, name){ return '<div class="sm-clk ' + cls + '" id="sm-' + cls + '">' + img + '<div class="n"><small>' + esc(name) + '</small><div class="bar"><i></i></div></div><b>30.0</b></div>'; }
+function smTick(){ const now = performance.now(); [0, 1].forEach(p => { const e = document.getElementById('sm-' + (p ? 'op' : 'me')); if (!e) return; const run = SM.run0 != null && SM.who === p + 1, left = Math.max(0, SM.c[p] - (run ? (now - SM.run0) / 1000 : 0));
+    e.querySelector('b').firstChild.textContent = left.toFixed(1); e.querySelector('.bar i').style.width = (left / 30 * 100).toFixed(1) + '%'; e.classList.toggle('on', SM.who === p + 1); e.classList.toggle('hurry', run && left <= 5);
+    if (p === 0 && run && left <= 0 && !SM.busy) smAnswer(-1); }); }
+function smPen(p){ const e = document.getElementById('sm-' + (p ? 'op' : 'me')); if (!e) return; const t = document.createElement('em'); t.className = 'sm-pen'; t.textContent = '−5'; e.appendChild(t); setTimeout(() => t.remove(), 1300); }
+function smMid(h){ const m = document.getElementById('sm-mid'); if (m) m.innerHTML = h; }
+async function smStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
+  try { r = await rpc('kw_split_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ return toast('النت ضعيف… جرّب مرة ثانية'); }
+  if (AR.gen !== g) return; PL.tk = null;
+  Object.assign(SM, { g, run: r.run, c: [30, 30], who: 0, run0: null, busy: true, done: false, tk });
+  Object.assign(SP, { isl: tk.i, done: false, g });
+  const h = AR.h || {}, ho = spHost();
+  const ov = document.createElement('div'); ov.className = 'play sp-ov sm-ov'; ov.id = 'sp-ov';
+  ov.innerHTML = smCard('op', '<img class="av" src="' + ho[1] + '" alt="">', ho[0]) + '<div class="sm-mid" id="sm-mid"></div>' + smCard('me', '<span class="av">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1') + '</span>', 'أنت') +
+    '<p class="gd-hint">ساعتك تمشي بس في دورك · الغلط ينقص ٥ ثواني · اللي تخلص ساعته أول يخسر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
+  document.body.appendChild(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick();
+  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(800); }
+  const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(1500); if (AR.gen !== g) return;
+  SM.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SM.iv); smTick(); }, 100);
+  if (r.mv) { await smBot(r.mv, r.c, g); if (AR.gen !== g) return; }
+  if (r.end) return smEnd(r.end); smAsk(r.q); }
+async function smBot(m, c, g){ SM.who = 2; SM.run0 = performance.now(); smMid('<div class="sm-wait"><span><i></i><i></i><i></i></span>خصمك يجاوب…</div>');
+  await gdSleep(m.t * 1000); if (AR.gen !== g) return; SM.run0 = null; SM.c[1] = Math.max(0, SM.c[1] - m.t); smTick();
+  if (!m.out || m.ok != null) { if (m.ok) { smMid('<div class="sm-wait ok">خصمك جاوب صح</div>'); } else { smMid('<div class="sm-wait">خصمك غلط!</div>'); smPen(1); try { FX.tick(); } catch(e){} } }
+  else smMid('<div class="sm-wait">خلصت ساعة خصمك!</div>');
+  SM.c[1] = +c[1]; smTick(); await gdSleep(1200); }
+function smAsk(q){ if (SM.done || !q) return; SM.who = 1; SM.run0 = performance.now(); SM.busy = false;
+  smMid('<div class="sp-q"><small>السؤال ' + q.n + '</small><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="sm-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>'); }
+ACTS['sm-a'] = b => { if (SM.busy || SM.who !== 1) return; smAnswer(+b.dataset.n); };
+async function smAnswer(a){ if (SM.busy || SM.done) return; SM.busy = true; const g = SM.g; let r = null;
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_split_answer', { p_token: S.token, p_run: SM.run, p_a: a }); } catch(e){ await gdSleep(900); } }
+  if (AR.gen !== g) return; if (!r) { SM.busy = false; return toast('النت ضعيف… حاول مرة ثانية'); }
+  SM.run0 = null; SM.c[0] = +r.c[0]; SM.who = 0; smTick();
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off')); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); if (!r.ok) smPen(0); }
+  else smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>');
+  await gdSleep(1100); if (AR.gen !== g) return;
+  if (r.mv) { await smBot(r.mv, r.c, g); if (AR.gen !== g) return; }
+  if (r.end) return smEnd(r.end); smAsk(r.q); }
+async function smEnd(x){ if (SM.done) return; SM.done = true; SP.done = true; clearInterval(SM.iv); SM.who = 0; SM.run0 = null; smTick();
+  const w = x.result === 'win', d = x.result === 'draw'; await gdSleep(500);
+  try { w ? FX.win(false) : FX.meh(); } catch(e){}
+  const ov = document.getElementById('sp-ov'); if (!ov) return;
+  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (w ? 'خلصت ساعة خصمك أول' : 'خلصت ساعتك أول') + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
