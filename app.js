@@ -521,7 +521,7 @@ function hostWel(){ const h = S.home, c = h && h.competition; if (S.demo || !c |
   popQ(1, () => { const m = modal('<div class="hw"><div class="hw-r"><img class="hs-av hw-av" src="' + HS_IMG + '" alt=""><div><p class="hw-n">ابن سينا، مضيف التحدي</p><div class="hs-say">هلا <b>' + esc(nm) + '</b> 👋 ' + who + ' ' + (tf ? 'مجهزة' : 'مجهز') + ' لك ' + esc(c.title || 'تحدي') + '. كل يوم جولة وحدة، ' + (sf ? 'جاهزة' : 'جاهز') + '؟</div></div></div>' +
     '<div class="hw-f">' + (dd > 0 ? '<div><b>' + dd + '</b>' + (dd === 1 ? 'يوم' : dd === 2 ? 'يومين' : dd <= 10 ? 'أيام' : 'يوم') + '</div>' : '') + '<div><b>1</b>جولة باليوم</div><div><b>60</b>ثانية</div></div>' +
     (pz ? '<p class="hw-pz">🎁 جائزة الأول' + (sf ? 'ى' : '') + ': ' + esc(pz) + '</p>' : '') +
-    '<button class="btn" data-act="hw-go">يلا نبدأ</button></div>'); m.classList.add('hw-b'); }); }
+    '<button class="btn" data-act="hw-go">يلا نبدأ التحدي</button><button class="pk-no hw-no" data-act="close-modal">مو الحين</button></div>'); m.classList.add('hw-b', 'mc'); }); } /* beta (Khalid 2026-12-07): centred card + «مو الحين», so the round never starts by surprise */
 ACTS['hw-go'] = t => { const m = t.closest('.modal-back'); if (m) m.remove(); const b = $app.querySelector('[data-act="s-start"][data-kind="official"]'); if (b) ACTS['s-start'](b); };
 /* redesigned student home (points phase): one huge play button */
 function renderHomeP(){
@@ -10313,7 +10313,16 @@ async function smEnd(x){ if (SM.done) return; SM.done = true; SP.done = true; cl
    «العب» opens 3 price cards side by side (PK j*3+k), a locked card is dimmed with «مستوى N». KW3 = KW index of the island shown for each challenge. */
 const KW3 = [0, 7, 8], K3_ON = true;
 /* Khalid 👍 2026-12-06: locked island = its real picture, dimmed, with a gold padlock; on unlock the padlock shakes, opens and flies off and the island lights up (replaces the iron age + host scene here) */
-const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><svg viewBox="0 0 48 60"><path class="k3-sh" d="M13 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F5C542" stroke-width="6" stroke-linecap="round"/><rect x="5" y="25" width="38" height="31" rx="8" fill="#F5C542"/><rect x="5" y="25" width="38" height="10" rx="5" fill="#FFE08A" opacity=".55"/><circle cx="24" cy="39" r="4.5" fill="#0E2256"/><rect x="22" y="41" width="4" height="8" rx="2" fill="#0E2256"/></svg></span>';
+const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><img class="k3-lc" src="img/mg/lock-c.webp?v=1" alt="" draggable="false"><img class="k3-lo" src="img/mg/lock-o.webp?v=1" alt="" draggable="false"></span>';
+/* unlock sounds, made in the app (no platform): key slides in, two turn clicks, the lock clunks open */
+const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
+  const noise = (at, dur, f, q, v) => { const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; g.gain.value = v; s.connect(bp); bp.connect(g); g.connect(c.destination); s.start(t0 + at); };
+  const thump = (at, f, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t0 + at); o.frequency.exponentialRampToValueAtTime(f * .5, t0 + at + .12); g.gain.setValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(.001, t0 + at + .16); o.connect(g); g.connect(c.destination); o.start(t0 + at); o.stop(t0 + at + .2); };
+  noise(.45, .22, 3200, 2, .5); noise(.62, .03, 5000, 8, .9); /* key slides in */
+  noise(.85, .025, 4200, 10, 1.2); noise(1.05, .025, 3800, 10, 1.2); /* turn clicks */
+  thump(1.25, 180, .7); noise(1.25, .05, 2600, 4, 1.4); noise(1.3, .08, 6000, 3, .5); /* clunk open */
+} catch (e) {} };
 const k3Open = j => pkLvl() >= KW[j * 3][1], k3Hi = () => { let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j; return hi; };
 if (K3_ON) {
   arKwHtml = function(){ AR.angs = AR.angs || {}; const c = kwCur(AR.h.lvl.n); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
@@ -10330,8 +10339,8 @@ if (K3_ON) {
   ktPromo = function(){ const h = AR.h; if (!h || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(ktPromo, 1500);
     const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_k3_' + sid, was = LS.get(k); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
     LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi];
-    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">' + K3_LOCK + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
-    setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); setTimeout(() => { haptic && haptic(); try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 1500); }, 500); };
+    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img class="k3-is" src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">' + K3_LOCK + '<img class="k3-key" src="img/mg/key.webp?v=1" alt="" draggable="false"></span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
+    setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); k3Snd(); setTimeout(() => { haptic && haptic(); }, 1250); setTimeout(() => { try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 2000); }, 500); };
   { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
       if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
       if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]); const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
