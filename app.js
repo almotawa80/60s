@@ -10140,3 +10140,8 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     setTimeout(met, R(6000, 14000)); };
   setTimeout(met, 2500);
 } catch(e){} })();
+/* beta badge: shows only off the live domain (e.g. beat60s-beta.pages.dev) */
+(() => { try { const h = location.hostname; if (h === 'beat60s.com' || h === 'www.beat60s.com' || h === 'localhost' || h === '127.0.0.1' || !h) return;
+  const b = document.createElement('div'); b.id = 'beta-badge'; b.textContent = 'نسخة تجريبية';
+  b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
+  document.body.appendChild(b); } catch(e){} })();
