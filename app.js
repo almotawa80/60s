@@ -2097,8 +2097,8 @@ function cvRing(x, im, cx, cy, r){ const g = x.createRadialGradient(cx, cy - r *
   x.lineWidth = r * .075; x.strokeStyle = '#F5B72B'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }
 function cvPill(x, t, cx, cy, size, bg, sh){ x.font = '900 ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const w = x.measureText(t).width + size * 2.4, h = size * 1.7;
   const rr = (yy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(cx - w / 2, yy - h / 2, w, h, h / 2); x.fill(); }; if (sh) rr(cy + size * .18, sh); rr(cy, bg); x.fillStyle = '#fff'; x.fillText(t, cx, cy + 2); }
-function cvSea(x, W, H){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B1729'); g.addColorStop(.55, '#16354D'); g.addColorStop(1, '#105762'); x.fillStyle = g; x.fillRect(0, 0, W, H); } /* v766: Night Sea behind every shared image */
-function cvBg(x, W, H, cy){ cvSea(x, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .7); g.addColorStop(0, 'rgba(57,199,207,.16)'); g.addColorStop(1, 'rgba(57,199,207,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function cvSea(x, W, H){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#061038'); g.addColorStop(.55, '#0E2256'); g.addColorStop(1, '#16336E'); x.fillStyle = g; x.fillRect(0, 0, W, H); } /* v766: Night Sea behind every shared image */
+function cvBg(x, W, H, cy){ cvSea(x, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .7); g.addColorStop(0, 'rgba(124,196,255,.16)'); g.addColorStop(1, 'rgba(124,196,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
 function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const y2 = c2.getContext('2d'); y2.drawImage(im, 0, 0, w, h);
   y2.globalCompositeOperation = 'destination-in'; y2.translate(w / 2, h / 2); y2.scale(1, h / w); const m = y2.createRadialGradient(0, 0, w * .33, 0, 0, w * .5); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); y2.fillStyle = m; y2.fillRect(-w / 2, -w / 2, w, w); x.drawImage(c2, cx - w / 2, y); x.restore(); }
 function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
@@ -5541,8 +5541,12 @@ function pstMsg(c){ const x = pstTxt(c), code = c.join_code || '';
     '🔑 رمز الصف: ' + fmtCode(code) + '\n' + (x.f ? 'بعدها اختاري اسمك من القائمة.' : 'بعدها اختر اسمك من القائمة.') + '\n\n' +
     '💪 ' + (x.f ? 'تقدرين تتدربين' : 'تقدر تتدرب') + ' من الحين بجولات تدريب، عشان ' + (x.f ? 'تكونين جاهزة' : 'تكون جاهز') + ' من أول يوم.\n\nبالتوفيق للجميع 🤍' + (x.who ? '\n' + x.who : ''); }
 const pstImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+/* v1231 (Khalid «تاريخ وأيام التحدي مو ظاهرة في البوستر»): the class's running challenge dates, absolute (the poster is read on other days) */
+async function pstDates(c){ try { if (!c.id) return ''; const r = await sb.from('competitions').select('start_date,end_date').eq('class_id', c.id).eq('status', 'active').order('created_at', { ascending: false }).limit(1); const k = r.data && r.data[0]; if (!k || !k.start_date || !k.end_date) return '';
+  const d = x => new Date(x + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }), n = cfDays(k.start_date, k.end_date) + 1;
+  return nwDaysTxt(n).replace(/^1 أيام$/, 'يوم واحد').replace(/^2 أيام$/, 'يومين') + ' · من ' + d(k.start_date) + ' لين ' + d(k.end_date); } catch(e){ return ''; } }
 async function pstDraw(c){
-  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), x = pstTxt(c);
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), x = pstTxt(c); x.dt = await pstDates(c);
   try { await Promise.all([900, 800, 700].map(w => document.fonts.load(w + ' 40px Cairo'))); } catch(e){}
   let logo = null; try { logo = await pstImg('about-logo.webp'); } catch(e){}
   let wm = null; try { wm = await pstImg('img/wordmark2.webp?v=1'); } catch(e){} /* v1075 (Khalid «ليش مو نفس الشعار»): the «تحدي الستين» wordmark image, not typed text */
@@ -5550,31 +5554,31 @@ async function pstDraw(c){
   cvSea(g, W, H);
   /* sun rays = same as the welcome page hero (24 rays: #D7102A 7deg / #140205 8deg, fading out from the logo) */
   const cx = W / 2, cy = 215, R = 1150, rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
-  rx.fillStyle = 'rgba(0,0,0,0)'; rx.fillRect(0, 0, W, H); rx.fillStyle = 'rgba(57,199,207,.2)'; const d = Math.PI / 180;
+  rx.fillStyle = 'rgba(0,0,0,0)'; rx.fillRect(0, 0, W, H); rx.fillStyle = 'rgba(255,209,92,.16)'; const d = Math.PI / 180;
   for (let a = 0; a < 360; a += 15) { rx.beginPath(); rx.moveTo(cx, cy); rx.arc(cx, cy, R, (a - 90) * d, (a - 83) * d); rx.closePath(); rx.fill(); }
   const mk = rx.createRadialGradient(cx, cy, 0, cx, cy, 760); mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(.45, 'rgba(0,0,0,.55)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
   rx.globalCompositeOperation = 'destination-in'; rx.fillStyle = mk; rx.fillRect(0, 0, W, H);
   g.drawImage(rc, 0, 0);
-  if (logo) cvLogo(g, logo, cx, 20, 520);
+  if (logo) cvLogo(g, logo, cx, 24, 430);
   g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const T = (s, y, sz, w, col, xx) => { g.font = w + ' ' + sz + 'px Cairo, sans-serif'; g.fillStyle = col; g.fillText(s, xx == null ? cx : xx, y); };
-  if (wm) { const ww = 270, wh = ww * wm.height / wm.width; g.drawImage(wm, cx - ww / 2, 318, ww, wh); } else T('تحدي الستين', 388, 34, 800, '#F5C542');
-  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', 492, 88, 900, '#fff'); g.restore();
-  T(x.sub, 556, 33, 700, '#E5E5EA');
+  if (wm) { const ww = 240, wh = ww * wm.height / wm.width; g.drawImage(wm, cx - ww / 2, 272, ww, wh); } else T('تحدي الستين', 388, 34, 800, '#F5C542');
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', x.dt ? 432 : 470, x.dt ? 78 : 88, 900, '#fff'); g.restore();
+  T(x.sub, x.dt ? 510 : 544, 33, 700, '#E5E5EA'); if (x.dt) T(x.dt, 560, 30, 800, '#FFD15C'); const o = 0;
   const rr = (X, Y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(X, Y, w, h, r) : g.rect(X, Y, w, h); };
-  const card = (y, h, n, t, s) => { rr(70, y, W - 140, h, 34); g.fillStyle = 'rgba(16,40,62,.9)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#3F6580'; g.stroke();
-    const ny = y + h / 2; g.beginPath(); g.arc(W - 70 - 30 - 33, ny, 33, 0, 7); g.fillStyle = '#F5C542'; g.fill();
+  const card = (y, h, n, t, s) => { rr(70, y, W - 140, h, 34); { const cg = g.createLinearGradient(0, y, 0, y + h); cg.addColorStop(0, '#16336E'); cg.addColorStop(1, '#0E2256'); g.fillStyle = cg; } g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(124,196,255,.28)'; g.stroke();
+    const ny = y + h / 2; g.beginPath(); g.arc(W - 70 - 30 - 33, ny, 33, 0, 7); g.fillStyle = '#FFD15C'; g.fill();
     g.textAlign = 'center'; T(String(n), ny + 14, 38, 900, '#000', W - 70 - 30 - 33);
     g.textAlign = 'right'; T(t, ny - 4, 40, 900, '#fff', W - 70 - 30 - 66 - 26); T(s, ny + 40, 27, 700, '#C7C7CC', W - 70 - 30 - 66 - 26); g.textAlign = 'center'; };
-  card(600, 218, 1, x.s1, x.s1b);
-  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(c.join_code ? 'https://beat60s.com/#/j/' + c.join_code : IOS_LINK); /* v1077: the QR opens the class itself (the app if installed) */ q.make(); const m = q.getModuleCount(), S = 170, X = 100, Y = 624;
+  card(600 + o, 218, 1, x.s1, x.s1b);
+  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(c.join_code ? 'https://beat60s.com/#/j/' + c.join_code : IOS_LINK); /* v1077: the QR opens the class itself (the app if installed) */ q.make(); const m = q.getModuleCount(), S = 170, X = 100, Y = 624 + o;
     rr(X, Y, S, S, 22); g.fillStyle = '#fff'; g.fill(); const cs = (S - 28) / m; g.fillStyle = '#000';
     for (let r = 0; r < m; r++) for (let k = 0; k < m; k++) if (q.isDark(r, k)) g.fillRect(X + 14 + k * cs, Y + 14 + r * cs, cs + .4, cs + .4); }
-  card(836, 170, 2, x.s2, x.s2b);
+  card(836 + o, 170, 2, x.s2, x.s2b);
   g.font = '900 58px Cairo, sans-serif'; g.direction = 'ltr'; const code = fmtCode(c.join_code || ''), cw = Math.max(240, g.measureText(code).width + 30 * 2 + (code.length - 1) * 6);
-  rr(100, 921 - 50 + 8, cw, 100, 22); g.fillStyle = '#0A1E30'; g.fill(); rr(100, 921 - 50, cw, 100, 22); g.fillStyle = '#16354D'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#E3B23C'; g.stroke();
-  g.letterSpacing = '6px'; T(code, 921 + 20, 58, 900, '#fff', 100 + cw / 2); g.letterSpacing = '0px'; g.direction = 'rtl';
-  card(1024, 170, 3, x.s3, x.s3b);
+  rr(100, 921 + o - 50 + 8, cw, 100, 22); g.fillStyle = '#061038'; g.fill(); rr(100, 921 + o - 50, cw, 100, 22); g.fillStyle = '#0E2256'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#FFD15C'; g.stroke();
+  g.letterSpacing = '6px'; T(code, 921 + o + 20, 58, 900, '#fff', 100 + cw / 2); g.letterSpacing = '0px'; g.direction = 'rtl';
+  card(1024 + o, 170, 3, x.s3, x.s3b);
   T(x.foot, 1262, 27, 700, '#AEAEB2');
   if (x.who) T(x.who + (x.sj ? ' · ' + x.sj : ''), 1306, 27, 800, '#fff');
   return cv;
