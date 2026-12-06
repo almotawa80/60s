@@ -10092,6 +10092,39 @@ ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.cl
     else { if (h) h.textContent = 'استلمتها قبل'; if (s) s.textContent = 'محارتك الجاية بعد ' + plLeft() + ' ساعة'; }
     if (x) x.style.visibility = ''; pearlChip();
   } catch(e){ b.disabled = false; b.classList.remove('pl-op'); toast('النت ضعيف… جرّب مرة ثانية'); } };
+/* beta (Khalid 2026-12-06): Kuwait islands = 3 challenge types x 3, entry fee + prize in pearls, open by player level (overall 1-60). Server sql/pearls_kw.sql (pearl_enter / pearl_settle). Mirrors private.pearl_kw_cfg. */
+const PK = [['speed', 50, 70], ['speed', 100, 150], ['speed', 150, 250], ['grid', 120, 150], ['grid', 250, 400], ['grid', 400, 650], ['split', 300, 450], ['split', 500, 800], ['split', 800, 1300]];
+const PK_T = { speed: '⚡ تحدي السرعة', grid: '⭕ شبكة الجزيرة', split: '⏱️ الدقيقة المقسومة' }, PK_D = ['سهلة', 'متوسطة', 'صعبة'];
+const pkLvl = () => { const h = AR.h || {}; return (h.lvlAll && h.lvlAll.n) || (h.lvl && h.lvl.n) || 1; };
+const pkOpen = i => pkLvl() >= KW[i][1];
+{ const _h = arH; arH = function(h){ h = _h(h); if (h && h.lvlAll) h.lvl = Object.assign({}, h.lvlAll); return h; }; }
+{ const _i = arKwInfo; arKwInfo = function(i){ _i(i); const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const p = PK[i], op = pkOpen(i);
+    const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = PK_T[p[0]] + ' · ' + PK_D[i % 3];
+    nm.querySelector('.kw-inf').innerHTML = '<span class="pk-fee">الدخول ' + PL_ICON + '<b>' + p[1] + '</b></span><span class="pk-win">الفوز ' + PL_ICON + '<b>' + p[2] + '</b></span>';
+    nm.querySelector('.kw-st').innerHTML = '';
+    nm.querySelector('.kw-hint').innerHTML = op ? '' : '🔒 تنفتح عند المستوى <b>' + KW[i][1] + '</b> · مستواك ' + pkLvl();
+    const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.classList.toggle('pk-lk', !op); } }; }
+{ const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('kw') && t.classList.contains('front')) { const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (i >= 0 && !pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + KW[i][1]); } return _a(t); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
+{ const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
+    if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) { if (t.dataset) delete t.dataset.paid; return _p(t); }
+    if (!pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + KW[i][1]);
+    const p = PK[i], bal = PL.bal != null ? PL.bal : 0, low = bal < p[1];
+    modal('<div class="s-avs center pk-m"><img class="pk-img" src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[i][0]) + '</h3><p class="sub">' + PK_T[p[0]] + ' · ' + PK_D[i % 3] + '</p>' +
+      '<div class="pk-row"><div><small>الدخول</small><b>' + PL_ICON + p[1] + '</b></div><div class="pk-w"><small>لو فزت</small><b>' + PL_ICON + p[2] + '</b></div></div>' +
+      '<p class="sub pk-bal">رصيدك ' + PL_ICON + ' <b>' + bal + '</b></p>' +
+      (low ? '<p class="pk-low">رصيدك ما يكفي. استلم محارتك اليومية أو العب جزيرة أرخص.</p><button class="btn soft" data-act="close-modal">تمام</button>' : '<button class="btn pk-go" data-act="pk-go" data-i="' + i + '">ادخل ب' + p[1] + ' لؤلؤة</button><button class="btn soft" data-act="close-modal">مو الحين</button>') + '</div>');
+    const m = document.querySelector('.pk-m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
+ACTS['pk-go'] = async b => { if (b.disabled) return; b.disabled = true; const i = +b.dataset.i;
+  try { const r = await rpc('pearl_enter', { p_token: S.token, p_isl: i });
+    if (!r.ok) { b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
+    PL.bal = r.bal; PL.tk = { id: r.ticket, i, prize: r.prize, fee: r.fee }; pearlChip(); closeModals();
+    const go = document.querySelector('.ar-go.kwg') || document.createElement('button'); go.classList.add('ar-go'); go.dataset.s = 'isl:' + KW_K[i]; go.dataset.paid = '1'; ACTS['ar-play'](go);
+  } catch(e){ b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
+{ const _r = arResult; arResult = function(sm){ const out = _r(sm); const tk = PL.tk, r = AR.r;
+    if (tk && r && r.round && !r.prac && kwIx(r.subject) === tk.i) { PL.tk = null;
+      rpc('pearl_settle', { p_token: S.token, p_ticket: tk.id, p_round: r.round }).then(x => { if (!x || !x.ok) return; PL.bal = x.bal; pearlChip();
+        if (x.got > 0) setTimeout(() => toast((x.status === 'won' ? 'كسبت ' : 'رجعت لك ') + x.got + ' لؤلؤة 🎉'), 1200); }).catch(() => {}); }
+    return out; }; }
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();

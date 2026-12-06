@@ -10221,3 +10221,23 @@ body.pl-on .sh .lb-seg{margin-top:46px}
 #pl-chip .pl-ic{left:auto;right:-10px}
 body.pl-on #app:not(:has(> .s-top)) > .sh.s-tabpg:not(#z){padding-top:calc(env(safe-area-inset-top) + 50px)!important}
 body.pl-on .sh .lb-seg{margin-top:0}
+/* beta: Kuwait islands fee/prize (pk) */
+#ar-onm.ar-onm .kw-inf.kw-inf:not(.wd-inf){display:flex!important;gap:8px;justify-content:center;margin-top:6px}
+#ar-onm .kw-inf span{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:#1A3D82;border:1px solid rgba(124,196,255,.16);font-weight:800;color:#fff;font-size:13px}
+#ar-onm .kw-inf .pk-win{background:linear-gradient(180deg,#16336E,#0E2256);border-color:rgba(245,197,66,.55);color:#F5C542}
+#ar-onm .kw-inf .pl-ic{width:16px;height:16px}
+.ar-go.kwg.pk-lk{filter:grayscale(.7) brightness(.7)}
+.pk-m{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pk-m .pk-img{width:150px;height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.pk-m h3{margin:4px 0 0;font-size:22px}
+.pk-row{display:flex;gap:10px;width:100%;margin:8px 0 2px}
+.pk-row>div{flex:1;background:#1A3D82;border:1px solid rgba(124,196,255,.16);border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pk-row>div small{color:#A9C4EE;font-size:12px}
+.pk-row>div b{display:flex;align-items:center;gap:5px;font-size:22px;color:#fff}
+.pk-row>.pk-w{border-color:rgba(245,197,66,.6)}
+.pk-row>.pk-w b{color:#F5C542}
+.pk-row .pl-ic{width:22px;height:22px}
+.pk-m .pk-bal .pl-ic{width:15px;height:15px}
+.pk-m .pk-low{color:#F5C542;font-weight:700;font-size:14px;margin:4px 0}
+.pk-m .btn{width:100%}
+.pk-m .pk-go{background:#2766C6!important}
