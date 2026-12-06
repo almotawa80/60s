@@ -2099,13 +2099,13 @@ function cvPill(x, t, cx, cy, size, bg, sh){ x.font = '900 ' + size + 'px ' + (g
   const rr = (yy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(cx - w / 2, yy - h / 2, w, h, h / 2); x.fill(); }; if (sh) rr(cy + size * .18, sh); rr(cy, bg); x.fillStyle = '#fff'; x.fillText(t, cx, cy + 2); }
 function cvSea(x, W, H){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#061038'); g.addColorStop(.55, '#0E2256'); g.addColorStop(1, '#16336E'); x.fillStyle = g; x.fillRect(0, 0, W, H); } /* v766: Night Sea behind every shared image */
 function cvBg(x, W, H, cy){ cvSea(x, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .7); g.addColorStop(0, 'rgba(124,196,255,.16)'); g.addColorStop(1, 'rgba(124,196,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const y2 = c2.getContext('2d'); y2.drawImage(im, 0, 0, w, h);
-  y2.globalCompositeOperation = 'destination-in'; y2.translate(w / 2, h / 2); y2.scale(1, h / w); const m = y2.createRadialGradient(0, 0, w * .33, 0, 0, w * .5); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); y2.fillStyle = m; y2.fillRect(-w / 2, -w / 2, w, w); x.drawImage(c2, cx - w / 2, y); x.restore(); }
+function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.drawImage(im, cx - w / 2, y, w, h); x.restore(); return y + h; } /* v1232 (Khalid «صاير في خلفية زرقاء»): img/logo-cut.webp is the 60s logo cut out (transparent), no dark box behind it */
+function cvWm(x, wm, cx, y, w){ if (!wm) return y; const h = w * wm.height / wm.width; x.drawImage(wm, cx - w / 2, y, w, h); return y + h; }
 function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
 async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, isl, ch, gull] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
+  const [lg, wm, isl, ch, gull] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg('img/wordmark2.webp?v=1'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
   cvBg(x, W, H, 760); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  cvLogo(x, lg, W / 2, 30, 420);
+  cvWm(x, wm, W / 2, cvLogo(x, lg, W / 2, 70, 340) + 14, 260);
   if (gull) { x.save(); x.translate(290, 0); x.scale(-1, 1); x.drawImage(gull, 0, 400, 170, 170 * gull.height / gull.width); x.restore(); }
   if (isl) { const w = 620, h = w * isl.height / isl.width; x.save(); x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 60; x.shadowOffsetY = 40; x.drawImage(isl, W / 2 - w / 2, 1100 - h, w, h); x.restore(); }
   cvRing(x, ch, W - 280, 480, 150);
@@ -2113,22 +2113,22 @@ async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 108
   cvTxt(x, a.result === 'win' ? 'فزت ' + a.me + ' من ' + a.nq + ' ⚡' : a.me + ' من ' + a.nq + ' صح ⚡', W / 2, 1300, 900, 104, '#F5B72B', W - 80);
   const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
   x.font = '800 38px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const ws = chips.map(t => x.measureText(t).width + 60), tot = ws.reduce((p, q) => p + q, 0) + 16 * (chips.length - 1); let cx = W / 2 + tot / 2;
-  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#16354D'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = '#3F6580'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
+  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#0E2256'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = 'rgba(124,196,255,.28)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
   cvTxt(x, 'تقدر تغلبني؟', W / 2, 1640, 900, 76, '#fff');
-  x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#C8102E', '#8E0B21');
+  x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#2766C6', '#17396B');
   return c; }
 async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, boom] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg(m.ch), shImg('img/ar/boom.webp?v=1')]);
+  const [lg, ch, boom, wm] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(m.ch), shImg('img/ar/boom.webp?v=1'), shImg('img/wordmark2.webp?v=1')]); /* v1232 (Khalid «الشعار مو مضبوط»): same logo + wordmark as the class poster, clear of the top edge */
   cvBg(x, W, H, 540); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  cvLogo(x, lg, W / 2, 0, 320);
-  cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 300, 900, 74, '#F5B72B', W - 80);
+  cvWm(x, wm, W / 2, cvLogo(x, lg, W / 2, 30, 230) + 10, 190);
+  cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 322, 900, 70, '#F5B72B', W - 80);
   cvRing(x, ch, W - 225, 515, 135);
-  x.fillStyle = '#16354D'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
+  x.fillStyle = '#0E2256'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
   const sg = x.createLinearGradient(0, 545, 0, 589); sg.addColorStop(0, '#36c3f0'); sg.addColorStop(1, '#0b6fb8'); x.fillStyle = sg; x.beginPath(); x.roundRect(370, 545, W - 740, 44, 22); x.fill();
   if (boom) x.drawImage(boom, W / 2 - 85, 410, 170, 170 * boom.height / boom.width);
   x.direction = 'ltr'; cvTxt(x, d.nick || m.nick, W - 225, 690, 800, 34, '#fff'); x.direction = 'rtl'; cvTxt(x, 'أنت', 225, 690, 800, 34, '#fff');
   cvTxt(x, 'جاب ' + d.me + ' من ' + d.nq + (d.t ? ' بـ' + d.t + ' ثانية' : '') + '، نفس الأسئلة تنتظرك', W / 2, 800, 800, 44, '#C7C7CC', W - 80);
-  cvPill(x, 'اقبل التحدي 👆', W / 2, 970, 52, '#C8102E', '#8E0B21');
+  cvPill(x, 'اقبل التحدي 👆', W / 2, 970, 52, '#2766C6', '#17396B');
   return c; }
 async function arShareCanvas(c, text, name){ const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], name, { type: 'image/png' });
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
@@ -2209,7 +2209,7 @@ ACTS['ch-open'] = async t => { const c = CH.month; if (!c) return; const d = c.d
     '<h3 class="sheet-t">👑 أبطال الشهر الماضي</h3><p class="ch-wk">الكويت · ' + esc(chMon(d.week)) + '</p><div class="ch-list">' + d.rows.map(r => '<div class="ch-row"><em>' + chMedal(r.rank) + '</em><span class="ch-av sm"><img src="' + chImg(r) + '" alt="" draggable="false"></span><bdi>' + esc(r.name) + '</bdi><b>' + r.pts + '</b></div>').join('') + '</div><p class="ch-wk">أول كل شهر نعلن الأبطال الجدد. العب هالشهر وخلك منهم!</p>') +
     '<button class="btn ghost" data-act="close-modal">رجوع</button></div>'); };
 async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, sc] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg(chImg(r)), shImg('img/cert/scroll.webp?v=1')]);
+  const [lg, ch, sc] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(chImg(r)), shImg('img/cert/scroll.webp?v=1')]);
   cvSea(x, W, H); /* v934: the same scroll as the ceremony */
   const sw = 900, sh = sc ? sw * sc.height / sc.width : 1088, sx = (W - sw) / 2, sy = 40; if (sc) x.drawImage(sc, sx, sy, sw, sh);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; const cx = W / 2, top = sy + sh * .17;
@@ -2219,7 +2219,7 @@ async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.create
   cvRing(x, ch, cx, top + 390, 130);
   x.direction = 'ltr'; cvTxt(x, r.name, cx, top + 580, 900, 60, '#2B1D0E', sw * .7); x.direction = 'rtl';
   cvTxt(x, chMedal(r.rank) + ' ' + r.pts + ' نقطة', cx, top + 655, 800, 44, '#8A5A0B');
-  cvLogo(x, lg, cx, sy + sh + 20, 230);
+  cvLogo(x, lg, cx, sy + sh + 20, 160);
   return c; }
 ACTS['ch-share'] = async t => { const c = CH.month; if (!c) return; const me = c.d.rows.find(r => r.me); if (!me) return;
   try { const cv = await chCertCanvas(c.d, me); await arShareCanvas(cv, (me.rank === 1 ? 'صرت بطل ' : 'خذيت المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][me.rank] + ' في ') + 'الكويت الشهر الماضي 👑\n' + location.origin + location.pathname, 'champion.png'); } catch(e){ toast(errMsg(e)); } };
@@ -5548,23 +5548,23 @@ async function pstDates(c){ try { if (!c.id) return ''; const r = await sb.from(
 async function pstDraw(c){
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), x = pstTxt(c); x.dt = await pstDates(c);
   try { await Promise.all([900, 800, 700].map(w => document.fonts.load(w + ' 40px Cairo'))); } catch(e){}
-  let logo = null; try { logo = await pstImg('about-logo.webp'); } catch(e){}
+  let logo = null; try { logo = await pstImg('img/logo-cut.webp?v=1'); } catch(e){}
   let wm = null; try { wm = await pstImg('img/wordmark2.webp?v=1'); } catch(e){} /* v1075 (Khalid «ليش مو نفس الشعار»): the «تحدي الستين» wordmark image, not typed text */
   try { await loadJs(QRJS, 'qrcode'); } catch(e){}
   cvSea(g, W, H);
   /* sun rays = same as the welcome page hero (24 rays: #D7102A 7deg / #140205 8deg, fading out from the logo) */
-  const cx = W / 2, cy = 215, R = 1150, rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
+  const cx = W / 2, cy = 150, R = 1150, rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
   rx.fillStyle = 'rgba(0,0,0,0)'; rx.fillRect(0, 0, W, H); rx.fillStyle = 'rgba(255,209,92,.16)'; const d = Math.PI / 180;
   for (let a = 0; a < 360; a += 15) { rx.beginPath(); rx.moveTo(cx, cy); rx.arc(cx, cy, R, (a - 90) * d, (a - 83) * d); rx.closePath(); rx.fill(); }
   const mk = rx.createRadialGradient(cx, cy, 0, cx, cy, 760); mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(.45, 'rgba(0,0,0,.55)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
   rx.globalCompositeOperation = 'destination-in'; rx.fillStyle = mk; rx.fillRect(0, 0, W, H);
   g.drawImage(rc, 0, 0);
-  if (logo) cvLogo(g, logo, cx, 24, 430);
+  const lb = logo ? cvLogo(g, logo, cx, 40, 300) : 250;
   g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const T = (s, y, sz, w, col, xx) => { g.font = w + ' ' + sz + 'px Cairo, sans-serif'; g.fillStyle = col; g.fillText(s, xx == null ? cx : xx, y); };
-  if (wm) { const ww = 240, wh = ww * wm.height / wm.width; g.drawImage(wm, cx - ww / 2, 272, ww, wh); } else T('تحدي الستين', 388, 34, 800, '#F5C542');
-  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', x.dt ? 432 : 470, x.dt ? 78 : 88, 900, '#fff'); g.restore();
-  T(x.sub, x.dt ? 510 : 544, 33, 700, '#E5E5EA'); if (x.dt) T(x.dt, 560, 30, 800, '#FFD15C'); const o = 0;
+  if (wm) cvWm(g, wm, cx, lb + 14, 260); else T('تحدي الستين', lb + 50, 34, 800, '#F5C542');
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', x.dt ? 420 : 440, x.dt ? 76 : 84, 900, '#fff'); g.restore();
+  T(x.sub, x.dt ? 482 : 510, 33, 700, '#E5E5EA'); if (x.dt) T(x.dt, 536, 30, 800, '#FFD15C'); const o = 0;
   const rr = (X, Y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(X, Y, w, h, r) : g.rect(X, Y, w, h); };
   const card = (y, h, n, t, s) => { rr(70, y, W - 140, h, 34); { const cg = g.createLinearGradient(0, y, 0, y + h); cg.addColorStop(0, '#16336E'); cg.addColorStop(1, '#0E2256'); g.fillStyle = cg; } g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(124,196,255,.28)'; g.stroke();
     const ny = y + h / 2; g.beginPath(); g.arc(W - 70 - 30 - 33, ny, 33, 0, 7); g.fillStyle = '#FFD15C'; g.fill();
