@@ -10261,7 +10261,7 @@ async function gdEnd(x){ if (GD.done) return; GD.done = true; SP.done = true; cl
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 /* beta (Khalid 2026-12-06): «الدقيقة المقسومة» on Kuwait islands 7-9. Chess clock, 30s each, one question per turn, wrong = -5s, first clock at 0 loses. Server sql/kw_split.sql (kw_split_start / kw_split_answer) plays the opponent and pays. */
-const SM_ON = false; /* waiting for Khalid's OK on the preview */
+const SM_ON = true;
 const SM = {};
 function smCard(cls, img, name){ return '<div class="sm-clk ' + cls + '" id="sm-' + cls + '">' + img + '<div class="n"><small>' + esc(name) + '</small><div class="bar"><i></i></div></div><b>30.0</b></div>'; }
 function smTick(){ const now = performance.now(); [0, 1].forEach(p => { const e = document.getElementById('sm-' + (p ? 'op' : 'me')); if (!e) return; const run = SM.run0 != null && SM.who === p + 1, left = Math.max(0, SM.c[p] - (run ? (now - SM.run0) / 1000 : 0));
