@@ -10465,3 +10465,29 @@ body:has(#sp-ov) .modal-back{z-index:1000!important}
 #pl-gift.pl-pop{animation:plPop .5s ease-out}
 #pl-gift.pl-pop img{transform:scale(1.15)}
 @keyframes plPop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+/* beta (Khalid 2026-12-07 «بدون دائرة ولا خلفية وخلها اكبر شوي»): bare shell picture, bigger; ready = gold glow + wobble only */
+html body #pl-gift{width:60px!important;height:60px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+html body #pl-gift img{width:60px!important;height:60px!important}
+html body #pl-gift.pl-rdy img{filter:drop-shadow(0 0 8px rgba(245,197,66,.85)) drop-shadow(0 0 18px rgba(245,197,66,.45))}
+html body #pl-gift .pl-dot{display:none}
+html body #pl-gift small{bottom:-10px}
+/* beta: no bottom tab bar (Khalid 2026-12-07). #nb3 = my picture top-left + side icons (main islands screen) / back button (other pages) */
+body.nb3 .s-nav{display:none!important}
+body.nb3 .sh.s-tabpg,body.nb3 .sh.pvx{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
+#nb3[hidden]{display:none}
+#nb3 .nb3-av,#nb3 .nb3-bk{position:fixed;z-index:45;top:calc(env(safe-area-inset-top,0px) + 6px);left:max(12px,calc(50vw - 236px))}
+#nb3 .nb3-av{width:52px;height:52px;border-radius:50%;border:3px solid #F5C542;background:#1A3D82;padding:0;overflow:visible;box-shadow:0 4px 12px rgba(6,16,56,.5)}
+#nb3 .nb3-av .avi,#nb3 .nb3-av img{width:100%!important;height:100%!important;border-radius:50%;object-fit:cover;display:block}
+#nb3 .nb3-av>b{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);min-width:20px;height:18px;line-height:18px;border-radius:9px;background:#F5C542;color:#3A2200;font:900 11px Cairo,sans-serif;padding:0 5px;text-align:center}
+#nb3 .nb3-bk{width:42px;height:42px;border-radius:50%;border:1px solid rgba(124,196,255,.2);background:#0E1938;color:#fff;display:grid;place-items:center;padding:0}
+#nb3 .nb3-bk svg{width:20px;height:20px}
+#nb3 .nb3-side{position:fixed;z-index:45;left:max(8px,calc(50vw - 240px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:16px}
+#nb3 .nb3-side button{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:#fff;font:800 11px Cairo,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#nb3 .nb3-side img{width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(6,16,56,.6))}
+#nb3 .nb3-side button:active img{transform:scale(.92)}
+@media (orientation:landscape){#nb3 .nb3-side{left:max(12px,env(safe-area-inset-left,0px))}#nb3 .nb3-av,#nb3 .nb3-bk{left:max(12px,env(safe-area-inset-left,0px))}}
+/* the islands keep clear of the side icons */
+body.nb3 .ar .ar-orb{margin-left:64px!important;margin-right:8px!important;width:auto!important;max-width:calc(100% - 72px)!important}
+body.nb3:not(.nb3-main) #pl-gift{display:none!important}
+body.nb3 .ar .ar-onm{padding-left:58px}
+body.nb3 .ar .wd-top{padding-left:56px}

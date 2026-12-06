@@ -427,6 +427,7 @@ async function loadHome(){ try { arPre(); } catch(e){}
   renderHome(); bgCheck();
   /* v665: a silent update reload (new version) keeps the tab the student was on, e.g. the arena */
   { let st = null; try { st = sessionStorage.getItem('mc_stab'); sessionStorage.removeItem('mc_stab'); } catch(e){} if (st && st !== 'home' && !S.home.in_progress_attempt && !S.demo) { S.noAuto = true; setTimeout(() => ACTS['s-tab']({ dataset: { t: st } }), 0); } }
+  if (NB3 && !S.demo && !S.home.in_progress_attempt && !S.noAuto) setTimeout(() => { if (S.tab === 'home' && !S.resuming && !document.querySelector('.play') && !S.nb3In) { S.nb3In = 1; ACTS['s-tab']({ dataset: { t: 'ar' } }); } }, 0);
   { const noA = S.noAuto; S.noAuto = false; const ip = S.home.in_progress_attempt, k = ip && JSON.stringify(ip); if (k && S.autoRes !== k && !noA) { S.autoRes = k; const b = $app.querySelector('[data-act="s-start"][data-kind="official"]'); if (b) { S.resuming = true; ACTS['s-start'](b); } }
     else if (!k && !S.demo && !noA) { const pt = Number(LS.get('mc_prac') || 0); if (pt && Date.now() - pt < 10 * 60 * 1000 && S.autoRes !== 'p' + pt) { S.autoRes = 'p' + pt; const b = document.createElement('button'); b.dataset.kind = 'practice'; S.resuming = true; ACTS['s-start'](b); } } }
   rpc('student_prefs', { p_token: S.token }).then(p => {
@@ -10074,7 +10075,7 @@ function plPos(c){ /* Khalid 2026-12-06: counter + shell on the RIGHT, away from
   plGPos(R); }
 /* beta (Khalid 2026-12-07 «ما نخلي المحارة هني»): shell button sits bottom-right just above the tab bar */
 function plGPos(R){ const g = document.getElementById('pl-gift'); if (!g || g.hidden) return; if (R == null) R = Math.max(14, window.innerWidth / 2 - 224) + 10;
-  const nv = document.querySelector('.s-nav'), t = nv ? nv.getBoundingClientRect().top : window.innerHeight - 90; g.style.left = 'auto'; g.style.right = Math.round(R) + 'px'; g.style.top = Math.round(t - 42 - 14) + 'px'; }
+  const nv = document.querySelector('.s-nav'), nt = nv && nv.offsetParent ? nv.getBoundingClientRect().top : 0, t = nt > 0 ? nt : window.innerHeight - 18 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0); g.style.left = 'auto'; g.style.right = Math.round(R) + 'px'; g.style.top = Math.round(t - 60 - 12) + 'px'; }
 /* beta (Khalid 2026-12-06, like the gift button in a known Kuwaiti game): round shell button fixed bottom-left above the nav, home tab only; glows when ready, countdown when not */
 function plGift(){ let g = document.getElementById('pl-gift');
   const on = S.token && PL.bal != null && /^#\/s/.test(location.hash || '#/s') && !document.querySelector('.play') && document.querySelector('.s-nav');
@@ -10384,14 +10385,22 @@ const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) re
   noise(1.68, .025, 4200, 10, 1.2); noise(1.98, .025, 3800, 10, 1.2); /* turn clicks */
   thump(2.3, 180, .7); noise(2.3, .05, 2600, 4, 1.4); noise(2.36, .08, 6000, 3, .5); /* clunk open */
 } catch (e) {} };
+/* beta (Khalid 2026-12-07 «صفي ممكن نخليه جزيرة»): «صفّي» = 4th island on the Kuwait ring, art img/ar/kw/cls.webp (Khalid's ChatGPT render). Front + tap → the class tab (today's round + class ranking).
+   Players without a class see it locked with «انضم لصفك» and tapping asks for the teacher's code (so-join). */
+const K3_CLS = true;
+const k3ClsBtn = () => '<button class="ar-isl kw-i k3-cls' + (S.solo ? ' lk k3lk' : '') + '" data-act="ar-kw" data-i="cls" data-j="3" data-n="صفّي" aria-label="صفّي"><span class="ar-glow"></span><span class="kw-g" style="width:86%;aspect-ratio:436/440"><img class="kw-b" src="img/ar/kw/cls.webp?v=1" alt="" draggable="false" decoding="sync" data-k="kwcls">' + (S.solo ? K3_LOCK : '') + '</span></button>';
+function k3ClsInfo(nm){ nm.querySelector(':scope > b').textContent = 'صفّي'; nm.querySelector('.isl-t').textContent = '🏫 تحدي الصف'; nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
+  const h = S.home || {}; nm.querySelector('.kw-hint').innerHTML = S.solo ? 'انضم لصفك برمز معلمك' : h.played_today ? 'لعبت جولة اليوم ✓' : 'جولة اليوم تنتظرك';
+  const go = document.querySelector('.ar-go.kwg'); if (go) go.classList.add('pk-lk'); }
+function k3ClsGo(){ if (S.solo) return ACTS['so-join'] && ACTS['so-join'](); ACTS['s-tab']({ dataset: { t: 'home' } }); }
 const k3Open = j => pkLvl() >= KW[j * 3][1], k3Hi = () => { let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j; return hi; };
 if (K3_ON) {
   arKwHtml = function(){ AR.angs = AR.angs || {}; const c = kwCur(AR.h.lvl.n); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
-    if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = hi * 2 * Math.PI / 3; }
+    const N = K3_CLS ? 4 : 3; if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = (K3_CLS && !S.solo ? 3 : hi) * 2 * Math.PI / N; }
     return '<div class="ar-orb kw k3" id="ar-orb"><div class="ar-ring"></div>' + KW3.map((i, j) => { const x = KW[i], op = k3Open(j), age = '', w = x[3] >= x[4] ? 100 : Math.round(x[3] / x[4] * 100);
-      return '<button class="ar-isl kw-i' + (op ? '' : ' lk k3lk') + '" data-act="ar-kw" data-i="' + i + '" data-j="' + j + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * .8) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="' + (age ? lkSrc('kw' + (i + 1)) : 'img/ar/kw/i' + (i + 1) + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="kw' + i + (age ? 'l' : '') + '">' + (age ? '' : KW_FX[i]) + (!op ? K3_LOCK : '') + '</span></button>'; }).join('') +
+      return '<button class="ar-isl kw-i' + (op ? '' : ' lk k3lk') + '" data-act="ar-kw" data-i="' + i + '" data-j="' + j + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * .8) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="' + (age ? lkSrc('kw' + (i + 1)) : 'img/ar/kw/i' + (i + 1) + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="kw' + i + (age ? 'l' : '') + '">' + (age ? '' : KW_FX[i]) + (!op ? K3_LOCK : '') + '</span></button>'; }).join('') + (K3_CLS ? k3ClsBtn() : '') +
       '</div><div class="ar-onm kw-nm" id="ar-onm"><b></b><small class="isl-t"></small><small class="kw-inf"></small><span class="kw-st"></span><small class="kw-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>'; };
-  arKwInfo = function(j){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const i = KW3[j], op = k3Open(j);
+  arKwInfo = function(j){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; if (j === 3) return k3ClsInfo(nm); const i = KW3[j], op = k3Open(j);
     nm.querySelector(':scope > b').textContent = KW[i][0]; nm.querySelector('.isl-t').textContent = PK_T[PK[j * 3][0]];
     nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
     nm.querySelector('.kw-hint').innerHTML = op ? '' : 'تنفتح عند المستوى <b>' + KW[j * 3][1] + '</b> · مستواك ' + pkLvl();
@@ -10404,6 +10413,7 @@ if (K3_ON) {
     setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); k3Snd(); setTimeout(() => { haptic && haptic(); }, 2300); setTimeout(() => { try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 3000); }, 500); };
   { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
       if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
+      if (j === 3) return k3ClsGo();
       if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]); const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
   { const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
       if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) return _p(t);
@@ -10420,6 +10430,24 @@ if (K3_ON) {
 { let rt = 0; const rp = () => { clearTimeout(rt); rt = setTimeout(() => { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); }, 120); }; window.addEventListener('resize', rp); window.addEventListener('orientationchange', rp); }
 /* beta (Khalid 2026-12-07 «نحذف الجواز… ما نحتاجه خلاص»): no passport button and no island stamp scenes; the host's first welcome stays. */
 if (K3_ON) psBtn = () => '';
+/* beta (Khalid 2026-12-07 «بدون شريط سفلي… انا يضغط على صورته… المراكز والشارات على جانب الصفحة في الوضعين»): no bottom tab bar for students.
+   The islands are the main screen; my picture (top-left, with my level) opens «أنا»; المراكز / شاراتي are big icons on the side (both orientations);
+   other pages get a back button to the islands. The «صفّي» island opens the class page. The old .s-nav stays in the DOM (hidden) so nothing that looks for it breaks. */
+const NB3 = true;
+const NB3_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function nb3Draw(){ if (!NB3) return; let r = document.getElementById('nb3');
+  const on = S.token && S.home && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
+  document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; return; }
+  if (!r) { r = document.createElement('div'); r.id = 'nb3'; document.body.appendChild(r); }
+  const main = S.tab === 'ar', st = S.home.student || {}, av = (AR.h && AR.h.avatar) || st.avatar;
+  const side = [['lb', 'img/ui/side-rank.webp?v=1', 'المراكز'], ['bd', 'img/ui/side-badge.webp?v=1', 'شاراتي']].filter(x => !(S.solo && x[0] === 'bd'));
+  r.hidden = false; r.className = main ? 'main' : 'sub'; document.body.classList.toggle('nb3-main', main);
+  r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '<b>' + pkLvl() + '</b></button>' +
+      '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
+    : '<button class="nb3-bk" data-act="s-tab" data-t="ar" aria-label="رجوع للجزر">' + NB3_BK + '</button>');
+  plGPos(); }
+if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, arguments); setTimeout(nb3Draw, 0); return o; };
+  const _pc = pearlChip; pearlChip = function(){ const o = _pc.apply(this, arguments); nb3Draw(); return o; }; }
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
