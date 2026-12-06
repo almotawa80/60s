@@ -10407,3 +10407,14 @@ html body .ar-isl .k3-lock img{filter:none!important}
 /* beta: host welcome as centred card + «مو الحين» (Khalid 2026-12-07) */
 html body:not(#a):not(#b) .modal-back.mc .modal:has(.hw){border:1px solid rgba(124,196,255,.18)!important;border-radius:24px!important;max-width:380px;margin:0 auto;padding:18px 18px 10px!important}
 .hw .hw-no{display:block;width:100%;background:none;border:0;color:#A9C4EE;font:700 14px Cairo,sans-serif;padding:12px;cursor:pointer}
+/* Khalid 2026-12-07 (round result): no pearl counter over the result picture; rank circle no longer sits on «بلا تغيير»; review arrow points down when closed */
+body:has(.sh .result) #pl-chip,body:has(.sh .result) #pl-gift{display:none!important}
+html body .sh.pvx .result .rs-st3 .r b{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+html body .rv3 .rv3-ch{transform:rotate(90deg)}html body .rv3[open] .rv3-ch{transform:rotate(-90deg)}
+/* Khalid 2026-12-07 (phone sideways, islands tiny): on short landscape screens the level card steps aside so the islands get the height */
+@media (orientation:landscape) and (max-height:600px){html body .ar.ar-kw .ar-me{display:none!important}}
+/* Khalid 2026-12-07: empty ranking = royal card with the full picture on top (every width, wide too) */
+html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) .lbx-empty.st-ill-e{background:linear-gradient(180deg,#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16)!important;border-radius:22px!important;box-shadow:0 6px 18px rgba(3,10,35,.3)!important;padding:0 0 18px!important;overflow:hidden;max-width:440px;margin:6px auto 12px!important;gap:6px}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) .lbx-empty.st-ill-e .lbx-ill{width:100%!important;max-width:none!important;aspect-ratio:auto!important;height:min(30vh,230px)!important;object-fit:cover;object-position:50% 62%;-webkit-mask:none!important;mask:none!important;margin:0 0 8px!important;border-radius:0!important;display:block}
+html body .lbx-empty.st-ill-e b{font-size:19px;color:#fff;padding:0 16px}
+html body .lbx-empty.st-ill-e small{color:#A9C4EE;opacity:1;padding:0 16px}
