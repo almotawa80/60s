@@ -10054,7 +10054,7 @@ ACTS['bd-next'] = () => { const N = BD.nq || 5; BD.k++; if (BD.k >= N * BD.T) { 
 /* v-pearls (Khalid 2026-12-06 «تطوير ٢», beta): pearl wallet + daily shell. Server: sql/pearls_v1.sql (pearl_home / pearl_shell).
    Shell = 50 pearls, next one 24h after the last tap. Balance chip sits top-left on student screens. */
 const PL = { bal: null, next: null, ready: false, t: null };
-const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/s-idle.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/s-lit.webp?v=1" alt="" draggable="false"></span>'; /* blue shell from the memory game until Khalid's ChatGPT renders arrive */
+const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/shell-c.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/shell-o.webp?v=1" alt="" draggable="false"></span>'; /* Khalid ChatGPT renders 2026-12-06 */
 const PL_ICON = '<img class="pl-ic" src="img/mg/pearl.webp?v=1" alt="" aria-hidden="true" draggable="false">';
 async function pearlCheck(){ if (!S.token || S.demo) return;
   try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r.ready && !LS.get('mc_pl_skip_' + new Date().toDateString())) popQ(1, shellOpen); } catch(e){} }
