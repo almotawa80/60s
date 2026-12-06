@@ -10191,7 +10191,7 @@ ACTS['sp-close'] = () => spClose();
 ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
 /* beta (Khalid 2026-12-06): «شبكة الجزيرة» on Kuwait islands 4-6. 3x3 quiz tic-tac-toe, a Kuwait topic per cell (island picture), turns, each player's own 60s clock (ring round his picture) runs only on his turn.
    Right = cell is yours, wrong = stays empty and the turn passes. Line of 3 wins, else most cells. Server sql/kw_grid.sql (kw_grid_start / pick / answer) runs the opponent and pays. Markers: GD_MK (طفاحية for me, هلب for him; placeholders until Khalid's art). */
-const GD_ON = false; /* grid not finished: islands 4-6 still use the old round */
+const GD_ON = true; /* grid not finished: islands 4-6 still use the old round */
 const GD = {}, GD_MK = ['img/mg/gd-o.webp?v=1', 'img/mg/gd-x.webp?v=1'];
 const GD_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const gdLine = (b, p) => GD_L.find(l => l.every(i => b[i] === p));
@@ -10204,7 +10204,7 @@ function gdClk(){ const ov = document.getElementById('sp-ov'); if (!ov) return; 
     if (p === 0 && run && left <= 0 && !GD.busy) gdAnswer(-1); }); }
 function gdDraw(){ const g = document.getElementById('gd-grid'); if (!g) return; const ln = gdLine(GD.b, 1) || gdLine(GD.b, 2) || [];
   g.innerHTML = GD.b.map((v, i) => '<button class="gd-c' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (GD.pick === i ? ' pick' : '') + (GD.hov === i ? ' hov' : '') + (ln.indexOf(i) >= 0 ? ' win' : '') + '" data-act="gd-c" data-i="' + i + '">' +
-    '<img class="isl" src="img/ar/kw/i' + (KW_K.indexOf(GD.top[i]) + 1) + '.webp?v=1" alt="" draggable="false">' + (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '<small>' + esc(gdT(GD.top[i])) + '</small></button>').join(''); }
+    (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
 function gdTurn(t){ const e = document.getElementById('gd-tn'); if (e) { e.textContent = t; e.classList.toggle('me', GD.who === 1); } }
 async function gdStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
   try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ return toast('النت ضعيف… جرّب مرة ثانية'); }
@@ -10234,8 +10234,8 @@ function gdAfter(turn, end){ if (GD.done) return; if (end) return gdEnd(end);
   if (turn === 1 && GD.c[0] > 0) { GD.who = 1; GD.run0 = performance.now(); GD.busy = false; gdTurn('دورك: اختر مربع'); gdDraw(); } }
 ACTS['gd-c'] = async b => { if (GD.busy || GD.who !== 1 || GD.done) return; const i = +b.dataset.i; if (GD.b[i]) return; GD.busy = true; GD.pick = i; gdDraw(); haptic(); let q;
   try { q = await rpc('kw_grid_pick', { p_token: S.token, p_run: GD.run, p_cell: i }); } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); return toast('النت ضعيف… جرّب مرة ثانية'); }
-  const ov = document.getElementById('sp-ov'); if (!ov) return; ov.classList.add('gd-ask'); gdTurn('جاوب عشان تاخذ المربع');
-  document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><small>' + esc(gdT(GD.top[i])) + '</small><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
+  const ov = document.getElementById('sp-ov'); if (!ov) return; ov.classList.add('gd-ask'); gdTurn('جاوب وخذ المربع');
+  document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
   GD.busy = false; GD.asking = true; };
 ACTS['gd-a'] = b => { if (!GD.asking || GD.busy) return; gdAnswer(+b.dataset.n); };
 async function gdAnswer(a){ if (GD.busy || GD.done) return; GD.busy = true; const g = GD.g, el = (performance.now() - GD.run0) / 1000; let r = null;

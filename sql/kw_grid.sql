@@ -105,7 +105,7 @@ begin
     v_lc := case when i = 4 then (case v_lv when 'easy' then 'medium' else 'hard' end) else v_lv end; -- centre is harder
     select array_agg(id) into v_ids from (
       select a.id from private.arena_q a join public.questions qq on qq.id = a.id
-      where a.subj = 'isl:' || v_top[i + 1] and not a.game and a.level = v_lc and jsonb_array_length(qq.options) = 4 and coalesce(qq.payload->>'kind','') = '' and qq.image is null
+      where a.subj like 'isl:%' and not (a.id = any(v_q)) and not a.game and a.level = v_lc and jsonb_array_length(qq.options) = 4 and coalesce(qq.payload->>'kind','') = '' and qq.image is null
       order by random() limit 3) z;
     if coalesce(array_length(v_ids, 1), 0) < 3 then raise exception 'no_questions'; end if;
     v_q := v_q || v_ids;
