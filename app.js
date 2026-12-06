@@ -1467,7 +1467,7 @@ function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !
   /* v1230 (Khalid 2026-12-05 «نخلي الباقي بس بدون اسم»): worlds being reworked stay on the orbit, locked, without their name */
   nm.querySelector(':scope > b').textContent = w.soon ? 'عالم جديد' : w.n;
   if (w.soon) { nm.querySelector('.wd-inf').textContent = '🔒 قريباً'; const pl0 = nm.querySelector('.ar-pill'); if (pl0) pl0.hidden = true; const g0 = document.querySelector('.ar-go.wd'); if (g0) { g0.classList.add('off'); g0.querySelector('span').textContent = 'قريباً'; } return; }
-  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : ''));
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (K3_ON ? (k3Hi() + 1) + ' من 3' : (kwCur(h.lvl.n) + 1) + ' من 9') : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
 /* v994 (Khalid «بايخ الدخان»): smoke removed; locked world = grey + dim + «n/m 🏝» pill, colour returns in the unlock popup. wdFog kept unused. v992: the smoke is now a real looping clip (Higgsfield, animated webp with alpha); each world turns it to its own angle/flip. v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */
@@ -1671,7 +1671,7 @@ function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCu
 const PS_W = ['isl', 'cont', 'sol', 'art', 'hist'];
 const PS_GO = { isl: '⛵ يلا نبحر', cont: '✈️ يلا نسافر', sol: '🚀 يلا ننطلق للفضاء', art: '🎨 يلا نرسم', hist: '📜 يلا نرجع بالزمن', cur: '📚 يلا نذاكر' };
 const PS_HI = {
-  isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٩ جزر، كل وحدة تحكي حكاية من ديرتنا، وكل ما فزت بجزيرة ختمت لك جوازك.',
+  isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٣ جزر، كل جزيرة فيها تحدي مختلف، وكل ما فزت كسبت لؤلؤ.',
   cont: 'يا هلا ومسهلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نلف القارات سوا، وكل قارة تفوز فيها تاخذ ختمها.',
   sol: 'أهلاً وسهلاً! أنا عباس بن فرناس، أول واحد حاول يطير. يلا نطير في مجرّة المنوعات: كل كوكب له أسئلته، وكل كوكب تفوز فيه تاخذ ختمه.',
   art: 'حياك الله! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٤ جزر من الفن، وكل جزيرة تفوز فيها تاخذ ختمها.',
@@ -10312,27 +10312,26 @@ async function smEnd(x){ if (SM.done) return; SM.done = true; SP.done = true; cl
 /* beta (Khalid «يس» 2026-12-06, preview three-islands-v2): the Kuwait orbit shows 3 islands, one per challenge (speed / grid / split);
    «العب» opens 3 price cards side by side (PK j*3+k), a locked card is dimmed with «مستوى N». KW3 = KW index of the island shown for each challenge. */
 const KW3 = [0, 7, 8], K3_ON = true;
-const k3Open = j => pkLvl() >= KW[j * 3][1];
+/* Khalid 👍 2026-12-06: locked island = its real picture, dimmed, with a gold padlock; on unlock the padlock shakes, opens and flies off and the island lights up (replaces the iron age + host scene here) */
+const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><svg viewBox="0 0 48 60"><path class="k3-sh" d="M13 27V18a11 11 0 0 1 22 0v9" fill="none" stroke="#F5C542" stroke-width="6" stroke-linecap="round"/><rect x="5" y="25" width="38" height="31" rx="8" fill="#F5C542"/><rect x="5" y="25" width="38" height="10" rx="5" fill="#FFE08A" opacity=".55"/><circle cx="24" cy="39" r="4.5" fill="#0E2256"/><rect x="22" y="41" width="4" height="8" rx="2" fill="#0E2256"/></svg></span>';
+const k3Open = j => pkLvl() >= KW[j * 3][1], k3Hi = () => { let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j; return hi; };
 if (K3_ON) {
   arKwHtml = function(){ AR.angs = AR.angs || {}; const c = kwCur(AR.h.lvl.n); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
     if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = hi * 2 * Math.PI / 3; }
-    return '<div class="ar-orb kw k3" id="ar-orb"><div class="ar-ring"></div>' + KW3.map((i, j) => { const x = KW[i], op = k3Open(j), age = !op && lkAge('kw' + (i + 1)), w = x[3] >= x[4] ? 100 : Math.round(x[3] / x[4] * 100);
-      return '<button class="ar-isl kw-i' + (op ? '' : ' lk' + (age ? ' age age-' + age : '')) + '" data-act="ar-kw" data-i="' + i + '" data-j="' + j + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * .8) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="' + (age ? lkSrc('kw' + (i + 1)) : 'img/ar/kw/i' + (i + 1) + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="kw' + i + (age ? 'l' : '') + '">' + (age ? '' : KW_FX[i]) + (!op && !age ? '<em class="kw-lock">🔒</em>' : '') + '</span></button>'; }).join('') +
+    return '<div class="ar-orb kw k3" id="ar-orb"><div class="ar-ring"></div>' + KW3.map((i, j) => { const x = KW[i], op = k3Open(j), age = '', w = x[3] >= x[4] ? 100 : Math.round(x[3] / x[4] * 100);
+      return '<button class="ar-isl kw-i' + (op ? '' : ' lk k3lk') + '" data-act="ar-kw" data-i="' + i + '" data-j="' + j + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * .8) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="' + (age ? lkSrc('kw' + (i + 1)) : 'img/ar/kw/i' + (i + 1) + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="kw' + i + (age ? 'l' : '') + '">' + (age ? '' : KW_FX[i]) + (!op ? K3_LOCK : '') + '</span></button>'; }).join('') +
       '</div><div class="ar-onm kw-nm" id="ar-onm"><b></b><small class="isl-t"></small><small class="kw-inf"></small><span class="kw-st"></span><small class="kw-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>'; };
   arKwInfo = function(j){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const i = KW3[j], op = k3Open(j);
     nm.querySelector(':scope > b').textContent = KW[i][0]; nm.querySelector('.isl-t').textContent = PK_T[PK[j * 3][0]];
     nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
     nm.querySelector('.kw-hint').innerHTML = op ? '' : 'تنفتح عند المستوى <b>' + KW[j * 3][1] + '</b> · مستواك ' + pkLvl();
     const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.dataset.j = j; go.classList.toggle('pk-lk', !op); } };
-  /* a newly opened challenge island plays its age scene once (iron sparks then cools, the host at work), same as before */
+  /* a newly opened challenge island: the padlock shakes, opens, flies off, the island lights up */
   ktPromo = function(){ const h = AR.h; if (!h || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(ktPromo, 1500);
     const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_k3_' + sid, was = LS.get(k); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
-    LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi], age = lkAge('kw' + (c + 1));
-    const pop = () => { haptic && haptic(); FX.confetti && FX.confetti(2500); modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + (lkBreakHtml('img/ar/kw/i' + (c + 1) + '.webp?v=1', 'kw' + (c + 1)) || '<img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">') + '<b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); };
-    const ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1';
-    if (!age || !(age === 'stone' || LK_AT['kw' + (c + 1)])) return pop();
-    loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== 'isl' || document.querySelector('.lks-ov')) return;
-      window.lkScene({ shell: 'img/ar/lks/shell-kw' + (c + 1) + '.webp?v=1', real: 'img/ar/kw/i' + (c + 1) + '.webp?v=1', name: KW[c][0], label: PK_T[PK[hi * 3][0]], player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT['kw' + (c + 1)] }); }).catch(pop); };
+    LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi];
+    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">' + K3_LOCK + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
+    setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); setTimeout(() => { haptic && haptic(); try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 1500); }, 500); };
   { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
       if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
       if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]); const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
