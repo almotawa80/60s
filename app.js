@@ -323,7 +323,7 @@ async function sReLogin(){ const old = S.token, pr = profs().find(p => p.token =
     profSave(profs().map(p => p.token === old ? Object.assign({}, p, { token: r.token }) : p)); S.token = r.token; LS.set('mc_token', r.token);
     try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === old) { l.token = r.token; LS.set('mc_solo_last', JSON.stringify(l)); } } catch(e2){}
     return true; } catch(e){ return false; } }
-function sTouch(){ if (!S.token || S.touched === S.token) return; S.touched = S.token; rpc('student_touch', { p_token: S.token }).catch(() => {}); }
+function sTouch(){ if (!S.token || S.touched === S.token) return; S.touched = S.token; rpc('student_touch', { p_token: S.token }).catch(() => {});  pearlCheck(); }
 async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); setTheme('mid');
   if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>' + ST_LOAD;
   sTouch();
@@ -10051,6 +10051,36 @@ function bdDone(v){ /* v: option index, -1 timeout */
 ACTS['bd-ans'] = t => { if (BD.ans != null || BD.st !== 'q') return; const i = Number(t.dataset.i); if ((BD.cut || []).includes(i)) return; haptic(); bdDone(i); };
 ACTS['bd-next'] = () => { const N = BD.nq || 5; BD.k++; if (BD.k >= N * BD.T) { BD.st = 'end'; return bdDraw(); } BD.turn = (BD.turn + 1) % BD.T; bdQ(); };
 
+/* v-pearls (Khalid 2026-12-06 «تطوير ٢», beta): pearl wallet + daily shell. Server: sql/pearls_v1.sql (pearl_home / pearl_shell).
+   Shell = 50 pearls, next one 24h after the last tap. Balance chip sits top-left on student screens. */
+const PL = { bal: null, next: null, ready: false, t: null };
+const PL_SHELL = '<svg class="pl-sh" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="plg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DA"/><stop offset="1" stop-color="#E9C46A"/></linearGradient></defs><g class="pl-top"><path d="M10 62 C10 22 110 22 110 62 Z" fill="url(#plg)" stroke="#F5C542" stroke-width="3"/><path d="M60 30 V62 M38 34 L48 62 M82 34 L72 62 M22 46 L36 62 M98 46 L84 62" stroke="#C9A040" stroke-width="2.5" stroke-linecap="round" fill="none"/></g><g class="pl-in"><circle cx="48" cy="66" r="9" fill="#fff"/><circle cx="66" cy="64" r="10" fill="#fff"/><circle cx="58" cy="74" r="8" fill="#F7F3EA"/><circle cx="44" cy="64" r="3" fill="#fff" opacity=".9"/></g><path d="M10 62 C14 92 106 92 110 62 Z" fill="url(#plg)" stroke="#F5C542" stroke-width="3"/></svg>';
+const PL_ICON = '<i class="pl-ic" aria-hidden="true"></i>';
+async function pearlCheck(){ if (!S.token || S.demo) return;
+  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r.ready && !LS.get('mc_pl_skip_' + new Date().toDateString())) popQ(1, shellOpen); } catch(e){} }
+function pearlChip(){ let c = document.getElementById('pl-chip');
+  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play');
+  if (!on) { if (c) c.hidden = true; return; }
+  if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
+  c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>' + (PL.ready ? '<span class="pl-dot"></span>' : ''); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
+}
+function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h + ':' + String(m).padStart(2, '0'); }
+function plC(){ const m = document.querySelector('.pl-m'); const bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }
+function shellOpen(){ if (document.querySelector('.pl-m')) return;
+  if (!PL.ready) { modal('<div class="s-avs center pl-m"><div class="pl-wrap pl-shut">' + PL_SHELL + '</div><h3>لؤلؤك: ' + PL.bal + '</h3><p class="sub">محارتك الجاية بعد <b id="pl-cd">' + plLeft() + '</b> ساعة</p><button class="btn soft" data-act="close-modal">تمام</button></div>'); plC();
+    clearInterval(PL.t); PL.t = setInterval(() => { const e = document.getElementById('pl-cd'); if (!e) return clearInterval(PL.t); e.textContent = plLeft(); if (new Date(PL.next) <= Date.now()) { clearInterval(PL.t); pearlCheck(); } }, 30000); return; }
+  modal('<div class="s-avs center pl-m"><p class="pl-k">هديتك اليومية</p><button class="pl-wrap pl-tap" data-act="pl-open" aria-label="افتح المحارة">' + PL_SHELL + '</button><h3 id="pl-h">اضغط المحارة!</h3><p class="sub" id="pl-s">فيها ' + (PL.shell || 50) + ' لؤلؤة</p><button class="btn soft" id="pl-x" data-act="close-modal" style="visibility:hidden">يلا!</button></div>'); plC();
+}
+ACTS['pl-chip'] = () => shellOpen();
+ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.classList.add('pl-op');
+  try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { bal: r.bal, next: r.next, ready: false });
+    const h = document.getElementById('pl-h'), s = document.getElementById('pl-s'), x = document.getElementById('pl-x');
+    if (r.ok) { try { FX.win(false); } catch(e){} if (h) h.innerHTML = '+' + r.got + ' ' + PL_ICON; let v = from; const st = Math.max(1, Math.round((r.bal - from) / 25)), t = setInterval(() => { v = Math.min(r.bal, v + st); if (s) s.textContent = 'صار عندك ' + v + ' لؤلؤة'; if (v >= r.bal) clearInterval(t); }, 40); }
+    else { if (h) h.textContent = 'استلمتها قبل'; if (s) s.textContent = 'محارتك الجاية بعد ' + plLeft() + ' ساعة'; }
+    if (x) x.style.visibility = ''; pearlChip();
+  } catch(e){ b.disabled = false; b.classList.remove('pl-op'); toast('النت ضعيف… جرّب مرة ثانية'); } };
+window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
+new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
 /* edit-student form: highlight the chosen chip */
 document.addEventListener('change', e => { const i = e.target; if (!i.closest || !i.closest('.se1-g,.se1-c')) return; i.closest('.se1-g,.se1-c').querySelectorAll('label').forEach(l => l.classList.toggle('on', l.contains(i))); });
@@ -10148,3 +10178,4 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   const b = document.createElement('div'); b.id = 'beta-badge'; b.textContent = 'نسخة تجريبية';
   b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
   document.body.appendChild(b); } catch(e){} })();
+
