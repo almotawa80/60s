@@ -10321,9 +10321,9 @@ const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) re
   const noise = (at, dur, f, q, v) => { const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; g.gain.value = v; s.connect(bp); bp.connect(g); g.connect(c.destination); s.start(t0 + at); };
   const thump = (at, f, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t0 + at); o.frequency.exponentialRampToValueAtTime(f * .5, t0 + at + .12); g.gain.setValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(.001, t0 + at + .16); o.connect(g); g.connect(c.destination); o.start(t0 + at); o.stop(t0 + at + .2); };
-  noise(.45, .22, 3200, 2, .5); noise(.62, .03, 5000, 8, .9); /* key slides in */
-  noise(.85, .025, 4200, 10, 1.2); noise(1.05, .025, 3800, 10, 1.2); /* turn clicks */
-  thump(1.25, 180, .7); noise(1.25, .05, 2600, 4, 1.4); noise(1.3, .08, 6000, 3, .5); /* clunk open */
+  noise(.95, .26, 3200, 2, .5); noise(1.18, .03, 5000, 8, .9); /* key slides in */
+  noise(1.68, .025, 4200, 10, 1.2); noise(1.98, .025, 3800, 10, 1.2); /* turn clicks */
+  thump(2.3, 180, .7); noise(2.3, .05, 2600, 4, 1.4); noise(2.36, .08, 6000, 3, .5); /* clunk open */
 } catch (e) {} };
 const k3Open = j => pkLvl() >= KW[j * 3][1], k3Hi = () => { let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j; return hi; };
 if (K3_ON) {
@@ -10341,8 +10341,8 @@ if (K3_ON) {
   ktPromo = function(){ const h = AR.h; if (!h || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(ktPromo, 1500);
     const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_k3_' + sid, was = LS.get(k); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
     LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi];
-    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img class="k3-is" src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">' + K3_LOCK.replace('</span>', '<span class="k3-kw"><img class="k3-key" src="img/mg/key.webp?v=1" alt="" draggable="false"></span></span>') + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
-    setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); k3Snd(); setTimeout(() => { haptic && haptic(); }, 1250); setTimeout(() => { try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 2000); }, 500); };
+    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img class="k3-is" src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt=""><i class="k3-glow"></i>' + K3_LOCK.replace('</span>', '<span class="k3-kw"><img class="k3-key" src="img/mg/key.webp?v=1" alt="" draggable="false"></span></span>') + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
+    setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); k3Snd(); setTimeout(() => { haptic && haptic(); }, 2300); setTimeout(() => { try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 3000); }, 500); };
   { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
       if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
       if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]); const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
