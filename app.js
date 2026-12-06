@@ -1208,7 +1208,7 @@ function lkRun(key, real, name, label, ok, fallback, onDone){ const age = lkAge(
     window.lkScene({ shell: 'img/ar/lks/shell-' + key.replace(':', '-') + '.webp?v=1', real, name, label, player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT[key] || LK_ATD[age], onDone }); }).catch(fallback); }
 function lkUnlockW(s, w, n, tot, fallback){ lkRun(s, wdSrc(s), arSubj(s).n, 'الجزيرة ' + n + ' من ' + tot, () => S.tab === 'ar' && AR.w === w.k, fallback); }
 /* v1139: a whole world opening plays the scene too, then enters the world */
-function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=1', w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
+function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
 /* other worlds: a newly opened island plays its break once (after the passport stamp) */
 function lkWxCheck(w, p, list){ if (!p || S.demo || !S.token) return; const key = 'mc_lkw_' + String(S.token).slice(-8) + '_' + w.k, was = LS.get(key);
   LS.set(key, String(p.cur)); if (was === null || !(p.cur > Number(was))) return; const s = list[p.cur]; if (!lkAge(s)) return; const g = AR.gen;
@@ -1361,6 +1361,8 @@ const WD = [
   { k: 'sport', n: 'الرياضة', d: 'كورة وأولمبياد وأبطال', mv: 'ball', c: '#34C759', open: 0, soon: 1, isl: ['football', 'olympics', 'ballgames', 'kuwait', 'heroes'] }];
 /* beta (Khalid card «نخلطها ونلغي العوالم» 2026-12-07): the hidden worlds are gone; their questions now play inside the 3 Kuwait challenges */
 for (let i = WD.length - 1; i >= 0; i--) if (WD[i].soon) WD.splice(i, 1);
+/* beta (Khalid 2026-12-07 «صفي صار داخل جزر الكويت؟»): «صفّي» is its own world on the first screen, next to جزر الكويت and المناهج (not a 4th Kuwait island) */
+WD.splice(1, 0, { k: 'cls', n: 'صفّي', d: 'تحدي الصف', mv: 'none', c: '#5AA9FF', open: 1 });
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || psBtn()) + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
@@ -1463,14 +1465,14 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
+  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
   /* v1230 (Khalid 2026-12-05 «نخلي الباقي بس بدون اسم»): worlds being reworked stay on the orbit, locked, without their name */
   nm.querySelector(':scope > b').textContent = w.soon ? 'عالم جديد' : w.n;
   if (w.soon) { nm.querySelector('.wd-inf').textContent = '🔒 قريباً'; const pl0 = nm.querySelector('.ar-pill'); if (pl0) pl0.hidden = true; const g0 = document.querySelector('.ar-go.wd'); if (g0) { g0.classList.add('off'); g0.querySelector('span').textContent = 'قريباً'; } return; }
-  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (K3_ON ? (k3Hi() + 1) + ' من 3' : (kwCur(h.lvl.n) + 1) + ' من 9') : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : ''));
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (K3_ON ? (k3Hi() + 1) + ' من 3' : (kwCur(h.lvl.n) + 1) + ' من 9') : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : w.k === 'cls' ? (S.solo ? ' · ادخل صفك برمز معلمك وتحدَّ ربعك' : S.home && S.home.played_today ? ' · لعبت جولة اليوم ✓' : ' · جولة اليوم تنتظرك') : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
 /* v994 (Khalid «بايخ الدخان»): smoke removed; locked world = grey + dim + «n/m 🏝» pill, colour returns in the unlock popup. wdFog kept unused. v992: the smoke is now a real looping clip (Higgsfield, animated webp with alpha); each world turns it to its own angle/flip. v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */
@@ -1491,7 +1493,7 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
   const pop = () => modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>');
   lkUnlockWorld(w, i, pop); }
 /* v990: the unlock popup clears the smoke (it swells, spreads and fades while the world regains colour) */
-function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=1', 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
+function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
 function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700);
   sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
@@ -1650,7 +1652,7 @@ ACTS['stp-lp'] = t => { const i = +t.dataset.i, s = STPX.s, l = i < 0 ? [] : STP
 /* the world line «السابع · كل الدروس ✎» and the result's «غيّر الدروس» open the same one-tap lesson list */
 ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return;
   if (!(await stpNeed())) return; if (!stpLes(s, stpG()).length) return toast('هالمادة ما فيها أسئلة لصفك بعد'); STPX.fromW = true; stpL1(s); };
-function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
+function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (w.k === 'cls') return k3ClsGo(); if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
   /* v1104: no grade question; the hidden level finds each player's place */
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
@@ -10387,7 +10389,7 @@ const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) re
 } catch (e) {} };
 /* beta (Khalid 2026-12-07 «صفي ممكن نخليه جزيرة»): «صفّي» = 4th island on the Kuwait ring, art img/ar/kw/cls.webp (Khalid's ChatGPT render). Front + tap → the class tab (today's round + class ranking).
    Players without a class see it locked with «انضم لصفك» and tapping asks for the teacher's code (so-join). */
-const K3_CLS = true;
+const K3_CLS = false; /* moved to the worlds screen (WD k:'cls') */
 const k3ClsBtn = () => '<button class="ar-isl kw-i k3-cls' + (S.solo ? ' lk k3lk' : '') + '" data-act="ar-kw" data-i="cls" data-j="3" data-n="صفّي" aria-label="صفّي"><span class="ar-glow"></span><span class="kw-g" style="width:86%;aspect-ratio:436/440"><img class="kw-b" src="img/ar/kw/cls.webp?v=1" alt="" draggable="false" decoding="sync" data-k="kwcls">' + (S.solo ? K3_LOCK : '') + '</span></button>';
 function k3ClsInfo(nm){ nm.querySelector(':scope > b').textContent = 'صفّي'; nm.querySelector('.isl-t').textContent = '🏫 تحدي الصف'; nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
   const h = S.home || {}; nm.querySelector('.kw-hint').innerHTML = S.solo ? 'انضم لصفك برمز معلمك' : h.played_today ? 'لعبت جولة اليوم ✓' : 'جولة اليوم تنتظرك';
@@ -10428,6 +10430,11 @@ if (K3_ON) {
 }
 /* Khalid 2026-12-07 (phone turned sideways): the counter + shell kept the old spot, re-place them on resize/rotate */
 { let rt = 0; const rp = () => { clearTimeout(rt); rt = setTimeout(() => { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); }, 120); }; window.addEventListener('resize', rp); window.addEventListener('orientationchange', rp); }
+/* beta (Khalid 2026-12-07 «خلها تسويقيا حلوة»): a player without a class sees «صفّي» dimmed with the gold padlock; the hint invites him to join, tapping asks for the teacher's code */
+{ const _w = arWdHtml; arWdHtml = function(){ let h = _w.apply(this, arguments); const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
+    const at = h.indexOf('data-i="' + i + '"'); if (at < 0) return h; const st = h.lastIndexOf('<button', at), en = h.indexOf('</button>', at);
+    const b = h.slice(st, en).replace('class="ar-isl wd-i', 'class="ar-isl wd-i cls-lk'), e2 = b.lastIndexOf('</span>');
+    return h.slice(0, st) + b.slice(0, e2) + K3_LOCK + b.slice(e2) + h.slice(en); }; }
 /* beta (Khalid 2026-12-07 «نحذف الجواز… ما نحتاجه خلاص»): no passport button and no island stamp scenes; the host's first welcome stays. */
 if (K3_ON) psBtn = () => '';
 /* beta (Khalid 2026-12-07 «بدون شريط سفلي… انا يضغط على صورته… المراكز والشارات على جانب الصفحة في الوضعين»): no bottom tab bar for students.

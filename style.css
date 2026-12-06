@@ -10487,7 +10487,12 @@ body.nb3 .sh.s-tabpg,body.nb3 .sh.pvx{padding-bottom:calc(env(safe-area-inset-bo
 #nb3 .nb3-side button:active img{transform:scale(.92)}
 @media (orientation:landscape){#nb3 .nb3-side{left:max(12px,env(safe-area-inset-left,0px))}#nb3 .nb3-av,#nb3 .nb3-bk{left:max(12px,env(safe-area-inset-left,0px))}}
 /* the islands keep clear of the side icons */
-body.nb3 .ar .ar-orb{margin-left:64px!important;margin-right:8px!important;width:auto!important;max-width:calc(100% - 72px)!important}
+@media (orientation:landscape){body.nb3 .ar .ar-orb{margin-left:64px!important;margin-right:8px!important;width:auto!important;max-width:calc(100% - 72px)!important}}
 body.nb3:not(.nb3-main) #pl-gift{display:none!important}
-body.nb3 .ar .ar-onm{padding-left:58px}
 body.nb3 .ar .wd-top{padding-left:56px}
+/* portrait: side icons sit low on the left, in the free corner opposite the shell (Khalid «بدون ما نلزق في الجزر») */
+@media (orientation:portrait){#nb3 .nb3-side{top:auto;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);gap:10px}#nb3 .nb3-side img{width:54px;height:54px}}
+/* beta: «صفّي» world locked for players without a class */
+html body .ar-orb.wd .ar-isl.cls-lk .wd-g>img.wd-b{filter:brightness(.5) saturate(.6) drop-shadow(0 16px 18px rgba(0,0,0,.6))!important}
+html body .ar-orb.wd .ar-isl.cls-lk .wd-g{position:relative}
+html body .ar-orb.wd .ar-isl.cls-lk .k3-lock{top:52%;width:30%}
