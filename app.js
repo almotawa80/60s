@@ -10061,13 +10061,13 @@ async function pearlCheck(){ if (!S.token || S.demo) return;
 /* beta (Khalid 2026-12-06): no auto popup; the chip turns into a wobbling shell when the gift is ready, tap to open */
 function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play');
-  if (!on) { if (c) c.hidden = true; plGift(); return; }
+  document.body.classList.toggle('pl-on', !!on); document.body.classList.toggle('pl-bell', !!(on && document.querySelector('#app > .s-top .s-bell'))); if (!on) { if (c) c.hidden = true; plGift(); return; }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
   c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>'; if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
 }
 /* beta (Khalid 2026-12-06, like the gift button in a known Kuwaiti game): round shell button fixed bottom-left above the nav, home tab only; glows when ready, countdown when not */
 function plGift(){ let g = document.getElementById('pl-gift');
-  const on = S.token && PL.bal != null && (S.tab === 'home' || (S.solo && S.tab === 'ar')) && /^#\/s/.test(location.hash || '#/s') && !document.querySelector('.play') && document.querySelector('.s-nav');
+  const on = S.token && PL.bal != null && /^#\/s/.test(location.hash || '#/s') && !document.querySelector('.play') && document.querySelector('.s-nav');
   if (!on) { if (g) g.hidden = true; return; }
   if (!g) { g = document.createElement('button'); g.id = 'pl-gift'; g.type = 'button'; g.dataset.act = 'pl-chip'; g.setAttribute('aria-label', 'هديتك اليومية'); document.body.appendChild(g); }
   g.hidden = false; g.classList.toggle('pl-rdy', !!PL.ready);
@@ -10185,6 +10185,6 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 /* beta badge: shows only off the live domain (e.g. beat60s-beta.pages.dev) */
 (() => { try { const h = location.hostname; if (h === 'beat60s.com' || h === 'www.beat60s.com' || h === 'localhost' || h === '127.0.0.1' || !h) return;
   const b = document.createElement('div'); b.id = 'beta-badge'; b.textContent = 'نسخة تجريبية';
-  b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
+  b.style.cssText = 'position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);left:50%;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
   document.body.appendChild(b); } catch(e){} })();
 

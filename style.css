@@ -10212,3 +10212,10 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not
 #pl-chip.pl-up b{animation:plUp .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes plUp{0%{transform:scale(1)}40%{transform:scale(1.3);color:#F5C542}100%{transform:scale(1)}}
 #pl-gift{top:calc(env(safe-area-inset-top,0px) + 58px)}
+#pl-gift{top:calc(env(safe-area-inset-top,0px) + 7px);left:124px;width:42px;height:42px;border-width:1.5px}
+#pl-gift img{width:34px;height:34px}
+#pl-gift small{bottom:-12px;font-size:9.5px;padding:2px 5px}
+#pl-gift .pl-dot{width:9px;height:9px;top:0;right:0}
+body.pl-on .sh .lb-seg{margin-top:46px}
+body.pl-bell #pl-chip{left:74px}
+body.pl-bell #pl-gift{left:184px}
