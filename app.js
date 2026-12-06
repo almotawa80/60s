@@ -10061,8 +10061,8 @@ async function pearlCheck(){ if (!S.token || S.demo) return;
   try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); } catch(e){} }
 /* beta (Khalid 2026-12-06): no auto popup; the chip turns into a wobbling shell when the gift is ready, tap to open */
 function pearlChip(){ let c = document.getElementById('pl-chip');
-  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play');
-  document.body.classList.toggle('pl-on', !!on); if (!on) { if (c) c.hidden = true; plGift(); return; }
+  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play'));
+  document.body.classList.toggle('pl-on', !!on && !PL.fly); if (!on) { if (c) c.hidden = true; plGift(); return; }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
   c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>'; plPos(c); if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
 }
@@ -10085,6 +10085,17 @@ function shellOpen(){ if (document.querySelector('.pl-m')) return;
     clearInterval(PL.t); PL.t = setInterval(() => { const e = document.getElementById('pl-cd'); if (!e) return clearInterval(PL.t); e.textContent = plLeft(); if (new Date(PL.next) <= Date.now()) { clearInterval(PL.t); pearlCheck(); } }, 30000); return; }
   modal('<div class="s-avs center pl-m"><p class="pl-k">هديتك اليومية</p><button class="pl-wrap pl-tap" data-act="pl-open" aria-label="افتح المحارة">' + PL_SHELL + '</button><h3 id="pl-h">اضغط المحارة!</h3><p class="sub" id="pl-s">فيها ' + (PL.shell || 50) + ' لؤلؤة</p><button class="btn soft" id="pl-x" data-act="close-modal" style="visibility:hidden">يلا!</button></div>'); plC();
 }
+/* beta (Khalid 2026-12-06 «وقت الفوز اللؤلؤ المكتسب يتحرك الى المحفظة»): pearls fly from the prize box to the counter, which counts up as each lands */
+function plFly(src, from, to){ if (!src || to <= from) { PL.bal = to; return; } PL.fly = true; PL.flyTo = to; PL.bal = from; PL.shown = from; pearlChip();
+  const c = document.getElementById('pl-chip'); if (!c) return; c.classList.add('pl-front'); const b = c.querySelector('b'), ic = c.querySelector('.pl-ic') || c;
+  const n = Math.max(5, Math.min(12, Math.round((to - from) / 12))), s = src.getBoundingClientRect(), sx = s.left + s.width / 2, sy = s.top + s.height / 2; let landed = 0;
+  for (let k = 0; k < n; k++) setTimeout(() => { const e = ic.getBoundingClientRect(), tx = e.left + e.width / 2, ty = e.top + e.height / 2;
+    const im = document.createElement('img'); im.src = 'img/mg/pearl.webp?v=1'; im.className = 'pl-fly'; im.style.left = (sx - 14) + 'px'; im.style.top = (sy - 14) + 'px'; document.body.appendChild(im);
+    const dx = tx - sx, dy = ty - sy, jx = (Math.random() - .5) * 120, jy = -40 - Math.random() * 60;
+    const an = im.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: 'translate(' + (jx) + 'px,' + (jy) + 'px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.7)', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
+    an.onfinish = () => { im.remove(); landed++; const v = landed >= n ? to : Math.round(from + (to - from) * landed / n); if (b) b.textContent = v; PL.bal = v; PL.shown = v;
+      c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); try { FX.play('coin', .5); } catch(e){} }; }, 500 + k * 90); }
+function plFlyEnd(){ if (PL.fly && PL.flyTo != null) PL.bal = PL.flyTo; PL.fly = false; PL.flyTo = null; const c = document.getElementById('pl-chip'); if (c) c.classList.remove('pl-front'); document.querySelectorAll('.pl-fly').forEach(e => e.remove()); }
 ACTS['pl-chip'] = () => shellOpen();
 ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.classList.add('pl-op');
   try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { bal: r.bal, next: r.next, ready: false });
@@ -10169,13 +10180,13 @@ async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv
   let x = null; for (let k = 0; k < 3 && !x; k++) { try { x = await rpc('kw_speed_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){ await new Promise(z => setTimeout(z, 1200)); } }
   if (AR.gen !== g) return;
   if (!x) { toast('النت ضعيف… النتيجة تنحسب أول ما يرجع'); return spClose(); }
-  if (x.bal != null) { PL.bal = x.bal; } const w = x.result === 'win', d = x.result === 'draw';
+  const w = x.result === 'win', d = x.result === 'draw';
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); document.dispatchEvent(new Event('mc-mu')); }
-function spClose(){ clearInterval(SP.iv); SP.done = true; AR.gen++; const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+function spClose(){ clearInterval(SP.iv); SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
 ACTS['sp-close'] = () => spClose();
 ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));

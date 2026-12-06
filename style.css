@@ -10283,3 +10283,7 @@ body.pl-on .sh .lb-seg{margin-top:0}
 .sp-got.no{border-color:rgba(124,196,255,.16)}
 .sp-pts{color:#A9C4EE;font-weight:700}
 .sp-rc .btn{width:100%}.sp-rc .sp-again{background:#2766C6!important}
+
+/* beta: pearls fly to the counter after a win */
+#pl-chip.pl-front{z-index:1001!important}
+.pl-fly{position:fixed;width:28px;height:28px;z-index:1002;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
