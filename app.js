@@ -2127,7 +2127,7 @@ async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = 
   { const vg = x.createLinearGradient(0, 445, 0, 585); vg.addColorStop(0, '#FFE08A'); vg.addColorStop(1, '#F5B72B'); x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 24; x.shadowOffsetY = 6; x.fillStyle = vg; x.beginPath(); x.arc(W / 2, 515, 70, 0, 7); x.fill(); x.restore(); x.lineWidth = 6; x.strokeStyle = '#0E2256'; x.stroke(); x.direction = 'ltr'; cvTxt(x, 'VS', W / 2, 520, 900, 64, '#0E2256'); x.direction = 'rtl'; } /* v1234 (Khalid): gold VS circle between the two pictures */
   x.direction = 'ltr'; cvTxt(x, d.nick || m.nick, W - 225, 690, 800, 34, '#fff'); x.direction = 'rtl'; cvTxt(x, 'أنت', 225, 690, 800, 34, '#fff');
   cvTxt(x, 'جاب ' + d.me + ' من ' + d.nq + (d.t ? ' بـ' + d.t + ' ثانية' : '') + '، نفس الأسئلة تنتظرك', W / 2, 800, 800, 44, '#C7C7CC', W - 80);
-  cvPill(x, 'اقبل التحدي 👆', W / 2, 970, 52, '#2766C6', '#17396B');
+  cvTxt(x, 'تقدر تغلبه؟', W / 2, 935, 900, 72, '#fff'); x.direction = 'ltr'; cvTxt(x, 'beat60s.com', W / 2, 1015, 800, 36, '#7CC4FF'); x.direction = 'rtl'; /* v1235 (Khalid «ليش عليه صبع؟»): it is a picture, not a button: no fake button or finger */
   return c; }
 async function arShareCanvas(c, text, name){ const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], name, { type: 'image/png' });
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
