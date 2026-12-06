@@ -10057,12 +10057,13 @@ const PL = { bal: null, next: null, ready: false, t: null };
 const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/shell-c.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/shell-o.webp?v=1" alt="" draggable="false"></span>'; /* Khalid ChatGPT renders 2026-12-06 */
 const PL_ICON = '<img class="pl-ic" src="img/mg/pearl.webp?v=1" alt="" aria-hidden="true" draggable="false">';
 async function pearlCheck(){ if (!S.token || S.demo) return;
-  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r.ready && !LS.get('mc_pl_skip_' + new Date().toDateString())) popQ(1, shellOpen); } catch(e){} }
+  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); } catch(e){} }
+/* beta (Khalid 2026-12-06): no auto popup; the chip turns into a wobbling shell when the gift is ready, tap to open */
 function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play');
   if (!on) { if (c) c.hidden = true; return; }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
-  c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>' + (PL.ready ? '<span class="pl-dot"></span>' : ''); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
+  c.hidden = false; c.classList.toggle('pl-rdy', !!PL.ready); c.innerHTML = (PL.ready ? '<img class="pl-gift" src="img/mg/shell-c.webp?v=1" alt="">' : '') + PL_ICON + '<b>' + PL.bal + '</b>'; c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
 }
 function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h + ':' + String(m).padStart(2, '0'); }
 function plC(){ const m = document.querySelector('.pl-m'); const bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }
