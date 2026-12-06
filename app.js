@@ -10122,15 +10122,15 @@ const pkOpen = i => pkLvl() >= KW[i][1];
     if (!pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + KW[i][1]);
     const p = PK[i], bal = PL.bal != null ? PL.bal : 0, low = bal < p[1];
     modal('<div class="s-avs center pk-m"><img class="pk-img" src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[i][0]) + '</h3><p class="sub">' + PK_T[p[0]] + ' · ' + PK_D[i % 3] + '</p>' +
-      '<div class="pk-row"><div><small>الدخول</small><b>' + PL_ICON + p[1] + '</b></div><div class="pk-w"><small>لو فزت</small><b>' + PL_ICON + p[2] + '</b></div></div>' +
-      '<p class="sub pk-bal">رصيدك ' + PL_ICON + ' <b>' + bal + '</b></p>' +
-      (low ? '<p class="pk-low">رصيدك ما يكفي. استلم محارتك اليومية أو العب جزيرة أرخص.</p><button class="btn soft" data-act="close-modal">تمام</button>' : '<button class="btn pk-go" data-act="pk-go" data-i="' + i + '">ادخل ب' + p[1] + ' لؤلؤة</button><button class="btn soft" data-act="close-modal">مو الحين</button>') + '</div>');
+      '<p class="pk-line"><span>التكلفة <b>' + p[1] + '</b>' + PL_ICON + '</span><i></i><span class="w">الجائزة <b>' + p[2] + '</b>' + PL_ICON + '</span></p>' +
+      (low ? '<p class="pk-low">رصيدك ' + bal + ' وما يكفي. افتح محارتك اليومية أو العب جزيرة أرخص.</p><button class="btn pk-go" data-act="close-modal">تمام</button>' : '<button class="btn pk-go" data-act="pk-go" data-i="' + i + '">العب</button><button class="pk-no" data-act="close-modal">مو الحين</button>') + '</div>');
     const m = document.querySelector('.pk-m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
 ACTS['pk-go'] = async b => { if (b.disabled) return; b.disabled = true; const i = +b.dataset.i;
   try { const r = await rpc('pearl_enter', { p_token: S.token, p_isl: i });
     if (!r.ok) { b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
     PL.bal = r.bal; PL.tk = { id: r.ticket, i, prize: r.prize, fee: r.fee }; pearlChip(); closeModals();
     if (PK[i][0] === 'speed') return spStart(PL.tk);
+    if (PK[i][0] === 'grid' && GD_ON) return gdStart(PL.tk);
     const go = document.querySelector('.ar-go.kwg') || document.createElement('button'); go.classList.add('ar-go'); go.dataset.s = 'isl:' + KW_K[i]; go.dataset.paid = '1'; ACTS['ar-play'](go);
   } catch(e){ b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
 { const _r = arResult; arResult = function(sm){ const out = _r(sm); const tk = PL.tk, r = AR.r;
@@ -10186,9 +10186,79 @@ async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
-function spClose(){ clearInterval(SP.iv); SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+function spClose(){ clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
 ACTS['sp-close'] = () => spClose();
 ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
+/* beta (Khalid 2026-12-06): «شبكة الجزيرة» on Kuwait islands 4-6. 3x3 quiz tic-tac-toe, a Kuwait topic per cell (island picture), turns, each player's own 60s clock (ring round his picture) runs only on his turn.
+   Right = cell is yours, wrong = stays empty and the turn passes. Line of 3 wins, else most cells. Server sql/kw_grid.sql (kw_grid_start / pick / answer) runs the opponent and pays. Markers: GD_MK (طفاحية for me, هلب for him; placeholders until Khalid's art). */
+const GD_ON = false; /* grid not finished: islands 4-6 still use the old round */
+const GD = {}, GD_MK = ['img/mg/gd-o.webp?v=1', 'img/mg/gd-x.webp?v=1'];
+const GD_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const gdLine = (b, p) => GD_L.find(l => l.every(i => b[i] === p));
+const gdT = k => { const j = KW_K.indexOf(k); return j >= 0 ? KW_T[j].replace(/^\S+\s/, '') : ''; };
+const gdSleep = ms => new Promise(z => setTimeout(z, ms));
+function gdRing(cls, img, name, sec){ return '<div class="gd-pl ' + cls + '"><span class="gd-ring"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="40" class="bg"/><circle cx="45" cy="45" r="40" class="arc"/></svg>' + img + '<img class="gd-mk" src="' + GD_MK[cls === 'op' ? 1 : 0] + '" alt=""></span><b>' + sec + '</b><small>' + esc(name) + '</small></div>'; }
+function gdClk(){ const ov = document.getElementById('sp-ov'); if (!ov) return; const now = performance.now();
+  [0, 1].forEach(p => { const run = GD.run0 != null && GD.who === p + 1, left = Math.max(0, GD.c[p] - (run ? (now - GD.run0) / 1000 : 0)), e = ov.querySelector('.gd-pl.' + (p ? 'op' : 'me')); if (!e) return;
+    e.querySelector('b').textContent = Math.ceil(left); e.querySelector('.arc').style.strokeDashoffset = (251.3 * (1 - left / 60)).toFixed(1); e.classList.toggle('on', GD.who === p + 1); e.classList.toggle('hurry', run && left <= 10);
+    if (p === 0 && run && left <= 0 && !GD.busy) gdAnswer(-1); }); }
+function gdDraw(){ const g = document.getElementById('gd-grid'); if (!g) return; const ln = gdLine(GD.b, 1) || gdLine(GD.b, 2) || [];
+  g.innerHTML = GD.b.map((v, i) => '<button class="gd-c' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (GD.pick === i ? ' pick' : '') + (GD.hov === i ? ' hov' : '') + (ln.indexOf(i) >= 0 ? ' win' : '') + '" data-act="gd-c" data-i="' + i + '">' +
+    '<img class="isl" src="img/ar/kw/i' + (KW_K.indexOf(GD.top[i]) + 1) + '.webp?v=1" alt="" draggable="false">' + (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '<small>' + esc(gdT(GD.top[i])) + '</small></button>').join(''); }
+function gdTurn(t){ const e = document.getElementById('gd-tn'); if (e) { e.textContent = t; e.classList.toggle('me', GD.who === 1); } }
+async function gdStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
+  try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ return toast('النت ضعيف… جرّب مرة ثانية'); }
+  if (AR.gen !== g) return; PL.tk = null;
+  Object.assign(GD, { g, run: r.run, top: r.top, b: [0,0,0,0,0,0,0,0,0], c: [60, 60], who: 0, run0: null, busy: true, done: false, pick: -1, hov: -1, tk });
+  Object.assign(SP, { isl: tk.i, done: false, g });
+  const h = AR.h || {}, ho = spHost();
+  const ov = document.createElement('div'); ov.className = 'play sp-ov gd-ov'; ov.id = 'sp-ov';
+  ov.innerHTML = '<div class="gd-top">' + gdRing('me', avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1'), 'أنت', 60) + '<div class="gd-tw"><span id="gd-tn">' + (r.first === 1 ? 'أنت تبدأ' : 'خصمك يبدأ') + '</span></div>' + gdRing('op', '<img class="av" src="' + ho[1] + '" alt="">', ho[0], 60) + '</div>' +
+    '<div class="gd-grid" id="gd-grid"></div><div class="gd-qa" id="gd-qa"></div><p class="gd-hint" id="gd-hint">٣ على خط واحد تفوز · وإلا اللي عنده مربعات أكثر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
+  document.body.appendChild(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw();
+  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(800); }
+  const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(1500); if (AR.gen !== g) return; /* server gives a 4s lead */
+  GD.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(GD.iv); gdClk(); }, 100);
+  await gdBot(r.mv || [], g); if (AR.gen !== g) return; gdAfter(r.turn, null); }
+/* opponent's moves: his clock runs while he "thinks" (t seconds, as the server counted), then the answer shows for 1.2s */
+async function gdBot(mv, g){ for (const m of mv) { if (AR.gen !== g) return; GD.who = 2; GD.run0 = performance.now(); gdTurn('دور خصمك…');
+    if (m.c < 0) { await gdSleep(m.t * 1000); GD.c[1] = 0; GD.run0 = null; gdClk(); continue; }
+    const free = GD.b.map((v, i) => v ? -1 : i).filter(i => i >= 0); let hv = Date.now();
+    while ((performance.now() - GD.run0) / 1000 < m.t - .9) { if (AR.gen !== g) return; GD.hov = free[Math.floor(Math.random() * free.length)]; gdDraw(); await gdSleep(700); }
+    GD.hov = -1; GD.pick = m.c; gdDraw(); await gdSleep(Math.max(0, m.t * 1000 - (performance.now() - GD.run0)));
+    GD.c[1] = Math.max(0, GD.c[1] - m.t); GD.run0 = null; gdClk();
+    if (m.ok) { GD.b[m.c] = 2; try { FX.wrong(); } catch(e){} } else { try { FX.tick(); } catch(e){} }
+    GD.pick = -1; gdDraw(); const c = document.querySelector('#gd-grid .gd-c[data-i="' + m.c + '"]'); if (c) c.classList.add(m.ok ? 'pop' : 'miss');
+    gdTurn(m.ok ? 'خصمك أخذ المربع' : 'خصمك غلط!'); await gdSleep(1200); } GD.hov = -1; }
+function gdAfter(turn, end){ if (GD.done) return; if (end) return gdEnd(end);
+  if (turn === 1 && GD.c[0] > 0) { GD.who = 1; GD.run0 = performance.now(); GD.busy = false; gdTurn('دورك: اختر مربع'); gdDraw(); } }
+ACTS['gd-c'] = async b => { if (GD.busy || GD.who !== 1 || GD.done) return; const i = +b.dataset.i; if (GD.b[i]) return; GD.busy = true; GD.pick = i; gdDraw(); haptic(); let q;
+  try { q = await rpc('kw_grid_pick', { p_token: S.token, p_run: GD.run, p_cell: i }); } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); return toast('النت ضعيف… جرّب مرة ثانية'); }
+  const ov = document.getElementById('sp-ov'); if (!ov) return; ov.classList.add('gd-ask'); gdTurn('جاوب عشان تاخذ المربع');
+  document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><small>' + esc(gdT(GD.top[i])) + '</small><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
+  GD.busy = false; GD.asking = true; };
+ACTS['gd-a'] = b => { if (!GD.asking || GD.busy) return; gdAnswer(+b.dataset.n); };
+async function gdAnswer(a){ if (GD.busy || GD.done) return; GD.busy = true; const g = GD.g, el = (performance.now() - GD.run0) / 1000; let r = null;
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_grid_answer', { p_token: S.token, p_run: GD.run, p_a: a }); } catch(e){ await gdSleep(900); } }
+  if (AR.gen !== g) return; if (!r) { toast('النت ضعيف… حاول مرة ثانية'); GD.busy = false; return; }
+  GD.c[0] = +r.c[0]; GD.run0 = null; GD.who = 0; gdClk(); GD.asking = false;
+  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off')); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); }
+  await gdSleep(a >= 0 ? 900 : 300); const ov = document.getElementById('sp-ov'); if (ov) ov.classList.remove('gd-ask'); const qa = document.getElementById('gd-qa'); if (qa) qa.innerHTML = '';
+  const c = GD.pick; GD.pick = -1; GD.b = r.b.map(Number);
+  /* the bot's moves were already applied on the server: show the board before them, then play them */
+  const pre = GD.b.slice(); (r.mv || []).forEach(m => { if (m.c >= 0 && m.ok) pre[m.c] = 0; }); const fin = GD.b; GD.b = pre; gdDraw();
+  if (c >= 0) { const e = document.querySelector('#gd-grid .gd-c[data-i="' + c + '"]'); if (e) e.classList.add(r.ok ? 'pop' : 'miss'); }
+  gdTurn(a < 0 ? 'خلص وقتك ⏱️' : r.ok ? 'أخذت المربع!' : 'غلط… المربع باقي فاضي'); await gdSleep(300);
+  await gdBot(r.mv || [], g); if (AR.gen !== g) return; GD.b = fin; gdDraw();
+  if (!r.end && r.turn === 1 && GD.c[0] <= 0) GD.busy = true; gdAfter(r.turn, r.end); }
+async function gdEnd(x){ if (GD.done) return; GD.done = true; SP.done = true; clearInterval(GD.iv); GD.who = 0; GD.run0 = null; gdClk(); gdDraw();
+  const w = x.result === 'win', d = x.result === 'draw'; await gdSleep(x.line ? 1400 : 500);
+  try { w ? FX.win(false) : FX.meh(); } catch(e){}
+  const ov = document.getElementById('sp-ov'); if (!ov) return;
+  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.line ? (x.line === 1 ? '٣ على خط واحد!' : 'خصمك سوّى خط') : x.me + ' مربعات مقابل ' + x.opp) + '</p>' +
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+  if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
