@@ -10054,8 +10054,8 @@ ACTS['bd-next'] = () => { const N = BD.nq || 5; BD.k++; if (BD.k >= N * BD.T) { 
 /* v-pearls (Khalid 2026-12-06 «تطوير ٢», beta): pearl wallet + daily shell. Server: sql/pearls_v1.sql (pearl_home / pearl_shell).
    Shell = 50 pearls, next one 24h after the last tap. Balance chip sits top-left on student screens. */
 const PL = { bal: null, next: null, ready: false, t: null };
-const PL_SHELL = '<svg class="pl-sh" viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="plg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6DA"/><stop offset="1" stop-color="#E9C46A"/></linearGradient></defs><g class="pl-top"><path d="M10 62 C10 22 110 22 110 62 Z" fill="url(#plg)" stroke="#F5C542" stroke-width="3"/><path d="M60 30 V62 M38 34 L48 62 M82 34 L72 62 M22 46 L36 62 M98 46 L84 62" stroke="#C9A040" stroke-width="2.5" stroke-linecap="round" fill="none"/></g><g class="pl-in"><circle cx="48" cy="66" r="9" fill="#fff"/><circle cx="66" cy="64" r="10" fill="#fff"/><circle cx="58" cy="74" r="8" fill="#F7F3EA"/><circle cx="44" cy="64" r="3" fill="#fff" opacity=".9"/></g><path d="M10 62 C14 92 106 92 110 62 Z" fill="url(#plg)" stroke="#F5C542" stroke-width="3"/></svg>';
-const PL_ICON = '<i class="pl-ic" aria-hidden="true"></i>';
+const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/s-idle.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/s-lit.webp?v=1" alt="" draggable="false"></span>'; /* blue shell from the memory game until Khalid's ChatGPT renders arrive */
+const PL_ICON = '<img class="pl-ic" src="img/mg/pearl.webp?v=1" alt="" aria-hidden="true" draggable="false">';
 async function pearlCheck(){ if (!S.token || S.demo) return;
   try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r.ready && !LS.get('mc_pl_skip_' + new Date().toDateString())) popQ(1, shellOpen); } catch(e){} }
 function pearlChip(){ let c = document.getElementById('pl-chip');
