@@ -10195,5 +10195,11 @@ html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sh .sp-done.sp-one .sp-slot{background:#1A3D82!important;border-radius:16px}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sh .sp-done.sp-one .sp-prac{background:#1A3D82!important;border:1px solid rgba(124,196,255,.16)!important;border-radius:16px!important;box-shadow:none!important}
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .sh .sp-done.sp-one .sp-cd small{color:#A9C4EE}
-#pl-chip.pl-rdy{border-color:rgba(245,197,66,.7);box-shadow:0 0 0 3px rgba(245,197,66,.18),0 0 18px rgba(245,197,66,.35)}
-#pl-chip .pl-gift{width:34px;height:34px;margin:-8px 0 -8px -4px;animation:plWob 1.6s ease-in-out infinite;filter:drop-shadow(0 2px 6px rgba(245,197,66,.5))}
+#pl-gift{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:40;width:64px;height:64px;border-radius:50%;padding:0;border:2px solid rgba(245,197,66,.55);background:radial-gradient(circle at 50% 35%,#1A3D82,#0E2256);box-shadow:0 6px 16px rgba(6,16,56,.55);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pl-gift[hidden]{display:none}
+#pl-gift img{width:50px;height:50px;object-fit:contain;filter:saturate(.55) brightness(.8)}
+#pl-gift small{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#0E1938;color:#F5C542;font:800 11px/1 Cairo,sans-serif;padding:3px 7px;border-radius:9px;border:1px solid rgba(124,196,255,.16);direction:ltr;white-space:nowrap}
+#pl-gift.pl-rdy{border-color:#F5C542;box-shadow:0 0 0 4px rgba(245,197,66,.18),0 0 22px rgba(245,197,66,.45),0 6px 16px rgba(6,16,56,.55)}
+#pl-gift.pl-rdy img{filter:drop-shadow(0 2px 6px rgba(245,197,66,.5));animation:plWob 1.6s ease-in-out infinite}
+#pl-gift .pl-dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#F5C542;animation:plDot 1.4s infinite}
+#pl-gift:active{transform:scale(.94)}

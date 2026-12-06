@@ -10061,10 +10061,18 @@ async function pearlCheck(){ if (!S.token || S.demo) return;
 /* beta (Khalid 2026-12-06): no auto popup; the chip turns into a wobbling shell when the gift is ready, tap to open */
 function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play');
-  if (!on) { if (c) c.hidden = true; return; }
+  if (!on) { if (c) c.hidden = true; plGift(); return; }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
-  c.hidden = false; c.classList.toggle('pl-rdy', !!PL.ready); c.innerHTML = (PL.ready ? '<img class="pl-gift" src="img/mg/shell-c.webp?v=1" alt="">' : '') + PL_ICON + '<b>' + PL.bal + '</b>'; c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
+  c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>'; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
 }
+/* beta (Khalid 2026-12-06, like the gift button in a known Kuwaiti game): round shell button fixed bottom-left above the nav, home tab only; glows when ready, countdown when not */
+function plGift(){ let g = document.getElementById('pl-gift');
+  const on = S.token && PL.bal != null && (S.tab === 'home' || (S.solo && S.tab === 'ar')) && /^#\/s/.test(location.hash || '#/s') && !document.querySelector('.play') && document.querySelector('.s-nav');
+  if (!on) { if (g) g.hidden = true; return; }
+  if (!g) { g = document.createElement('button'); g.id = 'pl-gift'; g.type = 'button'; g.dataset.act = 'pl-chip'; g.setAttribute('aria-label', 'هديتك اليومية'); document.body.appendChild(g); }
+  g.hidden = false; g.classList.toggle('pl-rdy', !!PL.ready);
+  g.innerHTML = '<img src="img/mg/shell-c.webp?v=1" alt="">' + (PL.ready ? '<span class="pl-dot"></span>' : '<small>' + plLeft() + '</small>');
+  clearTimeout(PL.gt); if (!PL.ready) PL.gt = setTimeout(() => { if (PL.next && new Date(PL.next) <= Date.now()) pearlCheck(); else plGift(); }, 60000); }
 function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h + ':' + String(m).padStart(2, '0'); }
 function plC(){ const m = document.querySelector('.pl-m'); const bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }
 function shellOpen(){ if (document.querySelector('.pl-m')) return;
