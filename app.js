@@ -10309,6 +10309,44 @@ async function smEnd(x){ if (SM.done) return; SM.done = true; SP.done = true; cl
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+/* beta (Khalid «يس» 2026-12-06, preview three-islands-v2): the Kuwait orbit shows 3 islands, one per challenge (speed / grid / split);
+   «العب» opens 3 price cards side by side (PK j*3+k), a locked card is dimmed with «مستوى N». KW3 = KW index of the island shown for each challenge. */
+const KW3 = [0, 7, 8], K3_ON = true;
+const k3Open = j => pkLvl() >= KW[j * 3][1];
+if (K3_ON) {
+  arKwHtml = function(){ AR.angs = AR.angs || {}; const c = kwCur(AR.h.lvl.n); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
+    if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = hi * 2 * Math.PI / 3; }
+    return '<div class="ar-orb kw k3" id="ar-orb"><div class="ar-ring"></div>' + KW3.map((i, j) => { const x = KW[i], op = k3Open(j), age = !op && lkAge('kw' + (i + 1)), w = x[3] >= x[4] ? 100 : Math.round(x[3] / x[4] * 100);
+      return '<button class="ar-isl kw-i' + (op ? '' : ' lk' + (age ? ' age age-' + age : '')) + '" data-act="ar-kw" data-i="' + i + '" data-j="' + j + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * .8) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="' + (age ? lkSrc('kw' + (i + 1)) : 'img/ar/kw/i' + (i + 1) + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="kw' + i + (age ? 'l' : '') + '">' + (age ? '' : KW_FX[i]) + (!op && !age ? '<em class="kw-lock">🔒</em>' : '') + '</span></button>'; }).join('') +
+      '</div><div class="ar-onm kw-nm" id="ar-onm"><b></b><small class="isl-t"></small><small class="kw-inf"></small><span class="kw-st"></span><small class="kw-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>'; };
+  arKwInfo = function(j){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const i = KW3[j], op = k3Open(j);
+    nm.querySelector(':scope > b').textContent = KW[i][0]; nm.querySelector('.isl-t').textContent = PK_T[PK[j * 3][0]];
+    nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
+    nm.querySelector('.kw-hint').innerHTML = op ? '' : 'تنفتح عند المستوى <b>' + KW[j * 3][1] + '</b> · مستواك ' + pkLvl();
+    const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.dataset.j = j; go.classList.toggle('pk-lk', !op); } };
+  /* a newly opened challenge island plays its age scene once (iron sparks then cools, the host at work), same as before */
+  ktPromo = function(){ const h = AR.h; if (!h || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(ktPromo, 1500);
+    const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_k3_' + sid, was = LS.get(k); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
+    LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi], age = lkAge('kw' + (c + 1));
+    const pop = () => { haptic && haptic(); FX.confetti && FX.confetti(2500); modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + (lkBreakHtml('img/ar/kw/i' + (c + 1) + '.webp?v=1', 'kw' + (c + 1)) || '<img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">') + '<b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); };
+    const ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1';
+    if (!age || !(age === 'stone' || LK_AT['kw' + (c + 1)])) return pop();
+    loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== 'isl' || document.querySelector('.lks-ov')) return;
+      window.lkScene({ shell: 'img/ar/lks/shell-kw' + (c + 1) + '.webp?v=1', real: 'img/ar/kw/i' + (c + 1) + '.webp?v=1', name: KW[c][0], label: PK_T[PK[hi * 3][0]], player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT['kw' + (c + 1)] }); }).catch(pop); };
+  { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
+      if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
+      if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]); const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
+  { const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
+      if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) return _p(t);
+      const j = t.dataset.j != null && t.dataset.j !== '' ? +t.dataset.j : Math.floor(i / 3); if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]);
+      const bal = PL.bal != null ? PL.bal : 0, isl = KW3[j], pl = '<img src="img/mg/pearl.webp?v=1" alt="">';
+      const cards = [0, 1, 2].map(k => { const pi = j * 3 + k, p = PK[pi], op = pkLvl() >= KW[pi][1], low = op && bal < p[1];
+        return '<div class="k3c' + (op ? '' : ' lk') + '"><span class="k3p">' + pl.repeat(k + 1) + '</span><small>التكلفة</small><b>' + p[1] + '</b><small>الجائزة</small><b class="w">' + p[2] + '</b>' +
+          (op ? (low ? '<button class="k3b low" data-act="k3-low">ما يكفي</button>' : '<button class="k3b" data-act="pk-go" data-i="' + pi + '">العب</button>') : '<span class="k3b">مستوى ' + KW[pi][1] + '</span>') + '</div>'; }).join('');
+      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p><div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
+      const m = document.querySelector('.k3m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
+  ACTS['k3-low'] = () => toast('رصيدك ما يكفي · افتح محارتك اليومية');
+}
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
