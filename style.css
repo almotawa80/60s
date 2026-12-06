@@ -10412,9 +10412,56 @@ body:has(.sh .result) #pl-chip,body:has(.sh .result) #pl-gift{display:none!impor
 html body .sh.pvx .result .rs-st3 .r b{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
 html body .rv3 .rv3-ch{transform:rotate(90deg)}html body .rv3[open] .rv3-ch{transform:rotate(-90deg)}
 /* Khalid 2026-12-07 (phone sideways, islands tiny): on short landscape screens the level card steps aside so the islands get the height */
-@media (orientation:landscape) and (max-height:600px){html body .ar.ar-kw .ar-me{display:none!important}}
 /* Khalid 2026-12-07: empty ranking = royal card with the full picture on top (every width, wide too) */
 html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) .lbx-empty.st-ill-e{background:linear-gradient(180deg,#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16)!important;border-radius:22px!important;box-shadow:0 6px 18px rgba(3,10,35,.3)!important;padding:0 0 18px!important;overflow:hidden;max-width:440px;margin:6px auto 12px!important;gap:6px}
 html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) .lbx-empty.st-ill-e .lbx-ill{width:100%!important;max-width:none!important;aspect-ratio:auto!important;height:min(30vh,230px)!important;object-fit:cover;object-position:50% 62%;-webkit-mask:none!important;mask:none!important;margin:0 0 8px!important;border-radius:0!important;display:block}
 html body .lbx-empty.st-ill-e b{font-size:19px;color:#fff;padding:0 16px}
 html body .lbx-empty.st-ill-e small{color:#A9C4EE;opacity:1;padding:0 16px}
+/* beta: shell card = full rounded card with all four edges (Khalid 2026-12-07 «مقصوصة في العامودي») */
+html body:not(#a):not(#b) .modal-back.mc .modal:has(.pl-m){border:1px solid rgba(124,196,255,.18)!important;border-radius:24px!important;max-width:340px;margin:0 auto;padding:18px 18px 14px!important;min-height:0!important}
+/* beta: class goal card as wide as the tabs above it (Khalid 2026-12-07) */
+html body #goal.lb-goal .goal{max-width:none}
+/* beta: quit + music buttons on the Kuwait challenge screens */
+.sp-ov .kw-tl{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;display:flex;gap:8px;z-index:4}
+.sp-ov .kw-tb{width:34px;height:34px;border-radius:50%;border:1px solid rgba(124,196,255,.18);background:#0E1938;color:#cfe0ff;display:grid;place-items:center;padding:0;cursor:pointer;opacity:.85}
+.sp-ov .kw-tb svg{width:17px;height:17px}
+.sp-ov .kw-tb.off{opacity:.55}
+.sp-ov{position:fixed}
+/* beta (Khalid 2026-12-07 «بطاقة المستوى تختفي في الافقي»): short landscape keeps the level card as one slim row so the islands stay big */
+@media (orientation:landscape) and (max-height:600px){
+html body .ar.ar-kw .ar-me{padding:6px 12px!important;min-height:0!important;height:auto!important;margin-bottom:0!important;gap:10px}
+html body .ar.ar-kw .ar-me .ar-ttb{width:40px!important;height:40px!important;flex:0 0 40px}
+html body .ar.ar-kw .ar-me .ar-ttb .avi,html body .ar.ar-kw .ar-me .ar-ttb img{width:40px!important;height:40px!important}
+html body .ar.ar-kw .ar-me .ar-lvb{padding:0!important;display:grid!important;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;row-gap:2px}
+html body .ar.ar-kw .ar-me .wt-t{display:none!important}
+html body .ar.ar-kw .ar-me .r1{grid-column:1;grid-row:1 / span 2;flex-direction:column;align-items:flex-start;gap:0;font-size:13px}
+html body .ar.ar-kw .ar-me .cw-bar{grid-column:2;grid-row:1;margin:0!important}
+html body .ar.ar-kw .ar-me .r2{grid-column:2;grid-row:2;font-size:11px;margin:0!important}
+}
+.sp-ov:has(> .kw-tl){padding-top:calc(env(safe-area-inset-top,0px) + 52px)}
+body:has(#sp-ov) .modal-back{z-index:1000!important}
+/* beta: real-opponent search screen (15s, then bot) */
+.sp-sk{justify-content:center;align-items:center;text-align:center}
+.sp-skw{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:340px;margin:auto}
+.sp-skv{display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:6px}
+.sp-skv .sp-pl{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:90px}
+.sp-skv .sp-av{width:84px;height:84px}
+.sp-skv small{font-size:13px;font-weight:700;color:#cfe0ff;max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp-vs{font-size:22px;font-weight:900;color:#F5C542;text-shadow:0 0 14px rgba(245,197,66,.5)}
+.sp-who{opacity:.55;filter:grayscale(.4)}
+.sp-who.in{opacity:1;filter:none;animation:spIn .45s ease-out}
+@keyframes spIn{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.sp-rad{position:relative;width:120px;height:120px;margin:6px 0}
+.sp-rad i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(57,199,207,.7);animation:spRad 2.4s ease-out infinite;opacity:0}
+.sp-rad i:nth-child(2){animation-delay:.8s}.sp-rad i:nth-child(3){animation-delay:1.6s}
+@keyframes spRad{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
+.sp-sk.found .sp-rad{visibility:hidden}
+.sp-skw h3{margin:0;font-size:22px;font-weight:900}
+.sp-skw .sub{margin:0;font-size:13px;color:#A9B7C6}
+.sp-skw .sub b{color:#F5C542;font-size:15px}
+.sp-skb{margin-top:14px;width:100%;background:#1A3D82!important;color:#fff!important;border:1px solid rgba(124,196,255,.18)!important;box-shadow:none!important}
+@media (prefers-reduced-motion:reduce){.sp-rad i{animation:none;opacity:.4}}
+/* beta: shell button bottom-right above the tab bar; pops open when tapped */
+#pl-gift.pl-pop{animation:plPop .5s ease-out}
+#pl-gift.pl-pop img{transform:scale(1.15)}
+@keyframes plPop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}

@@ -1740,7 +1740,7 @@ function psCheck0(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.
     const tg = () => ' ومن اليوم أنت «' + wtTitle(k) + '» 🎖'; o.tt = o.tt || {};
     if (!o.hi[k]) { o.hi[k] = 1; o.tt[k] = 1; psSave(o); psOv(psScene(k, '', 'أهلاً فيك!', PS_HI[k] + tg(), PS_GO[k], 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
     if (!o.tt[k] && WT1H[k]) { o.tt[k] = 1; psSave(o); psOv(psScene(k, '', 'عندي لك هدية!', 'من اليوم أنت «' + wtTitle(k) + '» 🎖' + (k === 'cur' ? '' : ' خلّص كل الجزر واهزمني في المواجهة الأخيرة، وأسلّمك لقبي ✨'), 'تمام', 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
-    if (k === 'cur') return;
+    if (k === 'cur' || K3_ON) return;
     const i = d.findIndex((x, j) => x && o[k].indexOf(j) < 0); if (i < 0) return;
     const L = psList(k), it = L[i], all = d.every(Boolean) && o[k].length + 1 >= L.length;
     AR.psNew = { k, i, all };
@@ -10071,13 +10071,16 @@ function pearlChip(){ let c = document.getElementById('pl-chip');
 /* beta: chip sits right of the notification bell when there is one (bell moves with screen width), else aligned with the bell's column; shell button right of the chip */
 function plPos(c){ /* Khalid 2026-12-06: counter + shell on the RIGHT, away from the bell */
   const R = Math.max(14, window.innerWidth / 2 - 224) + 10; c.style.left = 'auto'; c.style.right = Math.round(R) + 'px';
-  const g = document.getElementById('pl-gift'); if (g) { g.style.left = 'auto'; g.style.right = Math.round(R + c.offsetWidth + 14) + 'px'; } }
+  plGPos(R); }
+/* beta (Khalid 2026-12-07 «ما نخلي المحارة هني»): shell button sits bottom-right just above the tab bar */
+function plGPos(R){ const g = document.getElementById('pl-gift'); if (!g || g.hidden) return; if (R == null) R = Math.max(14, window.innerWidth / 2 - 224) + 10;
+  const nv = document.querySelector('.s-nav'), t = nv ? nv.getBoundingClientRect().top : window.innerHeight - 90; g.style.left = 'auto'; g.style.right = Math.round(R) + 'px'; g.style.top = Math.round(t - 42 - 14) + 'px'; }
 /* beta (Khalid 2026-12-06, like the gift button in a known Kuwaiti game): round shell button fixed bottom-left above the nav, home tab only; glows when ready, countdown when not */
 function plGift(){ let g = document.getElementById('pl-gift');
   const on = S.token && PL.bal != null && /^#\/s/.test(location.hash || '#/s') && !document.querySelector('.play') && document.querySelector('.s-nav');
   if (!on) { if (g) g.hidden = true; return; }
   if (!g) { g = document.createElement('button'); g.id = 'pl-gift'; g.type = 'button'; g.dataset.act = 'pl-chip'; g.setAttribute('aria-label', 'هديتك اليومية'); document.body.appendChild(g); }
-  g.hidden = false; g.classList.toggle('pl-rdy', !!PL.ready); const pc = document.getElementById('pl-chip'); if (pc && !pc.hidden) plPos(pc);
+  g.hidden = false; g.classList.toggle('pl-rdy', !!PL.ready); g.dataset.act = 'pl-gift'; plGPos();
   g.innerHTML = '<img src="img/mg/shell-c.webp?v=1" alt="">' + (PL.ready ? '<span class="pl-dot"></span>' : '<small>' + plLeft() + '</small>');
   clearTimeout(PL.gt); if (!PL.ready) PL.gt = setTimeout(() => { if (PL.next && new Date(PL.next) <= Date.now()) pearlCheck(); else plGift(); }, 60000); }
 function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h + ':' + String(m).padStart(2, '0'); }
@@ -10098,6 +10101,14 @@ function plFly(src, from, to){ if (!src || to <= from) { PL.bal = to; return; } 
     an.onfinish = () => { im.remove(); landed++; const v = landed >= n ? to : Math.round(from + (to - from) * landed / n); if (b) b.textContent = v; PL.bal = v; PL.shown = v;
       c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); try { FX.play('coin', .5); } catch(e){} }; }, 500 + k * 90); }
 function plFlyEnd(){ if (PL.fly && PL.flyTo != null) PL.bal = PL.flyTo; PL.fly = false; PL.flyTo = null; const c = document.getElementById('pl-chip'); if (c) c.classList.remove('pl-front'); document.querySelectorAll('.pl-fly').forEach(e => e.remove()); }
+/* tap the ready shell: it opens in place and the pearls fly up into the counter (same motion as a win); not ready → the countdown card */
+ACTS['pl-gift'] = async g => { if (!PL.ready) return shellOpen(); if (g.classList.contains('pl-busy')) return; g.classList.add('pl-busy');
+  try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { next: r.next, ready: false });
+    if (r.ok) { g.classList.remove('pl-rdy'); g.classList.add('pl-pop'); const im = g.querySelector('img'); if (im) im.src = 'img/mg/shell-o.webp?v=1'; const d = g.querySelector('.pl-dot'); if (d) d.remove();
+      try { FX.win(false); } catch(e){} plFly(g, from, r.bal); setTimeout(() => { plFlyEnd(); g.classList.remove('pl-pop', 'pl-busy'); pearlChip(); }, 2600); }
+    else { PL.bal = r.bal; g.classList.remove('pl-busy'); pearlChip(); shellOpen(); }
+  } catch(e){ g.classList.remove('pl-busy'); toast('النت ضعيف… جرّب مرة ثانية'); } };
+window.addEventListener('resize', () => setTimeout(() => plGPos(), 120));
 ACTS['pl-chip'] = () => shellOpen();
 ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.classList.add('pl-op');
   try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { bal: r.bal, next: r.next, ready: false });
@@ -10148,25 +10159,58 @@ function spDots(){ const me = SP.me, op = SP.op, c = (x, o) => '<i class="' + (x
   return Array.from({ length: 10 }, (_, k) => c(me[k], 0)).join('') + '<b></b>' + Array.from({ length: 10 }, (_, k) => c(op[9 - k], 1)).join(''); }
 function spClk(){ const left = Math.max(0, SP.secs - (performance.now() - SP.t0) / 1000), e = document.getElementById('sp-clk'); if (!e) return left;
   e.querySelector('b').textContent = Math.ceil(left); e.querySelector('.arc').style.strokeDashoffset = (276.5 * (1 - left / SP.secs)).toFixed(1); e.classList.toggle('hurry', left <= 10); return left; }
-async function spStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
-  try { r = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ return toast('النت ضعيف… جرّب مرة ثانية'); }
-  if (AR.gen !== g) return; PL.tk = null;
-  Object.assign(SP, { g, run: r.run, q: r.q, k: r.k.map((x, n) => (((x - 7 * (n + 1)) % 4) + 4) % 4), bot: r.bot || [], secs: r.secs || 60, i: 0, me: [], op: [], ans: [], streak: 0, done: false, tk, isl: tk.i });
-  const h = AR.h || {}, ho = spHost();
+/* beta (Khalid 2026-12-06 «خصم حقيقي انتظار ١٥ ثانية»): look for a real player on the same price card for 15s (rpc kw_seek every 1.5s, sql/kw_live.sql); nobody → the bot (kw_speed_start). Live: both get the same 10 questions and start together, kw_speed_tick every 1s shows his circles, kw_live_finish waits for him. */
+const SP_SEEK = 15;
+const spOpAv = v => /^[bg][1-4]$/.test(v || '') ? 'p' + ((v.charAt(0) === 'g' ? 6 : 0) + +v.charAt(1)) : (v || 'p1');
+const spMe = () => avI((AR.h || {}).avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1');
+async function spStart(tk){ if (!tk) return; const g = ++AR.gen; SP.done = true; SP.seek = g;
+  const ov = document.createElement('div'); ov.className = 'play sp-ov sp-sk'; ov.id = 'sp-ov';
+  ov.innerHTML = '<div class="sp-skw"><div class="sp-skv"><div class="sp-pl"><span class="sp-av">' + spMe() + '</span><small>أنت</small></div><b class="sp-vs">VS</b>' +
+    '<div class="sp-pl op"><span class="sp-av sp-who" id="sp-who"></span><small id="sp-skn">…</small></div></div>' +
+    '<div class="sp-rad"><i></i><i></i><i></i></div><h3 id="sp-skh">ندوّر لك خصم…</h3><p class="sub" id="sp-skp">باقي <b id="sp-sks">' + SP_SEEK + '</b> ثانية، وإذا ما لقينا أحد تلعب مع خصم آلي</p>' +
+    '<button class="btn soft sp-skb" data-act="sp-bot" id="sp-skb" hidden>العب مع خصم آلي الحين</button></div>';
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
+  for (let k = 1; k <= 12; k++) { const im = new Image(); im.src = (avI('p' + k).match(/src="([^"]+)/) || [])[1] || ''; }
+  let f = 0; const who = document.getElementById('sp-who'), spin = setInterval(() => { if (!document.getElementById('sp-who') || SP.seek !== g) return clearInterval(spin); who.innerHTML = avI('p' + (1 + (f++ % 12))); }, 380);
+  const t0 = performance.now(); let r = null;
+  while (!r && SP.seek === g && AR.gen === g) {
+    const el = (performance.now() - t0) / 1000, sk = document.getElementById('sp-sks'); if (sk) sk.textContent = Math.max(0, Math.ceil(SP_SEEK - el));
+    if (el > 7) { const bb = document.getElementById('sp-skb'); if (bb) bb.hidden = false; }
+    if (el >= SP_SEEK || SP.toBot) break;
+    try { const x = await rpc('kw_seek', { p_token: S.token, p_ticket: tk.id }); if (x && x.run) r = x; } catch(e){ if (/used_ticket|not_speed/.test(String(e && e.message))) break; }
+    if (!r) await new Promise(z => setTimeout(z, 1500)); }
+  clearInterval(spin); if (SP.seek !== g || AR.gen !== g) return;
+  if (!r) { try { const x = await rpc('kw_leave', { p_token: S.token }); if (x && x.run) r = x; } catch(e){} }
+  if (AR.gen !== g) return;
+  if (r) { const w = document.getElementById('sp-who'), n = document.getElementById('sp-skn'), h = document.getElementById('sp-skh'), p = document.getElementById('sp-skp'), bb = document.getElementById('sp-skb');
+    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('in'); } if (n) n.textContent = (r.opp && r.opp.n) || 'خصمك'; if (h) h.textContent = 'لقينا خصمك!'; if (p) p.textContent = ''; if (bb) bb.hidden = true;
+    ov.classList.add('found'); try { FX.tick(); } catch(e){} await new Promise(z => setTimeout(z, 900)); if (AR.gen !== g) return; }
+  else { try { r = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } if (AR.gen !== g) return; }
+  ov.remove(); spRun(r, tk, g); }
+ACTS['sp-bot'] = () => { SP.toBot = true; const b = document.getElementById('sp-skb'); if (b) b.disabled = true; };
+async function spRun(r, tk, g){ PL.tk = null; SP.toBot = false; SP.seek = 0;
+  const live = !!r.live, go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 2400);
+  Object.assign(SP, { g, run: r.run, q: r.q, k: r.k.map((x, n) => (((x - 7 * (n + 1)) % 4) + 4) % 4), bot: r.bot || [], secs: r.secs || 60, i: 0, me: [], op: [], ans: [], streak: 0, done: false, tk, isl: tk.i, live, odone: false, tb: false, t0: 0 });
+  const ho = spHost(), opA = live ? avI(spOpAv(r.opp && r.opp.av)) : '<img src="' + ho[1] + '" alt="">', opN = live ? ((r.opp && r.opp.n) || 'خصمك') : ho[0];
   const ov = document.createElement('div'); ov.className = 'play sp-ov'; ov.id = 'sp-ov';
-  ov.innerHTML = '<div class="sp-top"><div class="sp-pl"><span class="sp-av">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1') + '</span><small>أنت</small></div>' +
+  ov.innerHTML = '<div class="sp-top"><div class="sp-pl"><span class="sp-av">' + spMe() + '</span><small>أنت</small></div>' +
     '<div class="sp-clk" id="sp-clk"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="arc"/></svg><div><b>' + SP.secs + '</b><small>ثانية</small></div></div>' +
-    '<div class="sp-pl op"><span class="sp-av"><img src="' + ho[1] + '" alt=""></span><small>' + esc(ho[0]) + '</small></div></div>' +
+    '<div class="sp-pl op' + (live ? ' live' : '') + '"><span class="sp-av">' + opA + '</span><small>' + esc(opN) + '</small></div></div>' +
     '<div class="sp-row" id="sp-row">' + spDots() + '</div><div class="sp-q" id="sp-q"></div><div class="sp-opts" id="sp-opts"></div><div class="sp-combo" id="sp-combo"></div><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
-  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await new Promise(z => setTimeout(z, 800)); }
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
+  let last = 0; while (performance.now() < go) { if (AR.gen !== g) return; const n = Math.min(3, Math.ceil((go - performance.now()) / 800)), c = document.querySelector('#sp-cin b'); if (!c) return;
+    if (n !== last) { c.textContent = n; last = n; try { FX.tick(); } catch(e){} } await new Promise(z => setTimeout(z, 50)); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove();
   SP.t0 = performance.now(); spShow();
   SP.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SP.iv);
     const left = spClk(), el = SP.secs - left; let ch = false;
-    while (SP.op.length < SP.bot.length && SP.bot[SP.op.length].t <= el) { SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); ch = true; }
+    if (live) { if (!SP.tb && performance.now() - (SP.tl || 0) > 1000) spTick(g); }
+    while (SP.op.length < SP.bot.length && (live || SP.bot[SP.op.length].t <= el)) { SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); ch = true; }
     if (ch) { const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots(); }
-    if (left <= 0 || (SP.me.length >= 10 && (SP.op.length >= SP.bot.length))) spEnd(); }, 100); }
+    if (left <= 0 || (SP.me.length >= 10 && (live || SP.op.length >= SP.bot.length))) spEnd(); }, 100); }
+async function spTick(g){ SP.tb = true; SP.tl = performance.now();
+  try { const x = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (AR.gen === g && x && x.o) { SP.bot = x.o; SP.odone = !!x.done; } } catch(e){}
+  SP.tb = false; }
 function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (!q || !qe) return;
   qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10</small><h2>' + esc(q.b) + '</h2>';
   oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join(''); SP.lock = false; }
@@ -10180,7 +10224,14 @@ ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; 
 async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv); const g = SP.g;
   while (SP.op.length < SP.bot.length && SP.bot[SP.op.length].t <= SP.secs) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0);
   const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
-  let x = null; for (let k = 0; k < 3 && !x; k++) { try { x = await rpc('kw_speed_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){ await new Promise(z => setTimeout(z, 1200)); } }
+  let x = null;
+  if (SP.live) { const qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (oe) oe.innerHTML = ''; if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>';
+    for (let k = 0; k < 60 && AR.gen === g; k++) { let y = null; try { y = await rpc('kw_live_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){}
+      if (y && !y.wait) { x = y; break; }
+      try { const o = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (o && o.o) { SP.bot = o.o; while (SP.op.length < SP.bot.length) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); const rw2 = document.getElementById('sp-row'); if (rw2) rw2.innerHTML = spDots(); } } catch(e){}
+      await new Promise(z => setTimeout(z, 1500)); }
+    if (x) { SP.op = []; const n = x.opp || 0; for (let k = 0; k < SP.bot.length; k++) SP.op.push(SP.bot[k].ok ? 1 : 0); if (SP.op.filter(v => v === 1).length !== n) SP.op = Array.from({ length: Math.max(n, SP.op.length) }, (_, k) => k < n ? 1 : 0); const rw3 = document.getElementById('sp-row'); if (rw3) rw3.innerHTML = spDots(); } }
+  else for (let k = 0; k < 3 && !x; k++) { try { x = await rpc('kw_speed_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){ await new Promise(z => setTimeout(z, 1200)); } }
   if (AR.gen !== g) return;
   if (!x) { toast('النت ضعيف… النتيجة تنحسب أول ما يرجع'); return spClose(); }
   const w = x.result === 'win', d = x.result === 'draw';
@@ -10189,7 +10240,15 @@ async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
-function spClose(){ clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+function spClose(){ if (SP.seek) { SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {}); } clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+/* beta (Khalid 2026-12-07 «مافيه زر خروج… وكتم صوت الموسيقى»): ✕ and music buttons on the speed / grid / split screens. Quitting keeps the entry fee spent; speed sends what was answered so the round still settles for both. */
+const KW_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14"/><path d="M13 12H4.5M8.5 8 4.5 12l4 4"/></svg>';
+function kwTools(ov){ if (!ov || ov.querySelector('.kw-tl')) return; ov.insertAdjacentHTML('afterbegin', '<div class="kw-tl"><button class="kw-tb" data-act="kw-quit" aria-label="الخروج من الجولة">' + KW_X + '</button><button class="kw-tb ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button></div>'); }
+ACTS['kw-quit'] = async () => { const ov = document.getElementById('sp-ov'); if (!ov) return; if (ov.querySelector('.sp-res,.gd-res,.sm-res')) return spClose();
+  if (!await ask('اللؤلؤ اللي دخلت فيه ما يرجع، والجولة تنحسب لك بالأسئلة اللي جاوبتها.', { title: 'تطلع من الجولة؟', ok: 'خروج', cancel: 'أكمل', danger: true, safe: true })) return;
+  const sp = !ov.classList.contains('gd-ov') && !ov.classList.contains('sm-ov') && !ov.classList.contains('sp-sk') && SP.run && !SP.done;
+  if (sp) { const a = { p_token: S.token, p_run: SP.run, p_ans: SP.ans.slice() }; rpc(SP.live ? 'kw_live_finish' : 'kw_speed_finish', a).then(x => { if (x && x.bal != null) { PL.bal = x.bal; pearlChip(); } }).catch(() => {}); }
+  spClose(); };
 ACTS['sp-close'] = () => spClose();
 ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
 /* beta (Khalid 2026-12-06): «شبكة الجزيرة» on Kuwait islands 4-6. 3x3 quiz tic-tac-toe, a Kuwait topic per cell (island picture), turns, each player's own 60s clock (ring round his picture) runs only on his turn.
@@ -10218,7 +10277,7 @@ async function gdStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
   const ov = document.createElement('div'); ov.className = 'play sp-ov gd-ov'; ov.id = 'sp-ov';
   ov.innerHTML = '<div class="gd-top">' + gdRing('me', avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1'), 'أنت', 60) + '<div class="gd-tw"><span id="gd-tn">' + (r.first === 1 ? 'أنت تبدأ' : 'خصمك يبدأ') + '</span></div>' + gdRing('op', '<img class="av" src="' + ho[1] + '" alt="">', ho[0], 60) + '</div>' +
     '<div class="gd-grid" id="gd-grid"></div><div class="gd-qa" id="gd-qa"></div><p class="gd-hint" id="gd-hint">٣ على خط واحد تفوز · وإلا اللي عنده مربعات أكثر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw();
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw();
   for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(800); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(1500); if (AR.gen !== g) return; /* server gives a 4s lead */
   GD.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(GD.iv); gdClk(); }, 100);
@@ -10280,7 +10339,7 @@ async function smStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
   const ov = document.createElement('div'); ov.className = 'play sp-ov sm-ov'; ov.id = 'sp-ov';
   ov.innerHTML = smCard('op', '<img class="av" src="' + ho[1] + '" alt="">', ho[0]) + '<div class="sm-mid" id="sm-mid"></div>' + smCard('me', '<span class="av">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1') + '</span>', 'أنت') +
     '<p class="gd-hint">ساعتك تمشي بس في دورك · الغلط ينقص ٥ ثواني · اللي تخلص ساعته أول يخسر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick();
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick();
   for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(800); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(1500); if (AR.gen !== g) return;
   SM.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SM.iv); smTick(); }, 100);
@@ -10359,6 +10418,8 @@ if (K3_ON) {
 }
 /* Khalid 2026-12-07 (phone turned sideways): the counter + shell kept the old spot, re-place them on resize/rotate */
 { let rt = 0; const rp = () => { clearTimeout(rt); rt = setTimeout(() => { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); }, 120); }; window.addEventListener('resize', rp); window.addEventListener('orientationchange', rp); }
+/* beta (Khalid 2026-12-07 «نحذف الجواز… ما نحتاجه خلاص»): no passport button and no island stamp scenes; the host's first welcome stays. */
+if (K3_ON) psBtn = () => '';
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
