@@ -10612,3 +10612,10 @@ html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0
 @keyframes smDotIn{from{transform:scale(0)}60%{transform:scale(1.3)}to{transform:scale(1)}}
 .sm-pr i{width:16px!important;height:16px!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important}.sm-pr.many i{width:11px!important;height:11px!important}.sm-pr i img{width:100%!important;height:100%!important;object-fit:contain!important;max-width:none!important}
 @media (max-height:600px){.sm-pr{min-height:12px}.sm-pr i{width:12px!important;height:12px!important}.sm-clk .n{gap:4px}}
+/* Khalid 15:56: island challenge questions look like the curricula/class round (light question card + white answers) */
+.sp-ov .sp-q{background:linear-gradient(180deg,#FFF8E6,#FBEFD0);border:2px solid #E8B84A;box-shadow:0 4px 0 #9DABC4;color:#0C2862}
+.sp-ov .sp-q small{color:#8A6A2A}
+.sp-ov .sp-q h2{color:#0C2862}
+.sp-ov .sp-opts button{background:#F8F9FC;color:#0C2862;border:0;box-shadow:0 5px 0 #9DABC4}
+.sp-ov .sp-opts .ok{background:linear-gradient(180deg,#F5C542,#D9A520);color:#0E1938;box-shadow:0 5px 0 #9C7414}
+.sp-ov .sp-opts .no,.sp-ov .sp-opts .off{opacity:.45}
