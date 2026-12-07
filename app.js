@@ -10468,6 +10468,11 @@ if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); 
     const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
     g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); };
   setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000); }
+/* Khalid 2026-12-07 «نضيف تروسية زجاجية»: on inner pages a frosted navy bar fades in behind the back button + pearl counter once the page is scrolled, so they never float over the content */
+if (NB3) { const hd = () => { let e = document.getElementById('nb3-hd'); const sub = document.body.classList.contains('nb3') && !document.body.classList.contains('nb3-main');
+    const y = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, ($app && $app.scrollTop) || 0, (() => { const sc = $app && $app.querySelector('.s-pgc'); return sc ? sc.scrollTop : 0; })());
+    if (!e) { if (!sub) return; e = document.createElement('div'); e.id = 'nb3-hd'; document.body.appendChild(e); } e.classList.toggle('on', sub && y > 8); };
+  document.addEventListener('scroll', hd, true); window.addEventListener('hashchange', () => setTimeout(hd, 60)); setInterval(hd, 800); }
 /* Khalid 2026-12-07 «خل النافذة في الوسط سواء في الافقي او العامودي»: the study sheets (grade, subjects, lessons) open centred */
 { const mc = () => { const b = [...document.querySelectorAll('.modal-back')].pop(); if (b) b.classList.add('mc'); };
   const _g = stpGSheet, _s = stpSSheet, _l = stpLSheet, _1 = stpL1;
