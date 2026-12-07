@@ -966,7 +966,8 @@ const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false
 try { const w = sessionStorage.getItem('mc_aw'); sessionStorage.removeItem('mc_aw'); if (w) AR.w = w; } catch(e){}
 window.addEventListener('pagehide', () => { try { if (!document.body.classList.contains('wide') && S.token && S.tab && !S.demo) { sessionStorage.setItem('mc_stab', S.tab); if (S.tab === 'ar' && AR.w) sessionStorage.setItem('mc_aw', AR.w); } } catch(e){} });
 /* v621 (Khalid 👍): 3D floating-island art per subject card (img/ar/*.webp from his ChatGPT renders) */
-const AR_IMG = { 'القرآن الكريم': 'qrn', 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc' };
+const AR_IMG = { 'القرآن الكريم': 'qrn', 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc',
+  /* secondary g10-12 (2026-12-07): borrowed island art until own pictures arrive */ 'الفيزياء': 'sci', 'الكيمياء': 'sci', 'الأحياء': 'sci', 'الجيولوجيا': 'soc', 'الحاسوب': 'gen', 'اللغة الفرنسية': 'eng', 'التاريخ': 'soc', 'الجغرافيا': 'soc', 'علم النفس': 'gen', 'الدستور وحقوق الإنسان': 'soc', 'الفلسفة': 'gen' };
 const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD60A', '#8F6B00'], g: ['#30D158', '#1B8A3A'] };
 const AR_SUBJ = {
   'cont:asia': { n: 'آسيا', c: 'g', b: ['globe', 'pin', 'flag'] }, 'cont:africa': { n: 'أفريقيا', c: 'y', b: ['globe', 'pin', 'flag'] }, 'cont:europe': { n: 'أوروبا', c: 'b', b: ['globe', 'pin', 'flag'] },
@@ -985,10 +986,13 @@ const AR_SUBJ = {
   'اللغة العربية': { n: 'عربي', c: 'r', b: ['أ', 'ب', 'ت'] },
   'اللغة الإنجليزية': { n: 'إنجليزي', c: 'b', b: ['A', 'B', 'C'] },
   'الرياضيات': { n: 'رياضيات', c: 'y', b: ['+', '×', '='] },
-  'العلوم': { n: 'علوم', c: 'g', b: ['?', 'bulb', '!'] }
+  'العلوم': { n: 'علوم', c: 'g', b: ['?', 'bulb', '!'] },
+  'الفيزياء': { n: 'فيزياء', c: 'b', b: ['?', 'bulb', '!'] }, 'الكيمياء': { n: 'كيمياء', c: 'g', b: ['?', 'bulb', '!'] }, 'الأحياء': { n: 'أحياء', c: 'g', b: ['?', 'bulb', '!'] }, 'الجيولوجيا': { n: 'جيولوجيا', c: 'y', b: ['globe', 'pin', 'flag'] },
+  'الحاسوب': { n: 'حاسوب', c: 'b', b: ['?', 'bulb', '!'] }, 'اللغة الفرنسية': { n: 'فرنسي', c: 'b', b: ['A', 'B', 'C'] }, 'التاريخ': { n: 'تاريخ', c: 'y', b: ['globe', 'pin', 'flag'] }, 'الجغرافيا': { n: 'جغرافيا', c: 'b', b: ['globe', 'pin', 'flag'] },
+  'علم النفس': { n: 'علم النفس', c: 'r', b: ['?', 'bulb', '!'] }, 'الدستور وحقوق الإنسان': { n: 'الدستور', c: 'r', b: ['globe', 'pin', 'flag'] }, 'الفلسفة': { n: 'فلسفة', c: 'y', b: ['?', 'bulb', '!'] }
 };
 /* v508 (Khalid, soft opening): the student arena shows only Islamic + the general card (general, quick, memory); add names here to show the rest later */
-const AR_SHOW = ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'عامة'];
+const AR_SHOW = ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'الفيزياء', 'الكيمياء', 'الأحياء', 'الجيولوجيا', 'الحاسوب', 'اللغة الفرنسية', 'التاريخ', 'الجغرافيا', 'علم النفس', 'الدستور وحقوق الإنسان', 'الفلسفة', 'عامة'];
 /* v932 (Khalid approved the worlds plan 2026-12-01): every island says its topic under its name, so nobody enters «عطارد» blind */
 const AR_T = {"cont:asia": "🌏 دول آسيا والخليج", "cont:africa": "🦁 دول أفريقيا", "cont:europe": "🏰 دول أوروبا", "cont:americas": "🗽 دول الأمريكتين", "cont:oceania": "🌊 أستراليا والمحيطات", "sol:mercury": "⚡ سرعة بديهة وألغاز", "sol:venus": "⭐ مشاهير وشخصيات", "sol:earth": "🐪 حيوانات وطبيعة", "sol:mars": "🫀 جسم الإنسان والصحة", "sol:jupiter": "🪐 الكواكب والقمر", "sol:saturn": "🎬 كرتون ومسلسلات", "sol:uranus": "💡 اختراعات وماركات", "sol:neptune": "🚀 النجوم والكون والرحلات", "art:colors": "🎨 ألوان ورسم ورسّامين", "art:khatt": "✒️ الخط العربي وأدواته", "art:arch": "🕌 مساجد ومباني", "art:craft": "🧶 سدو وصياغة وحِرف", "hist:seerah": "🕋 حياة النبي ﷺ", "hist:prophets": "📖 قصص الأنبياء", "hist:caliphs": "🏛️ الخلفاء الراشدون", "hist:states": "🗺️ الدول الإسلامية", "hist:scholars": "🔭 علماء المسلمين", "hist:ancient": "🏺 الحضارات القديمة", "hist:voyages": "⛵ الرحلات والاكتشافات"};
 function arSubj(s, i){ if (/:boss$/.test(s || '')) return { n: 'المواجهة الأخيرة', c: 'r', b: ['star', 'star', 'star'] }; if (kwIx(s) >= 0) return { n: KW[kwIx(s)][0], c: 'b', b: ['star', 'star', 'star'] }; if (s === 'isl:mix') return { n: 'خلطة الديرة', c: 'b', b: ['star', 'star', 'star'] }; return AR_SUBJ[s] || { n: s, c: 'rbyg'[(i || 0) % 4], b: ['?', 'bulb', '!'] }; }
