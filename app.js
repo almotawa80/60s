@@ -5843,7 +5843,7 @@ ACTS['nm-fix'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).fi
   modal(`<div class="col nm1" data-cid="${c.id}"><h3>🔓 فك جهاز «${nm}»؟</h3>
     <p class="sub">${i.devices ? `دخل باسمه ${i.devices === 1 ? 'جهاز واحد' : i.devices + ' أجهزة'} من ${d}${i.rounds ? `، ولعب <b>${i.rounds} ${i.rounds === 1 ? 'جولة' : 'جولات'}</b> (${nf(i.points)} نقطة)` : i.arena ? '، ولعب في التحدي العام بس' : '، وما لعب شي'}.` : 'ما دخل أي جهاز بهالاسم للحين.'}</p>
     ${i.rounds || i.arena ? `<label class="nm-wipe"><input type="checkbox" id="nm-w"><span>أحد ثاني لعب باسمه؟ امسح جولات هالجهاز</span></label>` : ''}
-    <p class="sub">الجهاز يطلع من الحساب، والاسم يرجع في قائمة الصف، ويتغيّر رمز الدخول. النقاط تبقى.</p>
+    <p class="sub">الجهاز يطلع من الحساب ويتغيّر رمز الدخول، والنقاط تبقى. بعدها عطه الرمز الجديد يدخل فيه (إذا قائمة الأسماء انقفلت، الرمز هو طريقه الوحيد).</p>
     <button class="btn" data-act="nm-go" data-id="${s.id}" data-cid="${c.id}">فك الجهاز</button>
     ${s.claim_at ? `<button class="btn ghost" data-act="nm-x" data-id="${s.id}" data-cid="${c.id}">مو مشكلة، تجاهل</button>` : ''}</div>`).classList.add('rt-mid'); };
 ACTS['nm-go'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (!s) return; const w = document.getElementById('nm-w');
@@ -9660,7 +9660,7 @@ ACTS['jn-out'] = () => { history.replaceState(null, '', '#/s'); if (S.token) loa
 ACTS['jn-code'] = () => { modal(`<form class="col" data-form="jn-code-go"><h3>ادخل برمزك</h3><p class="sub">إذا دخلت قبل من جهاز ثاني، اكتب رمزك الخاص وترجع لنقاطك.</p>
     <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
     <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
-    <p class="sub center jn-lkh">ما تعرف رمزك؟ اطلب من معلمك يضغط على اسمك في صفحة الصف ← «فك الجهاز»، وبعدها اختر اسمك من جديد ونقاطك ما تضيع.</p></form>`);
+    <p class="sub center jn-lkh">${JN.step === 'closed' ? 'ما تعرف رمزك؟ اطلب رمزك الخاص من معلمك واكتبه هني، ونقاطك ما تضيع.' : 'ما تعرف رمزك؟ اطلب من معلمك يضغط على اسمك في صفحة الصف ← «فك الجهاز»، وبعدها اختر اسمك من جديد ونقاطك ما تضيع.'}</p></form>`); /* 2026-12-07 (ChatGPT review, checked): a closed list has no names to pick, so the closed hint asks for the code instead */
   setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); };
 ACTS['jn-code-go'] = f => { const code = normCode(f.code.value).toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 6) { document.getElementById('jlerr').innerHTML = '<div class="err">اكتب الرمز كامل (6 خانات)</div>'; return; }
