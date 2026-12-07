@@ -10537,7 +10537,7 @@ function secDraw(){ const box = document.getElementById('sec'); if (!box) return
   if (m === 'set') foot = (k === 'pic' ? '<button class="btn" data-act="sec-next"' + (SEC.sel.length < n ? ' disabled' : '') + '>التالي</button>' : '') +
       '<button class="link sec-l" data-act="sec-sw">' + (k === 'pic' ? 'أبي أرقام بدال الصور' : 'أبي صور بدال الأرقام') + '</button>' + (SEC.from === 'me' ? '<button class="link sec-l" data-act="close-modal">إلغاء</button>' : '<button class="link sec-l" data-act="sec-later">بعدين</button>');
   else if (m === 'confirm') foot = '<button class="link sec-l" data-act="sec-again">نسيت؟ اختار من جديد</button>';
-  else foot = '<button class="link sec-l" data-act="sec-code">عندي الرمز الخاص (٦ خانات)</button><p class="sub center sec-f">نسيت ' + (k === 'pic' ? 'صورك' : 'رمزك') + '؟ اطلب من معلمك يضغط على اسمك ← «فك الجهاز»</p>';
+  else foot = '<button class="link sec-l" data-act="sec-code">عندي الرمز الخاص (٦ خانات)</button><p class="sub center sec-f">نسيت ' + (k === 'pic' ? 'صورك' : 'رمزك') + '؟ ' + (JN.step === 'closed' ? 'اطلب رمزك الخاص من معلمك' : 'اطلب من معلمك يضغط على اسمك ← «فك الجهاز»') + '</p>';
   box.innerHTML = top + '<h3>' + t + '</h3>' + (p ? '<p class="sub center">' + p + '</p>' : '') + slots + pad +
     (m === 'set' && k === 'pic' ? '<div class="sec-tip">لا تقول صورك لأحد، حتى أصحابك</div>' : m === 'set' ? '<div class="sec-tip">لا تختار ١٢٣٤ ولا سنة ميلادك</div>' : '') +
     (SEC.err ? '<div class="err" role="alert">' + esc(SEC.err) + '</div>' : '') + foot; }
