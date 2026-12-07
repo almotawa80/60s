@@ -10792,9 +10792,9 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 (() => { try { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const C = m.content.replace(/,?\s*viewport-fit=cover/, '') + ',viewport-fit=cover', A = C.replace(',viewport-fit=cover', '');
   const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
   let key = '';
-  const run = () => { const k = screen.width + 'x' + screen.height + ':' + ((screen.orientation || {}).type || orientation); if (k === key) return; key = k;
+  const run = () => { const k = (innerWidth > 560 ? 'in' : 'out') + ':' + ((screen.orientation || {}).type || orientation); /* v1264: screen.* stays 461x678 on the Duo folded or not, so key on the inner width bucket */ if (k === key) return; key = k;
     m.content = C; document.documentElement.classList.remove('lbx');
-    setTimeout(() => { const side = Math.max(env('left'), env('right')), port = screen.height > screen.width; if (port && side > 20) { m.content = A; document.documentElement.classList.add('lbx'); } }, 120); };
+    setTimeout(() => { const side = Math.max(env('left'), env('right')), port = innerHeight > innerWidth; if (port && side > 20) { m.content = A; document.documentElement.classList.add('lbx'); } }, 120); };
   run(); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
 } catch (e) {} })();
 
