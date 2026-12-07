@@ -10602,3 +10602,4 @@ html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0
 .sec .err{background:rgba(232,184,74,.1);color:#F5D27A;font-size:14px;padding:8px 12px}
 .sec-gr,.sec-kp{max-width:330px}
 @media (max-height:600px){.sec{gap:6px}.sec .sub:not(.sec-f),.sec-tip{display:none}.sec-gr button{height:48px}.sec-gr,.sec-kp{max-width:300px;padding:8px;gap:6px}.sec-kp button{height:40px;font-size:22px}.sec-sl i{width:44px;height:44px}.sec-sl img{width:34px;height:34px}.sec-pins i{width:40px;height:44px}.sec h3{font-size:18px}.sec-back .modal{padding:14px 16px 12px}}
+.sp-opts button.pick{outline:3px solid #E8B84A;outline-offset:-3px;animation:smPick .7s ease-in-out infinite alternate}@keyframes smPick{to{box-shadow:0 0 0 6px rgba(232,184,74,.18)}}

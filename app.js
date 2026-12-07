@@ -10374,10 +10374,13 @@ function smAsk(q){ if (SM.done || !q) return; SM.who = 1; SM.run0 = performance.
   smMid('<div class="sp-q"><small>السؤال ' + q.n + '</small><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="sm-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>'); }
 ACTS['sm-a'] = b => { if (SM.busy || SM.who !== 1) return; smAnswer(+b.dataset.n); };
 async function smAnswer(a){ if (SM.busy || SM.done) return; SM.busy = true; const g = SM.g; let r = null;
+  /* Khalid 15:27 (بوبيان: result shows seconds after the tap on a weak net): the tap shows at once (chosen answer glows, clock stops) while the server checks */
+  if (SM.run0 != null) { SM.el = (performance.now() - SM.run0) / 1000; SM.c[0] = Math.max(0, SM.c[0] - SM.el); SM.run0 = null; smTick(); }
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'pick' : 'off')); haptic(); try { FX.tick(); } catch(e){} }
   for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_split_answer', { p_token: S.token, p_run: SM.run, p_a: a }); } catch(e){ await gdSleep(900); } }
-  if (AR.gen !== g) return; if (!r) { SM.busy = false; return toast('النت ضعيف… حاول مرة ثانية'); }
+  if (AR.gen !== g) return; if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); SM.run0 = performance.now(); return toast('النت ضعيف… حاول مرة ثانية'); }
   SM.run0 = null; SM.c[0] = +r.c[0]; SM.who = 0; smTick();
-  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off')); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); if (!r.ok) smPen(0); }
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); if (!r.ok) smPen(0); }
   else smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>');
   await gdSleep(1100); if (AR.gen !== g) return;
   if (r.mv) { await smBot(r.mv, r.c, g); if (AR.gen !== g) return; }
