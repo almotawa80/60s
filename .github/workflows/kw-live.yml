@@ -4,7 +4,7 @@ name: kw-live
 on:
   push:
     branches: [beta]
-    paths: ['tests/kw-live.spec.js', '.github/workflows/kw-live.yml']
+    paths: ['tests/kw-live.spec.js', 'tests/kw-screens.spec.js', 'tests/kw-run.txt', '.github/workflows/kw-live.yml']
   workflow_dispatch:
 concurrency: { group: kw-live, cancel-in-progress: false }
 jobs:
@@ -18,8 +18,8 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test kw-live.spec.js --trace off
-        env: { KW_LIVE: '1' }
+      - run: npx playwright test $(cat kw-run.txt) --trace off
+        env: { KW_LIVE: '1', KW_SCREENS: '1' }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: kw-live-report, path: tests/report, retention-days: 7 }
