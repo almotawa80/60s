@@ -2251,7 +2251,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'home') return renderHome();
   if (k === 'bd') return sPage('bd', '<div class="s-pgc">' + badgesHtml() + '</div>');
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
-    return sPage('me', '<div class="s-pgc"><h3>أنا</h3><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
+    return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
       '<div class="s-me-o s-me-3">' + [['s-rep-me', 75, 'تقريري'], ['s-lvl', 82, 'مستواي'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
       stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
@@ -10075,7 +10075,7 @@ function pearlChip(){ let c = document.getElementById('pl-chip');
 }
 /* beta: chip sits right of the notification bell when there is one (bell moves with screen width), else aligned with the bell's column; shell button right of the chip */
 function plPos(c){ /* Khalid 2026-12-06: counter + shell on the RIGHT, away from the bell */
-  const R = Math.max(14, window.innerWidth / 2 - 224) + 10; c.style.left = 'auto'; c.style.right = Math.round(R) + 'px';
+  const R = Math.max(14, window.innerWidth / 2 - 224) + 10; if (typeof NB3 !== 'undefined' && NB3 && document.body.classList.contains('nb3')) { c.style.right = 'auto'; c.style.left = Math.round(R) + 'px'; c.classList.add('pl-l'); } /* Khalid 2026-12-07: pearls always top-left; the right slot = my picture + level (islands) or back (inner pages) */ else { c.style.left = 'auto'; c.style.right = Math.round(R) + 'px'; c.classList.remove('pl-l'); } /* Khalid 2026-12-07 👍: inner pages = back button top-right, pearls top-left */
   plGPos(R); }
 /* beta (Khalid 2026-12-07 «ما نخلي المحارة هني»): shell button sits bottom-right just above the tab bar */
 function plGPos(R){ const g = document.getElementById('pl-gift'); if (!g || g.hidden) return; if (R == null) R = Math.max(14, window.innerWidth / 2 - 224) + 10;
@@ -10457,7 +10457,7 @@ function nb3Draw(){ if (!NB3) return; let r = document.getElementById('nb3');
   r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '</button>' + nb3Lv() +
       '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
     : '<button class="nb3-bk" data-act="s-tab" data-t="ar" aria-label="رجوع للجزر">' + NB3_BK + '</button>');
-  plGPos(); }
+  plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } }
 if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, arguments); setTimeout(nb3Draw, 0); return o; };
   const _pc = pearlChip; pearlChip = function(){ const o = _pc.apply(this, arguments); nb3Draw(); return o; }; }
 /* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
