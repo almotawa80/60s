@@ -60,6 +60,8 @@ const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=1" 
 function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
   return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
 async function rpc(name, args){ if (typeof S !== 'undefined' && S.kwd) return kwdRpc(name, args || {}); const { data, error } = await sb.rpc(name, args); if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
+/* beta 1235e2 (Khalid's grid tap froze: the request never left the phone): rpc that gives up after ms so the game can retry instead of waiting forever */
+function rpcT(name, args, ms){ return Promise.race([rpc(name, args), new Promise((_, no) => setTimeout(() => no({ message: 'timeout' }), ms))]); }
 let toastTimer;
 function toast(m){ $toast.textContent = m; $toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('show'), 2800); }
 const ICON = {
@@ -10300,13 +10302,13 @@ async function gdBot(mv, g){ for (const m of mv) { if (AR.gen !== g) return; GD.
 function gdAfter(turn, end){ if (GD.done) return; if (end) return gdEnd(end);
   if (turn === 1 && GD.c[0] > 0) { GD.who = 1; GD.run0 = performance.now(); GD.busy = false; gdTurn('دورك: اختر مربع'); gdDraw(); } }
 ACTS['gd-c'] = async b => { if (GD.busy || GD.who !== 1 || GD.done) return; const i = +b.dataset.i; if (GD.b[i]) return; GD.busy = true; GD.pick = i; gdDraw(); haptic(); let q;
-  try { q = await rpc('kw_grid_pick', { p_token: S.token, p_run: GD.run, p_cell: i }); } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); return toast('النت ضعيف… جرّب مرة ثانية'); }
+  try { q = await rpcT('kw_grid_pick', { p_token: S.token, p_run: GD.run, p_cell: i }, 8000); } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); if (/picked/.test((e && e.message) || '')) return gdAnswer(-1); /* the first tap did reach the server but its reply was lost: give up this turn so the game never freezes */ return toast('النت ضعيف… اضغط المربع مرة ثانية'); }
   const ov = document.getElementById('sp-ov'); if (!ov) return; ov.classList.add('gd-ask'); gdTurn('جاوب وخذ المربع');
   document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
   GD.busy = false; GD.asking = true; };
 ACTS['gd-a'] = b => { if (!GD.asking || GD.busy) return; gdAnswer(+b.dataset.n); };
 async function gdAnswer(a){ if (GD.busy || GD.done) return; GD.busy = true; const g = GD.g, el = (performance.now() - GD.run0) / 1000; let r = null;
-  for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_grid_answer', { p_token: S.token, p_run: GD.run, p_a: a }); } catch(e){ await gdSleep(900); } }
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpcT('kw_grid_answer', { p_token: S.token, p_run: GD.run, p_a: a }, 9000); } catch(e){ await gdSleep(900); } }
   if (AR.gen !== g) return; if (!r) { toast('النت ضعيف… حاول مرة ثانية'); GD.busy = false; return; }
   GD.c[0] = +r.c[0]; GD.run0 = null; GD.who = 0; gdClk(); GD.asking = false;
   if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off')); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); }
