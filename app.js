@@ -1145,6 +1145,8 @@ async function arHome(){
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
+  /* beta 1235e7 (Khalid «فيه بطء»): the islands screen is now the main screen, and this check asked the server every 8s (80+ calls an hour) even with nothing on screen to update: skip while hidden or when no «now» counter is shown */
+  if (document.hidden || ![].some.call(document.querySelectorAll('#ar-now, .ar-pill[data-s]'), e => e.offsetParent)) return arNow(g);
   try { const h = await rpc('arena_home', { p_token: S.token }).then(arH); if (AR.gen !== g || S.tab !== 'ar') return; AR.h = h;
     const top = document.getElementById('ar-now'); if (top) { top.hidden = !h.now; top.querySelector('b').textContent = h.now || 0; }
     document.querySelectorAll('.ar-pill[data-s]').forEach(el => { const x = (h.subjects || []).find(y => y.s === el.dataset.s), n = x && x.now || 0; el.hidden = !n; el.querySelector('b').textContent = n; });
