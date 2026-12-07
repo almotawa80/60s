@@ -4,8 +4,6 @@ on:
   push:
     branches: [beta]
     paths: ['tests/student.spec.js', 'tests/beta-checks.txt', '.github/workflows/beta-checks.yml', 'tests/load/kw-match.js']
-  schedule:
-    - cron: '30 23 * * *'   # 02:30 Kuwait (only fires from the default branch copy of this file)
   workflow_dispatch:
 concurrency: { group: beta-checks, cancel-in-progress: false }
 jobs:
