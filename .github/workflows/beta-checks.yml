@@ -1,0 +1,39 @@
+name: beta-checks
+# Before a batch goes to the live site: the full student + teacher e2e on the beta code, and live matching under load (20 robots on قاروه).
+on:
+  push:
+    branches: [beta]
+    paths: ['tests/beta-checks.txt', '.github/workflows/beta-checks.yml', 'tests/load/kw-match.js']
+  schedule:
+    - cron: '30 23 * * *'   # 02:30 Kuwait (only fires from the default branch copy of this file)
+  workflow_dispatch:
+concurrency: { group: beta-checks, cancel-in-progress: false }
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: beta }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test student.spec.js teacher.spec.js --trace off --retries 0
+        env:
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASS: ${{ secrets.E2E_PASS }}
+      - name: failure screenshots (base64) into the log
+        if: failure()
+        run: for f in $(find test-results -name '*.png' | head -12); do echo "SHOT $(echo $f | tr '/' '_' ) $(base64 -w0 $f)"; done
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: beta }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/load/kw-match.js
+        env: { N: '20' }
