@@ -10646,3 +10646,6 @@ html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0
 .sp-rc .sp-av{width:52px;height:52px}.sp-rc h3{font-size:22px}
 .k3m .pk-img,.pk-m .pk-img{width:auto;height:64px}.k3m h3{margin:2px 0 0}.k3m .sub{margin:0}.k3m .k3r{margin:4px 0 0}.k3m .k3c{padding:6px 4px}.k3m .k3p{height:22px}.k3m .k3c b{font-size:17px}
 }
+
+/* 2026-12-07 «بدون وقت» round: the hidden clock leaked its number (b forced visible) */
+html body .ar-round .ar-clk.st-nt,html body .ar-round .ar-clk.st-nt *,html body .ar-round .ar-clk.st-nt .ar-swc b,html.t-royal body .ar-round .ar-clk.st-nt .ar-swc b,html.t-royal body .play.pv.pvx.ar-round .ar-clk.st-nt .ar-swc b{visibility:hidden!important}
