@@ -1136,6 +1136,7 @@ function arDial(l){
     '<g class="ar-hand" style="transform:rotate(' + (lvl * 6) + 'deg)"><line x1="118" y1="52" x2="118" y2="24" stroke="#C8102E" stroke-width="5" stroke-linecap="round"/><circle cx="118" cy="24" r="4.5" fill="#C8102E"/></g></svg>';
 }
 async function arHome(){
+  if (document.getElementById('sp-ov')) return; /* beta 1235e8: a Kuwait challenge is on screen; redrawing the islands would bump AR.gen and freeze its countdown */
   S.tab = 'ar'; const g = ++AR.gen; clearTimeout(AR.ot); AR.tm = null;
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
@@ -10150,15 +10151,15 @@ const pkOpen = i => pkLvl() >= KW[i][1];
       '<p class="pk-line"><span>التكلفة <b>' + p[1] + '</b>' + PL_ICON + '</span><i></i><span class="w">الجائزة <b>' + p[2] + '</b>' + PL_ICON + '</span></p>' +
       (low ? '<p class="pk-low">رصيدك ' + bal + ' وما يكفي. افتح محارتك اليومية أو العب جزيرة أرخص.</p><button class="btn pk-go" data-act="close-modal">تمام</button>' : '<button class="btn pk-go" data-act="pk-go" data-i="' + i + '">العب</button><button class="pk-no" data-act="close-modal">مو الحين</button>') + '</div>');
     const m = document.querySelector('.pk-m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
-ACTS['pk-go'] = async b => { if (b.disabled) return; b.disabled = true; const i = +b.dataset.i;
+ACTS['pk-go'] = async b => { if (b.disabled) return; /* beta 1235e8 (Khalid: grid froze at «3» after one tap charged him twice): one entry at a time, never while a challenge screen is open */ if (document.getElementById('sp-ov') || Date.now() - (PL.going || 0) < 5000) return; PL.going = Date.now(); b.disabled = true; const i = +b.dataset.i;
   try { const r = await rpc('pearl_enter', { p_token: S.token, p_isl: i });
-    if (!r.ok) { b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
+    if (!r.ok) { PL.going = 0; b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
     PL.bal = r.bal; PL.tk = { id: r.ticket, i, prize: r.prize, fee: r.fee }; pearlChip(); closeModals();
     if (PK[i][0] === 'speed') return spStart(PL.tk);
     if (PK[i][0] === 'grid' && GD_ON) return gdStart(PL.tk);
     if (PK[i][0] === 'split' && SM_ON) return smStart(PL.tk);
     const go = document.querySelector('.ar-go.kwg') || document.createElement('button'); go.classList.add('ar-go'); go.dataset.s = 'isl:' + KW_K[i]; go.dataset.paid = '1'; ACTS['ar-play'](go);
-  } catch(e){ b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
+  } catch(e){ PL.going = 0; b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
 { const _r = arResult; arResult = function(sm){ const out = _r(sm); const tk = PL.tk, r = AR.r;
     if (tk && r && r.round && !r.prac && kwIx(r.subject) === tk.i) { PL.tk = null;
       rpc('pearl_settle', { p_token: S.token, p_ticket: tk.id, p_round: r.round }).then(x => { if (!x || !x.ok) return; PL.bal = x.bal; pearlChip();
@@ -10252,11 +10253,11 @@ async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
-function spClose(){ if (SP.seek) { SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {}); } clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); const ov = document.getElementById('sp-ov'); if (ov) ov.remove(); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+function spClose(){ if (SP.seek) { SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {}); } clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); document.querySelectorAll('#sp-ov').forEach(x => x.remove()); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
 /* beta (Khalid 2026-12-07 «مافيه زر خروج… وكتم صوت الموسيقى»): ✕ and music buttons on the speed / grid / split screens. Quitting keeps the entry fee spent; speed sends what was answered so the round still settles for both. */
 const KW_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function kwTools(ov){ if (!ov || ov.querySelector('.kw-tl')) return; ov.insertAdjacentHTML('afterbegin', '<div class="kw-tl"><button class="kw-tb" data-act="kw-quit" aria-label="الخروج من الجولة">' + KW_X + '</button><button class="kw-tb ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button></div>'); }
-ACTS['kw-quit'] = async () => { const ov = document.getElementById('sp-ov'); if (!ov) return; if (ov.querySelector('.sp-res,.gd-res,.sm-res')) return spClose();
+ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'), ov = all[all.length - 1]; if (!ov) return; if (all.length > 1) { for (let k = 0; k < all.length - 1; k++) all[k].remove(); } if (ov.querySelector('.sp-res,.gd-res,.sm-res')) return spClose();
   if (!await ask('اللؤلؤ اللي دخلت فيه ما يرجع، والجولة تنحسب لك بالأسئلة اللي جاوبتها.', { title: 'تطلع من الجولة؟', ok: 'خروج', cancel: 'أكمل', danger: true, safe: true })) return;
   const sp = !ov.classList.contains('gd-ov') && !ov.classList.contains('sm-ov') && !ov.classList.contains('sp-sk') && SP.run && !SP.done;
   if (sp) { const a = { p_token: S.token, p_run: SP.run, p_ans: SP.ans.slice() }; rpc(SP.live ? 'kw_live_finish' : 'kw_speed_finish', a).then(x => { if (x && x.bal != null) { PL.bal = x.bal; pearlChip(); } }).catch(() => {}); }
