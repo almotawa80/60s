@@ -10803,14 +10803,15 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
         W.scrollBy = function(x, y){ const a = A(); if (!a) return; if (x && typeof x === 'object') a.scrollBy(x); else a.scrollBy(x || 0, y || 0); };
       } else if (W.__lbST) { PR.forEach(n => { try { delete W[n]; } catch (e) {} }); W.scrollTo = W.__lbST; W.scrollBy = W.__lbSB; delete W.__lbST; delete W.__lbSB; }
     } catch (e) {} };
-  let key = '';
+  let off = 0;
   const run = () => { const on0 = de.classList.contains('lbx'), real = on0 ? B().clientWidth + (parseFloat(de.style.getPropertyValue('--lbr')) || 0) + (parseFloat(de.style.getPropertyValue('--lbl')) || 0) : innerWidth;
-    const k = (real > 560 ? 'in' : 'out') + ':' + ((screen.orientation || {}).type || W.orientation); if (k === key) return; key = k;
     let f = 0; try { f = parseFloat(localStorage.getItem('mc_lbx_force') || '') || 0; } catch (e) {}
     const r = f || env('right'), l = f ? 0 : env('left'), on = innerHeight > real && Math.max(r, l) > 20 && real <= 560;
-    if (on) { de.style.setProperty('--lbr', r + 'px'); de.style.setProperty('--lbl', l + 'px'); }
+    /* v1267 (Khalid «زبطت مرة ورجعت»): checked again all the time; it only switches off after 3 reads in a row say so (iOS can report 0 for a moment on resume) */
+    if (on) { off = 0; de.style.setProperty('--lbr', r + 'px'); de.style.setProperty('--lbl', l + 'px'); } else if (on0 && real <= 560 && ++off < 3) return;
     if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
   setTimeout(run, 50); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
+  document.addEventListener('visibilitychange', () => setTimeout(run, 300)); addEventListener('pageshow', () => setTimeout(run, 300)); setInterval(run, 1500);
 } catch (e) {} })();
 
 /* v1173 SKY: twinkling stars + meteors behind student screens (Khalid). Stars sit in the upper sky, each with its own speed and delay. */

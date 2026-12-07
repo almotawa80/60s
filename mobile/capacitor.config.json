@@ -12,7 +12,7 @@
     ]
   },
   "ios": {
-    "contentInset": "automatic",
+    "contentInset": "never",
     "limitsNavigationsToAppBoundDomains": true,
     "preferredContentMode": "mobile",
     "scheme": "beat60s",
