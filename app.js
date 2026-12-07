@@ -10060,7 +10060,7 @@ ACTS['bd-next'] = () => { const N = BD.nq || 5; BD.k++; if (BD.k >= N * BD.T) { 
 /* v-pearls (Khalid 2026-12-06 «تطوير ٢», beta): pearl wallet + daily shell. Server: sql/pearls_v1.sql (pearl_home / pearl_shell).
    Shell = 50 pearls, next one 24h after the last tap. Balance chip sits top-left on student screens. */
 const PL = { bal: null, next: null, ready: false, t: null };
-const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/shell-c.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/shell-o.webp?v=1" alt="" draggable="false"></span>'; /* Khalid ChatGPT renders 2026-12-06 */
+const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/chest.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/chest-o.webp?v=1" alt="" draggable="false"></span>'; /* Khalid ChatGPT renders 2026-12-06 */
 const PL_ICON = '<img class="pl-ic" src="img/mg/pearl.webp?v=1" alt="" aria-hidden="true" draggable="false">';
 async function pearlCheck(){ if (!S.token || S.demo) return;
   try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); } catch(e){} }
@@ -10084,7 +10084,7 @@ function plGift(){ let g = document.getElementById('pl-gift');
   if (!on) { if (g) g.hidden = true; return; }
   if (!g) { g = document.createElement('button'); g.id = 'pl-gift'; g.type = 'button'; g.dataset.act = 'pl-chip'; g.setAttribute('aria-label', 'هديتك اليومية'); document.body.appendChild(g); }
   g.hidden = false; g.classList.toggle('pl-rdy', !!PL.ready); g.dataset.act = 'pl-gift'; plGPos();
-  g.innerHTML = '<img src="img/mg/shell-c.webp?v=1" alt="">' + (PL.ready ? '<span class="pl-dot"></span>' : '<small>' + plLeft() + '</small>');
+  if (!g.classList.contains('pl-busy')) g.innerHTML = '<img src="img/mg/chest.webp?v=1" alt="">' + (PL.ready ? '<span class="pl-dot"></span>' : '<small>' + plLeft() + '</small>');
   clearTimeout(PL.gt); if (!PL.ready) PL.gt = setTimeout(() => { if (PL.next && new Date(PL.next) <= Date.now()) pearlCheck(); else plGift(); }, 60000); }
 function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h + ':' + String(m).padStart(2, '0'); }
 function plC(){ const m = document.querySelector('.pl-m'); const bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }
@@ -10107,7 +10107,7 @@ function plFlyEnd(){ if (PL.fly && PL.flyTo != null) PL.bal = PL.flyTo; PL.fly =
 /* tap the ready shell: it opens in place and the pearls fly up into the counter (same motion as a win); not ready → the countdown card */
 ACTS['pl-gift'] = async g => { if (!PL.ready) return shellOpen(); if (g.classList.contains('pl-busy')) return; g.classList.add('pl-busy');
   try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { next: r.next, ready: false });
-    if (r.ok) { g.classList.remove('pl-rdy'); g.classList.add('pl-pop'); const im = g.querySelector('img'); if (im) im.src = 'img/mg/shell-o.webp?v=1'; const d = g.querySelector('.pl-dot'); if (d) d.remove();
+    if (r.ok) { g.classList.remove('pl-rdy'); g.classList.add('pl-pop'); const im = g.querySelector('img'); if (im) im.src = 'img/mg/chest-o.webp?v=1'; const d = g.querySelector('.pl-dot'); if (d) d.remove();
       try { FX.win(false); } catch(e){} plFly(g, from, r.bal); setTimeout(() => { plFlyEnd(); g.classList.remove('pl-pop', 'pl-busy'); pearlChip(); }, 2600); }
     else { PL.bal = r.bal; g.classList.remove('pl-busy'); pearlChip(); shellOpen(); }
   } catch(e){ g.classList.remove('pl-busy'); toast('النت ضعيف… جرّب مرة ثانية'); } };
