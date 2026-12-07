@@ -10526,3 +10526,6 @@ html body.nb3 #pl-gift{width:58px!important;height:58px!important}
 html body.nb3 #pl-gift img{width:58px!important;height:58px!important}
 html body.nb3 #pl-gift small{bottom:-18px!important;background:#0E1938!important;border:1px solid rgba(124,196,255,.2)!important;border-radius:9px!important;padding:1px 8px!important;font:800 10.5px/1.5 Cairo,sans-serif!important;color:#F5C542!important}
 html body.nb3 #pl-gift small.pl-gl{color:#fff!important}
+html body.nb3 #pl-gift.nb3-al{width:var(--nb3-s,54px)!important;height:var(--nb3-s,54px)!important}
+html body.nb3 #pl-gift.nb3-al img{width:var(--nb3-s,54px)!important;height:var(--nb3-s,54px)!important}
+html body.nb3 #pl-gift.nb3-al small{bottom:auto!important;top:var(--nb3-l,48px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;white-space:nowrap;font-variant-numeric:tabular-nums}

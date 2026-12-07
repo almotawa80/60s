@@ -10088,7 +10088,7 @@ function plGift(){ let g = document.getElementById('pl-gift');
   g.hidden = false; g.classList.toggle('pl-rdy', !!PL.ready); g.dataset.act = 'pl-gift'; plGPos();
   if (!g.classList.contains('pl-busy')) g.innerHTML = '<img src="img/mg/chest.webp?v=1" alt="">' + (PL.ready ? '<small class="pl-gl">هديتك</small>' : '<small>' + plLeft() + '</small>');
   clearTimeout(PL.gt); if (!PL.ready) PL.gt = setTimeout(() => { if (PL.next && new Date(PL.next) <= Date.now()) pearlCheck(); else plGift(); }, 60000); }
-function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h + ':' + String(m).padStart(2, '0'); }
+function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4), sc = Math.floor(ms % 6e4 / 1e3); return h + ':' + String(m).padStart(2, '0') + ':' + String(sc).padStart(2, '0'); } /* Khalid 2026-12-07: countdown with seconds, ticking */
 function plC(){ const m = document.querySelector('.pl-m'); const bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }
 function shellOpen(){ if (document.querySelector('.pl-m')) return;
   if (!PL.ready) { modal('<div class="s-avs center pl-m"><div class="pl-wrap pl-shut">' + PL_SHELL + '</div><h3>لؤلؤك: ' + PL.bal + '</h3><p class="sub">محارتك الجاية بعد <b id="pl-cd">' + plLeft() + '</b> ساعة</p><button class="btn soft" data-act="close-modal">تمام</button></div>'); plC();
@@ -10462,6 +10462,12 @@ if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, argum
   const _pc = pearlChip; pearlChip = function(){ const o = _pc.apply(this, arguments); nb3Draw(); return o; }; }
 /* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
 if (NB3) { const _wi = arWdInfo; arWdInfo = function(i){ const o = _wi.apply(this, arguments); const nm = document.getElementById('ar-onm'); if (nm && nm.classList.contains('wd-nm')) { let d = nm.querySelector('.wd-dots'); if (!d) { d = document.createElement('span'); d.className = 'wd-dots'; nm.appendChild(d); } d.innerHTML = WD.map((x, j) => '<i' + (j === i ? ' class="on"' : '') + '></i>').join(''); } return o; }; }
+/* Khalid 2026-12-07 «يحتاج تضبيط ونزيد عداد الثواني»: the chest sits on the exact line of المراكز / شاراتي (same size, label on the same baseline) and its countdown ticks every second */
+if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
+    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main') || innerWidth > innerHeight) { if (g) g.classList.remove('nb3-al'); return; }
+    const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
+    g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); };
+  setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000); }
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
