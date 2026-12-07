@@ -1613,7 +1613,7 @@ function stpLTxt(s){ const c = stGet(s), l = c.g === stpG() ? c.l || [] : []; re
 function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.filter(s => (stGet(s).l || []).length && stGet(s).g === g);
   const v = t => '<b class="stp-v">' + esc(t) + '</b>', ch = '<span class="set-chev">' + ic('back') + '</span>';
   return '<div id="stp">' +
-    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة بدون نقاط</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : '<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(g ? ST_GN[g] : '') + '</div>') + '</div>' +
+    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة بدون نقاط</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : ((AR.h && AR.h.grade) ? '<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(ST_GN[g] || '') + '</div>' : '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>')) + '</div>' +
     '<p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر موادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
     '<div class="s-me-l stp' + (on ? '' : ' off') + '">' +
     '<button data-act="stp-on"><i>' + ic('book') + '</i><span class="grow">وضع المذاكرة</span><em class="sw' + (on ? ' on' : '') + '"></em></button>' +
@@ -1631,7 +1631,7 @@ function stpGSheet(){ const all = STPX.all || [], gs = [...new Set([].concat(...
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
 ACTS['stp-g'] = async () => { try { STPX.all = await stpLoad(); } catch (e) { return toast(errMsg(e)); } STPX.stg = null; stpGSheet(); };
 ACTS['stp-stg'] = t => { STPX.stg = +t.dataset.v; stpGSheet(); };
-ACTS['stp-gp'] = async t => { const g = +t.dataset.v; if (!S.solo) return closeModals(); try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); } catch (e) { return toast(errMsg(e)); } if (AR.h) AR.h.grade = g; if (S.home && S.home.me) S.home.me.grade = g; AR.stpF = 0; LS.set('mc_st_g', String(g)); (STPX.all || []).forEach(s => { if (stGet(s).g !== g) stSet(s, { g, l: [] }); });
+ACTS['stp-gp'] = async t => { const g = +t.dataset.v; /* Khalid 2026-12-07: a class student whose class name has no grade got stuck (picker closed without saving) → keep the pick on this device for study */ if (S.solo) { try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); } catch (e) { return toast(errMsg(e)); } } if (AR.h && S.solo) AR.h.grade = g; if (S.home && S.home.me) S.home.me.grade = g; AR.stpF = 0; LS.set('mc_st_g', String(g)); (STPX.all || []).forEach(s => { if (stGet(s).g !== g) stSet(s, { g, l: [] }); });
   LS.set('mc_st_subs', JSON.stringify(stpSubs().filter(s => stpLes(s, g).length))); closeModals(); stpRe(); toast('صفك: ' + ST_GN[g] + ' ✓'); };
 async function stpNeed(){ try { STPX.all = await stpLoad(); } catch (e) { toast(errMsg(e)); return false; } if (!stpG()) { STPX.stg = null; stpGSheet(); return false; } return true; }
 function stpSSheet(){ const g = stpG(), has = (STPX.all || []).filter(s => stpLes(s, g).length), sel = stpSubs();
