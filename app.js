@@ -6366,13 +6366,13 @@ ACTS['rp-pdf'] = async t => { const d = RP.d; if (!d) return; const note = rpNot
     await loadScript(H2P); try { await document.fonts.ready; } catch(e){}
     await Promise.all([...page.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : 0));
     const _sy = window.scrollY; window.scrollTo(0, 0);
-    const w = html2pdf().set({ margin: 0, filename: file, image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: [] } }).from(page);
+    const w = html2pdf().set({ margin: 0, filename: file, image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff', onclone: h2cColors }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: [] } }).from(page);
     const blob = await w.outputPdf('blob'), f = new File([blob], file, { type: 'application/pdf' }); window.scrollTo(0, _sy);
     closeModals();
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: file }); } catch(e){} }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('تم تنزيل التقرير'); }
   } catch(e){ toast('ما قدرنا نجهز الملف، جرّب مرة ثانية'); }
-  finally { host.remove(); t.disabled = false; }
+  finally { host.remove(); t.disabled = false; document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach(e => e.remove()); } /* Khalid 2026-12-07: a failed PDF left html2pdf's full-screen overlay behind and the app stopped taking taps */
 };
 /* student: «تقريري» in «أنا» */
 /* v479 (Khalid): a student with several teachers picks which subject's report to see, in place */
@@ -8633,6 +8633,10 @@ ACTS['r-report'] = async t => {
 };
 /* student report → PDF (rendered by the browser so Arabic shapes correctly) */
 const H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+/* 2026-12-07 (Khalid: report PDF «ما قدرنا نجهز الملف»): html2canvas can't read colors the browser computes as color(srgb …) (from color-mix in the CSS) and throws. Before drawing, rewrite those to rgba() inline on the cloned page. */
+function h2cColors(doc){ const P = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color', 'box-shadow', 'text-shadow', 'background-image', 'fill', 'stroke', 'caret-color', 'column-rule-color'];
+  const cv = v => v.replace(/color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([-\d.e]+%?))?\)/g, (m, r, g, b, a) => 'rgba(' + [r, g, b].map(x => Math.round(Math.max(0, Math.min(1, +x)) * 255)).join(',') + ',' + (a == null ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a) + ')').replace(/(?:color|oklab|oklch|lab|lch)\([^()]*\)/g, 'rgba(0,0,0,0)');
+  const w = doc.defaultView; doc.querySelectorAll('*').forEach(el => { let cs; try { cs = w.getComputedStyle(el); } catch(e){ return; } P.forEach(k => { const v = cs.getPropertyValue(k); if (v && /(?:color|oklab|oklch|lab|lch)\(/.test(v)) el.style.setProperty(k, cv(v), 'important'); }); }); }
 function loadScript(src){ return new Promise((ok, no) => { if (window.html2pdf) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
 /* canvas draws RTL runs badly: give each word / punctuation mark its own box (mirrored brackets) */
 function rpSplitWords(root){
@@ -8655,11 +8659,11 @@ ACTS['r-report-pdf'] = async t => {
   const file = 'تقرير-' + String(RS.lastName || 'طالب').replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
   try {
     await loadScript(H2P);
-    await html2pdf().set({ margin: [8, 8, 10, 8], filename: file, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } }).from(page).save();
+    await html2pdf().set({ margin: [8, 8, 10, 8], filename: file, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff', onclone: h2cColors }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } }).from(page).save();
     toast('تم تنزيل التقرير');
   } catch (e) {
     const pa = document.getElementById('print-area'); pa.innerHTML = ''; pa.appendChild(page.cloneNode(true)); window.print();
-  } finally { wrap.remove(); t.disabled = false; t.innerHTML = lbl; }
+  } finally { wrap.remove(); t.disabled = false; t.innerHTML = lbl; document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach(e => e.remove()); }
 };
 ACTS['r-report-copy'] = () => { navigator.clipboard && navigator.clipboard.writeText(RS.lastText || ''); toast('تم النسخ'); };
 ACTS['t-res-export'] = async () => { await XL();
