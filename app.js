@@ -10518,7 +10518,7 @@ const KW3 = [0, 7, 8], K3_ON = true;
 const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><img class="k3-lc" src="img/mg/lock-c.webp?v=1" alt="" draggable="false"><img class="k3-lo" src="img/mg/lock-o.webp?v=1" alt="" draggable="false"></span>';
 /* unlock sounds, made in the app (no platform): key slides in, two turn clicks, the lock clunks open */
 /* v1253 (Khalid «الصوت القديم طلع»): the unlock clips are fetched here (they were only loaded after a tap, so the first unlock fell back to the synth); the synth is gone */
-const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.6, 1.8]], K3_BUF = {}; /* v1254 (Khalid «الثالث والرابع ما نحتاجهم»): only key-in + turn */
+const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.5, 1.8]], K3_BUF = {}; /* v1254 (Khalid «الثالث والرابع ما نحتاجهم»): only key-in + turn */
 const k3Load = () => Promise.all(K3_CLIPS.map(([k]) => K3_BUF[k] ? K3_BUF[k] : (K3_BUF[k] = fetch('snd/fx/' + k + '.mp3?v=2').then(r => r.arrayBuffer()).catch(() => null))));
 const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
   try { MU.duck && MU.duck(.25); setTimeout(() => { MU.duck && MU.duck(1); }, 5200); } catch (e) {}

@@ -10658,3 +10658,8 @@ html body.nb3:not(.nb3-main) #app .icon-btn.s-back{position:fixed!important;z-in
 @media (orientation:landscape){html body.nb3:not(.nb3-main) #app .icon-btn.s-back{right:max(12px,calc(50vw - 236px))!important}}
 /* Khalid 2026-12-07: short landscape: back button was hard to tap among the islands → stays beside the title, bigger and above the islands */
 @media (orientation:landscape) and (max-height:700px){body.nb3 .ar .wd-top{z-index:46}body.nb3 .ar .wd-top .wd-bk{width:48px;height:48px;border-width:2px}body.nb3 .ar .wd-top .wd-bk svg{width:24px;height:24px}}
+/* v1255 (Khalid «لفة المفتاح ع القفل مو مضبوطة»): the key turns in the keyhole like a real key (swings 90° around the hole) instead of the flat scaleX flip; wider window so the turned bow is not clipped */
+html body .k3-ul .k3-kw{width:200px;margin-left:-100px}
+html body .k3-ul .k3-kw .k3-key{width:40px;margin-left:-20px}
+html body .k3-ul.go .k3-key{transform-origin:50% calc(100% - 18px);animation:k3key2 2.6s linear .2s both}
+@keyframes k3key2{0%{transform:translateY(-100px) rotate(-14deg);opacity:0;animation-timing-function:cubic-bezier(.25,.8,.35,1)}12%{opacity:1}26%{transform:translateY(-34px) rotate(8deg);animation-timing-function:ease-in-out}38%{transform:translateY(0) rotate(0);opacity:1}50%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.5,0,.3,1.4)}66%{transform:translateY(0) rotate(90deg);opacity:1}84%{transform:translateY(0) rotate(90deg);opacity:1}96%,100%{transform:translateY(0) rotate(90deg);opacity:0}}
