@@ -10518,7 +10518,7 @@ const KW3 = [0, 7, 8], K3_ON = true;
 const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><img class="k3-lc" src="img/mg/lock-c.webp?v=1" alt="" draggable="false"><img class="k3-lo" src="img/mg/lock-o.webp?v=1" alt="" draggable="false"></span>';
 /* unlock sounds, made in the app (no platform): key slides in, two turn clicks, the lock clunks open */
 /* v1253 (Khalid «الصوت القديم طلع»): the unlock clips are fetched here (they were only loaded after a tap, so the first unlock fell back to the synth); the synth is gone */
-const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.5, 1.8]], K3_BUF = {}; /* v1254 (Khalid «الثالث والرابع ما نحتاجهم»): only key-in + turn */
+const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.6, 1.8]], K3_BUF = {}; /* v1254 (Khalid «الثالث والرابع ما نحتاجهم»): only key-in + turn */
 const k3Load = () => Promise.all(K3_CLIPS.map(([k]) => K3_BUF[k] ? K3_BUF[k] : (K3_BUF[k] = fetch('snd/fx/' + k + '.mp3?v=2').then(r => r.arrayBuffer()).catch(() => null))));
 const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
   try { MU.duck && MU.duck(.25); setTimeout(() => { MU.duck && MU.duck(1); }, 5200); } catch (e) {}
@@ -10551,7 +10551,7 @@ if (K3_ON) {
   ktPromo = function(){ const h = AR.h; if (!h || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(ktPromo, 1500);
     const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_k3_' + sid, was = LS.get(k); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
     LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi];
-    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img class="k3-is" src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt=""><i class="k3-glow"></i>' + K3_LOCK.replace('</span>', '<span class="k3-kw"><img class="k3-key" src="img/mg/key.webp?v=1" alt="" draggable="false"></span></span>') + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
+    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img class="k3-is" src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt=""><i class="k3-glow"></i>' + K3_LOCK.replace('</span>', '<img class="k3-f k3-f1" src="img/mg/lk-f1.webp?v=1" alt=""><img class="k3-f k3-f2" src="img/mg/lk-f2.webp?v=1" alt=""><img class="k3-f k3-f3" src="img/mg/lk-f3.webp?v=1" alt=""><span class="k3-kw"><img class="k3-key" src="img/mg/key.webp?v=1" alt="" draggable="false"></span></span>') + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
     setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); k3Snd(); setTimeout(() => { haptic && haptic(); }, 2300); setTimeout(() => { try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 3000); }, 500); };
   { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
       if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }

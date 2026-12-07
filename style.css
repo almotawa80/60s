@@ -10663,3 +10663,15 @@ html body .k3-ul .k3-kw{left:50%;top:64%;bottom:auto;width:0;height:0;margin:0;o
 html body .k3-ul .k3-kw .k3-key{position:absolute;left:-20px;top:-36px;bottom:auto;width:40px;margin:0;transform-origin:50% 36px}
 html body .k3-ul.go .k3-key{animation:k3key3 2.6s linear .2s both}
 @keyframes k3key3{0%{transform:translateY(-110px) rotate(-14deg);clip-path:inset(0 0 0 0);opacity:0;animation-timing-function:cubic-bezier(.25,.8,.35,1)}12%{opacity:1}26%{transform:translateY(-44px) rotate(6deg);clip-path:inset(0 0 0 0);animation-timing-function:ease-in}32%{transform:translateY(-30px) rotate(0);clip-path:inset(0 0 0 0);animation-timing-function:linear}38%{transform:translateY(0) rotate(0);clip-path:inset(0 0 45% 0);opacity:1}50%{transform:translateY(0) rotate(0);clip-path:inset(0 0 45% 0);animation-timing-function:cubic-bezier(.5,0,.3,1.3)}66%{transform:translateY(0) rotate(90deg);clip-path:inset(0 0 45% 0);opacity:1}84%{transform:translateY(0) rotate(90deg);clip-path:inset(0 0 45% 0);opacity:1}96%,100%{transform:translateY(0) rotate(90deg);clip-path:inset(0 0 45% 0);opacity:0}}
+/* v1258 (Khalid: ChatGPT drew the 3 steps): the key flies into the keyhole, then the drawn frames take over: key in (lk-f1) → key turned (lk-f2) → lock open (lk-f3), then the lock flies off as before */
+html body .k3-ul .k3-lock .k3-f{position:absolute;left:-16.5%;top:-.3%;width:132.4%;max-width:none;height:auto;opacity:0}
+html body .k3-ul.go .k3-lc{animation:k3hide 0s linear 1.15s both}
+html body .k3-ul.go .k3-lo{animation:none;opacity:0}
+html body .k3-ul.go .k3-f1{animation:k3f1 1.65s linear both}
+html body .k3-ul.go .k3-f2{animation:k3f2 2.3s linear both}
+html body .k3-ul.go .k3-f3{animation:k3show 0s linear 2.3s both}
+@keyframes k3f1{0%,69.6%{opacity:0}69.7%,99.9%{opacity:1}100%{opacity:0}}
+@keyframes k3f2{0%,71.6%{opacity:0}71.7%,99.9%{opacity:1}100%{opacity:0}}
+html body .k3-ul.go .k3-key{animation:k3key4 1.0s linear .2s both}
+@keyframes k3key4{0%{transform:translateY(-110px) rotate(-14deg);clip-path:inset(0 0 0 0);opacity:0;animation-timing-function:cubic-bezier(.25,.8,.35,1)}30%{opacity:1}68%{transform:translateY(-44px) rotate(6deg);clip-path:inset(0 0 0 0);animation-timing-function:ease-in}82%{transform:translateY(-30px) rotate(0);clip-path:inset(0 0 0 0);animation-timing-function:linear}96%{transform:translateY(0) rotate(0);clip-path:inset(0 0 45% 0);opacity:1}100%{transform:translateY(0);clip-path:inset(0 0 45% 0);opacity:0}}
+html body .k3-ul.go .k3-lock{animation:k3bump .3s ease 1.65s,k3bump .45s ease 2.3s,k3fly 1.1s cubic-bezier(.45,0,.6,1) 2.9s both}
