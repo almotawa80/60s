@@ -10069,7 +10069,7 @@ function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play'));
   document.body.classList.toggle('pl-on', !!on && !PL.fly); if (!on) { if (c) c.hidden = true; plGift(); return; }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
-  c.hidden = false; c.innerHTML = PL_ICON + '<b>' + PL.bal + '</b>'; plPos(c); if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
+  c.hidden = false; c.innerHTML = '<img class="pl-ic pl-wl" src="img/mg/wallet.webp?v=1" alt="" aria-hidden="true" draggable="false"><b>' + PL.bal + '</b>'; /* Khalid 2026-12-07: wallet = open shell with a pearl (gift stays a closed shell) */ plPos(c); if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
 }
 /* beta: chip sits right of the notification bell when there is one (bell moves with screen width), else aligned with the bell's column; shell button right of the chip */
 function plPos(c){ /* Khalid 2026-12-06: counter + shell on the RIGHT, away from the bell */
@@ -10442,6 +10442,9 @@ if (K3_ON) psBtn = () => '';
    other pages get a back button to the islands. The «صفّي» island opens the class page. The old .s-nav stays in the DOM (hidden) so nothing that looks for it breaks. */
 const NB3 = true;
 const NB3_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+/* Khalid 2026-12-07 «نخلي تقدم المستوى فوق، بس صغيره»: the big level card is gone; a small level + thin bar sits beside my picture, tap → level sheet. «تقريري» removed with the card. */
+function nb3Lv(){ const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, n = l.n || 1, pc = n >= 60 ? 100 : l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
+  return '<button class="nb3-lv" data-act="ar-lvs" data-k="isl" aria-label="مستواي"><b>المستوى ' + n + '</b><i><s style="width:' + pc + '%"></s></i></button>'; }
 function nb3Draw(){ if (!NB3) return; let r = document.getElementById('nb3');
   const on = S.token && S.home && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
   document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; return; }
@@ -10449,7 +10452,7 @@ function nb3Draw(){ if (!NB3) return; let r = document.getElementById('nb3');
   const main = S.tab === 'ar', st = S.home.student || {}, av = (AR.h && AR.h.avatar) || st.avatar;
   const side = [['lb', 'img/ui/side-rank.webp?v=1', 'المراكز'], ['bd', 'img/ui/side-badge.webp?v=1', 'شاراتي']].filter(x => !(S.solo && x[0] === 'bd'));
   r.hidden = false; r.className = main ? 'main' : 'sub'; document.body.classList.toggle('nb3-main', main);
-  r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '<b>' + pkLvl() + '</b></button>' +
+  r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '</button>' + nb3Lv() +
       '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
     : '<button class="nb3-bk" data-act="s-tab" data-t="ar" aria-label="رجوع للجزر">' + NB3_BK + '</button>');
   plGPos(); }
