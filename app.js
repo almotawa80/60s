@@ -10486,7 +10486,7 @@ async function smAnswer(a){ if (SM.busy || SM.done) return; SM.busy = true; cons
   if (SM.el == null || SM.el < 0) SM.el = 0;
   if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'pick' : 'off')); haptic(); try { FX.tick(); } catch(e){} }
   if (SM.live) return smLAnswer(a, g);
-  for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_split_answer', { p_token: S.token, p_run: SM.run, p_a: a }); } catch(e){ await gdSleep(900); } }
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_split_answer', { p_token: S.token, p_run: SM.run, p_a: a, p_el: SM.el > 0 ? Math.round(SM.el * 100) / 100 : null }) /* Khalid 2026-12-07 «٣ موافق»: the clock stops at the tap, the net isn't counted (sql/kw_split_netfair.sql) */; } catch(e){ await gdSleep(900); } }
   if (AR.gen !== g) return; if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); SM.run0 = performance.now(); return toast('النت ضعيف… حاول مرة ثانية'); }
   SM.run0 = null; SM.c[0] = +r.c[0]; SM.who = 0; smTick();
   if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
