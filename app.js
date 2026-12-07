@@ -10637,7 +10637,7 @@ function secOpen(o){ Object.assign(SEC, { sel: [], first: '', err: '', busy: 0 }
 function secDraw(){ const box = document.getElementById('sec'); if (!box) return;
   const k = SEC.kind, n = secNeed(), m = SEC.mode, showSel = m === 'set';
   let t = '', p = '', top = '', foot = '';
-  if (m === 'set') { t = k === 'pic' ? 'اختار ٣ صور سرية' : 'اختار رمزك السري'; p = k === 'pic' ? 'هذي مفتاحك. تدخل فيها من أي جهاز بدون رمز. رتّبها واحفظها في بالك' : '٤ أرقام تحفظها. تدخل فيها من أي جهاز بدون رمز'; }
+  if (m === 'set') { t = k === 'pic' ? 'اختار ٣ صور سرية' : 'اختار رمزك السري'; p = k === 'pic' ? 'من جهاز ثاني: اكتب رمز صفك، اختار اسمك، واضغط صورك بنفس الترتيب' : 'من جهاز ثاني: اكتب رمز صفك، اختار اسمك، وحط هالأرقام'; }
   else if (m === 'confirm') { t = 'عيدها عشان نتأكد'; p = k === 'pic' ? 'اضغط نفس الصور بنفس الترتيب' : 'اكتب نفس الأرقام'; }
   else { top = '<div class="sec-who"><b>' + esc(SEC.name || '') + '</b></div>'; t = k === 'pic' ? 'اختار صورك السرية' : 'اكتب رمزك السري'; p = k === 'pic' ? 'بنفس الترتيب' : ''; }
   let slots = '';
@@ -10672,7 +10672,7 @@ ACTS['sec-later'] = () => { LS.set('mc_sec_l_' + S.token, String(Date.now())); c
 async function secSave(){ if (secVal() !== SEC.first) { SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = 'ما تطابقت. اختار من جديد'; return secDraw(); }
   SEC.busy = 1;
   try { await rpc('student_secret_set', { p_token: S.token, p_kind: SEC.kind, p_secret: SEC.first }); SEC.busy = 0; closeModals(); LS.del('mc_sec_l_' + S.token);
-    if (S.sec) S.sec.kind = SEC.kind; toast(SEC.kind === 'pic' ? 'حفظنا صورك ✓ ادخل فيها من أي جهاز' : 'حفظنا رمزك ✓ ادخل فيه من أي جهاز');
+    if (S.sec) S.sec.kind = SEC.kind; toast(SEC.kind === 'pic' ? 'حفظنا صورك ✓ من جهاز ثاني: رمز صفك ثم اسمك ثم صورك' : 'حفظنا رمزك ✓ من جهاز ثاني: رمز صفك ثم اسمك ثم رمزك');
   } catch(e){ SEC.busy = 0; SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = /easy_pin/.test(e.message || '') ? 'هذا الرمز سهل ينعرف، اختار غيره' : errMsg(e); secDraw(); } }
 async function secLoginGo(){ SEC.busy = 1;
   try { const r = await rpc('student_secret_login', { p_join: JN.code, p_student: SEC.sid, p_secret: secVal() });
