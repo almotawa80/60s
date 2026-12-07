@@ -59,7 +59,10 @@ const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=1" 
 /* v1164 (Khalid: «حلاتها صورة موج ومقدمة سفينة»): student error screens = still dhow (no wind) + «الريح هدّت ⛵» instead of the pink error box */
 function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
   return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
-async function rpc(name, args){ if (typeof S !== 'undefined' && S.kwd) return kwdRpc(name, args || {}); const { data, error } = await sb.rpc(name, args); if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
+/* beta 1235e5 (Khalid's iPhone: start_attempt / grid pick never reached the server, «حدث خطأ»): read-only or resumable calls retry twice when the phone drops the request */
+const RPC_RT = { start_attempt: 1, student_home: 1, arena_home: 1, pearl_home: 1, student_daily: 1, arena_study_info: 1, kw_grid_pick: 1, class_leaderboard: 1, arena_rank2: 1 };
+const rpcNet = e => /load failed|failed to fetch|networkerror|network request failed|the network connection was lost/i.test(String((e && (e.message || e.details)) || e || ''));
+async function rpc(name, args){ if (typeof S !== 'undefined' && S.kwd) return kwdRpc(name, args || {}); let data, error; for (let k = 0; ; k++) { let x; try { x = await sb.rpc(name, args); } catch(e2){ x = { error: e2 }; } ({ data, error } = x); if (!error || !RPC_RT[name] || k >= 2 || !rpcNet(error)) break; await new Promise(z => setTimeout(z, 600 + k * 600)); } if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
 /* beta 1235e2 (Khalid's grid tap froze: the request never left the phone): rpc that gives up after ms so the game can retry instead of waiting forever */
 function rpcT(name, args, ms){ return Promise.race([rpc(name, args), new Promise((_, no) => setTimeout(() => no({ message: 'timeout' }), ms))]); }
 let toastTimer;
