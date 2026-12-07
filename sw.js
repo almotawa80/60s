@@ -1,7 +1,7 @@
 // fast start: versioned files (?v=) and CDN libraries come from cache instantly;
 // pages are network-first with a short timeout, falling back to cache when slow or offline
-const CACHE = 'tahaddi-v1235de';
-const IMG = 'tahaddi-img1'; /* v896: pictures live in their own cache that survives new versions, so islands don't load again one by one after an update */
+const CACHE = 'tahaddi-v1235df';
+const IMG = 'tahaddi-img2'; /* v1235df: fresh picture cache (old one could hold broken copies on iPhone) */ /* v896: pictures live in their own cache that survives new versions, so islands don't load again one by one after an update */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== IMG).map(k => caches.delete(k)))).then(() => self.clients.claim())

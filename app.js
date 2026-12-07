@@ -10478,6 +10478,8 @@ if (NB3) { const hd = () => { let e = document.getElementById('nb3-hd'); const s
   const _g = stpGSheet, _s = stpSSheet, _l = stpLSheet, _1 = stpL1;
   stpGSheet = function(){ const o = _g.apply(this, arguments); mc(); return o; }; stpSSheet = function(){ const o = _s.apply(this, arguments); mc(); return o; };
   stpLSheet = function(){ const o = _l.apply(this, arguments); mc(); return o; }; stpL1 = function(){ const o = _1.apply(this, arguments); mc(); return o; }; }
+/* beta 1235df: a picture that fails to load (dropped connection, bad cached copy) retries once from the network with a fresh address */
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || t.dataset.rt || !t.src || /^(data|blob):/.test(t.src)) return; t.dataset.rt = '1'; setTimeout(() => { t.src = t.src + (t.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + (Date.now() % 1e6); }, 500); }, true);
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
