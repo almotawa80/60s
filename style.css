@@ -10683,5 +10683,7 @@ html body .wt-card .wt-av img{border:0}
 /* v1266 Duo outer screen (html.lbx, set by app.js): the page box stops before the phone's clock strip; the strip is black */
 html.lbx:not(#lbx){background:#000!important;background-image:none!important;height:100%;overflow:hidden}
 html.lbx body{position:fixed!important;top:0!important;bottom:0!important;left:var(--lbl,0px)!important;right:var(--lbr,0px)!important;inset:0 var(--lbr,0px) 0 var(--lbl,0px)!important;width:auto!important;min-height:0!important;height:auto!important;overflow:hidden!important;transform:translateZ(0);background-color:#0B1729}
-html.lbx #app{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html.lbx #app{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 html.lbx .sp-ov,html.lbx .ps-ov{padding-right:16px!important;padding-left:16px!important}
+/* v1268 (Khalid «عيبها تتحرك»): nothing may slide sideways in strip mode */
+html.lbx body{overflow:clip!important;touch-action:pan-y}
