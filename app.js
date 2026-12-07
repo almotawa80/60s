@@ -10759,7 +10759,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   try {
     if (/[?&]dbg=1/.test(location.search)) sessionStorage.setItem('mc_dbg', '1');
     /* v867: inside the app there is no address bar — tap the logo 5 times quickly to turn the probe on (again to turn it off) */
-    { let n = 0, t0 = 0; document.addEventListener('pointerdown', e => { const h = document.querySelector('#app .lg-rays'); if (!h) return; const r = h.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) return; const t = Date.now(); if (t - t0 > 2500) n = 0; if (!n) t0 = t; if (++n >= 5) { n = 0; /* v869: pointerdown + hit box (logo images ignore taps) */ sessionStorage.setItem('mc_dbg', sessionStorage.getItem('mc_dbg') === '1' ? '0' : '1'); location.reload(); } }); }
+    { let n = 0, t0 = 0; document.addEventListener('pointerdown', e => { /* v1262: also the name / title on «أنا» */ if (![...document.querySelectorAll('#app .lg-rays, #app .so-meh > b, #app .me-tt')].some(h => { const r = h.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right; })) return; const t = Date.now(); if (t - t0 > 2500) n = 0; if (!n) t0 = t; if (++n >= 5) { n = 0; /* v869: pointerdown + hit box (logo images ignore taps) */ sessionStorage.setItem('mc_dbg', sessionStorage.getItem('mc_dbg') === '1' ? '0' : '1'); location.reload(); } }); }
     if (sessionStorage.getItem('mc_dbg') !== '1') return;
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:6px;top:90px;z-index:99999;background:rgba(0,0,0,.85);color:#0f0;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;max-width:92vw;white-space:pre-wrap;direction:ltr;text-align:left';
@@ -10773,7 +10773,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
         'inner ' + innerWidth + 'x' + innerHeight + ' client ' + de.clientWidth + 'x' + de.clientHeight,
         'vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' s' + vv.scale.toFixed(2) + ' top ' + Math.round(vv.offsetTop) : '-'),
         'vh ' + unit('vh') + ' dvh ' + unit('dvh') + ' svh ' + unit('svh') + ' lvh ' + unit('lvh'),
-        'safe t' + env('top') + ' b' + env('bottom'),
+        'safe t' + env('top') + ' b' + env('bottom') + ' l' + env('left') + ' r' + env('right') + ' or ' + ((screen.orientation || {}).type || orientation),
         'doc scrollW ' + de.scrollWidth + ' scrollH ' + de.scrollHeight + ' bodyH ' + document.body.offsetHeight,
         'html bg ' + getComputedStyle(de).backgroundColor + ' body bg ' + getComputedStyle(document.body).backgroundColor,
         'first ' + (k ? String(k.className).slice(0, 40) + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' w' + Math.round(r.width) : '-'),
