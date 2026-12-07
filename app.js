@@ -9601,6 +9601,8 @@ async function studentJoin(code){
     /* v1185: names come masked («محمد ع. ع.»), so a saved profile of this class is enough to go home */
     { const mine = profs().filter(p => !p.solo && p.cls === info.class);
       if (mine.length === 1) { const p = mine[0]; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); history.replaceState(null, '', '#/s'); return loadHome(); } }
+    /* 2026-12-07 (Khalid «طبّقها»): a closed list still shows the names that have a secret (pictures / PIN), locked, so they can sign in with it */
+    if (info.closed) { try { info.sec = await rpcT('class_secret_names', { p_join: code }, 6000) || []; } catch(e){ info.sec = []; } if (info.sec.length) secPre(); }
     Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
     jnRender(info.closed ? 'closed' : (info.names || []).length ? 'list' : 'form'); try { if ((info.names || []).some(n => n.taken)) secPre(); } catch(e){} /* v1236 (Khalid: Farah's girls «ما نشوف أسماءنا»): taken names stay in the list with a lock, tap → personal code or ask the teacher */
   } catch(e){
@@ -9620,7 +9622,7 @@ function jnRender(step){
   if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.map(n => n.taken ? `<button class="jn-n tk" data-act="jn-locked" data-id="${n.id}"><i aria-hidden="true">🔒</i>${esc(n.name)}</button>` : `<button class="jn-n" data-act="jn-pick" data-id="${n.id}">${esc(n.name)}</button>`).join('')}</div>
     <p class="sub center jn-ask">اسمك مو موجود؟ كلّم ${who} عشان ينضاف</p>${back}</div>`;
   /* v1185 (Khalid): the name list closes 3 days after the teacher's last added name; late students use their personal code */
-  else if (step === 'closed') b = `<div class="card col center"><b class="jn-q">قائمة الأسماء انقفلت</b><p class="sub jn-ask">ادخل برمزك الخاص. وإذا ما عندك رمز، اطلبه من ${who}.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>`;
+  else if (step === 'closed') b = `<div class="card col center"><b class="jn-q">قائمة الأسماء انقفلت</b><p class="sub jn-ask">ادخل برمزك الخاص. وإذا ما عندك رمز، اطلبه من ${who}.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>` + ((i.sec || []).length ? `<div class="card col"><b class="jn-q">دخلت قبل بصورك أو رقمك السري؟</b><div class="jn-names">${i.sec.map(n => `<button class="jn-n tk" data-act="jn-locked" data-id="${n.id}"><i aria-hidden="true">🔒</i>${esc(n.name)}</button>`).join('')}</div></div>` : '');
   else if (step === 'full') b = `<div class="card col center"><b class="jn-q">كل أسماء الصف انختارت</b><p class="sub jn-ask">إذا دخلت قبل، ادخل برمزك. وإذا اسمك مو موجود، كلّم ${who} عشان ينضاف.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>`;
   else if (step === 'form') b = `<form class="card col" data-form="jn-next"><b class="jn-q">اسمك؟</b>
     <div class="field"><label for="jn-f">اسمك الأول</label><input class="input jn-in" id="jn-f" name="first" required maxlength="25" autocomplete="off" value="${esc(JN.first)}"></div>
@@ -9634,7 +9636,7 @@ function jnRender(step){
   const f = document.getElementById('jn-f'); if (f && !f.value) setTimeout(() => f.focus(), 60);
 }
 /* 2026-12-07: a name with a secret (pictures or PIN) opens that first; no secret → the personal code as before */
-ACTS['jn-locked'] = async t => { const n = JN.info.names.find(x => x.id === t.dataset.id); if (!n || JN.lkBusy) return; JN.lock = n; JN.lkBusy = 1;
+ACTS['jn-locked'] = async t => { const n = (JN.info.names || []).concat(JN.info.sec || []).find(x => x.id === t.dataset.id); if (!n || JN.lkBusy) return; JN.lock = n; JN.lkBusy = 1;
   let k = null; try { k = await rpcT('student_secret_kind', { p_join: JN.code, p_student: n.id }, 6000); } catch(e){} JN.lkBusy = 0;
   if (k && k.kind) return secLogin(n, k.kind); jnLockCode(); };
 function jnLockCode(){ const n = JN.lock; if (!n) return;
