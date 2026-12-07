@@ -10812,6 +10812,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
   setTimeout(run, 50); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
   /* v1268: the page slid sideways on the outer screen → snap any sideways scroll back */
+  addEventListener('scroll', () => { if (de.classList.contains('lbx') && (W.scrollX || W.pageXOffset || (W.visualViewport && W.visualViewport.pageLeft)) && W.__lbST) W.__lbST.call(W, 0, 0); }); /* v1269: edge drag panned the whole window (scrollTo is mapped to #app, so use the real one) */
   document.addEventListener('scroll', e => { if (!de.classList.contains('lbx')) return; [e.target && e.target.nodeType === 1 ? e.target : null, A(), B(), de].forEach(x => { if (x && x.scrollLeft) x.scrollLeft = 0; }); }, true);
   document.addEventListener('visibilitychange', () => setTimeout(run, 300)); addEventListener('pageshow', () => setTimeout(run, 300)); setInterval(run, 1500);
 } catch (e) {} })();

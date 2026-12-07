@@ -10687,3 +10687,6 @@ html.lbx #app{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overfl
 html.lbx .sp-ov,html.lbx .ps-ov{padding-right:16px!important;padding-left:16px!important}
 /* v1268 (Khalid «عيبها تتحرك»): nothing may slide sideways in strip mode */
 html.lbx body{overflow:clip!important;touch-action:pan-y}
+/* v1269: edge drag on the outer screen panned the page */
+html.lbx,html.lbx body{overscroll-behavior:none;touch-action:pan-y}
+html.lbx #app{overscroll-behavior-x:none}
