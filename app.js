@@ -5991,7 +5991,8 @@ document.addEventListener('keydown', e => { if (e.target.id === 'nc2-in' && e.ke
     const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
     const land = (screen.orientation && /landscape/.test(screen.orientation.type)) || Math.abs(window.orientation || 0) === 90;
     const wide = document.body.classList.contains('wide') && !document.querySelector('#app .ta, #app > .sh.sl'), W = land ? b : a, H = land ? a : b, s = wide ? Math.min(W / 720, H / 960) : Math.min(W / 540, H / 720);
-    const c = s > 1.15 ? 'width=' + Math.round(W / s) + ',user-scalable=no,viewport-fit=cover' : DEF;
+    let c = s > 1.15 ? 'width=' + Math.round(W / s) + ',user-scalable=no,viewport-fit=cover' : DEF;
+    if (document.documentElement.classList.contains('lbx')) c = c.replace(/,?\s*viewport-fit=cover/, ''); /* v1265: Duo outer screen keeps out of the clock strip (v1263 block) */
     if (m.content !== c) m.content = c;
   };
   fit(); new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] }); { const ap = document.getElementById('app'); if (ap) new MutationObserver(fit).observe(ap, { childList: true }); } /* v863 (Khalid): teacher login uses the student scale so the logo stays put */
