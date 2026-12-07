@@ -1139,8 +1139,10 @@ async function arHome(){
   if (document.getElementById('sp-ov')) return; /* beta 1235e8: a Kuwait challenge is on screen; redrawing the islands would bump AR.gen and freeze its countdown */
   S.tab = 'ar'; const g = ++AR.gen; clearTimeout(AR.ot); AR.tm = null;
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
+  /* beta 1235em (Khalid «جزر الكويت تتأخر في الظهور»): arena_home takes 0.4-1s; the last copy is kept on the phone so the islands show at once, then refresh */
+  const hk = 'mc_arh_' + String(S.token || '').slice(0, 8); if (!AR.h) { try { const c = JSON.parse(LS.get(hk) || 'null'); if (c && c.lvl) AR.h = c; } catch(e){} }
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
-  try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); }
+  try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); try { LS.set(hk, JSON.stringify(AR.h)); } catch(e){} }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', sErrHtml(e, 's-tab', ' data-t="ar"')); return; }
   if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); setTimeout(champsPop, 1500); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
 }
