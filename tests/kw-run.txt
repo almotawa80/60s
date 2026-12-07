@@ -1,1 +1,1 @@
-kw-screens.spec.js --grep صور
+kw-screens.spec.js

@@ -10619,3 +10619,30 @@ html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0
 .sp-ov .sp-opts button{background:#F8F9FC;color:#0C2862;border:0;box-shadow:0 5px 0 #9DABC4}
 .sp-ov .sp-opts .ok{background:linear-gradient(180deg,#F5C542,#D9A520);color:#0E1938;box-shadow:0 5px 0 #9C7414}
 .sp-ov .sp-opts .no,.sp-ov .sp-opts .off{opacity:.45}
+/* beta (Khalid 2026-12-07 «صلح الجميع», robot screenshots on a small phone sideways): the three Kuwait challenges fit a short landscape screen without scrolling — two columns (players/board left, question right), tools in a column on the left, full-width background so the islands and pearl counter never peek in at the sides */
+@media (orientation:landscape) and (max-height:500px){
+.sp-ov{max-width:none!important;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) calc(max(10px,env(safe-area-inset-left,0px)) + 52px)!important}
+.sp-ov .kw-tl{flex-direction:column;top:calc(env(safe-area-inset-top,0px) + 10px);left:max(10px,env(safe-area-inset-left,0px))}
+.sp-ov:has(> #sp-q),.sp-ov.gd-ov,.sp-ov.sm-ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:20px;row-gap:8px;align-content:center}
+.sp-ov:has(> #sp-q)>*{grid-column:1}
+.sp-ov:has(> #sp-q) .sp-q{grid-column:2;grid-row:1 / span 2;min-height:0;padding:10px 14px}
+.sp-ov:has(> #sp-q) .sp-opts{grid-column:2;grid-row:3}
+.sp-ov:has(> #sp-q) .sp-av{width:48px;height:48px}
+.sp-ov:has(> #sp-q) .sp-clk{width:78px;height:78px}.sp-ov:has(> #sp-q) .sp-clk b{font-size:28px}
+.sp-ov .sp-q h2{font-size:17px}
+.sp-ov .sp-opts button{min-height:46px;font-size:15px}
+.sp-ov.gd-ov>*{grid-column:1}
+.sp-ov.gd-ov .gd-grid{max-width:min(100%,calc(100vh - 150px));gap:6px;padding:7px}
+.sp-ov.gd-ov .gd-qa{grid-column:2;grid-row:1 / span 3;align-self:center}
+.sp-ov.gd-ov .gd-ring{width:60px;height:60px}.sp-ov.gd-ov .gd-ring>.avi,.sp-ov.gd-ov .gd-ring>img.av{inset:7px;width:46px!important;height:46px!important}.sp-ov.gd-ov .gd-ring .gd-mk{width:24px;height:24px}
+.sp-ov .gd-hint{font-size:11px;margin:0}
+.sp-ov.gd-ov .gd-tw span{font-size:11px;padding:4px 9px}.sp-ov.gd-ov .gd-top{gap:4px}
+.sp-ov.sm-ov>*{grid-column:1}
+.sp-ov.sm-ov .sm-mid{grid-column:2;grid-row:1 / span 3;min-height:0}
+.sp-ov .sp-skw{max-width:420px;gap:6px}.sp-ov .sp-skv .sp-av{width:58px;height:58px}.sp-ov .sp-rad{width:56px;height:56px;margin:0}.sp-ov .sp-skw h3{font-size:18px}
+.sp-ov.sp-sk{display:flex}
+.sp-rc{max-width:460px;display:grid;grid-template-columns:1fr 1fr;column-gap:10px;row-gap:4px;padding:14px 16px}
+.sp-rc>*{grid-column:1 / -1;justify-self:center}.sp-rc>.btn{grid-column:auto;justify-self:stretch;margin:4px 0 0!important}
+.sp-rc .sp-av{width:52px;height:52px}.sp-rc h3{font-size:22px}
+.k3m .pk-img,.pk-m .pk-img{width:auto;height:64px}.k3m h3{margin:2px 0 0}.k3m .sub{margin:0}.k3m .k3r{margin:4px 0 0}.k3m .k3c{padding:6px 4px}.k3m .k3p{height:22px}.k3m .k3c b{font-size:17px}
+}

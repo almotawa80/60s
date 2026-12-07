@@ -1,6 +1,6 @@
 // Screenshots of the student screens + the three Kuwait challenges (vs the bot) on a small iPhone, a big iPhone and sideways.
 // Spends pearls on «روبوت ثاني» (50 + 120 + 300), so it runs only with KW_SCREENS=1 (workflow kw-live.yml on beta).
-const { test } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
 const { STUDENT2, watchErrors, clearPopups } = require('./helpers');
 
 test.describe.configure({ retries: 0 });
@@ -77,25 +77,38 @@ test('صور الشاشات: آيفون صغير وكبير وبالعرض', asy
   log('JS errors', JSON.stringify(w.errs));
 });
 
-test('الرجعة وسط الجولة: يطلع من فيلكا (خصم آلي) ويرجع', async ({ page }) => {
+async function resumeOne(page, card, kind) {
+  await enter(page, card);
+  await page.waitForSelector('#sp-ov.sp-sk', { timeout: 20000 }); await page.waitForTimeout(2500); await click(page, '#sp-skb');
+  await page.waitForFunction(() => { const o = document.getElementById('sp-ov'); return o && !o.classList.contains('sp-sk'); }, null, { timeout: 40000 });
+  await page.waitForTimeout(4500);
+  let moves = 0; const t0 = Date.now();
+  while (moves < 2 && Date.now() - t0 < 60000) { const s = await step(page, kind); if (s === 'myturn') { await click(page, '#sp-ov .gd-c:not(.me):not(.op)'); await page.waitForTimeout(1500); if (await step(page, kind) === 'a') moves++; } else if (s === 'a') moves++; else if (s === 'res') break; await page.waitForTimeout(900); }
+  await shots(page, 'r-' + kind + '-1before');
+  await page.reload(); await page.waitForTimeout(9000); await clearPopups(page).catch(() => {});
+  const back = await page.evaluate(() => { const o = document.getElementById('sp-ov'); return o ? o.className : null; });
+  log('resume', kind, 'overlay after reload =', back);
+  await shots(page, 'r-' + kind + '-2back');
+  let res = null; const t1 = Date.now();
+  while (back && Date.now() - t1 < 150000) { const s = await step(page, kind); if (s === 'res') { res = await page.evaluate(() => document.querySelector('#sp-ov .sp-res h3').textContent); break; } if (s === 'gone') break;
+    if (s === 'myturn') { await click(page, '#sp-ov .gd-c:not(.me):not(.op)'); await page.waitForTimeout(1500); await step(page, kind); } await page.waitForTimeout(900); }
+  log('resume', kind, 'result after resume =', res);
+  await shots(page, 'r-' + kind + '-3end');
+  await click(page, '#sp-ov [data-act="sp-close"]'); await page.waitForTimeout(2000);
+  return { back: !!back && /(gd|sm)-ov/.test(back), res };
+}
+
+test('الرجعة وسط الجولة: يطلع من فيلكا وبوبيان (خصم آلي) ويرجع ويكمل', async ({ page }) => {
+  const w = watchErrors(page);
   await page.setViewportSize(VP.se);
   await page.goto('/index.html#/c/' + STUDENT2.code);
   await page.waitForFunction(() => localStorage.getItem('mc_token') || sessionStorage.getItem('mc_token'), null, { timeout: 60000 });
   await page.waitForTimeout(3000); await clearPopups(page);
-  await enter(page, 3);
-  await page.waitForSelector('#sp-ov.sp-sk', { timeout: 20000 }); await page.waitForTimeout(2500); await click(page, '#sp-skb');
-  await page.waitForFunction(() => { const o = document.getElementById('sp-ov'); return o && !o.classList.contains('sp-sk'); }, null, { timeout: 40000 });
-  await page.waitForTimeout(3500);
-  let moves = 0; const t0 = Date.now();
-  while (moves < 2 && Date.now() - t0 < 60000) { const s = await step(page, 'grid'); if (s === 'myturn') { await click(page, '#sp-ov .gd-c:not(.me):not(.op)'); await page.waitForTimeout(1500); if (await step(page, 'grid') === 'a') moves++; } await page.waitForTimeout(500); }
-  await shots(page, 'r1-before-leave');
-  log('resume: moves before leaving', moves);
-  await page.reload(); await page.waitForTimeout(8000);
-  const back = await page.evaluate(() => { const o = document.getElementById('sp-ov'); return o ? o.className : null; });
-  log('resume: overlay after reload =', back);
-  await shots(page, 'r2-after-return');
-  await page.waitForTimeout(70000); await page.reload(); await page.waitForTimeout(6000);
-  await shots(page, 'r3-after-70s');
-  const tk = await page.evaluate(async () => { const c = window.APP_CONFIG, sb = window.supabase.createClient(c.SUPABASE_URL, c.SUPABASE_KEY); const t = localStorage.getItem('mc_token') || sessionStorage.getItem('mc_token'); const { data } = await sb.rpc('pearl_home', { p_token: t }); return data; });
-  log('resume: pearl_home after', JSON.stringify(tk).slice(0, 300));
+  const g = await resumeOne(page, 3, 'grid');
+  const s = await resumeOne(page, 6, 'split');
+  log('RESUME SUMMARY', JSON.stringify({ g, s }), 'JS errors', JSON.stringify(w.errs));
+  expect.soft(g.back, 'فيلكا رجعت بعد إعادة التحميل').toBe(true);
+  expect.soft(!!g.res, 'فيلكا وصلت للنتيجة').toBe(true);
+  expect.soft(s.back, 'بوبيان رجعت بعد إعادة التحميل').toBe(true);
+  expect.soft(!!s.res, 'بوبيان وصلت للنتيجة').toBe(true);
 });
