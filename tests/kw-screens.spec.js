@@ -13,7 +13,7 @@ const log = (...a) => console.log('[kw-screens]', ...a);
 async function shots(page, name) {
   for (const [k, v] of Object.entries(VP)) {
     await page.setViewportSize(v); await page.waitForTimeout(700);
-    await page.screenshot({ path: 'report/shots/' + name + '-' + k + '.jpg', type: 'jpeg', quality: 55 }).catch(e => log('shot fail', name, k, String(e).slice(0, 80)));
+    await page.screenshot({ path: 'shots/' + name + '-' + k + '.jpg', type: 'jpeg', quality: 55 }).catch(e => log('shot fail', name, k, String(e).slice(0, 80)));
   }
   await page.setViewportSize(VP.se);
 }
