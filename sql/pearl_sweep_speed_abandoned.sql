@@ -1,0 +1,3 @@
+-- APPLIED 2026-12-07 as migration pearl_sweep_speed_abandoned (Khalid «تمام»):
+-- private.pearl_sweep now also settles a non-live قاروه (speed) run left unfinished >5 min as a loss (ticket 'lost', run 'lose', no pearls back).
+-- Full function: see pg_get_functiondef('private.pearl_sweep'); previous version sql/pearl_sweep.sql + live part in sql/kw_live2.sql.
