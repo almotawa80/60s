@@ -1,1 +1,1 @@
-kw-screens.spec.js --grep الرجعة
+kw-screens.spec.js --grep الرجعة --retries 0
