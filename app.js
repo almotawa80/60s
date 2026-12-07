@@ -9727,6 +9727,7 @@ function route(){
   else if (h.indexOf('#/c/') === 0) { S.preCode = dcu(h.slice(4)); history.replaceState(null, '', '#/s'); studentLogin(); }
   else studentRoute();
 }
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || t.dataset.rt || !t.src || /^(data|blob):/.test(t.src)) return; t.dataset.rt = '1'; setTimeout(() => { t.src = t.src + (t.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + (Date.now() % 1e6); }, 500); }, true);
 window.addEventListener('hashchange', () => { saveUI(); route(); });
 /* remember where the user was, restore on reopen */
 function saveUI(){
