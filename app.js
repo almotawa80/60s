@@ -347,7 +347,7 @@ function soLvBar(l){ const n = l.n || 1, need = l.need || 0, into = l.into || 0;
   const pc = Math.max(3, Math.min(100, Math.round(into * 100 / need)));
   return '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + n + '</span><small>' + (n < 60 ? 'باقي ' + Math.max(0, need - into).toLocaleString('en-US') + ' نقطة للمستوى ' + (n + 1) : 'وصلت آخر مستوى') + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
 function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvlAll || h.lvl || {};
-  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b>' + (avTitle() ? '<em class="me-tt">🎖 ' + esc(avTitle()) + '</em>' : '') + soLvBar(l) + '</div>' +
+  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b>' + (avTitle() ? '<em class="me-tt">' + esc(avTitle()) + '</em>' : '') + soLvBar(l) + '</div>' +
     '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div>' + (l.need ? '' : '<div><span>مستواك</span><b>المستوى ' + (l.n || 1) + '</b></div>') + '</div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس مستواك.</p>' +
     '<button class="so-join" data-act="so-join"><span class="grow"><b>عندك رمز صف؟</b><small>انضم لصف معلمك وخذ تقدمك معك</small></span><span class="set-chev">' + ic('back') + '</span></button>' +
@@ -1261,7 +1261,7 @@ const WT_NAME = { isl: 'الجزر', cur: 'مناهج الكويت', cont: 'ال
 const wtGold = k => !!(((AR.h || {}).boss || {})[k] || {}).won;
 const WT1H = { isl: 'شيخ النواخذة', cont: 'ابن بطوطة', sol: 'ابن فرناس', art: 'سنان', hist: 'ابن خلدون', cur: 'ابن سينا' };
 const WT1 = k => !WT1H[k] ? '' : wtGold(k) ? WT1H[k] : (ktG() === 'g' ? 'رفيقة ' : 'رفيق ') + WT1H[k]; /* Khalid: after the boss the host hands over his own name as the title */
-const wtChip = k => avTitle() ? '<small class="wt-t">🎖 ' + esc(avTitle()) + '</small>' : '';
+const wtChip = k => avTitle() ? '<small class="wt-t">' + esc(avTitle()) + '</small>' : '';
 /* Khalid 2026-12-07 «نعتمد الالقاب الجديدة وتلغي كل القديم»: the title is the title of the character the student wears (one per free sailor) */
 const AV_TT = { sb1: 'بولولوة', sb2: 'معصّب', sb3: 'سراي', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولوه', sg4: 'أم قبقب' };
 function avCur(){ const st = (S.home && S.home.student) || {}, a = st.avatar || (AR.h && (AR.h.avatar || AR.h.av)) || ''; return AV_OLD[a] || a; }
@@ -2275,7 +2275,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'home') return renderHome();
   if (k === 'bd') return sPage('bd', '<div class="s-pgc">' + badgesHtml() + '</div>');
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
-    return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b>' + (avTitle() ? '<em class="me-tt">🎖 ' + esc(avTitle()) + '</em>' : '') + '<small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
+    return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b>' + (avTitle() ? '<em class="me-tt">' + esc(avTitle()) + '</em>' : '') + '<small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
       '<div class="s-me-o s-me-3">' + [['s-rep-me', 75, 'تقريري'], ['s-lvl', 82, 'مستواي'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
       stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['sec-me', ic('lock'), 'طريقة الدخول من جهاز ثاني'], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
@@ -2370,7 +2370,7 @@ ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 function avTabs(){ const g = S.home && S.home.student && S.home.student.gender, sx = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v758 (Khalid): one page «بحّارتي»: free sailors first, then the island titles; boys see boys, girls see girls */
   const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1;
   return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => AV_FREE[x].concat((v => /^(s[bg][5-6]|t[bg][1-9]|[ceaph][bg]1)$/.test(v) && v[1] === x ? [v] : [])(S.home.student.avatar || ''))), w: [], /* v1246: world characters left the free list; whoever wears one keeps it */ t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
-function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>' + (avTitle(v) ? '<b class="av2-tt">🎖 ' + esc(avTitle(v)) + '</b>' : ''); }
+function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>' + (avTitle(v) ? '<b class="av2-tt">' + esc(avTitle(v)) + '</b>' : ''); }
 function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
   const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>';
   return '<div class="s-avg s-avf">' + t.a.concat(t.w).map(tile).join('') + '</div>' + /* v825 (Khalid «البحارة ليش وايد»): one sailor + one character per world; other sailors only for whoever already wears one */
@@ -10159,21 +10159,22 @@ ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.cl
     if (x) x.style.visibility = ''; pearlChip();
   } catch(e){ b.disabled = false; b.classList.remove('pl-op'); toast('النت ضعيف… جرّب مرة ثانية'); } };
 /* beta (Khalid 2026-12-06): Kuwait islands = 3 challenge types x 3, entry fee + prize in pearls, open by player level (overall 1-60). Server sql/pearls_kw.sql (pearl_enter / pearl_settle). Mirrors private.pearl_kw_cfg. */
-const PK = [['speed', 50, 70], ['speed', 100, 150], ['speed', 150, 250], ['grid', 120, 150], ['grid', 250, 400], ['grid', 400, 650], ['split', 300, 450], ['split', 500, 800], ['split', 800, 1300]];
+/* v1261 (Khalid 2026-12-07): [type, fee, prize, unlock level] */
+const PK = [['speed', 50, 70, 1], ['speed', 100, 150, 4], ['speed', 350, 550, 16], ['grid', 120, 170, 8], ['grid', 250, 400, 19], ['grid', 400, 640, 25], ['split', 300, 450, 13], ['split', 550, 900, 29], ['split', 800, 1200, 36]];
 const PK_T = { speed: '⚡ تحدي السرعة', grid: '⭕ شبكة الجزيرة', split: '⏱️ الدقيقة المقسومة' }, PK_D = ['سهلة', 'متوسطة', 'صعبة'];
 const pkLvl = () => { const h = AR.h || {}; return (h.lvlAll && h.lvlAll.n) || (h.lvl && h.lvl.n) || 1; };
-const pkOpen = i => pkLvl() >= KW[i][1];
+const pkOpen = i => pkLvl() >= PK[i][3];
 { const _h = arH; arH = function(h){ h = _h(h); if (h && h.lvlAll) h.lvl = Object.assign({}, h.lvlAll); return h; }; }
 { const _i = arKwInfo; arKwInfo = function(i){ _i(i); const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const p = PK[i], op = pkOpen(i);
     const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = PK_T[p[0]] + ' · ' + PK_D[i % 3];
     nm.querySelector('.kw-inf').innerHTML = '<span class="pk-fee">الدخول ' + PL_ICON + '<b>' + p[1] + '</b></span><span class="pk-win">الفوز ' + PL_ICON + '<b>' + p[2] + '</b></span>';
     nm.querySelector('.kw-st').innerHTML = '';
-    nm.querySelector('.kw-hint').innerHTML = op ? '' : '🔒 تنفتح عند المستوى <b>' + KW[i][1] + '</b> · مستواك ' + pkLvl();
+    nm.querySelector('.kw-hint').innerHTML = op ? '' : '🔒 تنفتح عند المستوى <b>' + PK[i][3] + '</b> · مستواك ' + pkLvl();
     const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.classList.toggle('pk-lk', !op); } }; }
-{ const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('kw') && t.classList.contains('front')) { const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (i >= 0 && !pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + KW[i][1]); } return _a(t); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
+{ const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('kw') && t.classList.contains('front')) { const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (i >= 0 && !pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]); } return _a(t); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
 { const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
     if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) { if (t.dataset) delete t.dataset.paid; return _p(t); }
-    if (!pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + KW[i][1]);
+    if (!pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]);
     const p = PK[i], bal = PL.bal != null ? PL.bal : 0, low = bal < p[1];
     modal('<div class="s-avs center pk-m"><img class="pk-img" src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[i][0]) + '</h3><p class="sub">' + PK_T[p[0]] + ' · ' + PK_D[i % 3] + '</p>' +
       '<p class="pk-line"><span>التكلفة <b>' + p[1] + '</b>' + PL_ICON + '</span><i></i><span class="w">الجائزة <b>' + p[2] + '</b>' + PL_ICON + '</span></p>' +
@@ -10542,7 +10543,7 @@ function k3ClsInfo(nm){ nm.querySelector(':scope > b').textContent = 'صفّي';
   const h = S.home || {}; nm.querySelector('.kw-hint').innerHTML = S.solo ? 'انضم لصفك برمز معلمك' : h.played_today ? 'لعبت جولة اليوم ✓' : 'جولة اليوم تنتظرك';
   const go = document.querySelector('.ar-go.kwg'); if (go) go.classList.add('pk-lk'); }
 function k3ClsGo(){ if (S.solo) return ACTS['so-join'] && ACTS['so-join'](); ACTS['s-tab']({ dataset: { t: 'home' } }); }
-const k3Open = j => pkLvl() >= KW[j * 3][1], k3Hi = () => { let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j; return hi; };
+const k3Open = j => pkLvl() >= PK[j * 3][3], k3Hi = () => { let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j; return hi; };
 if (K3_ON) {
   arKwHtml = function(){ AR.angs = AR.angs || {}; const c = kwCur(AR.h.lvl.n); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
     const N = K3_CLS ? 4 : 3; if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = (K3_CLS && !S.solo ? 3 : hi) * 2 * Math.PI / N; }
@@ -10552,7 +10553,7 @@ if (K3_ON) {
   arKwInfo = function(j){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; if (j === 3) return k3ClsInfo(nm); const i = KW3[j], op = k3Open(j);
     nm.querySelector(':scope > b').textContent = KW[i][0]; nm.querySelector('.isl-t').textContent = PK_T[PK[j * 3][0]];
     nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
-    nm.querySelector('.kw-hint').innerHTML = op ? '' : 'تنفتح عند المستوى <b>' + KW[j * 3][1] + '</b> · مستواك ' + pkLvl();
+    nm.querySelector('.kw-hint').innerHTML = op ? '' : 'تنفتح عند المستوى <b>' + PK[j * 3][3] + '</b> · مستواك ' + pkLvl();
     const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.dataset.j = j; go.classList.toggle('pk-lk', !op); } };
   /* a newly opened challenge island: the padlock shakes, opens, flies off, the island lights up */
   ktPromo = function(){ const h = AR.h; if (!h || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(ktPromo, 1500);
@@ -10568,10 +10569,10 @@ if (K3_ON) {
       if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) return _p(t);
       const j = t.dataset.j != null && t.dataset.j !== '' ? +t.dataset.j : Math.floor(i / 3), lkI = !k3Open(j);
       const bal = PL.bal != null ? PL.bal : 0, isl = KW3[j], pl = '<img src="img/mg/pearl.webp?v=1" alt="">';
-      const cards = [0, 1, 2].map(k => { const pi = j * 3 + k, p = PK[pi], op = pkLvl() >= KW[pi][1], low = op && bal < p[1];
+      const cards = [0, 1, 2].map(k => { const pi = j * 3 + k, p = PK[pi], op = pkLvl() >= PK[pi][3], low = op && bal < p[1];
         return '<div class="k3c' + (op ? '' : ' lk') + '"><span class="k3p">' + pl.repeat(k + 1) + '</span><small>التكلفة</small><b>' + p[1] + '</b><small>الجائزة</small><b class="w">' + p[2] + '</b>' +
-          (op ? (low ? '<button class="k3b low" data-act="k3-low">ما يكفي</button>' : '<button class="k3b" data-act="pk-go" data-i="' + pi + '">العب</button>') : '<span class="k3b">مستوى ' + KW[pi][1] + '</span>') + '</div>'; }).join('');
-      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p>' + (lkI ? '<p class="k3-lkh">🔒 تنفتح عند المستوى <b>' + KW[j * 3][1] + '</b> · مستواك ' + pkLvl() + '</p>' : '') + '<div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
+          (op ? (low ? '<button class="k3b low" data-act="k3-low">ما يكفي</button>' : '<button class="k3b" data-act="pk-go" data-i="' + pi + '">العب</button>') : '<span class="k3b">مستوى ' + PK[pi][3] + '</span>') + '</div>'; }).join('');
+      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p>' + (lkI ? '<p class="k3-lkh">🔒 تنفتح عند المستوى <b>' + PK[j * 3][3] + '</b> · مستواك ' + pkLvl() + '</p>' : '') + '<div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
       const m = document.querySelector('.k3m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
   ACTS['k3-low'] = () => toast('رصيدك ما يكفي · افتح هديتك اليومية');
 }
