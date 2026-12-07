@@ -1,6 +1,6 @@
 // fast start: versioned files (?v=) and CDN libraries come from cache instantly;
 // pages are network-first with a short timeout, falling back to cache when slow or offline
-const CACHE = 'tahaddi-v1235dd';
+const CACHE = 'tahaddi-v1235de';
 const IMG = 'tahaddi-img1'; /* v896: pictures live in their own cache that survives new versions, so islands don't load again one by one after an update */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
@@ -16,7 +16,9 @@ self.addEventListener('fetch', e => {
   // v629: images and fonts show from cache at once and refresh in the background (no late icons)
   if (!cdn && (r.destination === 'image' || r.destination === 'font')) {
     e.respondWith(caches.match(r).then(m => {
-      const net = fetch(r).then(res => { if (res && res.ok) { const cl = res.clone(); caches.open(IMG).then(ch => ch.put(r, cl)); } return res; });
+      const get = () => fetch(r).then(res => { if (res && res.ok) { const cl = res.clone(); caches.open(IMG).then(ch => ch.put(r, cl)); } return res; });
+      /* v1235de: a dropped connection retries once instead of leaving a blank picture */
+      const net = get().catch(() => new Promise(ok => setTimeout(ok, 700)).then(get));
       if (m) { if (!u.searchParams.has('v')) e.waitUntil(net.catch(() => {})); return m; }
       return net;
     }));
