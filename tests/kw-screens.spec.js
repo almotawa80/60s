@@ -95,7 +95,7 @@ async function resumeOne(page, card, kind) {
   log('resume', kind, 'result after resume =', res);
   await shots(page, 'r-' + kind + '-3end');
   await click(page, '#sp-ov [data-act="sp-close"]'); await page.waitForTimeout(2000);
-  return { back: !!back && /(gd|sm)-ov/.test(back), res };
+  return { back: !!back && /sp-ov/.test(back) && !/sp-sk/.test(back), res };
 }
 
 test('الرجعة وسط الجولة: يطلع من فيلكا وبوبيان (خصم آلي) ويرجع ويكمل', async ({ page }) => {
@@ -106,6 +106,10 @@ test('الرجعة وسط الجولة: يطلع من فيلكا وبوبيان 
   await page.waitForTimeout(3000); await clearPopups(page);
   const g = await resumeOne(page, 3, 'grid');
   const s = await resumeOne(page, 6, 'split');
+  const q = await resumeOne(page, 0, 'speed');
+  log('RESUME speed', JSON.stringify(q));
+  expect.soft(q.back, 'قاروه رجعت بعد إعادة التحميل').toBe(true);
+  expect.soft(!!q.res, 'قاروه وصلت للنتيجة').toBe(true);
   log('RESUME SUMMARY', JSON.stringify({ g, s }), 'JS errors', JSON.stringify(w.errs));
   expect.soft(g.back, 'فيلكا رجعت بعد إعادة التحميل').toBe(true);
   expect.soft(!!g.res, 'فيلكا وصلت للنتيجة').toBe(true);

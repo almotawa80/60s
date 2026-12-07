@@ -10217,8 +10217,8 @@ async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.toBot = false;
     ov.classList.add('found'); try { FX.tick(); } catch(e){} await new Promise(z => setTimeout(z, 900)); if (AR.gen !== g) return; }
   return r || null; }
 ACTS['sp-bot'] = () => { SP.toBot = true; const b = document.getElementById('sp-skb'); if (b) b.disabled = true; };
-async function spRun(r, tk, g){ PL.tk = null; SP.toBot = false; SP.seek = 0;
-  const live = !!r.live, go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 2400);
+async function spRun(r, tk, g, res){ PL.tk = null; SP.toBot = false; SP.seek = 0;
+  const live = !!r.live, go = res ? 0 : performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 2400);
   Object.assign(SP, { g, run: r.run, q: r.q, k: r.k.map((x, n) => (((x - 7 * (n + 1)) % 4) + 4) % 4), bot: r.bot || [], secs: r.secs || 60, i: 0, me: [], op: [], ans: [], streak: 0, done: false, tk, isl: tk.i, live, odone: false, tb: false, t0: 0 });
   const ho = spHost(), opA = live ? avI(spOpAv(r.opp && r.opp.av)) : '<img src="' + ho[1] + '" alt="">', opN = live ? ((r.opp && r.opp.n) || 'خصمك') : ho[0];
   const ov = document.createElement('div'); ov.className = 'play sp-ov'; ov.id = 'sp-ov';
@@ -10230,7 +10230,12 @@ async function spRun(r, tk, g){ PL.tk = null; SP.toBot = false; SP.seek = 0;
   let last = 0; while (performance.now() < go) { if (AR.gen !== g) return; const n = Math.min(3, Math.ceil((go - performance.now()) / 800)), c = document.querySelector('#sp-cin b'); if (!c) return;
     if (n !== last) { c.textContent = n; last = n; try { FX.tick(); } catch(e){} } await new Promise(z => setTimeout(z, 50)); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove();
-  SP.t0 = performance.now(); spShow();
+  SP.t0 = performance.now();
+  /* Khalid 2026-12-07 «وضيف قاروه»: a round left mid-way comes back with the time that is left; answers given so far are kept (LS mc_kwsp) */
+  if (res) { SP.t0 = performance.now() - Math.max(0, res.el) * 1000; SP.ans = res.ans.slice(); SP.me = SP.ans.map((x, n) => x.a === SP.k[n] ? 1 : 0); SP.i = Math.min(10, SP.ans.length); toast('نكمل جولتك…');
+    const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots(); if (SP.i >= 10) { const qe = document.getElementById('sp-q'); if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>'; } else spShow(); }
+  else spShow();
+  SP.snap = { r, tk, at: Date.now() - (performance.now() - SP.t0) }; spSave();
   SP.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SP.iv);
     const left = spClk(), el = SP.secs - left; let ch = false;
     if (live) { if (!SP.tb && performance.now() - (SP.tl || 0) > 1000) spTick(g); }
@@ -10244,13 +10249,14 @@ function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), o
   qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10</small><h2>' + esc(q.b) + '</h2>';
   oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join(''); SP.lock = false; }
 ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 10) / 100, ok = n === SP.k[SP.i]; /* 1/100 s: a tie in correct answers goes to whoever finished first (sql kw_speed_tiebreak_finish_first) */
-  SP.ans.push({ a: n, t }); SP.me.push(ok ? 1 : 0); SP.streak = ok ? SP.streak + 1 : 0; haptic();
+  SP.ans.push({ a: n, t }); SP.me.push(ok ? 1 : 0); spSave(); SP.streak = ok ? SP.streak + 1 : 0; haptic();
   document.querySelectorAll('#sp-opts button').forEach((x, k) => x.classList.add(k === SP.k[SP.i] ? 'ok' : k === n ? 'no' : 'off'));
   try { ok ? FX.correct() : FX.wrong(); } catch(e){}
   const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
   const cb = document.getElementById('sp-combo'); if (cb) cb.textContent = SP.streak >= 3 ? '🔥 ' + SP.streak + ' صح ورا بعض' : '';
   setTimeout(() => { if (SP.done) return; SP.i++; if (SP.i >= 10) { const oe = document.getElementById('sp-opts'), qe = document.getElementById('sp-q'); if (oe) oe.innerHTML = ''; if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>'; return; } spShow(); }, ok ? 350 : 650); };
-async function spEnd(){ if (SP.done) return; SP.done = true; clearInterval(SP.iv); const g = SP.g;
+function spSave(){ try { if (SP.snap) LS.set('mc_kwsp', JSON.stringify({ tok: String(S.token || '').slice(0, 8), r: SP.snap.r, tk: SP.snap.tk, at: SP.snap.at, ans: SP.ans })); } catch(e){} }
+async function spEnd(){ if (SP.done) return; SP.done = true; LS.del('mc_kwsp'); SP.snap = null; clearInterval(SP.iv); const g = SP.g;
   while (SP.op.length < SP.bot.length && SP.bot[SP.op.length].t <= SP.secs) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0);
   const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
   let x = null;
@@ -10275,7 +10281,7 @@ const KW_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function kwTools(ov){ if (!ov || ov.querySelector('.kw-tl')) return; ov.insertAdjacentHTML('afterbegin', '<div class="kw-tl"><button class="kw-tb" data-act="kw-quit" aria-label="الخروج من الجولة">' + KW_X + '</button><button class="kw-tb ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button></div>'); }
 ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'), ov = all[all.length - 1]; if (!ov) return; if (all.length > 1) { for (let k = 0; k < all.length - 1; k++) all[k].remove(); } if (ov.querySelector('.sp-res,.gd-res,.sm-res')) return spClose();
   if (!await ask('اللؤلؤ اللي دخلت فيه ما يرجع، والجولة تنحسب لك بالأسئلة اللي جاوبتها.', { title: 'تطلع من الجولة؟', ok: 'خروج', cancel: 'أكمل', danger: true, safe: true })) return;
-  LS.del('mc_kwr'); /* he chose to leave: never bring this game back on the next app open */
+  LS.del('mc_kwr'); LS.del('mc_kwsp'); SP.snap = null; /* he chose to leave: never bring this game back on the next app open */
   if (GD.live && !GD.done && ov.classList.contains('gd-ov')) rpc('kw_lquit', { p_token: S.token, p_run: GD.run }).then(x => { if (x && x.end && x.end.bal != null) { PL.bal = x.end.bal; pearlChip(); } }).catch(() => {});
   if (SM.live && !SM.done && ov.classList.contains('sm-ov')) rpc('kw_lquit', { p_token: S.token, p_run: SM.run }).then(x => { if (x && x.end && x.end.bal != null) { PL.bal = x.end.bal; pearlChip(); } }).catch(() => {});
   const sp = !ov.classList.contains('gd-ov') && !ov.classList.contains('sm-ov') && !ov.classList.contains('sp-sk') && SP.run && !SP.done;
@@ -10283,7 +10289,9 @@ ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'),
   spClose(); };
 ACTS['sp-close'] = () => spClose();
 /* beta (Khalid 2026-12-07 «صلح الجميع»: robot test showed a reload mid-game lost فيلكا / بوبيان): on the next islands screen within 10 min, ask the server for the open game (rpc kw_resume, sql/kw_resume.sql) and continue it where it is; his clock kept running while he was away */
-async function kwResume(){ const t = Number(LS.get('mc_kwr') || 0); if (!t || Date.now() - t > 10 * 60 * 1000) { if (t) LS.del('mc_kwr'); return; }
+async function kwResume(){ if (!document.getElementById('sp-ov') && !document.querySelector('.play') && S.token && !S.demo) { let x = null; try { x = JSON.parse(LS.get('mc_kwsp') || 'null'); } catch(e){}
+    if (x && x.r && x.tk && x.tok === String(S.token || '').slice(0, 8)) { const el = (Date.now() - x.at) / 1000; LS.del('mc_kwsp'); if (el < (x.r.secs || 60) + 30) { closeModals(); const g = ++AR.gen; return spRun(x.r, x.tk, g, { el, ans: x.ans || [] }); } } }
+  const t = Number(LS.get('mc_kwr') || 0); if (!t || Date.now() - t > 10 * 60 * 1000) { if (t) LS.del('mc_kwr'); return; }
   if (KW_RES.on || document.getElementById('sp-ov') || document.querySelector('.play') || !S.token || S.demo) return; KW_RES.on = true;
   try { const x = await rpc('kw_resume', { p_token: S.token }); if (!x || !x.tk) { LS.del('mc_kwr'); return; } if (document.getElementById('sp-ov')) return;
     closeModals(); PL.tk = null; if (x.kind === 'grid') gdStart(x.tk, x); else if (x.kind === 'split') smStart(x.tk, x); else LS.del('mc_kwr'); }
