@@ -10312,7 +10312,7 @@ async function gdStart(tk){ if (!tk) return; const g = ++AR.gen; let r = await k
   for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(Math.max(0, go - performance.now())); if (AR.gen !== g) return; /* server gives a 4s lead */
   GD.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(GD.iv); gdClk(); }, 100);
-  if (live) { gdApply(r.st, g); return kwPoll(g); }
+  if (live) { GD.busy = false; r.st.rt = performance.now(); gdApply(r.st, g); return kwPoll(g); } /* busy stayed true when the opponent started → polls were ignored (Khalid 16:57) */
   await gdBot(r.mv || [], g); if (AR.gen !== g) return; gdAfter(r.turn, null); }
 /* opponent's moves: his clock runs while he "thinks" (t seconds, as the server counted), then the answer shows for 1.2s */
 async function gdBot(mv, g){ for (const m of mv) { if (AR.gen !== g) return; GD.who = 2; GD.run0 = performance.now(); gdTurn('دور خصمك…');
