@@ -1540,7 +1540,7 @@ async function cwRepShow(d){ const box = document.getElementById('cw-rb'); if (!
   catch (e) { if (!C[d]) put('<p class="cw-emp">ما قدرنا نجيب التقرير الحين، جرّب بعد شوي.</p>'); } }
 ACTS['cw-rep'] = () => { AR.cwC = {}; modal('<div class="cw-sh"><div class="cw-hd"><b>تقريري</b><button class="cw-x" data-act="close-modal" aria-label="إغلاق">✕</button></div><div class="cw-tabs" role="tablist">' + [1, 7, 30].map(d => '<button role="tab" data-act="cw-rep-t" data-d="' + d + '">' + CW_P[d][0] + '</button>').join('') + '</div><div id="cw-rb"></div></div>'); cwRepShow(7); };
 ACTS['cw-rep-t'] = t => cwRepShow(+t.dataset.d);
-function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
+function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة'); if (stOn() && stpG()) subs = AR_SHOW.filter(x => x !== 'عامة').map(x => (h.subjects || []).find(y => y.s === x) || { s: x }); /* study mode: subjects of the chosen grade, any stage */
   if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f; else AR.stpCap = 1; /* Khalid 2026-12-07 «زحمة»: nothing picked in «موادي» → the orbit shows at most 8 subjects (AR_SHOW order); the student adds others from «موادي» */
     /* v1178 (Khalid «اخترت صف ابتدائي وفيه مواد فيزيا او كيميا… شنو السيناريو؟»): with a grade chosen, only subjects that have lessons in that grade show; otherwise physics for a grade-1 child played the nearest grade (10th). Subject info loads once, then the world redraws. */
     const g = stpG(); if (g) { const miss = subs.filter(x => !ST.info[x.s]); if (miss.length && !AR.stpL && !AR.stpF) { AR.stpL = 1; Promise.all(miss.map(x => stInfo(x.s).catch(() => { AR.stpF = 1; return null; }))).then(() => { AR.stpL = 0; if (AR.w === 'cur' && document.querySelector('.ar-cw')) arCurDraw(); }); }
@@ -1620,7 +1620,7 @@ function stpSubs(){ try { return JSON.parse(LS.get('mc_st_subs') || '[]') || [];
 function stNT(){ return LS.get('mc_st_nt') === '1'; }
 function stBarHtml(){ return stOn() ? '<div class="cw-seg cw-stb"><button class="on" data-act="stp-me">📖 وضع المذاكرة شغّال · غيّر</button></div>' : ''; }
 ACTS['stp-me'] = () => ACTS['s-tab']({ dataset: { t: 'me' } });
-async function stpLoad(){ if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); const all = (AR.h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة').map(x => x.s);
+async function stpLoad(){ if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); const all = AR_SHOW.filter(x => x !== 'عامة'); /* Khalid 2026-12-07 «اخترت صف ١٢ … ٥ مواد»: arena_home lists only the student's own stage; study may pick any grade, so every curricula subject is checked */
   await Promise.all(all.map(s => stInfo(s).catch(() => null))); return all; }
 function stpLes(s, g){ const i = ST.info[s], gi = i && i.g.find(x => x.g === g); return gi ? gi.l.filter(x => x.n >= 4).map(x => x.l) : []; }
 function stpMine(all){ const g = stpG(), sel = stpSubs(), has = all.filter(s => stpLes(s, g).length); const m = has.filter(s => sel.indexOf(s) >= 0); return m.length ? m : has; }
