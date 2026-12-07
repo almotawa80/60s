@@ -10544,3 +10544,15 @@ body.nb3:not(.nb3-main) #nb3 .nb3-bk{left:auto!important;right:max(12px,calc(50v
 /* Khalid 2026-12-07: right = my picture + level (bar fills from the picture leftwards) / back button; left = pearls, on every screen */
 html body #nb3 .nb3-av,html body #nb3 .nb3-bk{left:auto!important;right:max(12px,calc(50vw - 236px))!important}
 html body #nb3 .nb3-lv{left:auto!important;right:calc(max(12px,calc(50vw - 236px)) + 60px)!important;align-items:flex-start!important}
+/* beta 1235e4 (Khalid circled it): class page under the no-tab-bar layout drops the avatar + name row (the islands top bar already has them) and starts right under the top bar */
+body.nb3 .s-head.s-head2{display:none!important}
+/* beta 1235e4: your turn in the grid = gold glow on the board + big «دورك!» pop */
+.gd-grid{position:relative}
+.gd-ov.gd-my .gd-grid{border-color:#F5C542;box-shadow:0 0 0 2px rgba(245,197,66,.55),0 0 26px rgba(245,197,66,.35);animation:gdMy 1.6s ease-in-out infinite}
+.gd-ov.gd-my .gd-c:not(.me):not(.op){border-color:rgba(245,197,66,.45)}
+@keyframes gdMy{50%{box-shadow:0 0 0 2px rgba(245,197,66,.85),0 0 38px rgba(245,197,66,.55)}}
+.gd-ov.gd-my .gd-tw span.me{border-color:#F5C542;color:#F5C542;box-shadow:0 0 14px rgba(245,197,66,.5)}
+.gd-yt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;background:rgba(6,16,56,.92);border:2px solid #F5C542;border-radius:22px;padding:14px 30px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 30px rgba(245,197,66,.4);animation:gdYt 1.3s ease forwards}
+.gd-yt b{display:block;color:#F5C542;font-size:34px;font-weight:900;line-height:1.2}
+.gd-yt small{display:block;color:#cfe0ff;font-size:14px;font-weight:700}
+@keyframes gdYt{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}

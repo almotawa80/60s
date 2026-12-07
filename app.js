@@ -10274,7 +10274,10 @@ function gdClk(){ const ov = document.getElementById('sp-ov'); if (!ov) return; 
 function gdDraw(){ const g = document.getElementById('gd-grid'); if (!g) return; const ln = gdLine(GD.b, 1) || gdLine(GD.b, 2) || [];
   g.innerHTML = GD.b.map((v, i) => '<button class="gd-c' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (GD.pick === i ? ' pick' : '') + (GD.hov === i ? ' hov' : '') + (ln.indexOf(i) >= 0 ? ' win' : '') + '" data-act="gd-c" data-i="' + i + '">' +
     (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
-function gdTurn(t){ const e = document.getElementById('gd-tn'); if (e) { e.textContent = t; e.classList.toggle('me', GD.who === 1); } }
+function gdTurn(t){ const e = document.getElementById('gd-tn'); if (e) { e.textContent = t; e.classList.toggle('me', GD.who === 1); } const ov = document.getElementById('sp-ov'); if (ov) ov.classList.toggle('gd-my', GD.who === 1 && !GD.asking); }
+/* beta 1235e4 (Khalid «لما الخصم يخسر مو واضح لي انه دوري»): when the turn comes back, the board glows gold and a big «دورك!» pops in the middle with a tick + buzz */
+function gdYour(){ const ov = document.getElementById('sp-ov'), gr = document.getElementById('gd-grid'); if (!ov || !gr) return; const o = ov.querySelector('.gd-yt'); if (o) o.remove();
+  const rc = gr.getBoundingClientRect(); ov.insertAdjacentHTML('beforeend', '<div class="gd-yt" style="position:fixed;left:' + Math.round(rc.left + rc.width / 2) + 'px;top:' + Math.round(rc.top + rc.height / 2) + 'px"><b>دورك!</b><small>اختر مربع</small></div>'); try { FX.tick(); } catch(e){} haptic(); setTimeout(() => { const y = ov.querySelector('.gd-yt'); if (y) y.remove(); }, 1300); }
 async function gdStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
   try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ return toast('النت ضعيف… جرّب مرة ثانية'); }
   if (AR.gen !== g) return; PL.tk = null;
@@ -10300,7 +10303,7 @@ async function gdBot(mv, g){ for (const m of mv) { if (AR.gen !== g) return; GD.
     GD.pick = -1; gdDraw(); const c = document.querySelector('#gd-grid .gd-c[data-i="' + m.c + '"]'); if (c) c.classList.add(m.ok ? 'pop' : 'miss');
     gdTurn(m.ok ? 'خصمك أخذ المربع' : 'خصمك غلط!'); await gdSleep(1200); } GD.hov = -1; }
 function gdAfter(turn, end){ if (GD.done) return; if (end) return gdEnd(end);
-  if (turn === 1 && GD.c[0] > 0) { GD.who = 1; GD.run0 = performance.now(); GD.busy = false; gdTurn('دورك: اختر مربع'); gdDraw(); } }
+  if (turn === 1 && GD.c[0] > 0) { GD.who = 1; GD.run0 = performance.now(); GD.busy = false; gdTurn('دورك: اختر مربع'); gdDraw(); gdYour(); } }
 ACTS['gd-c'] = async b => { if (GD.busy || GD.who !== 1 || GD.done) return; const i = +b.dataset.i; if (GD.b[i]) return; GD.busy = true; GD.pick = i; gdDraw(); haptic(); let q;
   try { for (let k = 0; ; k++) { try { q = await rpcT('kw_grid_pick', { p_token: S.token, p_run: GD.run, p_cell: i }, 6000); break; } catch(e2){ if (k >= 2 || !/timeout|fetch|network|load/i.test((e2 && e2.message) || '')) throw e2; } } /* the server returns the same question when the same cell is asked again (sql/kw_grid_pick_retry.sql) */ } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); if (/picked/.test((e && e.message) || '')) return gdAnswer(-1); /* the first tap did reach the server but its reply was lost: give up this turn so the game never freezes */ return toast('النت ضعيف… اضغط المربع مرة ثانية'); }
   const ov = document.getElementById('sp-ov'); if (!ov) return; ov.classList.add('gd-ask'); gdTurn('جاوب وخذ المربع');
