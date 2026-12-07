@@ -6371,7 +6371,7 @@ ACTS['rp-pdf'] = async t => { const d = RP.d; if (!d) return; const note = rpNot
     closeModals();
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: file }); } catch(e){} }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('تم تنزيل التقرير'); }
-  } catch(e){ toast('ما قدرنا نجهز الملف، جرّب مرة ثانية'); }
+  } catch(e){ const em = String((e && (e.message || e)) || '').slice(0, 160); toast('ما قدرنا نجهز الملف، جرّب مرة ثانية' + (em ? ' (' + em.slice(0, 60) + ')' : '')); try { sb.from('feedback').insert({ body: '⚙️ PDF error: ' + em + '\n' + navigator.userAgent }).then(() => {}, () => {}); } catch(e2){} } /* 2026-12-07: show + log the real reason */
   finally { host.remove(); t.disabled = false; document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach(e => e.remove()); } /* Khalid 2026-12-07: a failed PDF left html2pdf's full-screen overlay behind and the app stopped taking taps */
 };
 /* student: «تقريري» in «أنا» */
