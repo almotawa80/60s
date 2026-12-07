@@ -10811,6 +10811,8 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     if (on) { off = 0; de.style.setProperty('--lbr', r + 'px'); de.style.setProperty('--lbl', l + 'px'); } else if (on0 && real <= 560 && ++off < 3) return;
     if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
   setTimeout(run, 50); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
+  /* v1268: the page slid sideways on the outer screen → snap any sideways scroll back */
+  document.addEventListener('scroll', e => { if (!de.classList.contains('lbx')) return; [e.target && e.target.nodeType === 1 ? e.target : null, A(), B(), de].forEach(x => { if (x && x.scrollLeft) x.scrollLeft = 0; }); }, true);
   document.addEventListener('visibilitychange', () => setTimeout(run, 300)); addEventListener('pageshow', () => setTimeout(run, 300)); setInterval(run, 1500);
 } catch (e) {} })();
 
