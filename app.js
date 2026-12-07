@@ -5792,7 +5792,7 @@ function st1Html(c, s){
   return `<div class="st1" data-cid="${c.id}" data-id="${s.id}"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
     <small class="st1-dv${s.device ? ' on' : ''}">${s.device ? '📱 ' + (stF(s) ? 'دخلت' : 'دخل') + ' من جهاز ✓' : (stF(s) ? 'ما دخلت بعد' : 'ما دخل بعد')}</small>
     <button class="btn cp-share" data-act="s-snd" data-id="${s.id}">${stF(s) ? 'أرسل لها' : 'أرسل له'} رمز الدخول</button>
-    <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ...(s.device ? [['nm-fix', ic('lock'), 'فك الجهاز']] : []), ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
+    <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ['nm-fix', ic('lock'), 'فك الجهاز'] /* v1236: always offered; most signed-in students have a session but no device mark */, ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
     <div class="st1-nav"><button class="icon-btn" data-act="s-go" data-id="${pv ? pv.id : ''}" ${pv ? '' : 'disabled'} aria-label="السابق">→</button><small>${i + 1} من ${ord.length}</small><button class="icon-btn" data-act="s-go" data-id="${nx ? nx.id : ''}" ${nx ? '' : 'disabled'} aria-label="التالي">←</button></div></div>`;
 }
 ACTS['s-go'] = t => { const c = ctx(t), id = t.dataset.id, s = id && (CL.students[c.id] || []).find(x => x.id === id); const el = document.querySelector('.st1'); if (!s || !el) return; el.outerHTML = st1Html(c, s); };
@@ -9602,7 +9602,7 @@ async function studentJoin(code){
     { const mine = profs().filter(p => !p.solo && p.cls === info.class);
       if (mine.length === 1) { const p = mine[0]; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); history.replaceState(null, '', '#/s'); return loadHome(); } }
     Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
-    jnRender(info.closed ? 'closed' : (info.names || []).some(n => !n.taken) ? 'list' : (info.names || []).length ? 'full' : 'form');
+    jnRender(info.closed ? 'closed' : (info.names || []).length ? 'list' : 'form'); /* v1236 (Khalid: Farah's girls «ما نشوف أسماءنا»): taken names stay in the list with a lock, tap → personal code or ask the teacher */
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
     if (/invalid_join/.test((e && e.message) || '') && code.length === 6) { location.hash = '#/c/' + code; return; }
@@ -9613,11 +9613,11 @@ function jnRender(step){
   JN.step = step;
   const i = JN.info, head = `<div class="hero jn-h"><div class="jn-lg lg-rays"><img class="lg" src="img/intro-a.webp?v=2" decoding="sync" alt="60s" draggable="false"></div><p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + '<bdi>' + esc(i.teacher) + '</bdi>' : ''}</p></div>`;
   let b = '';
-  /* v1095 (Khalid 👍): names already taken are hidden; a student who joined before comes back with her personal code */
+  /* v1095 (Khalid 👍): names already taken were hidden (v1236: shown again with a lock); a student who joined before comes back with her personal code */
   /* v1096 (Khalid «نطبق رقم ١»): a class with a name list has no «اسمي مو موجود»; the student asks the teacher to add her */
   const who = /[ء-ي]/.test(i.teacher || '') ? esc(String(i.teacher).replace(/^(أ\.|ا\.)\s*/, '')) : 'معلمك';
   const tk = (i.names || []).some(n => n.taken), back = tk ? '<button class="link jn-back" data-act="jn-code">دخلت قبل؟ ادخل برمزك ‹</button>' : '';
-  if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.filter(n => !n.taken).map(n => `<button class="jn-n" data-act="jn-pick" data-id="${n.id}">${esc(n.name)}</button>`).join('')}</div>
+  if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.map(n => n.taken ? `<button class="jn-n tk" data-act="jn-locked" data-id="${n.id}"><i aria-hidden="true">🔒</i>${esc(n.name)}</button>` : `<button class="jn-n" data-act="jn-pick" data-id="${n.id}">${esc(n.name)}</button>`).join('')}</div>
     <p class="sub center jn-ask">اسمك مو موجود؟ كلّم ${who} عشان ينضاف</p>${back}</div>`;
   /* v1185 (Khalid): the name list closes 3 days after the teacher's last added name; late students use their personal code */
   else if (step === 'closed') b = `<div class="card col center"><b class="jn-q">قائمة الأسماء انقفلت</b><p class="sub jn-ask">ادخل برمزك الخاص. وإذا ما عندك رمز، اطلبه من ${who}.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>`;
@@ -9634,10 +9634,10 @@ function jnRender(step){
   const f = document.getElementById('jn-f'); if (f && !f.value) setTimeout(() => f.focus(), 60);
 }
 ACTS['jn-locked'] = t => { const n = JN.info.names.find(x => x.id === t.dataset.id); if (!n) return; JN.lock = n;
-  modal(`<form class="col" data-form="jn-unlock"><h3>هذا اسمك؟</h3><p class="sub">«${esc(n.name)}» دخل من جهاز ثاني. اكتب رمزك الخاص عشان تدخل من هذا الجهاز.</p>
+  modal(`<form class="col" data-form="jn-unlock"><h3>هذا اسمك؟</h3><p class="sub">«${esc(n.name)}» دخل قبل من جهاز ثاني. إذا هذا انت، اكتب رمزك الخاص وتكمل بنفس نقاطك.</p>
     <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
     <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
-    <p class="sub center">ما تعرف رمزك؟ اسأل معلمك، يلقاه في صفحة الصف عند اسمك.</p>
+    <p class="sub center jn-lkh">ما تعرف رمزك؟ اطلب من معلمك يضغط على اسمك في صفحة الصف ← «فك الجهاز»، وبعدها اختر اسمك من جديد ونقاطك ما تضيع.</p>
     <button type="button" class="btn soft jn-claim" data-act="jn-claim">😟 هذا اسمي وما دخلت!</button></form>`);
   setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); };
 /* v489 wrong name: the real student tells the teacher (sql/name_claim.sql) */
@@ -9656,7 +9656,7 @@ ACTS['jn-out'] = () => { history.replaceState(null, '', '#/s'); if (S.token) loa
 ACTS['jn-code'] = () => { modal(`<form class="col" data-form="jn-code-go"><h3>ادخل برمزك</h3><p class="sub">إذا دخلت قبل من جهاز ثاني، اكتب رمزك الخاص وترجع لنقاطك.</p>
     <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
     <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
-    <p class="sub center">ما تعرف رمزك؟ اسأل معلمك، يلقاه في صفحة الصف عند اسمك.</p></form>`);
+    <p class="sub center jn-lkh">ما تعرف رمزك؟ اطلب من معلمك يضغط على اسمك في صفحة الصف ← «فك الجهاز»، وبعدها اختر اسمك من جديد ونقاطك ما تضيع.</p></form>`);
   setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); };
 ACTS['jn-code-go'] = f => { const code = normCode(f.code.value).toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length < 6) { document.getElementById('jlerr').innerHTML = '<div class="err">اكتب الرمز كامل (6 خانات)</div>'; return; }

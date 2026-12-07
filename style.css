@@ -10556,3 +10556,10 @@ body.nb3 .s-head.s-head2{display:none!important}
 .gd-yt b{display:block;color:#F5C542;font-size:34px;font-weight:900;line-height:1.2}
 .gd-yt small{display:block;color:#cfe0ff;font-size:14px;font-weight:700}
 @keyframes gdYt{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.95)}}
+
+/* v1236: a name someone already signed in with shows dimmed with a lock */
+html body .jn-names .jn-n.tk{opacity:.5;box-shadow:none;border-style:dashed}
+html body .jn-names .jn-n.tk i{font-style:normal;font-size:13px;margin-inline-end:4px}
+.jn-lkh{line-height:1.7}
+html body .modal input.jn-code{background:#1A3D82!important;border:1px solid rgba(124,196,255,.35)!important;color:#fff!important;box-shadow:none!important;outline:none}
+html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0 0 0 3px rgba(124,196,255,.25)!important}
