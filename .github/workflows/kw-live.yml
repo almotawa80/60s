@@ -1,0 +1,25 @@
+name: kw-live
+# Two test robots play the three Kuwait challenges against each other (live opponent), one on a slow network.
+# Runs on the beta branch only when the test or this file changes, or by re-running it. Spends pearls on the two test accounts only.
+on:
+  push:
+    branches: [beta]
+    paths: ['tests/kw-live.spec.js', '.github/workflows/kw-live.yml']
+  workflow_dispatch:
+concurrency: { group: kw-live, cancel-in-progress: false }
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test kw-live.spec.js --trace off
+        env: { KW_LIVE: '1' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kw-live-report, path: tests/report, retention-days: 7 }
