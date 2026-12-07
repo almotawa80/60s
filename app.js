@@ -9602,7 +9602,7 @@ async function studentJoin(code){
     { const mine = profs().filter(p => !p.solo && p.cls === info.class);
       if (mine.length === 1) { const p = mine[0]; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); history.replaceState(null, '', '#/s'); return loadHome(); } }
     Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
-    jnRender(info.closed ? 'closed' : (info.names || []).length ? 'list' : 'form'); /* v1236 (Khalid: Farah's girls «ما نشوف أسماءنا»): taken names stay in the list with a lock, tap → personal code or ask the teacher */
+    jnRender(info.closed ? 'closed' : (info.names || []).length ? 'list' : 'form'); try { if ((info.names || []).some(n => n.taken)) secPre(); } catch(e){} /* v1236 (Khalid: Farah's girls «ما نشوف أسماءنا»): taken names stay in the list with a lock, tap → personal code or ask the teacher */
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
     if (/invalid_join/.test((e && e.message) || '') && code.length === 6) { location.hash = '#/c/' + code; return; }
@@ -10502,6 +10502,13 @@ new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 
 const SEC_P = ['img/mg/pearl.webp', 'img/mg/chest.webp', 'img/mg/key.webp', 'img/mg/gd-x.webp', 'img/mg/gd-o.webp', 'img/ar/kw/turtle.webp', 'img/ar/kw/gull.webp', 'img/ar/kw/heron.webp', 'img/ar/kw/flamingo.webp'];
 const SEC_EASY = /^(\d)\1{3}$|^(1234|4321|0123|3210|2345|5432|3456|6543|4567|7654|5678|8765|6789|9876|1212|2121|1122|1010|2580|0852|1357|2468)$/;
 const SEC = {};
+/* Khalid 15:23: pictures showed late on a weak net → fetch them early and open the picture screen once they are ready (max 4s) */
+let SEC_PRE = null;
+/* Khalid 15:24: some pictures stayed «?» (weak net) → keep retrying a secret picture up to 4 more times (the global handler does the first retry) */
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.closest || !t.closest('.sec')) return;
+  if (!t.dataset.sf) { t.dataset.sf = '1'; return; } const n = +(t.dataset.sr || 0); if (n >= 4) return; t.dataset.sr = n + 1;
+  setTimeout(() => { if (document.contains(t)) t.src = t.src.replace(/[?&]r=\d+.*$/, '') + '?r=' + Date.now(); }, 900 * (n + 1)); }, true);
+function secPre(){ if (!SEC_PRE) SEC_PRE = Promise.all(SEC_P.map(u => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = u; }))); return Promise.race([SEC_PRE, new Promise(ok => setTimeout(ok, 4000))]); }
 function secGrade(){ const c = S.home && S.home.class; return c ? (nwGrade(c) || 0) : 0; }
 function secDef(g){ return g >= 6 ? 'pin' : 'pic'; }
 function secVal(){ return SEC.kind === 'pic' ? SEC.sel.join('-') : SEC.sel.join(''); }
@@ -10540,7 +10547,7 @@ ACTS['sec-next'] = () => { if (SEC.sel.length < secNeed()) return;
   if (SEC.kind === 'pin' && SEC_EASY.test(secVal())) { SEC.sel = []; SEC.err = 'هذا الرمز سهل ينعرف، اختار غيره'; return secDraw(); }
   SEC.first = secVal(); SEC.sel = []; SEC.mode = 'confirm'; secDraw(); };
 ACTS['sec-again'] = () => { SEC.sel = []; SEC.first = ''; SEC.err = ''; SEC.mode = 'set'; secDraw(); };
-ACTS['sec-sw'] = () => { SEC.kind = SEC.kind === 'pic' ? 'pin' : 'pic'; ACTS['sec-again'](); };
+ACTS['sec-sw'] = async () => { SEC.kind = SEC.kind === 'pic' ? 'pin' : 'pic'; if (SEC.kind === 'pic') await secPre(); ACTS['sec-again'](); };
 ACTS['sec-later'] = () => { LS.set('mc_sec_l_' + S.token, String(Date.now())); closeModals(); };
 async function secSave(){ if (secVal() !== SEC.first) { SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = 'ما تطابقت. اختار من جديد'; return secDraw(); }
   SEC.busy = 1;
@@ -10555,18 +10562,18 @@ async function secLoginGo(){ SEC.busy = 1;
     const b = document.getElementById('sec'); if (b) { b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk'); } secDraw(); } }
 ACTS['sec-code'] = () => { closeModals(); jnLockCode(); };
 /* first time after joining (and once for existing students): choose the secret; a later tap on «بعدين» asks again after a day */
-async function secCheck(){ if (!S.token || S.demo || S.solo || !S.home || !S.home.class || S.secChk === S.token) return; S.secChk = S.token;
+async function secCheck(){ if (S.token && !S.solo && !(S.sec && S.sec.kind)) secPre(); if (!S.token || S.demo || S.solo || !S.home || !S.home.class || S.secChk === S.token) return; S.secChk = S.token;
   let r; try { r = await rpc('student_secret_info', { p_token: S.token }); } catch(e){ return; } S.sec = r;
   const busy = () => document.querySelector('.modal-back, #sp-ov, .play') || S.home.in_progress_attempt || S.resuming;
   if (busy()) return;
   const g = secGrade();
-  if (!r.kind) { const l = +LS.get('mc_sec_l_' + S.token) || 0; if (Date.now() - l < 864e5) return; return secOpen({ mode: 'set', kind: secDef(g), from: 'home' }); }
+  if (!r.kind) { const l = +LS.get('mc_sec_l_' + S.token) || 0; if (Date.now() - l < 864e5) return; const kd = secDef(g); if (kd === 'pic') { await secPre(); if (busy()) return; } return secOpen({ mode: 'set', kind: secDef(g), from: 'home' }); }
   if (r.kind === 'pic' && g >= 6 && !r.asked_mid) { rpc('student_secret_asked', { p_token: S.token }).catch(() => {});
     modal('<h3 class="sheet-t">صرت في المتوسط 🎉</h3><p class="so-sub">تبي تغيّر صورك السرية لرمز من ٤ أرقام؟</p><button class="btn" data-act="sec-mid">غيّرها لأرقام</button><button class="btn ghost" data-act="close-modal">لا، خلها صور</button>'); } }
 ACTS['sec-mid'] = () => secOpen({ mode: 'set', kind: 'pin', from: 'me' });
 ACTS['sec-me'] = async () => { let r = S.sec; if (!r) { try { r = S.sec = await rpc('student_secret_info', { p_token: S.token }); } catch(e){ return toast(errMsg(e)); } }
   secOpen({ mode: 'set', kind: r && r.kind || secDef(secGrade()), from: 'me' }); };
-function secLogin(n, kind){ secOpen({ mode: 'login', kind, sid: n.id, name: n.name, from: 'login' }); }
+async function secLogin(n, kind){ if (kind === 'pic') await secPre(); secOpen({ mode: 'login', kind, sid: n.id, name: n.name, from: 'login' }); }
 
 })();
 /* edit-student form: highlight the chosen chip */
