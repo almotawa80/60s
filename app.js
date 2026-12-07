@@ -5992,7 +5992,6 @@ document.addEventListener('keydown', e => { if (e.target.id === 'nc2-in' && e.ke
     const land = (screen.orientation && /landscape/.test(screen.orientation.type)) || Math.abs(window.orientation || 0) === 90;
     const wide = document.body.classList.contains('wide') && !document.querySelector('#app .ta, #app > .sh.sl'), W = land ? b : a, H = land ? a : b, s = wide ? Math.min(W / 720, H / 960) : Math.min(W / 540, H / 720);
     let c = s > 1.15 ? 'width=' + Math.round(W / s) + ',user-scalable=no,viewport-fit=cover' : DEF;
-    if (document.documentElement.classList.contains('lbx')) c = c.replace(/,?\s*viewport-fit=cover/, ''); /* v1265: Duo outer screen keeps out of the clock strip (v1263 block) */
     if (m.content !== c) m.content = c;
   };
   fit(); new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] }); { const ap = document.getElementById('app'); if (ap) new MutationObserver(fit).observe(ap, { childList: true }); } /* v863 (Khalid): teacher login uses the student scale so the logo stays put */
@@ -10789,14 +10788,29 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   if (scrollX) scrollTo(0, scrollY); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; };
   addEventListener('resize', () => setTimeout(fix, 60)); addEventListener('orientationchange', () => setTimeout(fix, 250)); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) { w0 = -1; fix(); } }); })();
 
-/* v1263 (Khalid, iPhone Duo outer screen: the phone's clock/battery strip sits on the right, safe-area right 84px): in PORTRAIT, when the phone reports a side safe area, drop viewport-fit=cover so iOS keeps the page out of that strip (like native games). Re-checked only when the screen itself changes (fold/unfold, rotate), never on our own resize. */
-(() => { try { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const C = m.content.replace(/,?\s*viewport-fit=cover/, '') + ',viewport-fit=cover', A = C.replace(',viewport-fit=cover', '');
+/* v1266 (Khalid, iPhone Duo outer screen: the phone's clock strip sits on the right, safe-area right 84px). Dropping viewport-fit=cover (v1263-5) works in Safari but the store app's web view ignores it (capacitor contentInset never).
+   So the page does it itself: in PORTRAIT with a side safe area, html.lbx — body becomes a fixed box that stops before the strip (its transform keeps fixed overlays inside it), #app scrolls inside it, the strip is black.
+   innerWidth / scrollY / scrollTo map to that box so layout code sees the narrower page. Re-checked on fold/rotate. localStorage mc_lbx_force=<px> fakes it for tests. */
+(() => { try { const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
   const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
+  const PR = ['innerWidth', 'scrollY', 'pageYOffset'];
+  const shim = on => { try {
+      if (on) { if (W.__lbST) return; W.__lbST = W.scrollTo; W.__lbSB = W.scrollBy;
+        Object.defineProperty(W, 'innerWidth', { configurable: true, get: () => B().clientWidth });
+        Object.defineProperty(W, 'scrollY', { configurable: true, get: () => (A() || {}).scrollTop || 0 });
+        Object.defineProperty(W, 'pageYOffset', { configurable: true, get: () => (A() || {}).scrollTop || 0 });
+        W.scrollTo = function(x, y){ const a = A(); if (!a) return; if (x && typeof x === 'object') a.scrollTo(x); else a.scrollTo(x || 0, y || 0); };
+        W.scrollBy = function(x, y){ const a = A(); if (!a) return; if (x && typeof x === 'object') a.scrollBy(x); else a.scrollBy(x || 0, y || 0); };
+      } else if (W.__lbST) { PR.forEach(n => { try { delete W[n]; } catch (e) {} }); W.scrollTo = W.__lbST; W.scrollBy = W.__lbSB; delete W.__lbST; delete W.__lbSB; }
+    } catch (e) {} };
   let key = '';
-  const run = () => { const k = (innerWidth > 560 ? 'in' : 'out') + ':' + ((screen.orientation || {}).type || orientation); /* v1264: screen.* stays 461x678 on the Duo folded or not, so key on the inner width bucket */ if (k === key) return; key = k;
-    m.content = C; document.documentElement.classList.remove('lbx');
-    setTimeout(() => { const side = Math.max(env('left'), env('right')), port = innerHeight > innerWidth; if (port && side > 20) { m.content = A; document.documentElement.classList.add('lbx'); } }, 120); };
-  run(); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
+  const run = () => { const on0 = de.classList.contains('lbx'), real = on0 ? B().clientWidth + (parseFloat(de.style.getPropertyValue('--lbr')) || 0) + (parseFloat(de.style.getPropertyValue('--lbl')) || 0) : innerWidth;
+    const k = (real > 560 ? 'in' : 'out') + ':' + ((screen.orientation || {}).type || W.orientation); if (k === key) return; key = k;
+    let f = 0; try { f = parseFloat(localStorage.getItem('mc_lbx_force') || '') || 0; } catch (e) {}
+    const r = f || env('right'), l = f ? 0 : env('left'), on = innerHeight > real && Math.max(r, l) > 20 && real <= 560;
+    if (on) { de.style.setProperty('--lbr', r + 'px'); de.style.setProperty('--lbl', l + 'px'); }
+    if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
+  setTimeout(run, 50); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
 } catch (e) {} })();
 
 /* v1173 SKY: twinkling stars + meteors behind student screens (Khalid). Stars sit in the upper sky, each with its own speed and delay. */
