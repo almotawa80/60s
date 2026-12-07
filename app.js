@@ -10788,6 +10788,16 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   if (scrollX) scrollTo(0, scrollY); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; };
   addEventListener('resize', () => setTimeout(fix, 60)); addEventListener('orientationchange', () => setTimeout(fix, 250)); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) { w0 = -1; fix(); } }); })();
 
+/* v1263 (Khalid, iPhone Duo outer screen: the phone's clock/battery strip sits on the right, safe-area right 84px): in PORTRAIT, when the phone reports a side safe area, drop viewport-fit=cover so iOS keeps the page out of that strip (like native games). Re-checked only when the screen itself changes (fold/unfold, rotate), never on our own resize. */
+(() => { try { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const C = m.content.replace(/,?\s*viewport-fit=cover/, '') + ',viewport-fit=cover', A = C.replace(',viewport-fit=cover', '');
+  const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
+  let key = '';
+  const run = () => { const k = screen.width + 'x' + screen.height + ':' + ((screen.orientation || {}).type || orientation); if (k === key) return; key = k;
+    m.content = C; document.documentElement.classList.remove('lbx');
+    setTimeout(() => { const side = Math.max(env('left'), env('right')), port = screen.height > screen.width; if (port && side > 20) { m.content = A; document.documentElement.classList.add('lbx'); } }, 120); };
+  run(); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
+} catch (e) {} })();
+
 /* v1173 SKY: twinkling stars + meteors behind student screens (Khalid). Stars sit in the upper sky, each with its own speed and delay. */
 (function SKY(){ try {
   const sky = document.createElement('div'); sky.id = 'sky'; sky.setAttribute('aria-hidden', 'true'); const R = (a, b) => a + Math.random() * (b - a);
