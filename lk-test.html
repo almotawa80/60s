@@ -7,12 +7,11 @@
 <div class="box"><b>كل صوت بروحه</b>
 <button class="b s" data-k="lk-in">١ دخول المفتاح<small>(الملف الثاني اللي رسلته)</small></button>
 <button class="b s" data-k="lk-turn">٢ لفّة المفتاح<small>(الملف الثالث)</small></button>
-<button class="b s" data-k="lk-open">٣ طقّة القفل<small>(الملف الرابع)</small></button>
-<button class="b s" data-k="lk-shine">٤ اللمعة<small>(الملف الأول)</small></button></div>
+</div>
 <script>
-const A={};['lk-in','lk-turn','lk-open','lk-shine'].forEach(k=>{A[k]=new Audio('snd/fx/'+k+'.mp3?v=2');A[k].preload='auto';});
+const A={};['lk-in','lk-turn'].forEach(k=>{A[k]=new Audio('snd/fx/'+k+'.mp3?v=2');A[k].preload='auto';});
 const p=k=>{const a=A[k].cloneNode();a.volume=.9;a.play();};
 document.querySelectorAll('.s').forEach(b=>b.onclick=()=>p(b.dataset.k));
 document.getElementById('go').onclick=()=>{const u=document.getElementById('ul');u.classList.remove('go');void u.offsetWidth;u.classList.add('go');
- setTimeout(()=>p('lk-in'),950);setTimeout(()=>p('lk-turn'),1600);setTimeout(()=>p('lk-open'),2300);setTimeout(()=>p('lk-shine'),2900);};
+ setTimeout(()=>p('lk-in'),950);setTimeout(()=>p('lk-turn'),1600);};
 </script></body></html>

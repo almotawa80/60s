@@ -2455,7 +2455,7 @@ const FX = (() => {
   const SFX = {}, SV = (document.querySelector('script[src*="app.js"]') || {}).src, SVER = (SV && SV.split('?v=')[1]) || '1';
   let sfxLoading = false;
   function sfxLoad(){ if (sfxLoading) return; const c = ctx(); if (!c || c.state !== 'running') return; sfxLoading = true;
-    ['tap','tick','tick_final','hurry','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh','lk-in','lk-turn','lk-open','lk-shine'].forEach(k =>
+    ['tap','tick','tick_final','hurry','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh'].forEach(k =>
       fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
   /* v1093 (Khalid pick): soft tap on ordinary buttons; answers, rounds and games keep their own sounds */
@@ -10518,7 +10518,7 @@ const KW3 = [0, 7, 8], K3_ON = true;
 const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><img class="k3-lc" src="img/mg/lock-c.webp?v=1" alt="" draggable="false"><img class="k3-lo" src="img/mg/lock-o.webp?v=1" alt="" draggable="false"></span>';
 /* unlock sounds, made in the app (no platform): key slides in, two turn clicks, the lock clunks open */
 /* v1253 (Khalid «الصوت القديم طلع»): the unlock clips are fetched here (they were only loaded after a tap, so the first unlock fell back to the synth); the synth is gone */
-const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.6, 1.8], ['lk-open', 2.3, 1.8], ['lk-shine', 2.9, 1.3]], K3_BUF = {};
+const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.6, 1.8]], K3_BUF = {}; /* v1254 (Khalid «الثالث والرابع ما نحتاجهم»): only key-in + turn */
 const k3Load = () => Promise.all(K3_CLIPS.map(([k]) => K3_BUF[k] ? K3_BUF[k] : (K3_BUF[k] = fetch('snd/fx/' + k + '.mp3?v=2').then(r => r.arrayBuffer()).catch(() => null))));
 const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
   try { MU.duck && MU.duck(.25); setTimeout(() => { MU.duck && MU.duck(1); }, 5200); } catch (e) {}
