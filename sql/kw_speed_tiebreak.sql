@@ -1,0 +1,2 @@
+-- APPLIED 2026-12-07 as migration kw_speed_tiebreak_finish_first (see Supabase): kw_sp_score returns [correct, last correct t, t of 10th answer|999];
+-- kw_live_finish: equal correct → finished all 10 first wins, then last correct earlier, else draw.

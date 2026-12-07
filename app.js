@@ -10238,7 +10238,7 @@ async function spTick(g){ SP.tb = true; SP.tl = performance.now();
 function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (!q || !qe) return;
   qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10</small><h2>' + esc(q.b) + '</h2>';
   oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join(''); SP.lock = false; }
-ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 100) / 10, ok = n === SP.k[SP.i];
+ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 10) / 100, ok = n === SP.k[SP.i]; /* 1/100 s: a tie in correct answers goes to whoever finished first (sql kw_speed_tiebreak_finish_first) */
   SP.ans.push({ a: n, t }); SP.me.push(ok ? 1 : 0); SP.streak = ok ? SP.streak + 1 : 0; haptic();
   document.querySelectorAll('#sp-opts button').forEach((x, k) => x.classList.add(k === SP.k[SP.i] ? 'ok' : k === n ? 'no' : 'off'));
   try { ok ? FX.correct() : FX.wrong(); } catch(e){}
