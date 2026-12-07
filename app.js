@@ -10517,16 +10517,16 @@ const KW3 = [0, 7, 8], K3_ON = true;
 /* Khalid 👍 2026-12-06: locked island = its real picture, dimmed, with a gold padlock; on unlock the padlock shakes, opens and flies off and the island lights up (replaces the iron age + host scene here) */
 const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><img class="k3-lc" src="img/mg/lock-c.webp?v=1" alt="" draggable="false"><img class="k3-lo" src="img/mg/lock-o.webp?v=1" alt="" draggable="false"></span>';
 /* unlock sounds, made in the app (no platform): key slides in, two turn clicks, the lock clunks open */
-const k3Snd = () => { try { if (!FX.on()) return; /* v1252 (Khalid, ElevenLabs): real key-in, turn, clunk and shimmer clips, music lowered under them; synth below stays as fallback until the clips load */
-  if (FX.play('lk-in', 1.6, .95)) { FX.play('lk-turn', 1.8, 1.6); FX.play('lk-open', 1.8, 2.3); FX.play('lk-shine', 1.3, 2.9); try { MU.duck && MU.duck(.25); setTimeout(() => { MU.duck && MU.duck(1); }, 5200); } catch (e) {} return; }
-  const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
-  const noise = (at, dur, f, q, v) => { const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-    const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; g.gain.value = v; s.connect(bp); bp.connect(g); g.connect(c.destination); s.start(t0 + at); };
-  const thump = (at, f, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t0 + at); o.frequency.exponentialRampToValueAtTime(f * .5, t0 + at + .12); g.gain.setValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(.001, t0 + at + .16); o.connect(g); g.connect(c.destination); o.start(t0 + at); o.stop(t0 + at + .2); };
-  noise(.95, .26, 3200, 2, .5); noise(1.18, .03, 5000, 8, .9); /* key slides in */
-  noise(1.68, .025, 4200, 10, 1.2); noise(1.98, .025, 3800, 10, 1.2); /* turn clicks */
-  thump(2.3, 180, .7); noise(2.3, .05, 2600, 4, 1.4); noise(2.36, .08, 6000, 3, .5); /* clunk open */
+/* v1253 (Khalid «الصوت القديم طلع»): the unlock clips are fetched here (they were only loaded after a tap, so the first unlock fell back to the synth); the synth is gone */
+const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.6, 1.8], ['lk-open', 2.3, 1.8], ['lk-shine', 2.9, 1.3]], K3_BUF = {};
+const k3Load = () => Promise.all(K3_CLIPS.map(([k]) => K3_BUF[k] ? K3_BUF[k] : (K3_BUF[k] = fetch('snd/fx/' + k + '.mp3?v=2').then(r => r.arrayBuffer()).catch(() => null))));
+const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
+  try { MU.duck && MU.duck(.25); setTimeout(() => { MU.duck && MU.duck(1); }, 5200); } catch (e) {}
+  k3Load().then(bs => bs.forEach((ab, i) => { if (!ab) return; const [k, at, vol] = K3_CLIPS[i];
+    (K3_BUF[k + ':d'] ? Promise.resolve(K3_BUF[k + ':d']) : new Promise((ok, no) => c.decodeAudioData(ab.slice(0), ok, no)).then(b => (K3_BUF[k + ':d'] = b))).then(buf => {
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = vol * .12; s.connect(g).connect(c.destination); s.start(Math.max(c.currentTime, t0 + at)); }).catch(() => {}); }));
 } catch (e) {} };
+setTimeout(k3Load, 4000);
 /* beta (Khalid 2026-12-07 «صفي ممكن نخليه جزيرة»): «صفّي» = 4th island on the Kuwait ring, art img/ar/kw/cls.webp (Khalid's ChatGPT render). Front + tap → the class tab (today's round + class ranking).
    Players without a class see it locked with «انضم لصفك» and tapping asks for the teacher's code (so-join). */
 const K3_CLS = false; /* moved to the worlds screen (WD k:'cls') */
