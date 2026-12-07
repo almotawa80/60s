@@ -2455,7 +2455,7 @@ const FX = (() => {
   const SFX = {}, SV = (document.querySelector('script[src*="app.js"]') || {}).src, SVER = (SV && SV.split('?v=')[1]) || '1';
   let sfxLoading = false;
   function sfxLoad(){ if (sfxLoading) return; const c = ctx(); if (!c || c.state !== 'running') return; sfxLoading = true;
-    ['tap','tick','tick_final','hurry','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh'].forEach(k =>
+    ['tap','tick','tick_final','hurry','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh','lk-in','lk-turn','lk-open','lk-shine'].forEach(k =>
       fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
   /* v1093 (Khalid pick): soft tap on ordinary buttons; answers, rounds and games keep their own sounds */
@@ -10517,7 +10517,9 @@ const KW3 = [0, 7, 8], K3_ON = true;
 /* Khalid 👍 2026-12-06: locked island = its real picture, dimmed, with a gold padlock; on unlock the padlock shakes, opens and flies off and the island lights up (replaces the iron age + host scene here) */
 const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><img class="k3-lc" src="img/mg/lock-c.webp?v=1" alt="" draggable="false"><img class="k3-lo" src="img/mg/lock-o.webp?v=1" alt="" draggable="false"></span>';
 /* unlock sounds, made in the app (no platform): key slides in, two turn clicks, the lock clunks open */
-const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
+const k3Snd = () => { try { if (!FX.on()) return; /* v1252 (Khalid, ElevenLabs): real key-in, turn, clunk and shimmer clips, music lowered under them; synth below stays as fallback until the clips load */
+  if (FX.play('lk-in', 1.6, .95)) { FX.play('lk-turn', 1.8, 1.6); FX.play('lk-open', 1.8, 2.3); FX.play('lk-shine', 1.3, 2.9); try { MU.duck && MU.duck(.25); setTimeout(() => { MU.duck && MU.duck(1); }, 5200); } catch (e) {} return; }
+  const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
   const noise = (at, dur, f, q, v) => { const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; g.gain.value = v; s.connect(bp); bp.connect(g); g.connect(c.destination); s.start(t0 + at); };
   const thump = (at, f, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t0 + at); o.frequency.exponentialRampToValueAtTime(f * .5, t0 + at + .12); g.gain.setValueAtTime(v, t0 + at); g.gain.exponentialRampToValueAtTime(.001, t0 + at + .16); o.connect(g); g.connect(c.destination); o.start(t0 + at); o.stop(t0 + at + .2); };
