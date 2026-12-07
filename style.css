@@ -10495,7 +10495,7 @@ body.nb3 .ar .wd-top{padding-left:56px}
 /* beta: «صفّي» world locked for players without a class */
 html body .ar-orb.wd .ar-isl.cls-lk .wd-g>img.wd-b{filter:brightness(.5) saturate(.6) drop-shadow(0 16px 18px rgba(0,0,0,.6))!important}
 html body .ar-orb.wd .ar-isl.cls-lk .wd-g{position:relative}
-html body .ar-orb.wd .ar-isl.cls-lk .k3-lock{top:52%;width:30%}
+html body .ar-orb.wd .ar-isl.cls-lk .k3-lock{top:38%;width:22%} /* Khalid 2026-12-07: lock covered the «صفّي» name */
 /* beta (Khalid 2026-12-07): no big level card on island screens; small level pill beside my picture */
 body.nb3 .ar .ar-me.ar-me3{display:none!important}
 #nb3 .nb3-lv{position:fixed;z-index:45;top:calc(env(safe-area-inset-top,0px) + 20px);left:calc(max(12px,calc(50vw - 236px)) + 60px);background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:flex-end;gap:5px;cursor:pointer}
