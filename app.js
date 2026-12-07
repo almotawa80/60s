@@ -1653,7 +1653,7 @@ function stpSSheet(){ const g = stpG(), has = (STPX.all || []).filter(s => stpLe
     '<button class="btn" data-act="close-modal">تم · ' + (sel.length ? sel.length + (sel.length === 1 ? ' مادة' : ' مواد') : 'كل المواد') + '</button></div>';
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
 ACTS['stp-s'] = async () => { if (await stpNeed()) stpSSheet(); };
-ACTS['stp-sp'] = t => { const s = t.dataset.s, a = stpSubs(), k = a.indexOf(s); if (k >= 0) a.splice(k, 1); else a.push(s); LS.set('mc_st_subs', JSON.stringify(a)); stpSSheet(); stpRe(); };
+ACTS['stp-sp'] = t => { const s = t.dataset.s, a = stpSubs(), k = a.indexOf(s); if (k >= 0) a.splice(k, 1); else a.push(s); LS.set('mc_st_subs', JSON.stringify(a)); /* Khalid 2026-12-07: re-rendering the sheet jumped the list back to the top → toggle in place */ const sh = t.closest('.stp-sh'); if (sh) { t.classList.toggle('on', k < 0); const sel = stpSubs(), b = sh.querySelector('[data-act="close-modal"]'); if (b) b.textContent = 'تم · ' + (sel.length ? sel.length + (sel.length === 1 ? ' مادة' : ' مواد') : 'كل المواد'); } else stpSSheet(); stpRe(); };
 function stpLSheet(){ const mine = stpMine(STPX.all || []);
   const html = '<div class="wd-gr st-sh stp-sh"><h3>دروسي</h3><p class="stp-d">اختر المادة، واضغط آخر درس وصلتوا له بالمدرسة</p><div class="s-me-l stp-ls">' + mine.map(s => '<button data-act="stp-ls" data-s="' + esc(s) + '"><span class="grow">' + esc(arSubj(s).n) + '</span><b class="stp-v">' + esc(stpLTxt(s)) + '</b><span class="set-chev">' + ic('back') + '</span></button>').join('') + '</div></div>';
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
