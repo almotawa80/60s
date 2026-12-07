@@ -244,6 +244,8 @@ function studentLogin(){
   S.fill = v => { const m = String(v || '').match(/#\/[jc]\/([A-Za-z0-9]+)/); inp.value = normCode(m ? m[1] : v).slice(0, 6); paint(inp.value); if (inp.value.length === 6) ACTS['s-login'](); };
   if (S.preCode) { const c = S.preCode; S.preCode = null; setTimeout(() => S.fill(c), 50); }
 }
+/* Khalid 2026-12-07: «عندي رمز» in the solo sheets must open the code boxes straight away, not drop back to the first screen */
+ACTS['so-code'] = () => { closeModals(); if (!$app.querySelector('.sl-code')) ACTS['so-back0'](); setTimeout(() => { const b = $app.querySelector('.sl-hc'); if (b) ACTS['sl-code'](b); }, 60); };
 ACTS['sl-code'] = t => { const c = $app.querySelector('.sl-code'), i = document.getElementById('code'); if (!c) return; c.hidden = false; t.hidden = true; if (i) i.focus(); };
 ACTS['s-paste'] = async () => {
   try { const t = await navigator.clipboard.readText(); if (!t) return toast('لا يوجد رمز منسوخ'); S.fill(t); }
@@ -284,7 +286,7 @@ function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide
   if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + ['sb1'].concat(AV_WB, ['sg1'], AV_WG).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.av ? '' : ' disabled') + '>يلا نلعب</button>'; /* v826 (Khalid): signup = character only; grade is asked when entering المناهج, no district */
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
-function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
+function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-code">عندي رمز</button></div>'; }
 /* v813 (Khalid «ضيف» 2026-11-30): «العب الحين» offers the last solo player of this device instead of making a new one every time */
 function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); return l && l.token ? l : null; } catch(e){ return null; } }
 ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } if (NAT() && !S.gcFind) { closeModals(); if (!$app.children.length) $app.innerHTML = '<div class="spin"></div>'; return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
@@ -297,7 +299,7 @@ ACTS['solo-go'] = async t => { if (NAT() && !S.gcFind) { S.gcFind = 1;
     if (r && r.found) { closeModals(); profAdd({ token: r.token, name: r.name || '', cls: '', code: r.code || '', solo: true }); return loadHome(); } } /* v987 (Khalid): Game Center account found → straight into the game, no «لقينا حسابك» popup */
   const l = soLast();
   if (soWebIOS()) return modal(l ? '<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>. نزّل التطبيق واكتب رمزك فيه عشان ما يضيع حسابك.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><a class="btn ghost so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>'
-    : '<h3 class="sheet-t">العب من التطبيق</h3><p class="so-sub">اللعب بدون رمز من التطبيق، عشان مستواك ونقاطك ما تضيع. عندك رمز من معلمك؟ اكتبه هني وادخل.</p>' + SO_STORE + '<button class="btn ghost" data-act="close-modal">عندي رمز</button>');
+    : '<h3 class="sheet-t">العب من التطبيق</h3><p class="so-sub">اللعب بدون رمز من التطبيق، عشان مستواك ونقاطك ما تضيع. عندك رمز من معلمك؟ اكتبه هني وادخل.</p>' + SO_STORE + '<button class="btn ghost" data-act="so-code">عندي رمز</button>');
   if (!l) return ACTS['solo-new']();
   if (isApp()) return ACTS['solo-cont'](); /* v987 (Khalid): in the app the last player continues straight away; switching player stays in settings */
   modal('<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>، بنفس مستواه ونقاطه.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); };
@@ -10416,17 +10418,17 @@ if (K3_ON) {
   { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
       if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
       if (j === 3) return k3ClsGo();
-      if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]); const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
+      /* Khalid 2026-12-07: a locked island still opens its card (prices dimmed) so the player sees what's inside */ const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
   { const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
       if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) return _p(t);
-      const j = t.dataset.j != null && t.dataset.j !== '' ? +t.dataset.j : Math.floor(i / 3); if (!k3Open(j)) return toast('تنفتح عند المستوى ' + KW[j * 3][1]);
+      const j = t.dataset.j != null && t.dataset.j !== '' ? +t.dataset.j : Math.floor(i / 3), lkI = !k3Open(j);
       const bal = PL.bal != null ? PL.bal : 0, isl = KW3[j], pl = '<img src="img/mg/pearl.webp?v=1" alt="">';
       const cards = [0, 1, 2].map(k => { const pi = j * 3 + k, p = PK[pi], op = pkLvl() >= KW[pi][1], low = op && bal < p[1];
         return '<div class="k3c' + (op ? '' : ' lk') + '"><span class="k3p">' + pl.repeat(k + 1) + '</span><small>التكلفة</small><b>' + p[1] + '</b><small>الجائزة</small><b class="w">' + p[2] + '</b>' +
           (op ? (low ? '<button class="k3b low" data-act="k3-low">ما يكفي</button>' : '<button class="k3b" data-act="pk-go" data-i="' + pi + '">العب</button>') : '<span class="k3b">مستوى ' + KW[pi][1] + '</span>') + '</div>'; }).join('');
-      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p><div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
+      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p>' + (lkI ? '<p class="k3-lkh">🔒 تنفتح عند المستوى <b>' + KW[j * 3][1] + '</b> · مستواك ' + pkLvl() + '</p>' : '') + '<div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
       const m = document.querySelector('.k3m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
-  ACTS['k3-low'] = () => toast('رصيدك ما يكفي · افتح محارتك اليومية');
+  ACTS['k3-low'] = () => toast('رصيدك ما يكفي · افتح هديتك اليومية');
 }
 /* Khalid 2026-12-07 (phone turned sideways): the counter + shell kept the old spot, re-place them on resize/rotate */
 { let rt = 0; const rp = () => { clearTimeout(rt); rt = setTimeout(() => { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); }, 120); }; window.addEventListener('resize', rp); window.addEventListener('orientationchange', rp); }
