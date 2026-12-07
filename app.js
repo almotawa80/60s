@@ -10344,7 +10344,9 @@ async function gdEnd(x){ if (GD.done) return; GD.done = true; SP.done = true; cl
 /* beta (Khalid 2026-12-06): «الدقيقة المقسومة» on Kuwait islands 7-9. Chess clock, 30s each, one question per turn, wrong = -5s, first clock at 0 loses. Server sql/kw_split.sql (kw_split_start / kw_split_answer) plays the opponent and pays. */
 const SM_ON = true;
 const SM = {};
-function smCard(cls, img, name){ return '<div class="sm-clk ' + cls + '" id="sm-' + cls + '">' + img + '<div class="n"><small>' + esc(name) + '</small><div class="bar"><i></i></div></div><b>30.0</b></div>'; }
+function smCard(cls, img, name){ return '<div class="sm-clk ' + cls + '" id="sm-' + cls + '">' + img + '<div class="n"><small>' + esc(name) + '</small><div class="bar"><i></i></div><div class="sm-pr" id="sm-pr-' + cls + '"></div></div><b>30.0</b></div>'; }
+/* Khalid 15:31: a row of pearls under each name, one per answer (pearl = right, dark circle = wrong), like قاروه; shrinks past 10 */
+function smDot(p, ok){ const e = document.getElementById('sm-pr-' + (p ? 'op' : 'me')); if (!e) return; e.insertAdjacentHTML('beforeend', ok ? '<i class="ok"><img src="img/mg/pearl.webp" alt=""></i>' : '<i class="no"></i>'); e.classList.toggle('many', e.children.length > 10); }
 function smTick(){ const now = performance.now(); [0, 1].forEach(p => { const e = document.getElementById('sm-' + (p ? 'op' : 'me')); if (!e) return; const run = SM.run0 != null && SM.who === p + 1, left = Math.max(0, SM.c[p] - (run ? (now - SM.run0) / 1000 : 0));
     e.querySelector('b').firstChild.textContent = left.toFixed(1); e.querySelector('.bar i').style.width = (left / 30 * 100).toFixed(1) + '%'; e.classList.toggle('on', SM.who === p + 1); e.classList.toggle('hurry', run && left <= 5);
     if (p === 0 && run && left <= 0 && !SM.busy) smAnswer(-1); }); }
@@ -10367,7 +10369,7 @@ async function smStart(tk){ if (!tk) return; const g = ++AR.gen; let r;
   if (r.end) return smEnd(r.end); smAsk(r.q); }
 async function smBot(m, c, g){ SM.who = 2; SM.run0 = performance.now(); smMid('<div class="sm-wait"><span><i></i><i></i><i></i></span>خصمك يجاوب…</div>');
   await gdSleep(m.t * 1000); if (AR.gen !== g) return; SM.run0 = null; SM.c[1] = Math.max(0, SM.c[1] - m.t); smTick();
-  if (!m.out || m.ok != null) { if (m.ok) { smMid('<div class="sm-wait ok">خصمك جاوب صح</div>'); } else { smMid('<div class="sm-wait">خصمك غلط!</div>'); smPen(1); try { FX.tick(); } catch(e){} } }
+  if (!m.out || m.ok != null) { smDot(1, !!m.ok); if (m.ok) { smMid('<div class="sm-wait ok">خصمك جاوب صح</div>'); } else { smMid('<div class="sm-wait">خصمك غلط!</div>'); smPen(1); try { FX.tick(); } catch(e){} } }
   else smMid('<div class="sm-wait">خلصت ساعة خصمك!</div>');
   SM.c[1] = +c[1]; smTick(); await gdSleep(1200); }
 function smAsk(q){ if (SM.done || !q) return; SM.who = 1; SM.run0 = performance.now(); SM.busy = false;
@@ -10380,7 +10382,7 @@ async function smAnswer(a){ if (SM.busy || SM.done) return; SM.busy = true; cons
   for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_split_answer', { p_token: S.token, p_run: SM.run, p_a: a }); } catch(e){ await gdSleep(900); } }
   if (AR.gen !== g) return; if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); SM.run0 = performance.now(); return toast('النت ضعيف… حاول مرة ثانية'); }
   SM.run0 = null; SM.c[0] = +r.c[0]; SM.who = 0; smTick();
-  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); if (!r.ok) smPen(0); }
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
   else smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>');
   await gdSleep(1100); if (AR.gen !== g) return;
   if (r.mv) { await smBot(r.mv, r.c, g); if (AR.gen !== g) return; }

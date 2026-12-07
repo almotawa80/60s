@@ -10603,3 +10603,12 @@ html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0
 .sec-gr,.sec-kp{max-width:330px}
 @media (max-height:600px){.sec{gap:6px}.sec .sub:not(.sec-f),.sec-tip{display:none}.sec-gr button{height:48px}.sec-gr,.sec-kp{max-width:300px;padding:8px;gap:6px}.sec-kp button{height:40px;font-size:22px}.sec-sl i{width:44px;height:44px}.sec-sl img{width:34px;height:34px}.sec-pins i{width:40px;height:44px}.sec h3{font-size:18px}.sec-back .modal{padding:14px 16px 12px}}
 .sp-opts button.pick{outline:3px solid #E8B84A;outline-offset:-3px;animation:smPick .7s ease-in-out infinite alternate}@keyframes smPick{to{box-shadow:0 0 0 6px rgba(232,184,74,.18)}}
+/* بوبيان pearl row (Khalid 15:31) */
+.sm-pr{display:flex;gap:4px;min-height:18px;align-items:center;flex-wrap:nowrap;overflow:hidden}
+.sm-pr i{width:16px;height:16px;border-radius:50%;flex:none;display:block;animation:smDotIn .35s ease-out}
+.sm-pr i img{width:100%;height:100%;display:block}
+.sm-pr i.no{background:#061038;border:2px solid rgba(124,196,255,.25);box-sizing:border-box}
+.sm-pr.many{gap:2px}.sm-pr.many i{width:11px;height:11px}
+@keyframes smDotIn{from{transform:scale(0)}60%{transform:scale(1.3)}to{transform:scale(1)}}
+.sm-pr i{width:16px!important;height:16px!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important}.sm-pr.many i{width:11px!important;height:11px!important}.sm-pr i img{width:100%!important;height:100%!important;object-fit:contain!important;max-width:none!important}
+@media (max-height:600px){.sm-pr{min-height:12px}.sm-pr i{width:12px!important;height:12px!important}.sm-clk .n{gap:4px}}
