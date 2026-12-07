@@ -10591,8 +10591,10 @@ function nb3Draw(){ if (!NB3) return; let r = document.getElementById('nb3');
   r.hidden = false; r.className = main ? 'main' : 'sub'; document.body.classList.toggle('nb3-main', main);
   r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '</button>' + nb3Lv() +
       '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
-    : '<button class="nb3-bk" data-act="s-tab" data-t="ar" aria-label="رجوع للجزر">' + NB3_BK + '</button>');
+    : '<button class="nb3-bk" data-act="s-tab" data-t="' + (S.nbBack || 'ar') + '" aria-label="رجوع">' + NB3_BK + '</button>');
   plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } }
+/* Khalid 2026-12-07: a page opened from «أنا» (badges / ranking from its pills) goes back to «أنا», not to the islands */
+if (NB3) { const _st = ACTS['s-tab']; ACTS['s-tab'] = function(t){ const k = t && t.dataset && t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; return _st.apply(this, arguments); }; }
 if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, arguments); setTimeout(nb3Draw, 0); return o; };
   const _pc = pearlChip; pearlChip = function(){ const o = _pc.apply(this, arguments); nb3Draw(); return o; }; }
 /* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
