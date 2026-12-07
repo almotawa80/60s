@@ -1653,7 +1653,7 @@ function stpSSheet(){ const g = stpG(), has = (STPX.all || []).filter(s => stpLe
     '<button class="btn" data-act="close-modal">تم · ' + (sel.length ? sel.length + (sel.length === 1 ? ' مادة' : ' مواد') : 'كل المواد') + '</button></div>';
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
 ACTS['stp-s'] = async () => { if (await stpNeed()) stpSSheet(); };
-ACTS['stp-sp'] = t => { const s = t.dataset.s, a = stpSubs(), k = a.indexOf(s); if (k >= 0) a.splice(k, 1); else a.push(s); LS.set('mc_st_subs', JSON.stringify(a)); stpSSheet(); stpRe(); };
+ACTS['stp-sp'] = t => { const s = t.dataset.s, a = stpSubs(), k = a.indexOf(s); if (k >= 0) a.splice(k, 1); else a.push(s); LS.set('mc_st_subs', JSON.stringify(a)); /* Khalid 2026-12-07: re-rendering the sheet jumped the list back to the top → toggle in place */ const sh = t.closest('.stp-sh'); if (sh) { t.classList.toggle('on', k < 0); const sel = stpSubs(), b = sh.querySelector('[data-act="close-modal"]'); if (b) b.textContent = 'تم · ' + (sel.length ? sel.length + (sel.length === 1 ? ' مادة' : ' مواد') : 'كل المواد'); } else stpSSheet(); stpRe(); };
 function stpLSheet(){ const mine = stpMine(STPX.all || []);
   const html = '<div class="wd-gr st-sh stp-sh"><h3>دروسي</h3><p class="stp-d">اختر المادة، واضغط آخر درس وصلتوا له بالمدرسة</p><div class="s-me-l stp-ls">' + mine.map(s => '<button data-act="stp-ls" data-s="' + esc(s) + '"><span class="grow">' + esc(arSubj(s).n) + '</span><b class="stp-v">' + esc(stpLTxt(s)) + '</b><span class="set-chev">' + ic('back') + '</span></button>').join('') + '</div></div>';
   const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
@@ -10591,10 +10591,8 @@ function nb3Draw(){ if (!NB3) return; let r = document.getElementById('nb3');
   r.hidden = false; r.className = main ? 'main' : 'sub'; document.body.classList.toggle('nb3-main', main);
   r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '</button>' + nb3Lv() +
       '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
-    : '<button class="nb3-bk" data-act="s-tab" data-t="' + (S.nbBack || 'ar') + '" aria-label="رجوع">' + NB3_BK + '</button>');
+    : '<button class="nb3-bk" data-act="s-tab" data-t="ar" aria-label="رجوع للجزر">' + NB3_BK + '</button>');
   plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } }
-/* Khalid 2026-12-07: a page opened from «أنا» (badges / ranking from its pills) goes back to «أنا», not to the islands */
-if (NB3) { const _st = ACTS['s-tab']; ACTS['s-tab'] = function(t){ const k = t && t.dataset && t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; return _st.apply(this, arguments); }; }
 if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, arguments); setTimeout(nb3Draw, 0); return o; };
   const _pc = pearlChip; pearlChip = function(){ const o = _pc.apply(this, arguments); nb3Draw(); return o; }; }
 /* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
@@ -10639,7 +10637,7 @@ function secOpen(o){ Object.assign(SEC, { sel: [], first: '', err: '', busy: 0 }
 function secDraw(){ const box = document.getElementById('sec'); if (!box) return;
   const k = SEC.kind, n = secNeed(), m = SEC.mode, showSel = m === 'set';
   let t = '', p = '', top = '', foot = '';
-  if (m === 'set') { t = k === 'pic' ? 'اختار ٣ صور سرية' : 'اختار رمزك السري'; p = k === 'pic' ? 'من جهاز ثاني: اكتب رمز صفك، اختار اسمك، واضغط صورك بنفس الترتيب' : 'من جهاز ثاني: اكتب رمز صفك، اختار اسمك، وحط هالأرقام'; }
+  if (m === 'set') { t = k === 'pic' ? 'اختار ٣ صور سرية' : 'اختار رمزك السري'; p = k === 'pic' ? 'هذي مفتاحك. تدخل فيها من أي جهاز بدون رمز. رتّبها واحفظها في بالك' : '٤ أرقام تحفظها. تدخل فيها من أي جهاز بدون رمز'; }
   else if (m === 'confirm') { t = 'عيدها عشان نتأكد'; p = k === 'pic' ? 'اضغط نفس الصور بنفس الترتيب' : 'اكتب نفس الأرقام'; }
   else { top = '<div class="sec-who"><b>' + esc(SEC.name || '') + '</b></div>'; t = k === 'pic' ? 'اختار صورك السرية' : 'اكتب رمزك السري'; p = k === 'pic' ? 'بنفس الترتيب' : ''; }
   let slots = '';
@@ -10674,7 +10672,7 @@ ACTS['sec-later'] = () => { LS.set('mc_sec_l_' + S.token, String(Date.now())); c
 async function secSave(){ if (secVal() !== SEC.first) { SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = 'ما تطابقت. اختار من جديد'; return secDraw(); }
   SEC.busy = 1;
   try { await rpc('student_secret_set', { p_token: S.token, p_kind: SEC.kind, p_secret: SEC.first }); SEC.busy = 0; closeModals(); LS.del('mc_sec_l_' + S.token);
-    if (S.sec) S.sec.kind = SEC.kind; toast(SEC.kind === 'pic' ? 'حفظنا صورك ✓ من جهاز ثاني: رمز صفك ثم اسمك ثم صورك' : 'حفظنا رمزك ✓ من جهاز ثاني: رمز صفك ثم اسمك ثم رمزك');
+    if (S.sec) S.sec.kind = SEC.kind; toast(SEC.kind === 'pic' ? 'حفظنا صورك ✓ ادخل فيها من أي جهاز' : 'حفظنا رمزك ✓ ادخل فيه من أي جهاز');
   } catch(e){ SEC.busy = 0; SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = /easy_pin/.test(e.message || '') ? 'هذا الرمز سهل ينعرف، اختار غيره' : errMsg(e); secDraw(); } }
 async function secLoginGo(){ SEC.busy = 1;
   try { const r = await rpc('student_secret_login', { p_join: JN.code, p_student: SEC.sid, p_secret: secVal() });
