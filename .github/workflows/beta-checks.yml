@@ -3,7 +3,7 @@ name: beta-checks
 on:
   push:
     branches: [beta]
-    paths: ['tests/beta-checks.txt', '.github/workflows/beta-checks.yml', 'tests/load/kw-match.js']
+    paths: ['tests/student.spec.js', 'tests/beta-checks.txt', '.github/workflows/beta-checks.yml', 'tests/load/kw-match.js']
   schedule:
     - cron: '30 23 * * *'   # 02:30 Kuwait (only fires from the default branch copy of this file)
   workflow_dispatch:
