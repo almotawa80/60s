@@ -10649,3 +10649,6 @@ html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0
 
 /* 2026-12-07 «بدون وقت» round: the hidden clock leaked its number (b forced visible) */
 html body .ar-round .ar-clk.st-nt,html body .ar-round .ar-clk.st-nt *,html body .ar-round .ar-clk.st-nt .ar-swc b,html.t-royal body .ar-round .ar-clk.st-nt .ar-swc b,html.t-royal body .play.pv.pvx.ar-round .ar-clk.st-nt .ar-swc b{visibility:hidden!important}
+
+/* 2026-12-07 (Khalid): report PDF numbers had a ghost copy (app text-shadow); none on the white report */
+.rp4 *,.rp3 *{text-shadow:none!important}
