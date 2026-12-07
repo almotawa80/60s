@@ -10656,3 +10656,5 @@ html body .ar-round .ar-clk.st-nt,html body .ar-round .ar-clk.st-nt *,html body 
 body.nb3:not(.nb3-main):has(#app .icon-btn.s-back) #nb3 .nb3-bk{display:none!important}
 html body.nb3:not(.nb3-main) #app .icon-btn.s-back{position:fixed!important;z-index:45;top:calc(env(safe-area-inset-top,0px) + 6px)!important;right:max(12px,calc(50vw - 236px))!important;left:auto!important;width:42px!important;height:42px!important;margin:0!important;border-radius:50%!important;background:#0E1938!important;border:1px solid rgba(124,196,255,.2)!important}
 @media (orientation:landscape){html body.nb3:not(.nb3-main) #app .icon-btn.s-back{right:max(12px,calc(50vw - 236px))!important}}
+/* Khalid 2026-12-07: short landscape: back button was hard to tap among the islands → stays beside the title, bigger and above the islands */
+@media (orientation:landscape) and (max-height:700px){body.nb3 .ar .wd-top{z-index:46}body.nb3 .ar .wd-top .wd-bk{width:48px;height:48px;border-width:2px}body.nb3 .ar .wd-top .wd-bk svg{width:24px;height:24px}}
