@@ -10073,7 +10073,7 @@ const PL = { bal: null, next: null, ready: false, t: null };
 const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/chest.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/chest-o.webp?v=1" alt="" draggable="false"></span>'; /* Khalid ChatGPT renders 2026-12-06 */
 const PL_ICON = '<img class="pl-ic" src="img/mg/pearl.webp?v=1" alt="" aria-hidden="true" draggable="false">';
 async function pearlCheck(){ if (!S.token || S.demo) return;
-  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); } catch(e){} }
+  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r && r.refund > 0) setTimeout(() => toast('رجع لك ' + r.refund + ' لؤلؤة من تحدي ما بدا'), 900); /* beta 1235e9: sql/pearl_sweep.sql gives the fee back for a challenge left unplayed 5+ min */ } catch(e){} }
 /* beta (Khalid 2026-12-06): no auto popup; the chip turns into a wobbling shell when the gift is ready, tap to open */
 function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play'));
