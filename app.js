@@ -10468,6 +10468,11 @@ if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); 
     const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
     g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); };
   setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000); }
+/* Khalid 2026-12-07 «خل النافذة في الوسط سواء في الافقي او العامودي»: the study sheets (grade, subjects, lessons) open centred */
+{ const mc = () => { const b = [...document.querySelectorAll('.modal-back')].pop(); if (b) b.classList.add('mc'); };
+  const _g = stpGSheet, _s = stpSSheet, _l = stpLSheet, _1 = stpL1;
+  stpGSheet = function(){ const o = _g.apply(this, arguments); mc(); return o; }; stpSSheet = function(){ const o = _s.apply(this, arguments); mc(); return o; };
+  stpLSheet = function(){ const o = _l.apply(this, arguments); mc(); return o; }; stpL1 = function(){ const o = _1.apply(this, arguments); mc(); return o; }; }
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
 })();
