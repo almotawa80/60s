@@ -10170,3 +10170,10 @@ html body.wide:not(.dark):not(#a):not(#b):not(#c) .nw-pk .q4-rows:has(> .nw-pkh)
 /* v1229 (Khalid «موكبيرة العدسة!!»): on wide bars (iPad, 3-tab solo bar) the lens is capped at 116px and centred on its tab, so the drag zoom stays small */
 html body:not(#a):not(#b) :is(.t-nav,.s-nav) .lens{--w:calc((100% - 12px) / var(--n));width:min(var(--w),116px);right:calc(6px + var(--w) * var(--i) + (var(--w) - min(var(--w),116px)) / 2)}
 html body:not(#a):not(#b) :is(.t-nav,.s-nav) .lens:is(.drag,.move){transform:scale(1.16,1.1)}
+
+/* v1236: a name someone already signed in with shows dimmed with a lock */
+html body .jn-names .jn-n.tk{opacity:.5;box-shadow:none;border-style:dashed}
+html body .jn-names .jn-n.tk i{font-style:normal;font-size:13px;margin-inline-end:4px}
+.jn-lkh{line-height:1.7}
+html body .modal input.jn-code{background:#1A3D82!important;border:1px solid rgba(124,196,255,.35)!important;color:#fff!important;box-shadow:none!important;outline:none}
+html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0 0 0 3px rgba(124,196,255,.25)!important}
