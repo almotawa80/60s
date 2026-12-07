@@ -10505,3 +10505,24 @@ body.nb3 .ar .ar-me.ar-me3{display:none!important}
 @media (orientation:landscape){#nb3 .nb3-lv{left:calc(max(12px,env(safe-area-inset-left,0px)) + 60px)}}
 #pl-chip .pl-ic.pl-wl{width:46px;height:46px;right:-14px}
 .k3m .k3-lkh{margin:-4px 0 10px;font:800 13px Cairo,sans-serif;color:#F5C542}.k3m .k3-lkh b{color:#fff}
+/* beta (Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر ترتيب احترافي»): worlds screen tidy — no floating title / hint, page dots, one bottom dock */
+body.nb3 .ar-wd .wd-h,body.nb3 .ar-wd .wd-tip{display:none!important}
+.wd-dots{display:flex;justify-content:center;gap:7px;margin:10px 0 0}
+.wd-dots i{width:7px;height:7px;border-radius:50%;background:rgba(124,196,255,.28);transition:all .25s}
+.wd-dots i.on{width:20px;border-radius:4px;background:#F5C542}
+@media (orientation:portrait){
+ #nb3 .nb3-side{flex-direction:row;align-items:flex-end;gap:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+ #nb3 .nb3-side img{width:52px;height:52px}
+ #nb3 .nb3-side button{font-size:11.5px}
+}
+/* one bottom row: المراكز · شاراتي on the left, the gift chest on the right, same size, same baseline, same label pill (Khalid refs 2026-12-07) */
+@media (orientation:portrait){
+ #nb3 .nb3-side{bottom:calc(env(safe-area-inset-bottom,0px) + 16px);gap:12px}
+ #nb3 .nb3-side img{width:54px;height:54px}
+ html body.nb3-main #pl-gift{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 34px)}
+}
+#nb3 .nb3-side button span{background:#0E1938;border:1px solid rgba(124,196,255,.2);border-radius:9px;padding:1px 8px;font:800 10.5px/1.5 Cairo,sans-serif;text-shadow:none;margin-top:-6px;position:relative}
+html body.nb3 #pl-gift{width:58px!important;height:58px!important}
+html body.nb3 #pl-gift img{width:58px!important;height:58px!important}
+html body.nb3 #pl-gift small{bottom:-18px!important;background:#0E1938!important;border:1px solid rgba(124,196,255,.2)!important;border-radius:9px!important;padding:1px 8px!important;font:800 10.5px/1.5 Cairo,sans-serif!important;color:#F5C542!important}
+html body.nb3 #pl-gift small.pl-gl{color:#fff!important}
