@@ -967,7 +967,7 @@ try { const w = sessionStorage.getItem('mc_aw'); sessionStorage.removeItem('mc_a
 window.addEventListener('pagehide', () => { try { if (!document.body.classList.contains('wide') && S.token && S.tab && !S.demo) { sessionStorage.setItem('mc_stab', S.tab); if (S.tab === 'ar' && AR.w) sessionStorage.setItem('mc_aw', AR.w); } } catch(e){} });
 /* v621 (Khalid 👍): 3D floating-island art per subject card (img/ar/*.webp from his ChatGPT renders) */
 const AR_IMG = { 'القرآن الكريم': 'qrn', 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc',
-  /* secondary g10-12 (2026-12-07): borrowed island art until own pictures arrive */ 'الفيزياء': 'sci', 'الكيمياء': 'sci', 'الأحياء': 'sci', 'الجيولوجيا': 'soc', 'الحاسوب': 'gen', 'اللغة الفرنسية': 'eng', 'التاريخ': 'soc', 'الجغرافيا': 'soc', 'علم النفس': 'gen', 'الدستور وحقوق الإنسان': 'soc', 'الفلسفة': 'gen' };
+  /* secondary g10-12 (2026-12-07): own island art (Khalid ChatGPT grid) */ 'الفيزياء': 'phy', 'الكيمياء': 'chm', 'الأحياء': 'bio', 'الجيولوجيا': 'geo', 'الحاسوب': 'cmp', 'اللغة الفرنسية': 'fre', 'التاريخ': 'his', 'الجغرافيا': 'ggr', 'علم النفس': 'psy', 'الدستور وحقوق الإنسان': 'con', 'الفلسفة': 'phl' };
 const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD60A', '#8F6B00'], g: ['#30D158', '#1B8A3A'] };
 const AR_SUBJ = {
   'cont:asia': { n: 'آسيا', c: 'g', b: ['globe', 'pin', 'flag'] }, 'cont:africa': { n: 'أفريقيا', c: 'y', b: ['globe', 'pin', 'flag'] }, 'cont:europe': { n: 'أوروبا', c: 'b', b: ['globe', 'pin', 'flag'] },
