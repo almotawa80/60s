@@ -6294,7 +6294,7 @@ function rpRadar(les){ const n = les.length, R = 105, cx = 160, cy = 140, ang = 
     ${les.some(x => x.ca != null) ? `<polygon points="${poly(x => x.ca || 0)}" fill="none" stroke="#0B1729" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}
     <polygon points="${poly(x => rpPct(x.c, x.t))}" fill="#0E8A92" fill-opacity=".22" stroke="#0E8A92" stroke-width="2.4" stroke-linejoin="round"/>
     ${me.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#0E8A92"/>`).join('')}</svg>`;
-  const lbl = les.map((x, i) => { const p = pt(i, 122), a = Math.cos(ang(i)); return `<span class="rp4-rl" style="top:${(p[1] - 9).toFixed(0)}px;${Math.abs(a) < .2 ? `left:${(p[0] - 70).toFixed(0)}px;width:140px;text-align:center` : a > 0 ? `left:${(p[0] - 6).toFixed(0)}px;text-align:left` : `right:${(320 - p[0] - 6).toFixed(0)}px;text-align:right`}">${esc(rpLes(x.l))}</span>`; }).join('');
+  const lbl = les.map((x, i) => { const p = pt(i, 122), a = Math.cos(ang(i)); return `<span class="rp4-rl" style="top:${(p[1] - 9).toFixed(0)}px;${Math.abs(a) < .2 ? `left:${(p[0] - 70).toFixed(0)}px;width:140px;text-align:center` : Math.abs(a) > .8 ? `left:${Math.max(0, Math.min(200, p[0] - 60)).toFixed(0)}px;width:120px;text-align:center;white-space:normal;line-height:1.15;transform:translateY(-22px)` /* 2026-12-07 (Khalid): a far left/right lesson name ran over the bar chart; it now sits above its point, two lines max */ : a > 0 ? `left:${(p[0] - 6).toFixed(0)}px;text-align:left` : `right:${(320 - p[0] - 6).toFixed(0)}px;text-align:right`}">${esc(rpLes(x.l))}</span>`; }).join('');
   return `<div class="rp4-radar">${svg}${lbl}</div>`; }
 function rpPdfHtml(d, note){
   const m = rpSummary(d), les = (d.lessons || []).filter(x => x.t >= 3), today = new Date().toISOString().slice(0, 10), subj = SG('prof_subject').split('|').filter(Boolean)[0] || '';
@@ -6354,7 +6354,7 @@ ACTS['rp-pdf'] = async t => { const d = RP.d; if (!d) return; const note = rpNot
     closeModals();
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: file }); } catch(e){} }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('تم تنزيل التقرير'); }
-  } catch(e){ toast('ما قدرنا نجهز الملف، جرّب مرة ثانية'); }
+  } catch(e){ const em = String((e && (e.message || e)) || '').slice(0, 160); toast('ما قدرنا نجهز الملف، جرّب مرة ثانية' + (em ? ' (' + em.slice(0, 60) + ')' : '')); try { sb.from('feedback').insert({ body: '⚙️ PDF error: ' + em + '\n' + navigator.userAgent }).then(() => {}, () => {}); } catch(e2){} } /* 2026-12-07: show + log the real reason */
   finally { host.remove(); t.disabled = false; document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach(e => e.remove()); } /* Khalid 2026-12-07: a failed PDF left html2pdf's full-screen overlay behind and the app stopped taking taps */
 };
 /* student: «تقريري» in «أنا» */
