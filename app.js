@@ -431,7 +431,7 @@ async function loadHome(){ try { arPre(); } catch(e){}
   document.body.dataset.stage = stageOf(S.home.class.name);
   { const a = profs(), i = a.findIndex(p => p.token === S.token), me = { token: S.token, name: S.home.student.name, cls: S.home.class.name, code: (i >= 0 && a[i].code) || LS.get('mc_code') };
     if (i >= 0) a[i] = me; else a.unshift(me); profSave(a); }
-  renderHome(); bgCheck();
+  renderHome(); bgCheck(); setTimeout(() => { try { secCheck(); } catch(e){} }, 2500);
   /* v665: a silent update reload (new version) keeps the tab the student was on, e.g. the arena */
   { let st = null; try { st = sessionStorage.getItem('mc_stab'); sessionStorage.removeItem('mc_stab'); } catch(e){} if (st && st !== 'home' && !S.home.in_progress_attempt && !S.demo) { S.noAuto = true; setTimeout(() => ACTS['s-tab']({ dataset: { t: st } }), 0); } }
   if (NB3 && !S.demo && !S.home.in_progress_attempt && !S.noAuto) setTimeout(() => { if (S.tab === 'home' && !S.resuming && !document.querySelector('.play') && !S.nb3In) { S.nb3In = 1; ACTS['s-tab']({ dataset: { t: 'ar' } }); } }, 0);
@@ -2261,7 +2261,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
     return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
       '<div class="s-me-o s-me-3">' + [['s-rep-me', 75, 'تقريري'], ['s-lvl', 82, 'مستواي'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
-      stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+      stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['sec-me', ic('lock'), 'طريقة الدخول من جهاز ثاني'], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
       '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div>' +
       '</div>'); }
@@ -9633,13 +9633,17 @@ function jnRender(step){
     let h = el.parentNode.querySelector('.jn-hint'); if (lat && !h) { h = document.createElement('div'); h.className = 'jn-hint'; h.textContent = 'اكتب اسمك بالعربي (غيّر لوحة المفاتيح 🌐)'; el.after(h); } else if (!lat && h && v) h.remove(); }));
   const f = document.getElementById('jn-f'); if (f && !f.value) setTimeout(() => f.focus(), 60);
 }
-ACTS['jn-locked'] = t => { const n = JN.info.names.find(x => x.id === t.dataset.id); if (!n) return; JN.lock = n;
+/* 2026-12-07: a name with a secret (pictures or PIN) opens that first; no secret → the personal code as before */
+ACTS['jn-locked'] = async t => { const n = JN.info.names.find(x => x.id === t.dataset.id); if (!n || JN.lkBusy) return; JN.lock = n; JN.lkBusy = 1;
+  let k = null; try { k = await rpcT('student_secret_kind', { p_join: JN.code, p_student: n.id }, 6000); } catch(e){} JN.lkBusy = 0;
+  if (k && k.kind) return secLogin(n, k.kind); jnLockCode(); };
+function jnLockCode(){ const n = JN.lock; if (!n) return;
   modal(`<form class="col" data-form="jn-unlock"><h3>هذا اسمك؟</h3><p class="sub">«${esc(n.name)}» دخل قبل من جهاز ثاني. إذا هذا انت، اكتب رمزك الخاص وتكمل بنفس نقاطك.</p>
     <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
     <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
     <p class="sub center jn-lkh">ما تعرف رمزك؟ اطلب من معلمك يضغط على اسمك في صفحة الصف ← «فك الجهاز»، وبعدها اختر اسمك من جديد ونقاطك ما تضيع.</p>
     <button type="button" class="btn soft jn-claim" data-act="jn-claim">😟 هذا اسمي وما دخلت!</button></form>`);
-  setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); };
+  setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); }
 /* v489 wrong name: the real student tells the teacher (sql/name_claim.sql) */
 ACTS['jn-claim'] = async () => { const n = JN.lock; if (!n) return;
   try { await rpc('student_claim', { p_join: JN.code, p_student: n.id }); } catch(e){}
@@ -10493,6 +10497,77 @@ if (NB3) { const hd = () => { let e = document.getElementById('nb3-hd'); const s
 document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || t.dataset.rt || !t.src || /^(data|blob):/.test(t.src)) return; t.dataset.rt = '1'; setTimeout(() => { t.src = t.src + (t.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + (Date.now() % 1e6); }, 500); }, true);
 window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
 new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
+/* 2026-12-07 (Khalid «توكل على الله»): secret sign-in from another device without the 6-letter code.
+   Primary (1-5) default = 3 pictures in order, middle/secondary = 4-digit PIN; either can switch. sql/student_secret.sql */
+const SEC_P = ['img/mg/pearl.webp', 'img/mg/chest.webp', 'img/mg/key.webp', 'img/mg/gd-x.webp', 'img/mg/gd-o.webp', 'img/ar/kw/turtle.webp', 'img/ar/kw/gull.webp', 'img/ar/kw/heron.webp', 'img/ar/kw/flamingo.webp'];
+const SEC_EASY = /^(\d)\1{3}$|^(1234|4321|0123|3210|2345|5432|3456|6543|4567|7654|5678|8765|6789|9876|1212|2121|1122|1010|2580|0852|1357|2468)$/;
+const SEC = {};
+function secGrade(){ const c = S.home && S.home.class; return c ? (nwGrade(c) || 0) : 0; }
+function secDef(g){ return g >= 6 ? 'pin' : 'pic'; }
+function secVal(){ return SEC.kind === 'pic' ? SEC.sel.join('-') : SEC.sel.join(''); }
+function secNeed(){ return SEC.kind === 'pic' ? 3 : 4; }
+function secOpen(o){ Object.assign(SEC, { sel: [], first: '', err: '', busy: 0 }, o); closeModals(); const el = modal('<div id="sec" class="sec"></div>'); el.classList.add('sec-back'); secDraw(); }
+function secDraw(){ const box = document.getElementById('sec'); if (!box) return;
+  const k = SEC.kind, n = secNeed(), m = SEC.mode, showSel = m === 'set';
+  let t = '', p = '', top = '', foot = '';
+  if (m === 'set') { t = k === 'pic' ? 'اختار ٣ صور سرية' : 'اختار رمزك السري'; p = k === 'pic' ? 'هذي مفتاحك. تدخل فيها من أي جهاز بدون رمز. رتّبها واحفظها في بالك' : '٤ أرقام تحفظها. تدخل فيها من أي جهاز بدون رمز'; }
+  else if (m === 'confirm') { t = 'عيدها عشان نتأكد'; p = k === 'pic' ? 'اضغط نفس الصور بنفس الترتيب' : 'اكتب نفس الأرقام'; }
+  else { top = '<div class="sec-who"><b>' + esc(SEC.name || '') + '</b></div>'; t = k === 'pic' ? 'اختار صورك السرية' : 'اكتب رمزك السري'; p = k === 'pic' ? 'بنفس الترتيب' : ''; }
+  let slots = '';
+  if (k === 'pic' && showSel) slots = '<div class="sec-sl">' + [0, 1, 2].map(i => SEC.sel[i] != null ? '<i class="f"><img src="' + SEC_P[SEC.sel[i]] + '" alt=""><b>' + (i + 1) + '</b></i>' : '<i><span>' + (i + 1) + '</span></i>').join('') + '</div>';
+  else if (k === 'pin') slots = '<div class="sec-pins">' + [0, 1, 2, 3].map(i => '<i class="' + (i < SEC.sel.length ? 'f' : '') + '">' + (i < SEC.sel.length ? (showSel ? SEC.sel[i] : '●') : '') + '</i>').join('') + '</div>';
+  else slots = '<div class="sec-dots">' + [0, 1, 2].map(i => '<i class="' + (i < SEC.sel.length ? 'f' : '') + '"></i>').join('') + '</div>';
+  const pad = k === 'pic'
+    ? '<div class="sec-gr">' + SEC_P.map((s, i) => { const at = showSel ? SEC.sel.indexOf(i) : -1; return '<button type="button" class="' + (at >= 0 ? 'on' : '') + '" data-act="sec-p" data-i="' + i + '"><img src="' + s + '" alt="" draggable="false">' + (at >= 0 ? '<b>' + (at + 1) + '</b>' : '') + '</button>'; }).join('') + '</div>'
+    : '<div class="sec-kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'x'].map(d => d === '' ? '<span></span>' : '<button type="button" class="' + (d === 'x' ? 'g' : '') + '" data-act="sec-k" data-d="' + d + '"' + (d === 'x' ? ' aria-label="امسح"' : '') + '>' + (d === 'x' ? '⌫' : '٠١٢٣٤٥٦٧٨٩'[+d]) + '</button>').join('') + '</div>';
+  if (m === 'set') foot = (k === 'pic' ? '<button class="btn" data-act="sec-next"' + (SEC.sel.length < n ? ' disabled' : '') + '>التالي</button>' : '') +
+      '<button class="link sec-l" data-act="sec-sw">' + (k === 'pic' ? 'أبي أرقام بدال الصور' : 'أبي صور بدال الأرقام') + '</button>' + (SEC.from === 'me' ? '<button class="link sec-l" data-act="close-modal">إلغاء</button>' : '<button class="link sec-l" data-act="sec-later">بعدين</button>');
+  else if (m === 'confirm') foot = '<button class="link sec-l" data-act="sec-again">نسيت؟ اختار من جديد</button>';
+  else foot = '<button class="link sec-l" data-act="sec-code">عندي الرمز الخاص (٦ خانات)</button><p class="sub center sec-f">نسيت ' + (k === 'pic' ? 'صورك' : 'رمزك') + '؟ اطلب من معلمك يضغط على اسمك ← «فك الجهاز»</p>';
+  box.innerHTML = top + '<h3>' + t + '</h3>' + (p ? '<p class="sub center">' + p + '</p>' : '') + slots + pad +
+    (m === 'set' && k === 'pic' ? '<div class="sec-tip">لا تقول صورك لأحد، حتى أصحابك</div>' : m === 'set' ? '<div class="sec-tip">لا تختار ١٢٣٤ ولا سنة ميلادك</div>' : '') +
+    (SEC.err ? '<div class="err" role="alert">' + esc(SEC.err) + '</div>' : '') + foot; }
+function secTap(v){ if (SEC.busy) return; const n = secNeed();
+  if (v === 'x') { SEC.sel.pop(); SEC.err = ''; return secDraw(); }
+  if (SEC.sel.length >= n) return;
+  SEC.sel.push(v); SEC.err = ''; haptic(); secDraw();
+  if (SEC.sel.length < n) return;
+  if (SEC.mode === 'set') { if (SEC.kind === 'pin') setTimeout(() => ACTS['sec-next'](), 180); return; }
+  setTimeout(SEC.mode === 'confirm' ? secSave : secLoginGo, 180); }
+ACTS['sec-p'] = t => { const i = +t.dataset.i; if (SEC.mode === 'set' && SEC.sel.indexOf(i) >= 0) { SEC.sel = SEC.sel.filter(x => x !== i); SEC.err = ''; return secDraw(); } secTap(i); };
+ACTS['sec-k'] = t => secTap(t.dataset.d);
+ACTS['sec-next'] = () => { if (SEC.sel.length < secNeed()) return;
+  if (SEC.kind === 'pin' && SEC_EASY.test(secVal())) { SEC.sel = []; SEC.err = 'هذا الرمز سهل ينعرف، اختار غيره'; return secDraw(); }
+  SEC.first = secVal(); SEC.sel = []; SEC.mode = 'confirm'; secDraw(); };
+ACTS['sec-again'] = () => { SEC.sel = []; SEC.first = ''; SEC.err = ''; SEC.mode = 'set'; secDraw(); };
+ACTS['sec-sw'] = () => { SEC.kind = SEC.kind === 'pic' ? 'pin' : 'pic'; ACTS['sec-again'](); };
+ACTS['sec-later'] = () => { LS.set('mc_sec_l_' + S.token, String(Date.now())); closeModals(); };
+async function secSave(){ if (secVal() !== SEC.first) { SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = 'ما تطابقت. اختار من جديد'; return secDraw(); }
+  SEC.busy = 1;
+  try { await rpc('student_secret_set', { p_token: S.token, p_kind: SEC.kind, p_secret: SEC.first }); SEC.busy = 0; closeModals(); LS.del('mc_sec_l_' + S.token);
+    if (S.sec) S.sec.kind = SEC.kind; toast(SEC.kind === 'pic' ? 'حفظنا صورك ✓ ادخل فيها من أي جهاز' : 'حفظنا رمزك ✓ ادخل فيه من أي جهاز');
+  } catch(e){ SEC.busy = 0; SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = /easy_pin/.test(e.message || '') ? 'هذا الرمز سهل ينعرف، اختار غيره' : errMsg(e); secDraw(); } }
+async function secLoginGo(){ SEC.busy = 1;
+  try { const r = await rpc('student_secret_login', { p_join: JN.code, p_student: SEC.sid, p_secret: secVal() });
+    closeModals(); profAdd({ token: r.token, name: r.student.name, cls: r.class && r.class.name, code: r.code }); history.replaceState(null, '', '#/s'); loadHome();
+  } catch(e){ SEC.busy = 0; SEC.sel = []; const m = String(e.message || ''), w = m.match(/secret_wrong:(\d+)/), l = m.match(/secret_locked:(\d+)/);
+    SEC.err = w ? 'غلط. باقي لك ' + w[1] + (+w[1] > 2 ? ' محاولات' : ' محاولة') : l ? 'انقفل الدخول ' + l[1] + ' دقيقة. جرّب بعدين أو اطلب من معلمك' : errMsg(e);
+    const b = document.getElementById('sec'); if (b) { b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk'); } secDraw(); } }
+ACTS['sec-code'] = () => { closeModals(); jnLockCode(); };
+/* first time after joining (and once for existing students): choose the secret; a later tap on «بعدين» asks again after a day */
+async function secCheck(){ if (!S.token || S.demo || S.solo || !S.home || !S.home.class || S.secChk === S.token) return; S.secChk = S.token;
+  let r; try { r = await rpc('student_secret_info', { p_token: S.token }); } catch(e){ return; } S.sec = r;
+  const busy = () => document.querySelector('.modal-back, #sp-ov, .play') || S.home.in_progress_attempt || S.resuming;
+  if (busy()) return;
+  const g = secGrade();
+  if (!r.kind) { const l = +LS.get('mc_sec_l_' + S.token) || 0; if (Date.now() - l < 864e5) return; return secOpen({ mode: 'set', kind: secDef(g), from: 'home' }); }
+  if (r.kind === 'pic' && g >= 6 && !r.asked_mid) { rpc('student_secret_asked', { p_token: S.token }).catch(() => {});
+    modal('<h3 class="sheet-t">صرت في المتوسط 🎉</h3><p class="so-sub">تبي تغيّر صورك السرية لرمز من ٤ أرقام؟</p><button class="btn" data-act="sec-mid">غيّرها لأرقام</button><button class="btn ghost" data-act="close-modal">لا، خلها صور</button>'); } }
+ACTS['sec-mid'] = () => secOpen({ mode: 'set', kind: 'pin', from: 'me' });
+ACTS['sec-me'] = async () => { let r = S.sec; if (!r) { try { r = S.sec = await rpc('student_secret_info', { p_token: S.token }); } catch(e){ return toast(errMsg(e)); } }
+  secOpen({ mode: 'set', kind: r && r.kind || secDef(secGrade()), from: 'me' }); };
+function secLogin(n, kind){ secOpen({ mode: 'login', kind, sid: n.id, name: n.name, from: 'login' }); }
+
 })();
 /* edit-student form: highlight the chosen chip */
 document.addEventListener('change', e => { const i = e.target; if (!i.closest || !i.closest('.se1-g,.se1-c')) return; i.closest('.se1-g,.se1-c').querySelectorAll('label').forEach(l => l.classList.toggle('on', l.contains(i))); });
@@ -10590,4 +10665,3 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   const b = document.createElement('div'); b.id = 'beta-badge'; b.textContent = 'نسخة تجريبية';
   b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transition:opacity .6s;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
   document.body.appendChild(b); document.title = 'تجريبي · ' + document.title; setTimeout(() => { b.style.opacity = '0'; }, 4000); } catch(e){} })();
-
