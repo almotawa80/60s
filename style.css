@@ -2528,7 +2528,7 @@ html body[data-theme] .pv .opts.kc.tf .opt.oc1:not(.good):not(.bad){background:#
 .cu-rest{display:contents}.cu-rest.hide{display:none}
 /* v146 play screen (Khalid): app theme, black + red, time bar, 4 neutral squares, no letters/shapes */
 html body .play.pv.pvx{background:#000!important;color:#F5F5F7!important;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px;height:100dvh;min-height:0}
-html body .pv.pvx .pv-btn{background:#1C1C1E!important;color:#F5F5F7!important;border:0!important;box-shadow:none!important}
+html body .pv.pvx .pv-btn{background:#0C2862!important;color:#F5F5F7!important;border:0!important;box-shadow:none!important}
 html body .pv.pvx .pv-pill{background:#1C1C1E!important;color:#F5F5F7!important;box-shadow:none!important;border:0!important}
 html body .pv.pvx .pv-kind{background:#2C2C2E!important;color:#98989F!important}
 html body .pv.pvx .dots .dot{background:#2C2C2E!important;border:0!important;box-shadow:none!important}
@@ -2888,7 +2888,7 @@ html body .pv.pvx .dots .dot{padding:0!important;font-size:0!important;flex:none
 .s-me-o>button:last-child:nth-child(odd){grid-column:1/-1}
 /* v201: phones in landscape → ask to rotate (iOS ignores manifest orientation)  · v500: phones only (560–950px wide): an iPad with the keyboard open is short too and showed this by mistake */
 @media (orientation:landscape) and (max-height:500px) and (min-width:560px) and (max-width:950px) and (pointer:coarse){
-  body::after{content:"📱\A لف جوالك للوضع العامودي";white-space:pre;position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:800 22px/1.8 'Cairo',system-ui,sans-serif}
+  body::after{content:"📱\A لف جوالك للوضع العامودي";white-space:pre;position:fixed;inset:0;z-index:99999;background:#061038;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:800 22px/1.8 'Cairo',system-ui,sans-serif}
 }
 /* v202: onboarding round polish: round dots, centred last row, sticky next button */
 html body .obr-dots i{padding:0!important;flex:none;border-radius:50%!important;width:14px!important;height:14px!important}
@@ -3316,12 +3316,12 @@ body.wide.dark .btn.danger,body.wide.dark .btn.dng-t{background:#2C2C2E!importan
 .ar-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ar-top .ar-nm{display:block;font-weight:900;font-size:19px;line-height:1.2}
 .ar-top small{font-size:12px;color:#98989F}
-.ar-on{display:flex;align-items:center;gap:7px;font-size:13px;color:#C7C7CC;background:#1C1C1E;border:1px solid #2C2C2E;border-radius:99px;padding:4px 11px;white-space:nowrap}
+.ar-on{display:flex;align-items:center;gap:7px;font-size:13px;color:#A9BEDF;background:rgba(6,16,56,.72);border:1px solid rgba(124,196,255,.22);border-radius:99px;padding:4px 11px;white-space:nowrap}
 .ar-on b{color:#F5F5F7}
 .ar-on i,.ar-pill i{width:8px;height:8px;border-radius:50%;background:#30D158;flex:none}
 .ar-on i{animation:arpl 1.6s infinite}
 @keyframes arpl{0%{box-shadow:0 0 0 0 rgba(48,209,88,.7)}70%{box-shadow:0 0 0 8px rgba(48,209,88,0)}100%{box-shadow:0 0 0 0 rgba(48,209,88,0)}}
-.ar-av{display:grid;place-items:center;border-radius:50%;background:#2C2C2E;color:#F5F5F7;font-weight:900;flex:none;width:44px;height:44px;font-size:24px;line-height:1}
+.ar-av{display:grid;place-items:center;border-radius:50%;background:#0C2862;color:#F5F5F7;font-weight:900;flex:none;width:44px;height:44px;font-size:24px;line-height:1}
 .ar-dial{position:relative;width:204px;max-width:100%;aspect-ratio:1;margin:0 auto}
 .ar-dial-svg{position:absolute;inset:0;width:100%;height:100%}
 .ar-core{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
@@ -3746,7 +3746,7 @@ body:not(.dark) .nw-bk{background:#fff;color:#1C1C1E;border-color:rgba(0,0,0,.1)
 body:has(.nw-foot .nw-bk) .t-top .back-btn{display:none}
 /* v362: logout dialog shows the personal code */
 .dlg-code{margin:8px auto 2px;font-size:30px;font-weight:800;letter-spacing:3px;background:rgba(0,0,0,.06);border-radius:12px;padding:8px 14px;user-select:all;-webkit-user-select:all}
-body.dark .dlg-code,.sh .dlg-code{background:#1C1C1E}
+body.dark .dlg-code,.sh .dlg-code{background:#0C2862}
 .dlg-cp{border:0;background:transparent;color:#0A84FF;font:inherit;font-size:14px;padding:6px;cursor:pointer}
 
 .nw:has(.nw-foot){padding-bottom:96px}
@@ -5135,7 +5135,7 @@ html body:not(.wide) .sh.pvx .s-me-o.s-me-3>button{display:flex!important;flex-d
 .ar-find.ar-fd h2{font-size:28px;font-weight:800;margin:0}.ar-find.ar-fd h2 b{color:#E3B23C}
 .ar-find.ar-fd #ar-fp{margin:-6px 0 0;font-size:14px;color:#98989F}
 .ar-fpill{display:inline-flex;align-items:center;gap:6px;padding:5px 18px;border-radius:99px;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,rgba(245,245,247,.11),rgba(245,245,247,.05));border:1px solid rgba(226,18,47,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 26px rgba(200,16,46,.16)}
-.ar-fpill i{width:8px;height:8px;border-radius:50%;background:#C8102E;box-shadow:0 0 8px #C8102E;animation:arPls 1s ease-in-out infinite}
+.ar-fpill i{width:8px;height:8px;border-radius:50%;background:#7CC4FF;box-shadow:0 0 8px #7CC4FF;animation:arPls 1s ease-in-out infinite}
 @keyframes arPls{50%{opacity:.3}}
 .ar-fpill[hidden],.ar-fb[hidden]{display:none!important}
 .ar-fb{width:min(300px,100%);height:56px;border-radius:18px;font:inherit;font-size:19px;font-weight:800;color:#F5F5F7;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;-webkit-tap-highlight-color:transparent}
@@ -5410,7 +5410,7 @@ html body:not(.wide) .sh.pvx .ar .ar-go>span{font-size:28px}
 .lb-area button{min-height:30px;padding:0 14px;border-radius:999px;border:0;background:#1C1C1E;color:#8E8E93;font:700 13px 'Cairo',system-ui,sans-serif;cursor:pointer}
 .lb-area button.on{background:#2C2C2E;color:#fff}
 .lba-ok{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#30D158;color:#000;font-style:normal;font-size:10px;font-weight:900;vertical-align:middle;margin-inline-start:2px}
-html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:5;background:rgba(10,10,12,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:8px 8px 6px;border-top:0;box-shadow:0 -8px 20px rgba(0,0,0,.5)}
+html body:not(.wide) .lba-me{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;background:rgba(14,25,56,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;padding:8px 8px 6px;border-top:0;box-shadow:0 -8px 20px rgba(0,0,0,.5)}
 .lba-next{text-align:center;color:#C7C7CC;font-size:13px;font-weight:600;margin:4px 0 0}.lba-next b{color:#FFD60A}
 /* v654 mosque island: the crescent sways and glows while the island is in front */
 .ar-isl .isl-g img.fx-moon{position:absolute;left:41.3%;top:4.5%;right:auto;bottom:auto;width:11.9%;height:auto;transform-origin:50% 100%}
@@ -6212,7 +6212,7 @@ html body:not(.wide):not(#a):not(#b):not(#c) .s-me{background:rgba(16,40,62,.85)
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me::before{display:none!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me button{background:rgba(255,255,255,.06)!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me-out{border-color:var(--n3)!important}
-html body:not(.wide):not(#a):not(#b):not(#c) .sw.on{background:#2BB3BC!important;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .sw.on{background:#2766C6!important;box-shadow:none!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-av-ed{background:var(--n1)!important;border:1px solid var(--tl)}
 html body:not(.wide):not(#a):not(#b):not(#c) .ar-ring{box-shadow:0 0 0 2px color-mix(in srgb,var(--tl) 35%,transparent)!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me-o button{background:rgba(16,40,62,.85)!important;border:1px solid var(--n3)!important;box-shadow:none!important}
@@ -7073,7 +7073,7 @@ html body .ps-card p{margin:0;font-size:15.5px;line-height:1.65;font-weight:700;
 html body .ps-card .ps-who{font-size:12.5px;color:#8A7B62;font-weight:800;margin:0 0 4px}
 html body .ps-host{position:absolute;left:-8px;bottom:0;height:250px;width:auto;pointer-events:none;animation:psHi .6s .4s cubic-bezier(.2,1.3,.4,1) both}
 html body .ps-ok{margin-top:14px;border:0;border-radius:14px;padding:11px 18px;font:900 16px inherit;font-family:inherit;background:#0E2256;color:#fff;box-shadow:0 4px 0 #0b1d38;cursor:pointer}
-html body .ps-ov.hi .ps-ok,html body .ps-ov.gold .ps-ok{background:#C8102E;box-shadow:0 4px 0 #8E0B21}
+html body .ps-ov.hi .ps-ok,html body .ps-ov.gold .ps-ok{background:#2766C6;box-shadow:0 4px 0 #163E86}
 html body .ps-stamp{position:absolute;top:-68px;right:8px;width:108px;height:108px;border-radius:50%;border:4px solid #B3202E;color:#B3202E;display:grid;place-items:center;text-align:center;font-weight:900;font-size:13px;line-height:1.15;transform:rotate(-14deg) scale(0);opacity:0;background:rgba(246,235,211,.9);box-shadow:inset 0 0 0 4px rgba(246,235,211,.9),inset 0 0 0 6px #B3202E;pointer-events:none}
 html body .ps-stamp span{font-size:22px;display:block}
 html body .ps-stamp.gd{border-color:#c48a0a;color:#5a3a00;background:radial-gradient(circle at 35% 30%,#FFE48A,#F5B72B 60%,#c48a0a);box-shadow:inset 0 0 0 4px rgba(255,228,138,.6)}
@@ -7784,7 +7784,7 @@ html body:not(.wide):not(#a):not(#b) .modal:has(.s-lvlm){border-radius:24px!impo
 html body:not(.wide):not(#a):not(#b) .s-lvlm .lvl-bar{background:var(--n0)!important;border:0!important}
 html body:not(.wide):not(#a):not(#b) .s-lvlm .lvl-bar i{background:#F5C451!important;box-shadow:none!important}
 /* v998: student cards navy glass, no red border or glow; after-play rays removed */
-html body:not(.wide) .sh.pvx:not(.ar-find):not(.ar-res):not(#z):not(#y):not(#x) :is(.card,.comp,.rows.card,.bdg,.bg2,.bg2.on,.bg2-next,.goal,.wk-star,.sp-done,.sp-prize,.rv2-w,.rv2-all,.rv2-ok,.rv2-dr,.ms-r,.code-pill){background:rgba(19,40,60,.88)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important}
+html body:not(.wide) .sh.pvx:not(.ar-find):not(.ar-res):not(#z):not(#y):not(#x) :is(.card,.comp,.rows.card,.bdg,.bg2,.bg2.on,.bg2-next,.goal,.wk-star,.sp-done,.sp-prize,.rv2-w,.rv2-all,.rv2-ok,.rv2-dr,.ms-r,.code-pill){background:rgba(12,40,98,.88)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important}
 html body:not(.wide):not(#a) .sh.sp.pvx .sp-done::before{display:none}
 html body:not(.wide):not(#a) .sh.sp.pvx .sp-done .sp-emo{filter:none}
 html body:not(.wide):not(#a):not(#b) .sh.pvx .sp-one .sp-prac span.sp-pi{display:inline-grid;margin-inline-end:8px}
@@ -7798,7 +7798,7 @@ html body:not(.wide):not(#a):not(#b) .rp2-nums>div{background:rgba(255,255,255,.
 html body:not(.wide):not(#a):not(#b) .rp2-nums>div b{color:#fff!important}
 html body:not(.wide):not(#a):not(#b) .rp2-note2{background:var(--n5)!important;border:0!important}
 .rp2-chips span{background:var(--n5)}.rp2-chips .k-w{border-color:var(--tl)}
-html body:not(.wide):not(#a):not(#b):not(#c) .sh.pvx .btn:is(.soft,.ghost):not(.s-del){border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;background:rgba(19,40,60,.88)!important;color:#fff!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .sh.pvx .btn:is(.soft,.ghost):not(.s-del){border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important;background:rgba(12,40,98,.88)!important;color:#fff!important}
 /* v1001 class islands */
 .ci-bk{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:8px 14px 8px 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(14,25,56,.88);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;align-self:flex-start}
 .ci-bk .ico{width:16px;height:16px;color:var(--tl)}
@@ -10452,7 +10452,7 @@ body:has(#sp-ov) .modal-back{z-index:1000!important}
 .sp-who.in{opacity:1;filter:none;animation:spIn .45s ease-out}
 @keyframes spIn{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 .sp-rad{position:relative;width:120px;height:120px;margin:6px 0}
-.sp-rad i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(57,199,207,.7);animation:spRad 2.4s ease-out infinite;opacity:0}
+.sp-rad i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(124,196,255,.7);animation:spRad 2.4s ease-out infinite;opacity:0}
 .sp-rad i:nth-child(2){animation-delay:.8s}.sp-rad i:nth-child(3){animation-delay:1.6s}
 @keyframes spRad{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1);opacity:0}}
 .sp-sk.found .sp-rad{visibility:hidden}
@@ -10699,3 +10699,6 @@ html body .st-ill{padding-top:0}
 html body .st-ill img{width:100vw!important;max-width:560px!important;aspect-ratio:1;object-fit:cover;border-radius:0;margin:0 0 6px!important;align-self:center;-webkit-mask:linear-gradient(180deg,#000 78%,transparent)!important;mask:linear-gradient(180deg,#000 78%,transparent)!important;box-shadow:none}
 /* v1280 (Khalid, Mac Safari screenshot): on wide screens the loading / «الريح هدّت» art was a hard-edged square in the middle → its sides melt into the navy too */
 @media (min-width:600px){html body .st-ill img{-webkit-mask:linear-gradient(180deg,#000 78%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)!important;-webkit-mask-composite:source-in!important;mask:linear-gradient(180deg,#000 78%,transparent),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)!important;mask-composite:intersect!important}}
+
+/* v1281 (screen audit, old-theme leftovers on the phone royal theme): close ✕ of sheets navy instead of grey-black */
+html body:not(.wide) .modal-x{background:#0C2862;color:#fff}
