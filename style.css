@@ -772,7 +772,7 @@ body.dark:not(.wide) .tabs{background:rgba(255,255,255,.08)}
 body.dark:not(.wide) .tabs button.on{background:#2E5470!important;color:#fff!important}
 body.dark:not(.wide) .rows .r{border-color:var(--line)}
 body.dark:not(.wide) .lb .r.me{background:rgba(79,211,148,.15)}
-body.dark:not(.wide) .btn.soft,body.dark:not(.wide) .btn.ghost{background:#1E3A4F!important;color:var(--ink);border-color:var(--line)!important;box-shadow:0 5px 0 #08131D!important}
+body.dark:not(.wide) .btn.soft,body.dark:not(.wide) .btn.ghost{background:#1A3D82!important;color:var(--ink);border-color:rgba(124,196,255,.28)!important;box-shadow:0 5px 0 #0E2256!important}
 body.dark:not(.wide) .hero h1{color:#FF8A95}
 body.dark:not(.wide) .paste-btn{background:#1E3A4F;box-shadow:0 3px 0 #08131D}
 body.dark:not(.wide) .star-s{color:#2C4A60}
@@ -2701,7 +2701,7 @@ html body.wide.dark .t-nav .lens{background:linear-gradient(180deg,rgba(255,255,
 .sp-low .sp-prac:active{transform:translateY(3px);box-shadow:0 2px 0 #0E0E10}
 /* v169: answer dots show right/wrong, combo pop, lose = review is the main action */
 html body .pv.pvx .dots .dot.done.ok{background:#30D158!important}
-html body .pv.pvx .dots .dot.done.no{background:#FF453A!important}
+html body .pv.pvx .dots .dot.done.no{background:#3A5C9A!important}
 .pts-pop.good.combo{animation:pop3d .45s;letter-spacing:0}
 .result.is-lose .rv2-dr{background:#C8102E;color:#fff;box-shadow:0 5px 0 #8E0B21}
 /* v171 box + class goal */
@@ -2793,7 +2793,7 @@ html body[data-stage=s][data-theme] .pv.pvx .opts.kc.long .opt .txt{font-size:15
 .result .rs-st3,.result .s-up{opacity:0;animation:rsIn .4s ease-out 2.6s forwards}
 @keyframes rsIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.result .rs-st2,.result .rs-st3,.result .s-up{opacity:1;animation:none}}
-.pv-av{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#1C1C1E;font-size:20px;margin:4px 6px 0;vertical-align:middle;box-shadow:0 0 0 2px #48484A}
+.pv-av{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#0C2862;font-size:20px;margin:4px 6px 0;vertical-align:middle;box-shadow:0 0 0 2px #3A5C9A}
 .pv-av.hop{animation:avHop .5s cubic-bezier(.3,1.8,.5,1)}
 .pv-av.nope{animation:avNo .4s}
 @keyframes avHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px) scale(1.15)}}
@@ -2826,7 +2826,7 @@ body:not(.wide) .sh b,body:not(.wide) .sh h1,body:not(.wide) .sh h2,body:not(.wi
 .bg2-next{background:#1C1C1E;border:1px solid #2C2C2E;color:#fff}
 .bg2-next .bg2-md{background:#2C2C2E}
 .bg2-next small{opacity:1;color:#C7C7CC}
-.bg2-nb{background:#3A3A3C}.bg2-nb i{background:#F5B72B}
+.bg2-nb{background:#23437E}.bg2-nb i{background:#F5B72B}
 .bg2-tier i{background:#48484A}
 /* bottom bar: neutral dark, readable labels */
 body.dark .s-nav,body:not(.wide) .s-nav{background:#1C1C1E;border:1px solid #2C2C2E;box-shadow:0 6px 24px rgba(0,0,0,.6)}
@@ -3528,7 +3528,7 @@ html body:not(.wide) .s-nav{background:rgba(28,28,30,.7)!important;-webkit-backd
 .nt-r{display:flex;align-items:center;gap:6px}.nt-r .nt-i{flex:1;min-width:0}
 .nt-x{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft,#2C2C2E);color:var(--muted,#C7C7CC);font-size:14px;cursor:pointer}
 /* v310 (Khalid): arena home = clear level card + 3 named stages (replaces the dial) */
-.ar-me{background:#1C1C1E;border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ar-me{background:#0E2256;border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .ar-me1{display:flex;align-items:center;gap:12px}
 .ar-me1 .ar-av{width:60px;height:60px;font-size:34px;box-shadow:0 0 0 3px #1C1C1E,0 0 0 5px #F5B72B}
 .ar-me1 h2{margin:0;font-size:25px;font-weight:900;color:#F5B72B;line-height:1.2}
@@ -4119,7 +4119,7 @@ html body:not(.wide) .sh.pvx .s-me-o.s-me-3>button{grid-column:auto!important;mi
 .s-me-l i{font-style:normal;font-size:22px;width:28px;text-align:center}
 .s-me-l .grow{flex:1}
 .s-me-l .chev{display:inline-block;transform:scaleX(-1);font-style:normal;color:#C7C7CC;font-size:24px}
-.s-me-l .sw{width:52px;height:30px;border-radius:999px;background:#3A3A3C;position:relative;flex:0 0 auto;transition:background .2s}
+.s-me-l .sw{width:52px;height:30px;border-radius:999px;background:#23437E;position:relative;flex:0 0 auto;transition:background .2s}
 .s-me-l .sw::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:right .2s}
 .s-me-l .sw.on{background:#C8102E;box-shadow:0 0 10px rgba(200,16,46,.6)}.s-me-l .sw.on::after{right:25px}
 html body:not(.wide) .sh.pvx .btn.s-me-t{margin-top:14px}
@@ -4685,7 +4685,7 @@ html body.wide.dark .modal .sheet-cancel,html body:not(.wide) .modal .sheet-canc
 .lba-r{background:rgba(255,255,255,.06)!important;padding:8px 12px!important}
 .lba-r.me{background:rgba(227,178,60,.12)!important;box-shadow:inset 0 0 0 1.5px rgba(227,178,60,.65)!important}
 .lba-r .lbx-no{color:#F5F5F7}.lba-r .lbx-no.md{background:transparent;font-size:22px}
-.lba-av{width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;font-size:22px;background:#2C2C2E;color:#fff;font-weight:800}
+.lba-av{width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;font-size:22px;background:#0C2862;color:#fff;font-weight:800}
 .lba-av img,.lba-av svg{width:100%;height:100%;object-fit:cover}
 .lba-nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
 .lba-nm b{font-size:15.5px;font-weight:800;color:#F5F5F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -5123,7 +5123,7 @@ html body:not(.wide) .sh.pvx .s-me-o.s-me-3>button{display:flex!important;flex-d
 .ar-rad2>i:nth-child(2){inset:40px;border-color:rgba(255,69,58,.32)}
 .ar-rad2 .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,69,58,.5),rgba(255,69,58,0) 60deg,transparent);animation:sp 2.4s linear infinite;-webkit-mask:radial-gradient(circle,transparent 64px,#000 65px);mask:radial-gradient(circle,transparent 64px,#000 65px)}
 .ar-rad2 .ar-me{position:absolute;left:50%;top:50%;width:124px;height:124px;margin:-62px 0 0 -62px;font-size:60px;z-index:3;box-shadow:0 0 0 4px #E3B23C,0 0 26px rgba(227,178,60,.4)}
-.ar-blip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.7);background:#2C2C2E;opacity:0;transform:scale(.4);animation:arBlip 3.5s ease-in-out infinite;z-index:2}
+.ar-blip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.7);background:#0C2862;opacity:0;transform:scale(.4);animation:arBlip 3.5s ease-in-out infinite;z-index:2}
 .ar-blip img,.ar-blip .avi,.ar-blip .avi img{width:100%;height:100%;object-fit:cover;display:block}
 @keyframes arBlip{0%,62%,100%{opacity:0;transform:scale(.4)}12%,40%{opacity:1;transform:scale(1)}}
 .ar-rad2.found .ar-blip:not(.lock){display:none}
@@ -5339,7 +5339,7 @@ html body:not(.wide) .sh.pvx .sp-play.sp-play2::before,html body:not(.wide) .sh.
 html body .lbx-pd b{margin-top:14px}
 html body .lbx-pd.p1 b{margin-top:18px}
 /* v645: gold card look for «ملفي», level sheet, «تقريري» and teacher messages */
-body:not(.wide){--gc-bg:linear-gradient(180deg,#3B0A14,#1E0509);--gc-bd:rgba(232,177,58,.7);--gc-sh:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45)}
+body:not(.wide){--gc-bg:linear-gradient(180deg,#16336E,#0E2256);--gc-bd:rgba(232,177,58,.7);--gc-sh:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45)}
 html body:not(.wide) .s-prof-pg .sp-rows{background:var(--gc-bg)!important;border:1.5px solid var(--gc-bd)!important;box-shadow:var(--gc-sh)!important;border-radius:18px!important}
 html body:not(.wide) .s-prof-pg .sp-rows .r{border-color:rgba(232,177,58,.18)!important}
 html body:not(.wide) .s-prof-pg .sp-rows .r span{color:#C7A770!important}
@@ -5638,7 +5638,7 @@ html body:not(.wide) .sh.pvx .ar .ar-me3~.ar-orb{height:290px}
 html body .play.pv.pvx.ar-round.cr .qbox,html body[data-theme] .play.pv.pvx.ar-round.cr .pv-panel .qbox{background:url(img/ar/rd-q.webp?v=1) center/100% 100% no-repeat!important;padding:24px 22px!important}
 html body[data-theme] .play.pv.pvx.cr .dots .dot{width:10px!important;height:10px!important;border-radius:50%!important;background:rgba(255,255,255,.25)!important}
 html body[data-theme] .play.pv.pvx.cr .dots .dot.done.ok{background:#30D158!important}
-html body[data-theme] .play.pv.pvx.cr .dots .dot.done.no{background:#FF453A!important;opacity:1!important}
+html body[data-theme] .play.pv.pvx.cr .dots .dot.done.no{background:#3A5C9A!important;opacity:1!important}
 html body[data-theme] .play.pv.pvx.cr .dots .dot.cur{background:#fff!important;filter:none}
 .result.is-win::before,.result::before{display:none!important}
 html body:not(.wide) .sh.pvx .result .rs-st2{width:auto!important;height:auto!important;background:none!important;padding:0!important;margin:14px auto 6px!important}
@@ -6029,18 +6029,18 @@ html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc0{--sc:#C8102E}
 html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc1{--sc:#3285DB}
 html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc2{--sc:#E3B23C}
 html body .play.pv.pvx.ar-round.ar-round .opts .opt.oc3{--sc:#299B69}
-html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n).good,html body .play.pv.pvx.ar-round.ar-round .opts .opt.good{background:#167A49!important;box-shadow:0 5px 0 #0D4F2F,0 0 22px rgba(22,122,73,.6)!important;border-radius:18px!important;filter:none}
-html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n).bad,html body .play.pv.pvx.ar-round.ar-round .opts .opt.bad{background:#C8102E!important;box-shadow:0 5px 0 #7A0A1C!important;border-radius:18px!important}
+html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n).good,html body .play.pv.pvx.ar-round.ar-round .opts .opt.good{background:linear-gradient(180deg,#F5C542,#D9A520)!important;color:#0E1938!important;box-shadow:0 5px 0 #9C7414,0 0 22px rgba(245,197,66,.45)!important;border-radius:18px!important;filter:none}
+html body[data-theme] .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n).bad,html body .play.pv.pvx.ar-round.ar-round .opts .opt.bad{background:#1A3D82!important;color:#A9BEDF!important;box-shadow:0 5px 0 #0E2256!important;border-radius:18px!important}
 html body .play.pv.pvx.ar-round.ar-round .opts .opt:is(.good,.bad) .txt{color:#fff!important}
 html body .play.pv.pvx.ar-round.ar-round .opts .opt:is(.good,.bad)::before{display:none!important}
 html body .play.pv.pvx.ar-round.ar-round .ar-qn{background:color-mix(in srgb,var(--n0) 60%,transparent)!important;border:1.5px solid #E3B23C!important;color:#F4ECEE!important}
 html body .play.pv.pvx.ar-round.ar-round #tfg{background:var(--tl)!important;box-shadow:0 0 10px color-mix(in srgb,var(--tl) 60%,transparent)!important}
 html body .play.pv.pvx.ar-round.ar-round .ar-clk{--trk:#30495D}
-.ar-hp button{background:#0E2256;border-color:#38586B;color:#F4ECEE}
+.ar-hp button{background:#0E2256;border-color:#3A5C9A;color:#F4ECEE}
 html body .s-nav{background:color-mix(in srgb,var(--n0) 88%,transparent)!important;border-color:rgba(255,255,255,.08)!important}
 /* calmer pass (ChatGPT mock 2026-11-30): no rays, navy score cards + reactions, bigger helps */
 html body .play.pv.pvx.ar-round{background:linear-gradient(180deg,var(--n0) 0%,var(--n1) 55%,var(--n2) 100%)!important}
-html body .ar-scp{background:color-mix(in srgb,var(--n0) 85%,transparent)!important;border:1.5px solid #38586B!important}
+html body .ar-scp{background:color-mix(in srgb,var(--n0) 85%,transparent)!important;border:1.5px solid #3A5C9A!important}
 html body .ar-scp b{color:#E3B23C!important}
 html body .ar-round .ar-emo button[data-k]{background:#0E1938!important;border:1.5px solid #38586B!important;box-shadow:0 3px 0 rgba(0,0,0,.35)!important}
 html body .ar-round .ar-hp{gap:12px;margin:6px 0 10px}
@@ -6686,9 +6686,9 @@ html body.wide:not(.dark):not(#a):not(#b):not(:has(.ta)){background-color:#CFE3E
 html body .modal a.btn.so-store{display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
 /* v814 (Khalid 2026-11-30, reference: glossy round exit button): round exit = glossy teal button at the bottom left corner (Khalid: «تحت ع اليمين او الشمال»); timer row takes the full width again */
 html body .play.pv.pvx.ar-round:not(#a) .ar-clk{margin-left:0!important}
-html body .play.pv.pvx.ar-round:not(#a)>.ar-x{position:absolute!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;left:18px!important;right:auto!important;transform:none!important;width:44px!important;height:44px!important;border-radius:50%!important;opacity:1!important;z-index:5;padding:0!important;display:grid!important;place-items:center!important;color:#fff!important;border:3px solid #CFEFF2!important;background:radial-gradient(circle at 35% 28%,#7FE3E9 0,var(--tl) 38%,#178A94 100%)!important;box-shadow:0 4px 0 #0C5961,0 8px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.45)!important}
+html body .play.pv.pvx.ar-round:not(#a)>.ar-x{position:absolute!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)!important;left:18px!important;right:auto!important;transform:none!important;width:44px!important;height:44px!important;border-radius:50%!important;opacity:1!important;z-index:5;padding:0!important;display:grid!important;place-items:center!important;color:#fff!important;border:3px solid #CFEFF2!important;background:radial-gradient(circle at 35% 28%,#7FE3E9 0,var(--tl) 38%,#178A94 100%)!important;box-shadow:0 4px 0 #0E2256,0 8px 14px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.45)!important}
 html body .play.pv.pvx.ar-round:not(#a)>.ar-x svg{width:22px!important;height:22px!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
-html body .play.pv.pvx.ar-round:not(#a)>.ar-x:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0C5961,inset 0 2px 0 rgba(255,255,255,.45)!important}
+html body .play.pv.pvx.ar-round:not(#a)>.ar-x:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #0E2256,inset 0 2px 0 rgba(255,255,255,.45)!important}
 html body .play.pv.pvx.ar-round:not(#a) .ar-tgm .ar-vsx{display:none!important}
 /* v817 (Khalid «نخليها محار» 2026-11-30, his ChatGPT art): memory-game squares are oyster shells (img/mg/s-*.webp): closed = idle, open with pearl = lit / correct, red closed = wrong */
 html body .mg-grid:not(#a) .mg-c{background:url(img/mg/s-idle.webp?v=1) center/100% 100% no-repeat!important;box-shadow:none!important;border-radius:0!important;transition:transform .12s,filter .15s!important;text-shadow:0 2px 4px rgba(0,0,0,.6)}
@@ -10732,3 +10732,6 @@ html body:not(#a):not(#b) .modal:has(.lu2){overflow:visible!important;margin-top
  #nb3 .nb3-side{top:auto;transform:none;flex-direction:row;align-items:flex-end;gap:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
  #nb3 .nb3-side img{width:54px;height:54px}
 }
+
+/* v1284 (second screen audit): no red / maroon / grey-black left on the phone royal theme: wrong-code box */
+html body:not(.wide) .err{background:rgba(245,197,66,.12);color:#F5D98A;border:1px solid rgba(245,197,66,.35)}
