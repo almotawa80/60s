@@ -10792,7 +10792,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 /* v1266 (Khalid, iPhone Duo outer screen: the phone's clock strip sits on the right, safe-area right 84px). Dropping viewport-fit=cover (v1263-5) works in Safari but the store app's web view ignores it (capacitor contentInset never).
    So the page does it itself: in PORTRAIT with a side safe area, html.lbx — body becomes a fixed box that stops before the strip (its transform keeps fixed overlays inside it), #app scrolls inside it, the strip is black.
    innerWidth / scrollY / scrollTo map to that box so layout code sees the narrower page. Re-checked on fold/rotate. localStorage mc_lbx_force=<px> fakes it for tests. */
-(() => { try { const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
+(() => { try { if (/Beat60sApp\/([3-9]|\d\d)/.test(navigator.userAgent)) return; /* v1276: app 1.3+ keeps the web view off the strip natively (Beat60sSafeSides); doing it here too cut the page twice */ const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
   const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
   const PR = ['innerWidth', 'scrollY', 'pageYOffset'];
   const shim = on => { try {
