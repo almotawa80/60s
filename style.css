@@ -10735,3 +10735,7 @@ html body:not(#a):not(#b) .modal:has(.lu2){overflow:visible!important;margin-top
 
 /* v1284 (second screen audit): no red / maroon / grey-black left on the phone royal theme: wrong-code box */
 html body:not(.wide) .err{background:rgba(245,197,66,.12);color:#F5D98A;border:1px solid rgba(245,197,66,.35)}
+/* Khalid 2026-12-08: live grid — 15 s turn countdown under the turn text */
+#gd-tt{display:block;margin:5px auto 0;width:max-content;font:800 12px/1.6 Cairo,sans-serif;font-style:normal;color:#BFD4F5;background:#0E1938;border:1px solid rgba(124,196,255,.16);border-radius:999px;padding:0 10px;font-variant-numeric:tabular-nums}
+#gd-tt[hidden]{display:none}
+#gd-tt.hurry{color:#F5C542;border-color:rgba(245,197,66,.5)}
