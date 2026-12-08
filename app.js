@@ -18,6 +18,7 @@ const ERR = {
   bad_nick: 'اختر اسم من القائمة', bad_grade: 'اختر صفك', not_kw: 'اللعب بدون رمز متاح داخل الكويت', device_limit: 'هالجهاز وصل حده من الحسابات. ادخل برمزك.', bad_district: 'اختر منطقتك', bad_gender: 'اختر ولد أو بنت', bad_avatar: 'اختر شكل من الموجود',
   round_not_found: 'الجولة انتهت، ابدأ جولة جديدة',
   name_taken: 'هذا الاسم مسجّل من جهاز ثاني. إذا هو اسمك قول لمعلمك.',
+  join_closed: 'قائمة الأسماء انقفلت. ادخل برمزك الخاص.',
   bad_name: 'اكتب اسمك الأول واسم العائلة بالعربي',
   comp_paused: 'التحدي متوقف من المعلم، يرجع قريب.',
   bad_code: 'رمز المشاركة غير صحيح',
@@ -53,13 +54,24 @@ function errMsg(e){
   if (/Failed to fetch|NetworkError/i.test(m)) return 'تعذّر الاتصال، تحقق من الإنترنت';
   return 'حدث خطأ، حاول مرة أخرى';
 }
-async function rpc(name, args){ const { data, error } = await sb.rpc(name, args); if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
+/* v1166: slow student load (> 0.8 s) fades in the spyglass art under the spinner */
+const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=1" alt="" draggable="false"><p>نطالع الجزر… لحظة 🔭</p></div>';
+/* v1164 (Khalid: «حلاتها صورة موج ومقدمة سفينة»): student error screens = still dhow (no wind) + «الريح هدّت ⛵» instead of the pink error box */
+function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
+  return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
+/* beta 1235e5 (Khalid's iPhone: start_attempt / grid pick never reached the server, «حدث خطأ»): read-only or resumable calls retry twice when the phone drops the request */
+const RPC_RT = { start_attempt: 1, student_home: 1, arena_home: 1, pearl_home: 1, student_daily: 1, arena_study_info: 1, kw_grid_pick: 1, class_leaderboard: 1, arena_rank2: 1 };
+const rpcNet = e => /load failed|failed to fetch|networkerror|network request failed|the network connection was lost/i.test(String((e && (e.message || e.details)) || e || ''));
+async function rpc(name, args){ if (typeof S !== 'undefined' && S.kwd) return kwdRpc(name, args || {}); let data, error; for (let k = 0; ; k++) { let x; try { x = await sb.rpc(name, args); } catch(e2){ x = { error: e2 }; } ({ data, error } = x); if (!error || !RPC_RT[name] || k >= 2 || !rpcNet(error)) break; await new Promise(z => setTimeout(z, 600 + k * 600)); } if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
+/* beta 1235e2 (Khalid's grid tap froze: the request never left the phone): rpc that gives up after ms so the game can retry instead of waiting forever */
+function rpcT(name, args, ms){ return Promise.race([rpc(name, args), new Promise((_, no) => setTimeout(() => no({ message: 'timeout' }), ms))]); }
 let toastTimer;
 function toast(m){ $toast.textContent = m; $toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('show'), 2800); }
 const ICON = {
   pad:'<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4"/><path d="M16 11.5h.01M18 13.5h.01"/>',
   pause:'<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
   home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  book:'<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>',
   layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
   help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><path d="M12 17h.01"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -67,6 +79,7 @@ const ICON = {
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.8 1 2.8 2 3.2C12 9 11 6 12 3z"/>',
   trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
   play:'<path d="M7 4l13 8-13 8V4z"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
@@ -94,6 +107,7 @@ const ICON = {
   mute:'<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
   image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',
@@ -131,7 +145,7 @@ const PHASE_AR = { none: 'ما فيه تحدي', upcoming: 'لم تبدأ بعد
 const MODAL_OPENER = [];
 function modal(html){
   const el = document.createElement('div');
-  el.className = 'modal-back';
+  el.className = 'modal-back' + (/^#\/t\/(new|ch\/)/.test(location.hash) ? ' mc' : '');
   el.innerHTML = '<div class="modal" role="dialog" aria-modal="true" tabindex="-1">' + html + '</div>';
   el.addEventListener('click', e => { if (e.target === el) el.remove(); });
   el._opener = document.activeElement;
@@ -162,7 +176,7 @@ function ask(msg, o){
     const danger = o.danger != null ? o.danger : /حذف|إنهاء|الخروج/.test(msg);
     const el = document.createElement('div'); el.className = 'dlg-back';
     el.innerHTML = `<div class="dlg${o.cls ? ' ' + o.cls : ''}" role="alertdialog" aria-modal="true"><div class="dlg-b">${o.title ? `<b>${esc(o.title)}</b>` : ''}<p>${esc(msg).replace(/\n/g, '<br>')}</p>${o.html || ''}` +
-      (o.input != null ? `<input class="dlg-in" ${o.readonly ? 'readonly' : ''} ${o.email ? 'type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"' : ''} dir="${o.dir || 'auto'}" value="${esc(o.input)}" placeholder="${esc(o.placeholder || '')}">` : '') +
+      (o.input != null ? `<input class="dlg-in" ${o.readonly ? 'readonly' : ''} ${o.email ? 'type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false"' : ''} ${o.pw ? 'type="password" autocomplete="current-password" autocapitalize="off"' : ''} dir="${o.dir || 'auto'}" value="${esc(o.input)}" placeholder="${esc(o.placeholder || '')}">` : '') +
       `</div><div class="dlg-a">${o.alert ? '' : `<button type="button" data-r="0">${esc(o.cancel || 'إلغاء')}</button>`}<button type="button" data-r="1" class="${danger ? 'dng' : 'pri'}">${esc(o.ok || (danger ? (/حذف/.test(msg) ? 'حذف' : 'متابعة') : 'متابعة'))}</button></div></div>`;
     const inp = el.querySelector('.dlg-in'), ok = el.querySelector('[data-r="1"]');
     const need = o.require;
@@ -211,7 +225,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero lg-rays"><img class="lg" src="img/intro-a.webp?v=2" decoding="sync" alt="60s" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
+    '<div class="hero sl-hero sl-art"><img class="sl-art-i" src="img/st/hero.webp?v=1" decoding="sync" alt="" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
     '<div class="pad col">' + profPicker() +
     /* v673 (Khalid «اي»): most App Store installs have no teacher, so «العب الحين» comes first; the code boxes open from «عندي رمز من معلمي» */
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -235,6 +249,8 @@ function studentLogin(){
   S.fill = v => { const m = String(v || '').match(/#\/[jc]\/([A-Za-z0-9]+)/); inp.value = normCode(m ? m[1] : v).slice(0, 6); paint(inp.value); if (inp.value.length === 6) ACTS['s-login'](); };
   if (S.preCode) { const c = S.preCode; S.preCode = null; setTimeout(() => S.fill(c), 50); }
 }
+/* Khalid 2026-12-07: «عندي رمز» in the solo sheets must open the code boxes straight away, not drop back to the first screen */
+ACTS['so-code'] = () => { closeModals(); if (!$app.querySelector('.sl-code')) ACTS['so-back0'](); setTimeout(() => { const b = $app.querySelector('.sl-hc'); if (b) ACTS['sl-code'](b); }, 60); };
 ACTS['sl-code'] = t => { const c = $app.querySelector('.sl-code'), i = document.getElementById('code'); if (!c) return; c.hidden = false; t.hidden = true; if (i) i.focus(); };
 ACTS['s-paste'] = async () => {
   try { const t = await navigator.clipboard.readText(); if (!t) return toast('لا يوجد رمز منسوخ'); S.fill(t); }
@@ -272,10 +288,10 @@ function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide
   const dots = '', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
   let b = '';
   if (n === 2) b = '<h2>أنت في أي صف؟</h2><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (SO.gr === x[0] ? ' on' : '') + '" data-act="so-gr" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
-  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + ['sb1'].concat(AV_WB, ['sg1'], AV_WG).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.av ? '' : ' disabled') + '>يلا نلعب</button>'; /* v826 (Khalid): signup = character only; grade is asked when entering المناهج, no district */
+  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + AV_FREE.b.concat(AV_FREE.g).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.av ? '' : ' disabled') + '>يلا نلعب</button>'; /* v826 (Khalid): signup = character only; grade is asked when entering المناهج, no district */
   if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
   $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
-function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-back0">عندي رمز</button></div>'; }
+function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-code">عندي رمز</button></div>'; }
 /* v813 (Khalid «ضيف» 2026-11-30): «العب الحين» offers the last solo player of this device instead of making a new one every time */
 function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); return l && l.token ? l : null; } catch(e){ return null; } }
 ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } if (NAT() && !S.gcFind) { closeModals(); if (!$app.children.length) $app.innerHTML = '<div class="spin"></div>'; return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
@@ -288,7 +304,7 @@ ACTS['solo-go'] = async t => { if (NAT() && !S.gcFind) { S.gcFind = 1;
     if (r && r.found) { closeModals(); profAdd({ token: r.token, name: r.name || '', cls: '', code: r.code || '', solo: true }); return loadHome(); } } /* v987 (Khalid): Game Center account found → straight into the game, no «لقينا حسابك» popup */
   const l = soLast();
   if (soWebIOS()) return modal(l ? '<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>. نزّل التطبيق واكتب رمزك فيه عشان ما يضيع حسابك.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><a class="btn ghost so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>'
-    : '<h3 class="sheet-t">العب من التطبيق</h3><p class="so-sub">اللعب بدون رمز من التطبيق، عشان درجتك ونقاطك ما تضيع. عندك رمز من معلمك؟ اكتبه هني وادخل.</p>' + SO_STORE + '<button class="btn ghost" data-act="close-modal">عندي رمز</button>');
+    : '<h3 class="sheet-t">العب من التطبيق</h3><p class="so-sub">اللعب بدون رمز من التطبيق، عشان مستواك ونقاطك ما تضيع. عندك رمز من معلمك؟ اكتبه هني وادخل.</p>' + SO_STORE + '<button class="btn ghost" data-act="so-code">عندي رمز</button>');
   if (!l) return ACTS['solo-new']();
   if (isApp()) return ACTS['solo-cont'](); /* v987 (Khalid): in the app the last player continues straight away; switching player stays in settings */
   modal('<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>، بنفس مستواه ونقاطه.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); };
@@ -307,22 +323,37 @@ ACTS['so-go'] = async t => { if (t.disabled || !SO.av) return; t.disabled = true
     profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1');
     loadHome();
   } catch(e){ t.disabled = false; t.textContent = lbl; const b = document.getElementById('so-err'); if (b) b.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; } };
+/* v1083 (Khalid «نفذ», like Seesaw): a student login lasts a year and renews on every app open (rpc student_touch, server default 365 days);
+   if it still runs out, the app signs back in by itself with the personal code it kept on this phone, so the student never has to type it */
+async function sReLogin(){ const old = S.token, pr = profs().find(p => p.token === old); if (!pr || !pr.code || S.reLog === old) return false; S.reLog = old;
+  try { const r = await rpc('student_login', { p_code: pr.code }); if (!r || !r.token) return false;
+    profSave(profs().map(p => p.token === old ? Object.assign({}, p, { token: r.token }) : p)); S.token = r.token; LS.set('mc_token', r.token);
+    try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === old) { l.token = r.token; LS.set('mc_solo_last', JSON.stringify(l)); } } catch(e2){}
+    return true; } catch(e){ return false; } }
+function sTouch(){ if (!S.token || S.touched === S.token) return; S.touched = S.token; rpc('student_touch', { p_token: S.token }).catch(() => {});  pearlCheck(); }
 async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); setTheme('mid');
-  if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>';
+  if (!S.home || !S.home.solo || S.home.tok !== S.token) $app.innerHTML = '<div class="spin"></div>' + ST_LOAD;
+  sTouch();
   let r; try { r = await rpc('solo_me', { p_token: S.token }); }
-  catch(e){ if (String(e.message || '').includes('invalid_session')) { try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
+  catch(e){ if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
-    $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>'; return; }
+    $app.innerHTML = sErrHtml(e, 's-reload'); return; }
   if (r && !r.solo) { const a = profs(), p = a.find(x => x.token === S.token); if (p) { delete p.solo; profSave(a); } S.solo = false; return loadHome(); } /* joined a class meanwhile */
   S.home = { solo: true, tok: S.token, me: r, student: { id: r.id, name: r.nick || r.name, avatar: r.avatar, gender: r.gender }, class: null, phase: 'none' };
   { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].name = r.nick || r.name; a[i].code = r.code; profSave(a); } LS.set('mc_code', r.code); }
-  LB.t = 'ar'; arHome(); gcSync(); }
-function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvl || {};
-  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b><small>' + esc(m.district || '') + '</small></div>' +
-    '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div><div><span>درجتك</span><b>' + (l.n || 1) + '</b></div><button class="so-grrow" data-act="so-dch"><span>منطقتك</span><b>' + esc(m.district || 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button><button class="so-grrow" data-act="so-grch"><span>صفّك</span><b>' + (m.grade ? (SO_GR.find(x => x[0] === m.grade) || [0, m.grade])[1] : 'اختر') + '</b><span class="set-chev">' + ic('back') + '</span></button></div>' +
-    '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس درجتك.</p>' +
-    '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+  LB.t = 'ar'; { let st = null; try { st = sessionStorage.getItem('mc_stab'); sessionStorage.removeItem('mc_stab'); } catch(e){} if (st && st !== 'ar' && st !== 'home' && S_TABS.includes(st)) { arHome(); setTimeout(() => ACTS['s-tab']({ dataset: { t: st } }), 0); gcSync(); return; } } arHome(); gcSync(); }
+/* v1215 (Khalid «صفحة أنا ما تغيرت عندي»): players without a class get the same gold level bar + play button on «أنا» */
+function soLvBar(l){ const n = l.n || 1, need = l.need || 0, into = l.into || 0; if (!need) return '';
+  const pc = Math.max(3, Math.min(100, Math.round(into * 100 / need)));
+  return '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + n + '</span><small>' + (n < 60 ? 'باقي ' + Math.max(0, need - into).toLocaleString('en-US') + ' نقطة للمستوى ' + (n + 1) : 'وصلت آخر مستوى') + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
+function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvlAll || h.lvl || {};
+  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b>' + (avTitle() ? '<em class="me-tt">' + esc(avTitle()) + '</em>' : '') + soLvBar(l) + '</div>' +
+    '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div>' + (l.need ? '' : '<div><span>مستواك</span><b>المستوى ' + (l.n || 1) + '</b></div>') + '</div>' +
+    '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس مستواك.</p>' +
+    '<button class="so-join" data-act="so-join"><span class="grow"><b>عندك رمز صف؟</b><small>انضم لصف معلمك وخذ تقدمك معك</small></span><span class="set-chev">' + ic('back') + '</span></button>' +
+    stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
     '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div></div>'); }
+ACTS['so-join'] = async () => { const v = await ask('اكتب رمز الصف اللي عطاك إياه معلمك', { title: 'عندك رمز صف؟', input: '', placeholder: 'ABC123', ok: 'التالي' }); if (v == null) return; const c = normCode(String(v)).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('اكتب الرمز كامل'); location.hash = '#/j/' + c; };
 ACTS['so-grch'] = () => { const m = (S.home && S.home.me) || {};
   modal('<h3 class="sheet-t">أنت في أي صف؟</h3><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (m.grade === x[0] ? ' on' : '') + '" data-act="so-grset" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>'); };
 ACTS['so-dch'] = () => { const m = (S.home && S.home.me) || {};
@@ -331,7 +362,7 @@ ACTS['so-dset'] = async t => { const d = t.dataset.v; try { await rpc('solo_set_
 ACTS['so-grset'] = async t => { const g = +t.dataset.v; try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals(); AR.h = null; soloMe(); toast('تم ✓'); } catch(e){ toast(errMsg(e)); } };
 /* after the first round: show the personal code once (it is the only way back to this account) */
 function soloCodeAfter(){ const m = S.home && S.home.me; if (!m || !LS.get('mc_solo_new_' + m.id)) return; LS.del('mc_solo_new_' + m.id);
-  setTimeout(() => modal('<h3 class="sheet-t">🔑 هذا مفتاح حسابك</h3><p class="so-sub">درجتك ونقاطك محفوظة فيه. لو غيّرت جوالك أو مسحت التطبيق، تكتبه وترجع بنفس درجتك.</p><div class="so-code" dir="ltr">' + esc(m.code) + '</div><p class="so-sub">صوّر الشاشة أو انسخه واحفظه بالملاحظات.</p><button class="btn" data-act="copy" data-v="' + esc(m.code) + '">📋 انسخه واحفظه</button><button class="btn ghost" data-act="close-modal">تم</button>'), 1800); }
+  setTimeout(() => modal('<h3 class="sheet-t">🔑 هذا مفتاح حسابك</h3><p class="so-sub">مستواك ونقاطك محفوظة فيه. لو غيّرت جوالك أو مسحت التطبيق، تكتبه وترجع بنفس مستواك.</p><div class="so-code" dir="ltr">' + esc(m.code) + '</div><p class="so-sub">صوّر الشاشة أو انسخه واحفظه بالملاحظات.</p><button class="btn" data-act="copy" data-v="' + esc(m.code) + '">📋 انسخه واحفظه</button><button class="btn ghost" data-act="close-modal">تم</button>'), 1800); }
 /* several students on one device: «مين يلعب؟» */
 function profs(){ try { return JSON.parse(LS.get('mc_profiles') || '[]').filter(p => p && p.token); } catch(e){ return []; } }
 function profSave(a){ LS.set('mc_profiles', JSON.stringify(a.slice(0, 8))); }
@@ -340,12 +371,14 @@ function devId(){ let d = LS.get('mc_dev'); if (!d) { d = Math.random().toString
 const nmKey = s => String(s || '').replace(/[ًٌٍَُِّْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
 /* v340: the same student in several classes (several teachers) = one person */
 function profSame(name){ const k = nmKey(name); return profs().filter(p => k && nmKey(p.name) === k); }
+/* v1217 (Khalid screenshot of «مين يلعب؟»): remember each player's character so the picker shows it instead of a letter */
+function profAv(tok, av){ if (!tok || !av) return; const a = profs(), i = a.findIndex(p => p.token === tok); if (i >= 0 && a[i].av !== av) { a[i].av = av; profSave(a); } }
 function profPicker(){
   const seen = {}, a = [];
   profs().forEach(p => { const k = nmKey(p.name) || p.token; if (seen[k]) { if (p.cls) seen[k].cls = (seen[k].cls ? seen[k].cls + ' · ' : '') + p.cls; return; } seen[k] = Object.assign({}, p); a.push(seen[k]); });
   if (!a.length) return '';
   return '<div class="card col who-pick"><b style="font-size:20px">مين يلعب؟</b>' + a.map(p =>
-    '<button class="who-b" data-act="s-pick" data-t="' + esc(p.token) + '"><span class="av">' + esc(String(p.name || '؟').trim().charAt(0)) + '</span><span class="grow"><b>' + esc(p.name || 'طالب') + '</b><small>' + esc(p.cls || '') + '</small></span><span aria-hidden="true">‹</span></button>').join('') + '</div>';
+    '<button class="who-b" data-act="s-pick" data-t="' + esc(p.token) + '">' + (p.av ? '<span class="who-av">' + avI(p.av) + '</span>' : '<span class="av">' + esc(String(p.name || '؟').trim().charAt(0)) + '</span>') + '<span class="grow"><b>' + esc(p.name || 'طالب') + '</b>' + (p.cls ? '<small>' + esc(p.cls) + '</small>' : '') + '</span><span class="set-chev who-chev" aria-hidden="true">' + ic('back') + '</span></button>').join('') + '</div>';
 }
 ACTS['s-pick'] = t => { const p = profs().find(x => x.token === t.dataset.t); if (!p) return; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); loadHome(); };
 ACTS['s-switch'] = () => { closeModals(); LS.del('mc_token'); S.token = null; S.home = null; studentLogin(); };
@@ -371,7 +404,7 @@ async function delPending(){ let d = null; try { d = await rpc('student_delete_s
   $app.innerHTML = '<div class="sh pvx s-delp"><div class="s-delp-i">🗑️</div><h2>حسابك بينحذف</h2><p>' + (u ? 'ينحذف نهائياً يوم ' + esc(u) + '.' : 'ينحذف نهائياً بعد 14 يوم.') + '<br>تقدر تتراجع قبلها.</p>' +
     '<button class="btn" data-act="s-del-undo">تراجع عن الحذف</button><button class="btn ghost" data-act="s-logout">خروج</button></div>'; }
 ACTS['s-del-undo'] = async t => { t.disabled = true; try { await rpc('student_delete_cancel', { p_token: S.token }); toast('رجع حسابك 👍'); loadHome(); } catch(e){ t.disabled = false; toast(errMsg(e)); } };
-function arPre(){ if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {};
+function arPre(){ try { QA.load(); } catch(e){} if (AR.pre) return; AR.pre = 1; AR.imgs = AR.imgs || {};
   /* v704 (Khalid: islands appear late): preload the SAME files the orbit renders (k2.webp?v=4 + their moving parts), so they come from memory at once */
   const add = (k, src) => { if (AR.imgs[k]) return; const im = new Image(); im.alt = ''; im.draggable = false; im.dataset.k = k; im.src = src; if (im.decode) im.decode().catch(() => {}); AR.imgs[k] = im; };
   Object.values(AR_IMG).forEach(k => { if (typeof ISL_FX !== 'undefined' && ISL_FX[k]) { add(k + '2', 'img/ar/' + k + '2.webp?v=4'); (ISL_FX[k][1].match(/src="[^"]+"/g) || []).forEach(m => { const u = m.slice(5, -1); if (!AR.imgs['u:' + u]) { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); AR.imgs['u:' + u] = im; } }); } else add(k, 'img/ar/' + k + '.webp?v=2'); }); }
@@ -380,25 +413,32 @@ async function loadHome(){ try { arPre(); } catch(e){}
   { const pr = profs().find(p => p.token === S.token); S.solo = !!(pr && pr.solo); if (S.solo) return soloLoad(); }
   stopTimer(); S.gen = (S.gen || 0) + 1; clearTimeout(S.nextT); S.cur = null;
   document.body.classList.remove('wide');
-  $app.innerHTML = '<div class="spin"></div>';
-  try { S.home = await rpc('student_home', { p_token: S.token }); }
+  $app.innerHTML = '<div class="spin"></div>' + ST_LOAD;
+  sTouch();
+  try { S.home = await rpc('student_home', { p_token: S.token }); profAv(S.token, S.home && S.home.student && S.home.student.avatar); }
   catch(e){
-    if (String(e.message || '').includes('invalid_session')) { try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
+    if (String(e.message || '').includes('invalid_session')) { if (await sReLogin()) return loadHome(); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === S.token) LS.del('mc_solo_last'); } catch(e2){} profSave(profs().filter(p => p.token !== S.token)); LS.del('mc_token'); S.token = null; return studentLogin(); }
     if (String(e.message || '').includes('del_pending')) return delPending();
-    $app.innerHTML = '<div class="pad col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-reload">إعادة المحاولة</button></div>';
+    $app.innerHTML = sErrHtml(e, 's-reload');
     return;
   }
+  /* v1084: the class was deleted, the student stays as a player without a class with all progress */
+  if (!S.home.class || !S.home.class.id) { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].solo = true; a[i].cls = ''; profSave(a); }
+    S.solo = true; await soloLoad();
+    if (!LS.get('mc_cls_gone_' + S.token)) { LS.set('mc_cls_gone_' + S.token, '1'); modal('<h3 class="sheet-t">صفك القديم انتهى</h3><p class="so-sub">نقاطك ومستواك محفوظة كلها. عندك رمز صف جديد؟</p><button class="btn" data-act="so-join">عندي رمز</button><button class="btn ghost" data-act="close-modal">بعدين</button>'); }
+    return; }
   setTheme(S.home.class.style); LS.set('mc_theme', S.home.class.style || 'mid');
   document.body.dataset.stage = stageOf(S.home.class.name);
   { const a = profs(), i = a.findIndex(p => p.token === S.token), me = { token: S.token, name: S.home.student.name, cls: S.home.class.name, code: (i >= 0 && a[i].code) || LS.get('mc_code') };
     if (i >= 0) a[i] = me; else a.unshift(me); profSave(a); }
-  renderHome(); bgCheck();
+  renderHome(); bgCheck(); setTimeout(() => { try { secCheck(); } catch(e){} }, 2500);
   /* v665: a silent update reload (new version) keeps the tab the student was on, e.g. the arena */
   { let st = null; try { st = sessionStorage.getItem('mc_stab'); sessionStorage.removeItem('mc_stab'); } catch(e){} if (st && st !== 'home' && !S.home.in_progress_attempt && !S.demo) { S.noAuto = true; setTimeout(() => ACTS['s-tab']({ dataset: { t: st } }), 0); } }
+  if (NB3 && !S.demo && !S.home.in_progress_attempt && !S.noAuto) setTimeout(() => { if (S.tab === 'home' && !S.resuming && !document.querySelector('.play') && !S.nb3In) { S.nb3In = 1; ACTS['s-tab']({ dataset: { t: 'ar' } }); } }, 0);
   { const noA = S.noAuto; S.noAuto = false; const ip = S.home.in_progress_attempt, k = ip && JSON.stringify(ip); if (k && S.autoRes !== k && !noA) { S.autoRes = k; const b = $app.querySelector('[data-act="s-start"][data-kind="official"]'); if (b) { S.resuming = true; ACTS['s-start'](b); } }
     else if (!k && !S.demo && !noA) { const pt = Number(LS.get('mc_prac') || 0); if (pt && Date.now() - pt < 10 * 60 * 1000 && S.autoRes !== 'p' + pt) { S.autoRes = 'p' + pt; const b = document.createElement('button'); b.dataset.kind = 'practice'; S.resuming = true; ACTS['s-start'](b); } } }
   rpc('student_prefs', { p_token: S.token }).then(p => {
-    S.prefs = p || {};
+    S.prefs = p || {}; hostWel();
     if (p && p.remember === false && LS.get('mc_token')) { try { sessionStorage.setItem('mc_token', S.token); } catch(e){} LS.del('mc_token'); }
     bellBadge();
   }).catch(() => {});
@@ -410,14 +450,23 @@ async function appBadge(){ const B = BDG(); if (!B || !S.home || S.demo) return;
   if ((await B.checkPermissions()).display !== 'granted') return;
   n ? await B.set({ count: n }) : await B.clear(); } catch(e){} }
 function bellBadge(){ appBadge(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
+/* v1098 (Khalid «تمام، نفذ» preview update-popup3): app builds older than APP_LATEST get one centred «في تحديث جديد» window per new build.
+   Raise APP_LATEST only after the new build is live on the App Store (UA «Beat60sApp/N»). */
+const APP_LATEST = 1;
+function appUpdCheck(){ try { const m = /Beat60sApp\/(\d+)/.exec(navigator.userAgent), n = m ? +m[1] : 0; if (!m || n >= APP_LATEST || localStorage.getItem('mc_upd_skip') === String(APP_LATEST)) return;
+  popQ(0, () => { const el = modal('<div class="upd center"><img class="upd-lg" src="img/intro-a.webp?v=2" alt=""><h3>في تحديث جديد للتطبيق</h3><p class="sub">حدّثه عشان تشتغل معاك كل الأشياء الجديدة.</p><div class="upd-b"><a class="btn" href="' + APP_STORE + '" data-act="upd-go">حدّث الآن</a><button class="btn ghost" data-act="upd-later">لاحقاً</button></div></div>'); el.classList.add('mid'); }); } catch(e){} }
+ACTS['upd-later'] = t => { try { localStorage.setItem('mc_upd_skip', String(APP_LATEST)); } catch(e){} const m = t.closest('.modal-back'); if (m) m.remove(); };
+ACTS['upd-go'] = t => { const m = t.closest('.modal-back'); if (m) m.remove(); location.href = APP_STORE; }; /* Capacitor hands non-app domains to iOS → App Store */
+setTimeout(appUpdCheck, 2500);
+const tchF = () => { const t = ((S.prefs && S.prefs.teacher && S.prefs.teacher.title) || '').trim(); return /ة$/.test(t) ? true : /^(أستاذ|استاذ|المعلم|معلم|الأستاذ)$/.test(t) ? false : !!(S.home && S.home.student && S.home.student.gender === 'f'); }; /* «أ.» says nothing → student gender */
 ACTS['s-msgs'] = async () => {
   if (S.demo) return toast('رسائل المعلم تظهر في التحدي الفعلي');
-  const m = modal('<h3>' + ic('bell') + ' رسائل المعلم/ـة</h3><div class="spin"></div>');
+  const m = modal('<h3>' + ic('bell') + ' رسائل ' + (tchF() ? 'معلمتك' : 'معلمك') + '</h3><div class="spin"></div>');
   try {
     const l = await rpc('student_messages', { p_token: S.token });
     if (S.prefs) S.prefs.unread = 0; bellBadge();
     const EM = { encourage: '💪', praise: '🌟', advice: '💡' };
-    m.querySelector('.modal').innerHTML = '<h3>' + ic('bell') + ' رسائل المعلم/ـة</h3>' + (l.length ? '<div class="s-msgs">' + l.map(x => '<div class="s-msg' + (x.new ? ' new' : '') + '"><span class="em">' + (EM[x.kind] || '✉️') + '</span><div class="grow">' + esc(x.body) + '<small>' + esc(fmtDate(String(x.at).slice(0, 10))) + '</small></div></div>').join('') + '</div>' : '<p class="muted center">لا توجد رسائل بعد.</p>') +
+    m.querySelector('.modal').innerHTML = '<h3>' + ic('bell') + ' رسائل ' + (tchF() ? 'معلمتك' : 'معلمك') + '</h3>' + (l.length ? '<div class="s-msgs">' + l.map(x => '<div class="s-msg' + (x.new ? ' new' : '') + '"><span class="em">' + (EM[x.kind] || '✉️') + '</span><div class="grow">' + esc(x.body) + '<small>' + esc(fmtDate(String(x.at).slice(0, 10))) + '</small></div></div>').join('') + '</div>' : '<p class="muted center">لا توجد رسائل بعد.</p>') +
       '<button class="btn soft" style="margin-top:14px" data-act="close-modal">إغلاق</button>';
   } catch(e){ m.remove(); toast(errMsg(e)); }
 };
@@ -460,14 +509,28 @@ function renderHome(){
   sPut('<div class="sh pvx">' +
     '<div class="s-head"><div class="who"><span class="sub">أهلاً 👋' + (h.streak ? ' <span class="streak" title="أيام متتالية">🔥 ' + h.streak + '</span>' : '') + '</span><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
     '</div>' +
-    '<div class="comp">' + strip + head + main + rest +
+    '<div class="comp">' + strip + head + main + rest + '<div id="lh-slot"></div>' +
     '<div class="s-row2"><button class="btn ghost" data-act="s-start" data-kind="practice">تدريب بلا نقاط</button>' +
     '</div></div>' +
     '</div>' + sNav('home'));
   livePoll();
-  startCountdown();
+  startCountdown(); lhStudent();
   if ((ph === 'knockout' || ph === 'finished') && !S.demo) loadKo();
 }
+const HS_IMG = 'av/host-isl.webp?v=1';
+const hsLine = t => '<div class="hs-line"><img class="hs-av" src="' + HS_IMG + '" alt="" draggable="false"><div class="hs-say">' + t + '</div></div>';
+/* v1094 first welcome, once per challenge per student: the host speaks for the teacher */
+function hostWel(){ const h = S.home, c = h && h.competition; if (S.demo || !c || !c.id || S.tab !== 'home' || h.phase !== 'points' || h.played_today || h.in_progress_attempt) return;
+  const k = 'mc_hw_' + c.id + '_' + (h.student.id || S.token.slice(0, 12)); if (LS.get(k)) return; LS.set(k, '1');
+  const t = (S.prefs && S.prefs.teacher) || {}, tf = tchF(), sf = h.student.gender === 'f', nm = String(h.student.name || '').split(' ')[0];
+  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name ? (tt || (tf ? 'أستاذة' : 'أستاذ')) + ' <bdi>' + esc(String(t.name).trim().split(/\s+/)[0]) + '</bdi>' : (tf ? 'معلمتك' : 'معلمك');
+  const dd = c.start_date && c.points_end_date ? Math.round((new Date(c.points_end_date) - new Date(c.start_date)) / 864e5) + 1 : 0;
+  const pz = (c.prizes || [])[0];
+  popQ(1, () => { const m = modal('<div class="hw"><div class="hw-r"><img class="hs-av hw-av" src="' + HS_IMG + '" alt=""><div><p class="hw-n">شيخ النواخذة، مضيف التحدي</p><div class="hs-say">هلا <b>' + esc(nm) + '</b> 👋 ' + who + ' ' + (tf ? 'مجهزة' : 'مجهز') + ' لك ' + esc(c.title || 'تحدي') + '. كل يوم جولة وحدة، ' + (sf ? 'جاهزة' : 'جاهز') + '؟</div></div></div>' +
+    '<div class="hw-f">' + (dd > 0 ? '<div><b>' + dd + '</b>' + (dd === 1 ? 'يوم' : dd === 2 ? 'يومين' : dd <= 10 ? 'أيام' : 'يوم') + '</div>' : '') + '<div><b>1</b>جولة باليوم</div><div><b>60</b>ثانية</div></div>' +
+    (pz ? '<p class="hw-pz">🎁 جائزة الأول' + (sf ? 'ى' : '') + ': ' + esc(pz) + '</p>' : '') +
+    '<button class="btn" data-act="hw-go">يلا نبدأ التحدي</button><button class="pk-no hw-no" data-act="close-modal">مو الحين</button></div>'); m.classList.add('hw-b', 'mc'); }); } /* beta (Khalid 2026-12-07): centred card + «مو الحين», so the round never starts by surprise */
+ACTS['hw-go'] = t => { const m = t.closest('.modal-back'); if (m) m.remove(); const b = $app.querySelector('[data-act="s-start"][data-kind="official"]'); if (b) ACTS['s-start'](b); };
 /* redesigned student home (points phase): one huge play button */
 function renderHomeP(){
   const h = S.home, th = document.body.dataset.theme || 'mid', size = h.class.size || 0;
@@ -476,26 +539,29 @@ function renderHomeP(){
   if (sh.saved && !S.demo) { const k = 'mc_saved_' + (h.student.id || ''); if (LS.get(k) !== sh.saved) { LS.set(k, sh.saved); setTimeout(() => toast('🛡 درعك حمى سلسلتك!'), 600); } }
   let mid;
   /* v369 (Khalid): one card after playing = headline + countdown + ONE new-thing slot + practice */
-  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo">' + HG_SVG + '</div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
+  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo"><img class="sp-dd" src="img/st/daydone.webp?v=1" alt="" draggable="false"></div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
     '<div class="sp-cd"><small>الجولة الجاية بعد</small><b id="cd">' + cdText() + '</b></div><div id="bx-act" class="sp-slot" hidden></div>' +
     '<button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>';
   else {
     /* v183: one line above «العب», rotating daily between what applies (rival / leader, prize, streak) */
-    const ln = [];
-    if (h.rank > 1 && h.gap != null) ln.push('<div class="sp-rival" id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى ' + (S.rivalNm ? esc(S.rivalNm) : 'اللي فوقك') + ' 👀' : 'أنت متعادل مع اللي فوقك، جولة وحدة تكفي! 👀') + '</div>');
-    else if (h.rank === 1 && h.total_points) ln.push('<div class="sp-rival">أنت الأول ' + ic('trophy') + ' حافظ عليها</div>');
-    const pz = pzLine((h.competition || {}).prizes, 'sp-prize'); if (pz) ln.push(pz);
+    /* v1094 host (Khalid «تمام» preview https://claude.ai/artifact/MZRPBARtjUhLnYVFFzrxEA): Ibn Sina says the day's line */
+    const ln = [], sf = h.student.gender === 'f', c0 = h.competition || {};
+    if (h.rank > 1 && h.gap != null) ln.push('<span id="rival">' + (h.gap > 0 ? 'باقي لك <b>' + h.gap + '</b> نقطة و' + (sf ? 'تتعدين ' : 'تتعدى ') + (S.rivalNm ? esc(S.rivalNm) : 'اللي فوقك') + ' 👀' : (sf ? 'أنتِ متعادلة' : 'أنت متعادل') + ' مع اللي فوقك، جولة وحدة تكفي! 👀') + '</span>');
+    else if (h.rank === 1 && h.total_points) ln.push(sf ? 'أنتِ الأولى في الصف 🏆 حافظي عليها' : 'أنت الأول في الصف 🏆 حافظ عليها');
+    const pz = (c0.prizes || []).filter(Boolean); if (pz.length) ln.push('🎁 جائزة الأول' + (sf ? 'ى' : '') + ': <b>' + esc(c0.prizes[0] || pz[0]) + '</b>');
+    if (days >= 2) ln.push('🔥 ' + days + ' أيام ورا بعض، لا ' + (sf ? 'تكسرينها' : 'تكسرها'));
+    if (c0.days_left_points != null) ln.push(c0.days_left_points > 0 ? 'باقي <b>' + c0.days_left_points + '</b> ' + (c0.days_left_points === 1 ? 'يوم' : c0.days_left_points === 2 ? 'يومين' : 'أيام') + ' على نهاية التحدي ⏳' : 'اليوم آخر يوم بالتحدي، لا ' + (sf ? 'تفوتينه' : 'تفوته') + ' ⏳');
     const di = Math.floor(Date.now() / 864e5);
-    mid = (ln.length ? ln[di % ln.length] : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
+    mid = (ln.length ? hsLine(ln[di % ln.length]) : '') + '<button class="sp-play sp-play2" data-act="s-start" data-kind="official"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب<small>جولة اليوم · دقيقة</small></span></button>';
   }
   sPut('<div class="sh sp pvx">' + (ciRows() ? '<button class="ci-bk" data-act="ci-back">' + ic('back') + 'كل موادي</button>' : '') +
     '<div class="s-head s-head2">' + (h.student.avatar ? '<button class="s-hav" data-act="s-tab" data-t="me" aria-label="أنا">' + avI(h.student.avatar) + '</button>' : '') + '<div class="who"><b>' + esc(h.student.name) + '</b><span class="sub">' + esc(h.class.name) + '</span></div>' +
     '</div>' +
-    pills + '<div id="lv-slot"></div><div class="sp-mid">' + mid + '</div><div id="my-subj"></div>' +
+    pills + '<div id="lv-slot"></div><div class="sp-mid">' + mid + '</div><div id="lh-slot"></div><div id="my-subj"></div>' +
     (h.played_today ? '' : '<div class="sp-low"><button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>') +
     '</div>' + sNav('home'));
   startCountdown();
-  if (!S.demo) { loadDaily(); subjLoad(); avFirst(); }
+  if (!S.demo) { loadDaily(); subjLoad(); avFirst(); lhStudent(); }
   if (h.played_today && !S.demo && pushBtn() && !LS.get('mc_push_ask')) { LS.set('mc_push_ask', '1'); popQ(3, () => modal('<div class="s-avs center"><div class="lvl-up">🔔</div><h3>تبي نذكّرك؟</h3><p class="sub">نرسل لك تذكير وحد باليوم إذا ما لعبت، ورسائل معلمك توصلك على طول. وما فيه شي بالليل.</p><button class="btn" data-act="s-push">فعّل الإشعارات</button><button class="btn soft" data-act="close-modal">مو الحين</button></div>').classList.add('mid')); }
   if (!S.demo && S.token && (+LS.get('mc_rtn_' + String(S.token).slice(0, 12)) || 0) >= 3 && rtDue('s')) popQ(4, () => rateAsk('s'));
   if (!h.played_today && h.rank > 1 && h.gap > 0 && !S.demo) rpc('class_leaderboard', { p_token: S.token }).then(lb => {
@@ -515,7 +581,7 @@ const AV_IMG = {}; Object.keys(AV_HERO).forEach(k => { AV_IMG[k] = AV_HERO[k]; }
 for (let i = 1; i <= 12; i++) AV_IMG['p' + i] = 'p' + i;
 for (let i = 1; i <= 9; i++) { AV_IMG['tb' + i] = '../img/ar/tt/bs' + i + (i < 3 ? '.webp?v=2#' : ''); AV_IMG['tg' + i] = '../img/ar/tt/gs' + i; } /* v758 (Khalid): titles = sailors in a navy circle with a gold ring */
 const AV_SB = [1,2,3,4,5,6].map(i => 'sb' + i), AV_SG = [1,2,3,4,5,6].map(i => 'sg' + i); AV_SB.concat(AV_SG).forEach(k => { AV_IMG[k] = k; }); /* v758 free sailors, open for everyone */
-const AV_WB = ['cb1','eb1','ab1','pb1','hb1'], AV_WG = ['cg1','eg1','ag1','pg1','hg1']; AV_WB.concat(AV_WG).forEach(k => { AV_IMG[k] = k; }); /* v824 (Khalid): one free character per world (student, explorer, astronaut, painter, history) */
+const AV_WB = ['cb1','eb1','ab1','pb1','hb1'], AV_WG = ['cg1','eg1','ag1','pg1','hg1']; AV_WB.concat(AV_WG).forEach(k => { AV_IMG[k] = k; }); ['b','g'].forEach(x => [1,2,3,4].forEach(i => { AV_IMG['s' + x + i] = 'm-s' + x + i; })); /* v1246 (Khalid «الشخصيات المجانية كلهم بحارة… اشباههم غير»): 4 boys + 4 girls, sailors with different moods (laugh/angry/dizzy/wink, laugh/angry/proud/surprised) */ const AV_FREE = { b: [1,2,3,4].map(i => 'sb' + i), g: [1,2,3,4].map(i => 'sg' + i) }; /* v824 (Khalid): one free character per world (student, explorer, astronaut, painter, history) */
 /* v759 (Khalid): old avatars (p1-12 people, animals) render as the new sailors; DB value untouched */
 const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV_OLD['p' + (i + 6)] = 'sg' + i; AV_OLD[AV_ANM[i - 1]] = 'sb' + i; AV_OLD[AV_ANF[i - 1]] = 'sg' + i; }
 /* v998 (Khalid «بدل الإيموجي»): gold line hourglass on the after-play card */
@@ -565,12 +631,15 @@ let BIO_KIND = LS.get('mc_biok') || '';
 async function bioIcon(){ const set = () => { const b = document.getElementById('bio-ic'); if (b && BIO_KIND === 'finger') b.innerHTML = BIO_FING; }; set();
   if (!bioOn() || bioIcon.done) return; bioIcon.done = 1;
   try { const r = await BIO().isAvailable(), t = Number(r && r.biometryType); BIO_KIND = (t === 1 || t === 3) ? 'finger' : 'face'; LS.set('mc_biok', BIO_KIND); set(); } catch(e){} }
-async function bioAvail(){ try { const r = await BIO().isAvailable(); return !!(r && r.isAvailable); } catch(e){ return false; } }
+async function bioAvail(){ try { const r = await BIO().isAvailable(), t = Number(r && r.biometryType); if (t) { BIO_KIND = (t === 1 || t === 3) ? 'finger' : 'face'; LS.set('mc_biok', BIO_KIND); } return !!(r && r.isAvailable); } catch(e){ return false; } }
+/* v1081 (Khalid «عندي بصمة صبع وطالع لي افتح بالوجه»): every Face ID text follows the device: Touch ID phones/iPads say البصمة */
+const bioFg = () => BIO_KIND === 'finger', bioNm = () => bioFg() ? 'البصمة' : 'Face ID', bioBy = () => bioFg() ? 'بالبصمة' : 'بالوجه';
+setTimeout(() => { if (BIO()) bioAvail(); }, 800);
 async function bioSave(email, password){ try { await BIO().setCredentials({ username: email, password, server: BIO_SRV }); LS.set('mc_bio', '1'); return true; } catch(e){ return false; } }
 async function bioOff(){ try { await BIO().deleteCredentials({ server: BIO_SRV }); } catch(e){} LS.del('mc_bio'); }
 async function bioOffer(email, password){
   if (!BIO() || LS.get('mc_bio') || LS.get('mc_bio_no') || !(await bioAvail())) return;
-  if (await ask('تدخل المرة الجاية بالوجه أو البصمة بدون كتابة كلمة المرور.', { title: 'تفعيل Face ID؟', ok: 'فعّل', cancel: 'لا', danger: false })) { try { await BIO().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة' }); if (await bioSave(email, password)) toast('تفعّل الدخول بالبصمة ✓'); } catch(e){} }
+  if (await ask('تدخل المرة الجاية بالوجه أو البصمة بدون كتابة كلمة المرور.', { title: 'تفعيل ' + bioNm() + '؟', ok: 'فعّل', cancel: 'لا', danger: false })) { try { await BIO().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة' }); if (await bioSave(email, password)) toast('تفعّل الدخول بالبصمة ✓'); } catch(e){} }
   else LS.set('mc_bio_no', '1');
 }
 const NP = () => (isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications) || null;
@@ -716,10 +785,14 @@ function ciRows(){ const h = S.home; if (!h || !h.class || !h.student || S.demo)
   S.islH = S.islH || {}; S.islH[S.token] = h;
   return ps.map(p => { const x = S.islH[p.token], t = x ? ((x.competition && x.competition.title) || '') + ' ' + x.class.name : (p.cls || ''); return { p, x, s: ciSubj(t), cls: x ? x.class.name : (p.cls || '') }; }); }
 function ciSt(x){ if (!x) return ''; return x.played_today ? 'لعبت اليوم ✓' : x.phase === 'points' ? 'جولة اليوم تنتظرك' : x.phase === 'upcoming' ? 'التحدي يبدأ قريب' : x.phase === 'knockout' ? 'مرحلة التصفيات' : 'معلمك يجهّز التحدي'; }
+function ciCap(rows){ const sf = S.home && S.home.student && S.home.student.gender === 'f', left = rows.filter(r => r.x && r.x.phase === 'points' && !r.x.played_today && !r.x.in_progress_attempt), all = rows.every(r => r.x);
+  const t = left.length ? 'باقي لك ' + (left.length === 1 ? 'جولة ' + esc(left[0].s) : left.length === 2 ? 'جولتين: ' + esc(left[0].s) + ' و' + esc(left[1].s) : left.length + ' جولات') + '. ' + (sf ? 'اضغطي' : 'اضغط') + ' على الجزيرة' :
+    all && rows.some(r => r.x.played_today) ? (sf ? 'خلصتي' : 'خلصت') + ' كل جولات اليوم ✨ نشوفك باجر' : (sf ? 'لفّي الجزر واضغطي' : 'لفّ الجزر واضغط') + ' على مادتك';
+  return '<div class="ci-cap ci-hs">' + hsLine(t) + '</div>'; }
 function ciDraw(){ const rows = ciRows(); if (!rows) return; S.tab = 'home';
   const subs = rows.map(r => ({ s: r.s })), ex = Object.keys(AR_IMG).filter(k => !rows.some(r => r.s === k));
-  sPut('<div class="sh sp pvx ci-pg"><div class="ar ar-cw"><div class="wd-top ci-top"><span class="ci-sp"></span><b>موادي</b><span class="wd-chip" id="ci-rk" hidden></span></div>' +
-    arOrbHtml(subs, ex, 'sb').replace('<span class="ar-pill" hidden>', '<span class="ci-st"></span><span class="ar-pill" hidden>') + '<p class="ar-cap ci-cap">لفّ الجزر واضغط على مادتك</p></div></div>' + sNav('home'));
+  sPut('<div class="sh sp pvx ci-pg"><div class="ar ar-cw"><div class="wd-top ci-top"><span class="ci-sp"></span><b>موادي</b><span class="wd-chip" id="ci-rk" hidden></span></div>' + ciCap(rows) +
+    arOrbHtml(subs, ex, 'sb').replace('<span class="ar-pill" hidden>', '<span class="ci-st"></span><span class="ar-pill" hidden>') + '</div></div>' + sNav('home'));
   const same = s => rows.filter(r => r.s === s).length > 1;
   document.querySelectorAll('#ar-orb .ar-isl').forEach((e, i) => { const r = rows[i]; if (!r) return; e.dataset.act = 'ci-isl'; e.dataset.t = r.p.token;
     if (r.s === 'عامة' || same(r.s)) e.dataset.n = r.s === 'عامة' ? r.cls : e.dataset.n + ' · ' + r.cls;
@@ -758,7 +831,8 @@ async function loadKo(){
   if (b.my_match && S.home.phase === 'knockout') top = b.my_match.played
     ? '<div class="ko-me done">لعبت مواجهة اليوم ضد <b>' + esc(b.my_match.opponent || '—') + '</b>. تظهر النتيجة عندما ينهي منافسك جولته.</div>'
     : '<div class="ko-me">مواجهتك اليوم ضد <b>' + esc(b.my_match.opponent || '—') + '</b></div><button class="btn accent" data-act="s-start" data-kind="knockout">' + ic('play') + ' ابدأ المواجهة</button>';
-  el.innerHTML = top + bracketHtml(b, b.me) + honorHtml(b);
+  /* v1207 (Khalid): once the challenge is over the honor board sits above the bracket */
+  el.innerHTML = S.home.phase === 'knockout' ? top + bracketHtml(b, b.me) + honorHtml(b) : top + honorHtml(b) + bracketHtml(b, b.me);
 }
 ACTS['s-ko-retry'] = () => loadKo();
 function bracketHtml(b, me){
@@ -788,18 +862,23 @@ function honorHtml(b){
     (pod.length ? '<div class="honor-l">' + pod.map((x, i) => '<div><span>' + ['🥇', '🥈', '🥉'][i] + '</span><b>' + esc(x.name) + '</b><small>' + x.pts + ' نقطة</small></div>').join('') + '</div><small class="honor-f">الأعلى نقاطاً في مرحلة جمع النقاط</small>' : '') + '</div>';
 }
 /* v154 badges with levels: student_home.badges = [{k, n}] (old format {k, on, n} still read) */
+const bgImg = n => '<img class="bg2-img no-si" src="img/bdg/' + n + '.webp?v=1" alt="" draggable="false">';
 const BG2 = [
-  { k: 'fast', i: '⚡', n: 'البرق', d: 'إجابة صحيحة في أقل من 3 ثوانٍ', t: [1, 10, 50], u: 'إجابة' },
-  { k: 'first', i: '🎯', n: 'أول جولة', d: 'أنهيت أول جولة رسمية', t: [1], u: 'جولة' },
-  { k: 'practice', i: '🏆', n: 'المتدرّب', d: 'جولات تدريب', t: [10, 25, 50], u: 'جولة' },
-  { k: 'streak', i: '🔥', n: 'متتالي', d: 'أيام لعب وراء بعض', t: [3, 7, 30], u: 'يوم' },
-  { k: 'perfect', i: '💯', n: 'كلها صح', d: 'جولة كل أسئلتها صح', t: [1, 5, 20], u: 'جولة' },
-  { k: 'correct', i: '📚', n: 'المجتهد', d: 'إجابات صحيحة', t: [25, 100, 500], u: 'إجابة' }];
+  { k: 'fast', i: bgImg('stopwatch'), n: 'السريع', d: 'إجابة صحيحة في أقل من 3 ثوانٍ', t: [1, 10, 50], u: 'إجابة' },
+  { k: 'first', i: bgImg('compass'), n: 'أول جولة', d: 'أنهيت أول جولة رسمية', t: [1], u: 'جولة' },
+  { k: 'practice', i: bgImg('sail'), n: 'المتدرّب', d: 'جولات تدريب', t: [10, 25, 50], u: 'جولة' },
+  { k: 'streak', i: bgImg('lighthouse'), n: 'متتالي', d: 'أيام لعب وراء بعض', t: [3, 7, 30], u: 'يوم' },
+  { k: 'perfect', i: bgImg('pearl'), n: 'كلها صح', d: 'جولة كل أسئلتها صح', t: [1, 5, 20], u: 'جولة' },
+  { k: 'correct', i: bgImg('pearls'), n: 'المجتهد', d: 'إجابات صحيحة', t: [25, 100, 500], u: 'إجابة' },
+  { k: 'explorer', i: bgImg('spyglass'), n: 'المستكشف', d: 'جزر جديدة فتحتها في الساحة', t: [1, 4, 10], u: 'جزيرة' },
+  { k: 'captain', i: bgImg('helm'), n: 'النوخذة', d: 'عوالم خلّصت كل جزرها', t: [1, 3, 6], u: 'عالم' }];
 const BG_LV = [['br', 'برونزي'], ['sv', 'فضي'], ['gd', 'ذهبي']];
 function bgVals(){ const h = S.home || {}, v = {}; ((h.badges) || []).forEach(x => {
     const old = { practice10: 'practice', streak3: 'streak' }[x.k] || x.k;
     v[old] = x.n != null ? Number(x.n) : x.on ? (old === 'streak' ? 3 : 1) : 0; });
   if (h.streak && (v.streak || 0) < h.streak) v.streak = h.streak;
+  /* v1206: explorer = islands finished, captain = worlds with every island finished (server student_home; arena iprog keeps it live) */
+  try { const ip = typeof AR !== 'undefined' && AR.h && AR.h.iprog; if (ip) { const w = {}; let e = 0; Object.keys(ip).forEach(k => { const d = ip[k][0] >= ip[k][1], g = k.split(':')[0]; if (d) e++; w[g] = (w[g] !== false) && d; }); const c = Object.values(w).filter(Boolean).length; v.explorer = Math.max(v.explorer || 0, e); v.captain = Math.max(v.captain || 0, c); } } catch (x) {}
   return BG2.map(b => Object.assign({ v: v[b.k] || 0 }, b)); }
 const bgLv = b => b.t.filter(x => b.v >= x).length;
 function bgCard(b){ const l = bgLv(b), max = l === b.t.length, nx = b.t[l], on = l > 0;
@@ -824,7 +903,7 @@ ACTS['bg2-det'] = t => { const b = bgVals().find(x => x.k === t.dataset.k); if (
 /* post-round popups one at a time: badge (1) → level (2) → push ask (3) */
 const PQ = []; let pqT;
 function popQ(p, fn){ PQ.push([p, fn]); PQ.sort((a, b) => a[0] - b[0]); pqRun(); }
-function pqRun(){ clearTimeout(pqT); pqT = setTimeout(() => { if (!PQ.length) return; if (document.querySelector('.modal-back,.bg2-win,.play')) return pqRun(); PQ.shift()[1](); pqRun(); }, 700); }
+function pqRun(){ clearTimeout(pqT); pqT = setTimeout(() => { if (!PQ.length) return; if (document.querySelector('.modal-back,.dlg-back,.bg2-win,.play,.lh-run')) return pqRun(); PQ.shift()[1](); pqRun(); }, 700); }
 function bgCheck(){ const h = S.home; if (!h || S.demo || !h.student || !h.student.id || !(h.badges || []).some(x => x.k === 'correct')) return;
   const key = 'mc_bg_' + h.student.id, bs = bgVals(), cur = {}; bs.forEach(b => cur[b.k] = bgLv(b));
   let old = null; try { old = JSON.parse(LS.get(key) || 'null'); } catch(e){}
@@ -839,7 +918,7 @@ function bgWin(won){
   document.body.appendChild(w);
   const stk = w.querySelector('.bg2-stk');
   stk.innerHTML = left.map(([b, l]) => '<div class="bg2-c"><small>كسبت شارة جديدة!</small><div class="bg2-glow">' + b.i + (b.t.length > 1 ? '<span class="bg2-lv ' + BG_LV[l - 1][0] + '">' + BG_LV[l - 1][1] + '</span>' : '') + '</div><h3>' + b.n + '</h3><p>' + b.d + '</p></div>').reverse().join('');
-  const conf = () => { const cs = ['#C8102E', '#F5B72B', '#1F9D55', '#1E6FD9', '#fff']; for (let i = 0; i < 36; i++) { const d = document.createElement('i'); d.className = 'bg2-cf'; d.style.left = Math.random() * 100 + '%'; d.style.background = cs[i % 5]; d.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; d.style.animationDelay = Math.random() * .4 + 's'; w.appendChild(d); setTimeout(() => d.remove(), 3500); } };
+  const conf = () => { const cs = ['#39C7CF', '#F5B72B', '#2B6390', '#7FD6DC', '#fff']; for (let i = 0; i < 36; i++) { const d = document.createElement('i'); d.className = 'bg2-cf'; d.style.left = Math.random() * 100 + '%'; d.style.background = cs[i % 5]; d.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; d.style.animationDelay = Math.random() * .4 + 's'; w.appendChild(d); setTimeout(() => d.remove(), 3500); } };
   const draw = () => { const cs = [...stk.children];
     cs.forEach((c, i) => { const d = cs.length - 1 - i; c.style.transition = 'transform .55s cubic-bezier(.2,.9,.3,1.15),opacity .4s'; c.style.transform = 'translateY(' + (-d * 34) + 'px) scale(' + (1 - d * .08) + ')'; c.style.zIndex = 10 - d; c.style.opacity = d > 2 ? 0 : 1; });
     w.querySelector('.bg2-dots').innerHTML = won.length > 1 ? won.map((_, i) => '<i class="' + (i === won.length - left.length ? 'on' : '') + '"></i>').join('') : '';
@@ -877,14 +956,18 @@ function sNav(cur){ const TB = S.solo ? ['lb', 'ar', 'me'] : S_TABS, i = Math.ma
   setTimeout(() => requestAnimationFrame(() => lensMove(document.querySelector('.s-nav'), i)), 20);
   const sv = S.home && S.home.student; /* v612 (Khalid 👍): header like the teacher: my character (→ «أنا») + bell; logout moved to «أنا» */
   /* v673 (Khalid «نفذ»): the top bar (character + bell) only on a class student's «صفّي»; none on the arena, other tabs, or for solo players */
-  return (S.solo || cur !== 'home' ? '' : '<div class="s-top"><button class="avatar av-btn s-meav" data-act="s-tab" data-t="me" aria-label="أنا">' + (sv && sv.avatar ? avI(sv.avatar) : esc(((sv && sv.name) || '?').trim()[0] || '?')) + '</button>' + (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>') + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
+  return (S.solo || cur !== 'home' ? '' : '<div class="s-top">' + /* v1091: avatar already shows beside the name */ (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>') + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
 function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; document.body.classList.remove('ar-lock'); { const cur = $app.querySelector(':scope > .sh'); if (cur && !cur.querySelector('.s-back')) S.pgSnap = cur.outerHTML; } S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
   sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); bellBadge(); }
 /* ===== v275 الحلبة (public arena), phase 1: 60 levels on a stopwatch dial, duel vs a recorded round, tug of war =====
    Server: sql/arena.sql (arena_home / arena_start / arena_served / arena_answer). */
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
+/* v1210 (Khalid): a manual refresh keeps the student tab and arena world too (before, only the silent update reload did) */
+try { const w = sessionStorage.getItem('mc_aw'); sessionStorage.removeItem('mc_aw'); if (w) AR.w = w; } catch(e){}
+window.addEventListener('pagehide', () => { try { if (!document.body.classList.contains('wide') && S.token && S.tab && !S.demo) { sessionStorage.setItem('mc_stab', S.tab); if (S.tab === 'ar' && AR.w) sessionStorage.setItem('mc_aw', AR.w); } } catch(e){} });
 /* v621 (Khalid 👍): 3D floating-island art per subject card (img/ar/*.webp from his ChatGPT renders) */
-const AR_IMG = { 'القرآن الكريم': 'qrn', 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc' };
+const AR_IMG = { 'القرآن الكريم': 'qrn', 'التربية الإسلامية': 'isl', 'عامة': 'gen', 'اللغة العربية': 'ara', 'اللغة الإنجليزية': 'eng', 'الرياضيات': 'mth', 'العلوم': 'sci', 'الاجتماعيات': 'soc',
+  /* secondary g10-12 (2026-12-07): own island art (Khalid ChatGPT grid) */ 'الفيزياء': 'phy', 'الكيمياء': 'chm', 'الأحياء': 'bio', 'الجيولوجيا': 'geo', 'الحاسوب': 'cmp', 'اللغة الفرنسية': 'fre', 'التاريخ': 'his', 'الجغرافيا': 'ggr', 'علم النفس': 'psy', 'الدستور وحقوق الإنسان': 'con', 'الفلسفة': 'phl' };
 const AR_COL = { r: ['#FF453A', '#B3261E'], b: ['#0A84FF', '#0A5FCC'], y: ['#FFD60A', '#8F6B00'], g: ['#30D158', '#1B8A3A'] };
 const AR_SUBJ = {
   'cont:asia': { n: 'آسيا', c: 'g', b: ['globe', 'pin', 'flag'] }, 'cont:africa': { n: 'أفريقيا', c: 'y', b: ['globe', 'pin', 'flag'] }, 'cont:europe': { n: 'أوروبا', c: 'b', b: ['globe', 'pin', 'flag'] },
@@ -903,10 +986,13 @@ const AR_SUBJ = {
   'اللغة العربية': { n: 'عربي', c: 'r', b: ['أ', 'ب', 'ت'] },
   'اللغة الإنجليزية': { n: 'إنجليزي', c: 'b', b: ['A', 'B', 'C'] },
   'الرياضيات': { n: 'رياضيات', c: 'y', b: ['+', '×', '='] },
-  'العلوم': { n: 'علوم', c: 'g', b: ['?', 'bulb', '!'] }
+  'العلوم': { n: 'علوم', c: 'g', b: ['?', 'bulb', '!'] },
+  'الفيزياء': { n: 'فيزياء', c: 'b', b: ['?', 'bulb', '!'] }, 'الكيمياء': { n: 'كيمياء', c: 'g', b: ['?', 'bulb', '!'] }, 'الأحياء': { n: 'أحياء', c: 'g', b: ['?', 'bulb', '!'] }, 'الجيولوجيا': { n: 'جيولوجيا', c: 'y', b: ['globe', 'pin', 'flag'] },
+  'الحاسوب': { n: 'حاسوب', c: 'b', b: ['?', 'bulb', '!'] }, 'اللغة الفرنسية': { n: 'فرنسي', c: 'b', b: ['A', 'B', 'C'] }, 'التاريخ': { n: 'تاريخ', c: 'y', b: ['globe', 'pin', 'flag'] }, 'الجغرافيا': { n: 'جغرافيا', c: 'b', b: ['globe', 'pin', 'flag'] },
+  'علم النفس': { n: 'علم النفس', c: 'r', b: ['?', 'bulb', '!'] }, 'الدستور وحقوق الإنسان': { n: 'الدستور', c: 'r', b: ['globe', 'pin', 'flag'] }, 'الفلسفة': { n: 'فلسفة', c: 'y', b: ['?', 'bulb', '!'] }
 };
 /* v508 (Khalid, soft opening): the student arena shows only Islamic + the general card (general, quick, memory); add names here to show the rest later */
-const AR_SHOW = ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'عامة'];
+const AR_SHOW = ['القرآن الكريم', 'التربية الإسلامية', 'اللغة العربية', 'الرياضيات', 'العلوم', 'اللغة الإنجليزية', 'الاجتماعيات', 'الفيزياء', 'الكيمياء', 'الأحياء', 'الجيولوجيا', 'الحاسوب', 'اللغة الفرنسية', 'التاريخ', 'الجغرافيا', 'علم النفس', 'الدستور وحقوق الإنسان', 'الفلسفة', 'عامة'];
 /* v932 (Khalid approved the worlds plan 2026-12-01): every island says its topic under its name, so nobody enters «عطارد» blind */
 const AR_T = {"cont:asia": "🌏 دول آسيا والخليج", "cont:africa": "🦁 دول أفريقيا", "cont:europe": "🏰 دول أوروبا", "cont:americas": "🗽 دول الأمريكتين", "cont:oceania": "🌊 أستراليا والمحيطات", "sol:mercury": "⚡ سرعة بديهة وألغاز", "sol:venus": "⭐ مشاهير وشخصيات", "sol:earth": "🐪 حيوانات وطبيعة", "sol:mars": "🫀 جسم الإنسان والصحة", "sol:jupiter": "🪐 الكواكب والقمر", "sol:saturn": "🎬 كرتون ومسلسلات", "sol:uranus": "💡 اختراعات وماركات", "sol:neptune": "🚀 النجوم والكون والرحلات", "art:colors": "🎨 ألوان ورسم ورسّامين", "art:khatt": "✒️ الخط العربي وأدواته", "art:arch": "🕌 مساجد ومباني", "art:craft": "🧶 سدو وصياغة وحِرف", "hist:seerah": "🕋 حياة النبي ﷺ", "hist:prophets": "📖 قصص الأنبياء", "hist:caliphs": "🏛️ الخلفاء الراشدون", "hist:states": "🗺️ الدول الإسلامية", "hist:scholars": "🔭 علماء المسلمين", "hist:ancient": "🏺 الحضارات القديمة", "hist:voyages": "⛵ الرحلات والاكتشافات"};
 function arSubj(s, i){ if (/:boss$/.test(s || '')) return { n: 'المواجهة الأخيرة', c: 'r', b: ['star', 'star', 'star'] }; if (kwIx(s) >= 0) return { n: KW[kwIx(s)][0], c: 'b', b: ['star', 'star', 'star'] }; if (s === 'isl:mix') return { n: 'خلطة الديرة', c: 'b', b: ['star', 'star', 'star'] }; return AR_SUBJ[s] || { n: s, c: 'rbyg'[(i || 0) % 4], b: ['?', 'bulb', '!'] }; }
@@ -997,7 +1083,9 @@ const AR_W = { b: ['صقر','فهد','نجم','بطل','ذيب','فارس','بر
 const AR_EMI = { wow: 100, clap: 101, fire: 102, strong: 103, cry: 104, laugh: 105 };
 function arEm(k){ return AR_EMI[k] ? '<img class="ar-emi" src="img/ic/' + AR_EMI[k] + '.png" alt="" draggable="false" decoding="sync">' : '<svg viewBox="0 0 40 40" aria-hidden="true">' + AR_EM[k] + '</svg>'; }
 /* v877 (Khalid «في كل العوالم يطلع النوخذة»): each world's bot opponent is its own host */
-const AR_HOST = { isl: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=2', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=2', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=2', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=2', '📜'] };
+const AR_HOST0 = { isl: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=2', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=2', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=2', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=2', '📜'] };
+/* Khalid 2026-12-07 «المضيفين نلغيهم ونعتمد شيخ النواخذة»: one host for every world */
+const AR_HOST = Object.fromEntries(Object.keys(AR_HOST0).map(k => [k, [AR_HOST0.isl[0], AR_HOST0.isl[1], AR_HOST0[k][2]]]));
 function arHostK(subj){ const m = /^(\w+):/.exec(subj || ''); return m && AR_HOST[m[1]] ? m[1] : (typeof AR !== 'undefined' && AR.w === 'cur' && subj && subj !== '*') ? 'cur' : 'isl'; }
 function arAv(av, name, cls, dr){ if (dr && String(dr).indexOf('bot') === 0) return '<span class="ar-av ar-bot' + (cls ? ' ' + cls : '') + '"><span class="avi"><img src="' + (AR_HOST[String(dr).slice(4)] || AR_HOST.isl)[1] + '" alt="" draggable="false"></span></span>';
   if (/^[bg][1-4]$/.test(dr || '') && !AV_IMG[av]) av = 'p' + ((dr.charAt(0) === 'g' ? 6 : 0) + +dr.charAt(1));
@@ -1035,6 +1123,7 @@ function arFly(from, to, k){ const a = from.getBoundingClientRect(), el = docume
   f.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${dy * .5 - 60}px) scale(1.6)`, offset: .5 }, { transform: `translate(${dx}px,${dy}px) scale(1.8)` }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => { f.remove(); arBubble(to, k); }; }
 ACTS['ar-remo'] = t => { const w = document.getElementById('ar-remo'), r = AR.r; if (!w || w.classList.contains('sent')) return; w.classList.add('sent'); t.classList.add('on'); haptic && haptic(); arFly(t, 'ar-oav', t.dataset.k);
   if (r && r.round) rpc('arena_emote', { p_token: S.token, p_round: r.round, p_k: t.dataset.k, p_t: -1 }).catch(() => {}); };
+ACTS['ar-mu'] = t => { const on = MU.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute'); t.classList.toggle('off', !on); toast(on ? 'الموسيقى شغّالة' : 'الموسيقى مكتومة'); }; /* v1134 Khalid: music mute right inside the round */
 ACTS['ar-mute'] = () => { LS.set('mc_ar_mute', arMuted() ? '0' : '1'); const el = document.getElementById('ar-emo'); if (el && AR.r) el.outerHTML = arEmoHtml(); };
 ACTS['ar-emo'] = t => { const r = AR.r; if (!r || !(r.emoN > 0)) return; r.emoN--; arBubble('ar-mav', t.dataset.k);
   if (r.emoN <= 0) document.querySelectorAll('#ar-emo button[data-k]').forEach(b => { b.disabled = true; });
@@ -1053,15 +1142,20 @@ function arDial(l){
     '<g class="ar-hand" style="transform:rotate(' + (lvl * 6) + 'deg)"><line x1="118" y1="52" x2="118" y2="24" stroke="#C8102E" stroke-width="5" stroke-linecap="round"/><circle cx="118" cy="24" r="4.5" fill="#C8102E"/></g></svg>';
 }
 async function arHome(){
+  if (document.getElementById('sp-ov')) return; /* beta 1235e8: a Kuwait challenge is on screen; redrawing the islands would bump AR.gen and freeze its countdown */
   S.tab = 'ar'; const g = ++AR.gen; clearTimeout(AR.ot); AR.tm = null;
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
+  /* beta 1235em (Khalid «جزر الكويت تتأخر في الظهور»): arena_home takes 0.4-1s; the last copy is kept on the phone so the islands show at once, then refresh */
+  const hk = 'mc_arh_' + String(S.token || '').slice(0, 8); if (!AR.h) { try { const c = JSON.parse(LS.get(hk) || 'null'); if (c && c.lvl) AR.h = c; } catch(e){} }
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
-  try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); }
-  catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', '<div class="s-pgc col"><div class="err">' + esc(errMsg(e)) + '</div><button class="btn" data-act="s-tab" data-t="ar">إعادة المحاولة</button></div>'); return; }
+  try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); try { LS.set(hk, JSON.stringify(AR.h)); } catch(e){} }
+  catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', sErrHtml(e, 's-tab', ' data-t="ar"')); return; }
   if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); setTimeout(champsPop, 1500); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
 }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
+  /* beta 1235e7 (Khalid «فيه بطء»): the islands screen is now the main screen, and this check asked the server every 8s (80+ calls an hour) even with nothing on screen to update: skip while hidden or when no «now» counter is shown */
+  if (document.hidden || ![].some.call(document.querySelectorAll('#ar-now, .ar-pill[data-s]'), e => e.offsetParent)) return arNow(g);
   try { const h = await rpc('arena_home', { p_token: S.token }).then(arH); if (AR.gen !== g || S.tab !== 'ar') return; AR.h = h;
     const top = document.getElementById('ar-now'); if (top) { top.hidden = !h.now; top.querySelector('b').textContent = h.now || 0; }
     document.querySelectorAll('.ar-pill[data-s]').forEach(el => { const x = (h.subjects || []).find(y => y.s === el.dataset.s), n = x && x.now || 0; el.hidden = !n; el.querySelector('b').textContent = n; });
@@ -1102,18 +1196,54 @@ const KW_FX = [
   '<span class="kp kp-fl"><img src="img/ar/kw/flamingo.webp?v=1" alt="" draggable="false"></span>'];
 /* v923 (Khalid chose «بنقاط الكويت بس» 2026-12-01): Kuwait islands, titles and promotions follow points from Kuwait rounds only (arena_home.kpts = subject '*'); the overall level stays in h.lvlAll */
 function arLvl(p){ let n = 1, lo = 0, c = 100; for (;;) { c = 100 + 10 * (n - 1); if (n >= 60 || p < lo + c) break; lo += c; n++; } return { n, into: Math.min(Math.max(p - lo, 0), c), need: c, stars: n >= 60 ? Math.floor(Math.max(0, p - lo - c) / 1000) : 0 }; }
-function arH(h){ if (h && h.kpts != null && h.lvl) { h.lvlAll = h.lvl; h.lvl = arLvl(+h.kpts || 0); } return h; }
+function arH(h){ if (h && h.kpts != null && h.lvl) { h.lvlAll = h.lvl; h.lvl = arLvl(+h.kpts || 0); }
+  if (h && h.iprog && h.lvlAll) { let i = KW_K.findIndex(k => { const p = h.iprog['isl:' + k]; return p && p[0] < p[1]; }); const p = i >= 0 ? h.iprog['isl:' + KW_K[i]] : null; h.lvl = i < 0 ? { n: 61, into: 1, need: 1, stars: 0 } : { n: KW[i][1], into: p[0], need: p[1], stars: 0 }; } /* v1129 (Khalid «نفذ 75», cap 60): Kuwait islands open by questions known (iprog), h.lvl.n = first level of the current island so kwCur() keeps working */
+  /* v1188: a solo player's older study-only grade (mc_st_g) becomes the one grade once */
+  try { const lg = +LS.get('mc_st_g') || 0; if (h && S.solo && lg && lg !== h.grade && !LS.get('mc_gsync')) { LS.set('mc_gsync', '1'); h.grade = lg; rpc('solo_set_grade', { p_token: S.token, p_grade: lg }).catch(() => {}); } } catch (e) {}
+  return h; }
+/* v1129: island progress [known, need, total] from arena_home.iprog; ipBar = bar + «عرفت X من Y سؤال» */
+const ipr = s => { const h = AR.h || {}; return h.iprog && h.iprog[s] || null; };
+const ipBar = p => '<span class="ip-bar"><i style="width:' + Math.min(100, Math.round(100 * p[0] / Math.max(1, p[1]))) + '%"></i></span><small class="ip-t">عرفت <b>' + Math.min(p[0], p[1]) + '</b> من ' + p[1] + ' سؤال</small>';
+const ipLeft = (p, nx) => { const l = Math.max(0, p[1] - p[0]); return 'باقي <b>' + l + '</b> ' + (l === 1 ? 'سؤال' : l === 2 ? 'سؤالين' : l <= 10 ? 'أسئلة' : 'سؤال') + ' وتنفتح <b>' + esc(nx) + '</b> 🔓'; };
 function kwCur(n){ for (let i = 0; i < KW.length; i++) if (n <= KW[i][2]) return i; return KW.length - 1; }
 function kwTier(i){ return i < 3 ? [3, 20] : i < 6 ? [4, 15] : [6, 10]; }
+/* v1011 (Khalid «تمام» 2026-12-02): a locked island/world shows one fixed «age» picture (ice / stone / bronze / iron, img/ar/lk/) instead of grey + padlock; when it opens the age breaks (ice shatters, stone crumbles, bronze shines then melts, iron sparks then cools) and the real island appears. Keys: kw<N>, <world>:<island>, world:<world>. */
+const LK_AGE = 'art-arch-stone art-craft-iron art-khatt-ice cont-africa-ice cont-americas-bronze cont-europe-stone cont-oceania-iron hist-ancient-iron hist-caliphs-ice hist-prophets-ice hist-scholars-bronze hist-states-stone hist-voyages-iron kw2-ice kw3-ice kw4-stone kw5-stone kw6-bronze kw7-bronze kw8-iron kw9-iron sol-earth-ice sol-jupiter-stone sol-mars-stone sol-neptune-iron sol-saturn-bronze sol-uranus-bronze sol-venus-ice world-art-bronze world-cont-ice world-hist-iron world-sol-stone'.split(' ').reduce((m, f) => { const a = f.split('-'), age = a.pop(); m[a[0] === 'kw' || a[0].indexOf('kw') === 0 ? a[0] : a[0] + ':' + a[1]] = age; return m; }, {});
+const lkAge = k => LK_AGE[k] || '';
+const lkSrc = k => { const a = lkAge(k); return a ? 'img/ar/lk/lk-' + k.replace(':', '-') + '-' + a + '.webp?v=1' : ''; };
+/* v1033 unlock moment: Kuwait stone islands play the host scene (lks.js, lkUnlock); everywhere else the age picture glows, fades, and the real island appears (Khalid rejected the per-age cracks / melting, the other hosts' scenes come later) */
+function lkBreakHtml(real, k){ const src = lkSrc(k); if (!src) return '';
+  return '<span class="lkb"><img class="lkb-r" src="' + real + '" alt="" draggable="false"><img class="lkb-a" src="' + src + '" alt="" draggable="false"><i class="lkb-f"></i></span>'; }
+/* where the host works inside each ice shell: [x, y, ground y] as fractions of the picture's box */
+const LK_AT = { kw2: [.66, .45, .64], kw3: [.64, .33, .6], kw6: [.5, .6, .66], kw7: [.5, .6, .7], kw8: [.5, .55, .66], kw9: [.5, .5, .66] };
+function lkUnlock(c, fallback, kind){ const ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
+  loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (S.tab !== 'ar' || AR.w !== 'isl' || document.querySelector('.lks-ov')) return;
+    window.lkScene({ shell: 'img/ar/lks/shell-kw' + (c + 1) + '.webp?v=1', real: 'img/ar/kw/i' + (c + 1) + '.webp?v=1', name: KW[c][0], label: 'الجزيرة ' + (c + 1) + ' من 9', player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: kind || '', at: LK_AT['kw' + (c + 1)] }); }).catch(fallback); }
+/* v1138: islands of the other worlds play the same four scenes (stone hammer, ice heat blower, bronze cloth, iron magnet) with the same host; shells img/ar/lks/shell-<world>-<island>.webp */
+const LK_ATD = { ice: [.64, .4, .62], stone: [.56, .36], bronze: [.5, .55, .66], iron: [.5, .55, .66] };
+function lkRun(key, real, name, label, ok, fallback, onDone){ const age = lkAge(key), ver = String((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1] || '1', h = S.home || {};
+  loadJs('lks.js?v=' + ver, 'lkScene').then(() => { if (!ok() || document.querySelector('.lks-ov,.modal')) return fallback();
+    window.lkScene({ shell: 'img/ar/lks/shell-' + key.replace(':', '-') + '.webp?v=1', real, name, label, player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT[key] || LK_ATD[age], onDone }); }).catch(fallback); }
+function lkUnlockW(s, w, n, tot, fallback){ lkRun(s, wdSrc(s), arSubj(s).n, 'الجزيرة ' + n + ' من ' + tot, () => S.tab === 'ar' && AR.w === w.k, fallback); }
+/* v1139: a whole world opening plays the scene too, then enters the world */
+function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
+/* other worlds: a newly opened island plays its break once (after the passport stamp) */
+function lkWxCheck(w, p, list){ if (!p || S.demo || !S.token) return; const key = 'mc_lkw_' + String(S.token).slice(-8) + '_' + w.k, was = LS.get(key);
+  LS.set(key, String(p.cur)); if (was === null || !(p.cur > Number(was))) return; const s = list[p.cur]; if (!lkAge(s)) return; const g = AR.gen;
+  const show = () => { if (AR.gen !== g || S.tab !== 'ar' || AR.w !== w.k) return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(show, 1500);
+    haptic && haptic(); const pop = () => modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + lkBreakHtml(wdSrc(s), s) + '<b>' + esc(arSubj(s).n) + '</b><small>الجزيرة ' + (p.cur + 1) + ' من ' + list.length + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); lkUnlockW(s, w, p.cur + 1, list.length, pop); };
+  setTimeout(show, 1800); }
 function arKwHtml(){
   const n = AR.h.lvl.n, cur = kwCur(n);
   return '<div class="ar-orb kw" id="ar-orb"><div class="ar-ring"></div>' + KW.map((x, i) => { const st = i < cur || n > 60 ? 'd' : i === cur ? 'c' : 'l', w = x[3] >= x[4] ? 100 : Math.round(x[3] / x[4] * 100);
-      return '<button class="ar-isl kw-i' + (st === 'l' ? ' lk' : '') + '" data-act="ar-kw" data-i="' + i + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * (.86 + .03 * i)) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="kw' + i + '">' + KW_FX[i] + (st === 'l' ? '<em class="kw-lock">🔒</em>' : st === 'd' ? '<em class="kw-ok">✓</em>' : '') + '</span></button>'; }).join('') +
+      return '<button class="ar-isl kw-i' + (st === 'l' ? ' lk' + (lkAge('kw' + (i + 1)) ? ' age age-' + lkAge('kw' + (i + 1)) : '') : '') + '" data-act="ar-kw" data-i="' + i + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * (.86 + .03 * i)) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="' + (st === 'l' && lkSrc('kw' + (i + 1)) || 'img/ar/kw/i' + (i + 1) + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="kw' + i + '">' + (st === 'l' && lkAge('kw' + (i + 1)) ? '' : KW_FX[i]) + (st === 'l' ? (lkAge('kw' + (i + 1)) ? '' : '<em class="kw-lock">🔒</em>') : st === 'd' ? '<em class="kw-ok">✓</em>' : '') + '</span></button>'; }).join('') +
     '</div><div class="ar-onm kw-nm" id="ar-onm"><b></b><small class="isl-t"></small><small class="kw-inf"></small><span class="kw-st"></span><small class="kw-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 function arKwInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const n = AR.h.lvl.n, cur = kwCur(n), x = KW[i], t = kwTier(i), st = i < cur || n > 60 ? 'd' : i === cur ? 'c' : 'l';
   nm.querySelector(':scope > b').textContent = x[0]; { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = KW_T[i]; const go = document.querySelector('.ar-go.kwg'); if (go) go.dataset.s = 'isl:' + KW_K[st === 'l' ? cur : i]; }
   nm.querySelector('.kw-inf').textContent = t[0] + ' أسئلة · ' + t[1] + ' ثانية · من كل المواد';
+  const ip = AR.h.iprog && ipr('isl:' + KW_K[i]);
+  if (ip) { const pv = i > 0 && ipr('isl:' + KW_K[i - 1]), l = pv ? Math.max(0, pv[1] - pv[0]) : 0; nm.querySelector('.kw-st').innerHTML = st === 'c' ? ipBar(ip) : ''; nm.querySelector('.kw-hint').innerHTML = st === 'd' ? 'خلّصتها ✓' : st === 'l' ? '🔒 ' + (i === cur + 1 && pv ? 'جاوب صح على <b>' + l + '</b> ' + (l === 1 ? 'سؤال' : l === 2 ? 'سؤالين' : l <= 10 ? 'أسئلة' : 'سؤال') + ' بعد في <b>' + esc(KW[i - 1][0]) + '</b> وتنفتح' : 'تنفتح بعد جزيرة <b>' + esc(KW[i - 1][0]) + '</b>') : KW[i + 1] ? ipLeft(ip, KW[i + 1][0]) : 'آخر جزيرة 🏁'; return; }
   nm.querySelector('.kw-st').innerHTML = st === 'c' ? Array.from({ length: x[2] - x[1] + 1 }, (_, k) => '<i class="' + (x[1] + k < n ? 'f' : x[1] + k === n ? 'n' : '') + '"></i>').join('') : '';
   const left = x[2] - n + 1, nx = KW[i + 1];
   nm.querySelector('.kw-hint').innerHTML = st === 'd' ? 'خلّصتها ✓' : st === 'l' ? '🔒 تنفتح بعد جزيرة <b>' + esc(KW[i - 1][0]) + '</b>' : nx ? 'باقي <b>' + left + '</b> ' + (left === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(nx[0]) + '</b> 🔓' : 'آخر جزيرة 🏁'; }
@@ -1126,13 +1256,17 @@ const WT = { cur: { b: ['مبتدئ', 'مجتهد', 'متفوّق', 'نابغة'
   sol: { b: ['راصد', 'فلكي صغير', 'ملّاح فضاء', 'رائد فضاء', 'قائد مركبة', 'حارس المجرّة'], g: ['راصدة', 'فلكية صغيرة', 'ملّاحة فضاء', 'رائدة فضاء', 'قائدة مركبة', 'حارسة المجرّة'] },
   art: { b: ['هاوي', 'رسّام صغير', 'مزخرف', 'خطّاط', 'معماري', 'فنّان كبير'], g: ['هاوية', 'رسّامة صغيرة', 'مزخرفة', 'خطّاطة', 'معمارية', 'فنّانة كبيرة'] },
   hist: { b: ['قارئ', 'راوي', 'باحث', 'مؤرّخ', 'حكيم', 'شيخ المؤرّخين'], g: ['قارئة', 'راوية', 'باحثة', 'مؤرّخة', 'حكيمة', 'أستاذة المؤرّخين'] } };
-const WT_NAME = { isl: 'الجزر', cur: 'المناهج', cont: 'القارات', sol: 'مجرّة المنوعات', art: 'الفنون', hist: 'التاريخ' };
+const WT_NAME = { isl: 'الجزر', cur: 'مناهج الكويت', cont: 'القارات', sol: 'مجرّة المنوعات', art: 'الفنون', hist: 'التاريخ' };
 /* v976 (Khalid 2026-12-01 «لقب واحد للجميع», «رفيق للكل»): ONE title per world, «رفيق <host>», given by the world's host on the first visit; it turns gold after beating that world's boss. The 9 Kuwait titles are gone. */
 const wtGold = k => !!(((AR.h || {}).boss || {})[k] || {}).won;
 const WT1H = { isl: 'شيخ النواخذة', cont: 'ابن بطوطة', sol: 'ابن فرناس', art: 'سنان', hist: 'ابن خلدون', cur: 'ابن سينا' };
 const WT1 = k => !WT1H[k] ? '' : wtGold(k) ? WT1H[k] : (ktG() === 'g' ? 'رفيقة ' : 'رفيق ') + WT1H[k]; /* Khalid: after the boss the host hands over his own name as the title */
-const wtChip = k => WT1H[k] ? '<small class="wt-t' + (wtGold(k) ? ' gold' : '') + '">' + (wtGold(k) ? '✨ ' : '🎖 ') + esc(wtTitle(k)) + '</small>' : '';
-function wtTitle(k){ return WT1H[k] ? WT1(k) : wtTitleOld(k); }
+const wtChip = k => avTitle() ? '<small class="wt-t">' + esc(avTitle()) + '</small>' : '';
+/* Khalid 2026-12-07 «نعتمد الالقاب الجديدة وتلغي كل القديم»: the title is the title of the character the student wears (one per free sailor) */
+const AV_TT = { sb1: 'بولولوة', sb2: 'معصّب', sb3: 'سراي', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولوه', sg4: 'أم قبقب' };
+function avCur(){ const st = (S.home && S.home.student) || {}, a = st.avatar || (AR.h && (AR.h.avatar || AR.h.av)) || ''; return AV_OLD[a] || a; }
+function avTitle(a){ return AV_TT[a == null ? avCur() : (AV_OLD[a] || a)] || ''; }
+function wtTitle(k){ return avTitle(); }
 function wtTitleOld(k){ const g = ktG(), h = AR.h || {};
   if (!WT[k]) { const n = h.lvl && h.lvl.n; return n ? KT[g][kwCur(n)][0] : ''; }
   const w = (typeof WD !== 'undefined' && WD.find(x => x.k === k)) || null, n = w && w.isl ? w.isl.length : 6, pts = +((h.wpts || {})[k]) || 0;
@@ -1154,15 +1288,16 @@ ACTS['tt-back'] = () => { const el = document.getElementById('tt'); if (el) el.o
 /* promotion: once per new island (first visit only remembers where the player is) */
 function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov')) return void setTimeout(ktPromo, 1500); /* v921 (Khalid): Kuwait promotion only inside the Kuwait world; from another world it waits until the player enters Kuwait */ const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_kw_' + sid, c = kwCur(h.lvl.n), was = LS.get(k);
   LS.set(k, String(c)); if (was === null || !(c > Number(was))) return;
-  haptic && haptic(); FX.confetti && FX.confetti(2500);
-  modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3><img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt=""><b>' + esc(KW[c][0]) + '</b><small>الجزيرة ' + (c + 1) + ' من 9</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); }
+  const pop = () => { haptic && haptic(); FX.confetti && FX.confetti(2500);
+    modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + (lkBreakHtml('img/ar/kw/i' + (c + 1) + '.webp?v=1', 'kw' + (c + 1)) || '<img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">') + '<b>' + esc(KW[c][0]) + '</b><small>الجزيرة ' + (c + 1) + ' من 9</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); };
+  const age = lkAge('kw' + (c + 1)); if (age === 'stone' || ((age === 'ice' || age === 'bronze' || age === 'iron') && LK_AT['kw' + (c + 1)])) return void lkUnlock(c, pop, age === 'stone' ? '' : age); pop(); }
 ACTS['ar-kw'] = t => ACTS['ar-isl'](t); /* v836: Kuwait islands play by tap too */
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
 /* v831 (Khalid): no play button on island screens; tap a side island to turn it to the front, tap the front island to play */
 ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.contains(t) || performance.now() - (o.__mv || 0) < 250) return;
   const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (!t.classList.contains('front')) { o.__to = i; return; }
-  if (o.classList.contains('kw') && AR.h && AR.h.lvl.n <= 60 && i > kwCur(AR.h.lvl.n)) return toast('🔒 تنفتح بعد جزيرة ' + KW[i - 1][0]);
+  if (o.classList.contains('kw') && AR.h && AR.h.lvl.n <= 60 && i > kwCur(AR.h.lvl.n)) { const pv = ipr('isl:' + KW_K[i - 1]), l = pv ? Math.max(0, pv[1] - pv[0]) : 0; return toast(pv && i === kwCur(AR.h.lvl.n) + 1 ? '🔒 جاوب صح على ' + l + ' ' + (l === 1 ? 'سؤال' : l === 2 ? 'سؤالين' : l <= 10 ? 'أسئلة' : 'سؤال') + ' بعد في ' + KW[i - 1][0] + ' وتنفتح' : '🔒 تنفتح بعد جزيرة ' + KW[i - 1][0]); }
   if (t.classList.contains('lk')) return toast('🔒 تنفتح بعد جزيرة ' + t.dataset.h);
   const go = document.querySelector('.ar-go:not(.wd)'); if (go) ACTS['ar-play'](go); };
 function arOrb(){
@@ -1172,14 +1307,27 @@ function arOrb(){
   const els = [].slice.call(o.querySelectorAll('.ar-isl')), n = els.length, nm = document.getElementById('ar-onm'), red = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const kw = o.classList.contains('kw'), wd = o.classList.contains('wd'), key = kw ? 'kw' : wd ? 'wd' : 'sb'; AR.angs = AR.angs || {}; if (kw) { const c = kwCur(AR.h.lvl.n); if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = c * 2 * Math.PI / n; } }
   let ang = AR.angs[key] || 0, vel = 0, drag = null, idle = 0, last = performance.now(), fi = -1, moved = false;
-  const place = () => { const k = AR.k || 1, RX = Math.min(150, o.offsetWidth * .34) * k, RY = 64 * k; let best = -2, bi = 0;
-    els.forEach((e, i) => { const a = ang + (kw || wd ? -i : i) * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2, sc = (.38 + .67 * d) * k; /* v723: Kuwait trip runs right to left */
-      e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.3 + .7 * d).toFixed(2); e.style.filter = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')'; if (y > best) { best = y; bi = i; } });
-    if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => e.classList.toggle('front', i === bi)); return; } const f = els[bi], x = ((AR.h && AR.h.subjects) || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
-      nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
+  /* v1076 (Khalid «ظهور الكوكب بعد الكوكب مفاجئ… يظهر بسلاسة ونعومة فوق الكوكب الثاني»): when a world moving to the front passes a neighbour at the same depth,
+     it no longer jumps on top: the real one stays just under the neighbour while a copy of it (.ar-gh) fades in on top over the next bit of the turn */
+  const GH = red || n < 3 ? [] : els.map(e => { const g = e.cloneNode(true); g.classList.add('ar-gh'); g.removeAttribute('data-act'); g.setAttribute('aria-hidden', 'true'); g.tabIndex = -1; g.style.pointerEvents = 'none'; g.style.visibility = 'hidden'; g.__on = false; o.appendChild(g); return g; });
+  /* v1081 (Khalid «فيه ومضات»): two flashes came from the copy. 1) worlds were see-through (opacity .3–.7 in the middle), so «copy over neighbour over real» and «real over neighbour» were not the same picture and the hand-over blinked; worlds from the middle forward are now solid. 2) the front world's own animations restart when it becomes front, so the copy's pieces ran out of step; they are re-synced after every front change */
+  const ghSync = () => GH.forEach((g, i) => { if (!g.__on) return; try { const A = els[i].getAnimations({ subtree: true }), B = g.getAnimations({ subtree: true }); B.forEach((x, m) => { if (A[m]) x.currentTime = A[m].currentTime; }); } catch (er) {} });
+  let pa = ang, dir = 1; const GD = .14;
+  const place = () => { const k = AR.k || 1, RX = Math.min(Math.min(150, o.offsetWidth * .34) * k, wd && NB3 && innerWidth < 760 ? o.offsetWidth * .3 : 1e9), RY = 64 * k; /* Khalid 2026-12-07 «رتب الواجهة»: side worlds peek inside the screen instead of being cut */ let best = -2, bi = 0;
+    if (ang !== pa) { dir = ang > pa ? 1 : -1; pa = ang; }
+    const P = els.map((e, i) => { const a = ang + (kw || wd ? -i : i) * 2 * Math.PI / n, y = Math.cos(a); return { a, y, d: (y + 1) / 2, up: -Math.sin(a) * dir * (kw || wd ? 1 : 1) > 0 }; });
+    els.forEach((e, i) => { const { a, y, d } = P[i], sc = (.38 + .67 * d) * k * (!kw && !wd && n > 8 ? 1 - (1 - Math.max(.68, 8 / n)) * (1 - d) : 1); /* Khalid 2026-12-07 «زحمة»: more than 8 islands → side/back islands shrink, the front one keeps its size */ /* v723: Kuwait trip runs right to left */
+      const tf = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + sc.toFixed(3) + ')', op = GH.length ? Math.min(1, .3 + .7 * d / .45) : .3 + .7 * d, fl = 'brightness(' + (.55 + .45 * d).toFixed(2) + ')';
+      let z = d, gt = -1; if (GH.length && P[i].up && d > .45) { let lo = null; P.forEach((q, j) => { if (j !== i && !q.up && d - q.d >= 0 && d - q.d < GD && (!lo || q.d > lo.d)) lo = q; }); if (lo) { z = lo.d - .001; gt = (d - lo.d) / GD; } }
+      e.style.transform = tf; e.style.zIndex = Math.round(z * 1000); e.style.opacity = op.toFixed(2); e.style.filter = fl; if (y > best) { best = y; bi = i; }
+      const g = GH[i]; if (g) { if (gt >= 0) { if (!g.__on) { g.__on = true; g.style.visibility = ''; try { const A = e.getAnimations({ subtree: true }), B = g.getAnimations({ subtree: true }); B.forEach((x, m) => { if (A[m]) x.currentTime = A[m].currentTime; }); } catch (er) {} }
+          if (performance.now() - (g.__sy || 0) > 250) { g.__sy = performance.now(); try { const A = e.getAnimations({ subtree: true }), B = g.getAnimations({ subtree: true }); B.forEach((x, m) => { if (A[m] && x.currentTime !== A[m].currentTime) x.currentTime = A[m].currentTime; }); } catch (er) {} } g.style.transform = tf; g.style.zIndex = Math.round(d * 1000); g.style.filter = fl; const t = gt * gt * (3 - 2 * gt); g.style.opacity = (op * t).toFixed(3); }
+        else if (g.__on) { g.__on = false; g.style.visibility = 'hidden'; } } });
+    if (fi !== bi) { fi = bi; if (kw || wd) { (kw ? arKwInfo : arWdInfo)(bi); els.forEach((e, i) => { e.classList.toggle('front', i === bi); if (GH[i]) GH[i].classList.toggle('front', i === bi); }); if (GH.length) requestAnimationFrame(ghSync); return; } const f = els[bi], x = ((AR.h && AR.h.subjects) || []).find(y => y.s === f.dataset.s), pl = nm.querySelector('.ar-pill'), c = x && !f.classList.contains('soon') ? x.now || 0 : 0;
+      nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } if (pb && pb.dataset.st !== f.dataset.s) { pb.dataset.st = f.dataset.s; stLine(); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); if (p && p.L) { const ds = nm.querySelector('.kw-st'), pv = i > 0 && p.L[i - 1], l = pv ? Math.max(0, pv[1] - pv[0]) : 0; if (ds) ds.innerHTML = !f.classList.contains('lk') && i === p.cur && !p.done ? ipBar(p.ip) : ''; ht.innerHTML = f.classList.contains('lk') ? '🔒 ' + (i === p.cur + 1 && pv ? 'جاوب صح على <b>' + l + '</b> ' + (l === 1 ? 'سؤال' : l === 2 ? 'سؤالين' : l <= 10 ? 'أسئلة' : 'سؤال') + ' بعد في <b>' + esc(f.dataset.h) + '</b> وتنفتح' : 'تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>') : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? ipLeft(p.ip, els[i + 1].dataset.n) : 'آخر جزيرة 🏁'; } else { const ds = nm.querySelector('.kw-st'); if (ds) ds.innerHTML = p && !f.classList.contains('lk') && i === p.cur && !p.done ? Array.from({ length: WX_PER }, (_, k) => '<i class="' + (k < p.inSt ? 'f' : k === p.inSt ? 'n' : '') + '"></i>').join('') : ''; } ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
-    else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!kw && !red && (idle += dt) > 1500) ang += .00016 * dt; /* v860 all orbits turn counter-clockwise; v859 (Khalid): the worlds orbit turns slowly by itself like the island orbits */ }
+    else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!red && !S.kwd && !(AR.w === 'cur' && stOn()) && !document.querySelector('.modal-back') && (idle += dt) > 1500) ang += .00016 * dt; /* v1118 (Khalid «الجزيرة تلف للحين»): no self-turning in study mode or while a sheet is open, so the chosen subject stays in front */ /* v1181 (Khalid «اتفقنا ان توقف بس في المناهج وضع المذاكرة»): the Kuwait islands turn by themselves too */ /* v860 all orbits turn counter-clockwise; v859 (Khalid): the worlds orbit turns slowly by itself like the island orbits */ }
     place(); requestAnimationFrame(tick); };
   o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
   o.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) { moved = true; o.__mv = performance.now(); } ang = drag.a + dx / 140; const dt = e.timeStamp - drag.pt; if (dt > 0) vel = (e.clientX - drag.px) / 140 / dt; drag.px = e.clientX; drag.pt = e.timeStamp; });
@@ -1192,19 +1340,25 @@ function arOrb(){
 }
 /* v652 (Khalid approved plan): rounds 1-10 a day = full points, 11-20 = half, after that just for fun */
 /* v846: the player's own name on the card (class students: their name; solo «beat 945» → «لاعب 945») */
-function arMyName(){ const st = (S.home && S.home.student) || {}, nm = String(st.name || (AR.h && AR.h.nick) || '').trim(), m = /^beat\s*(\d+)$/i.exec(nm); return m ? 'لاعب ' + m[1] : nm; }
+/* v1070 (Khalid «beater ورقم» → «طبق»): the server's default nick «beat 945» shows as «Beater945» everywhere (text nodes, share canvas, share text) */
+const NK_RE = /\bbeat\s?(\d+)\b/gi, nkT = v => String(v == null ? '' : v).replace(NK_RE, 'Beater$1');
+function nkSwap(r){ if (!r) return; if (r.nodeType === 3) { const v = r.nodeValue; if (v && /beat\s?\d/i.test(v)) { const n = nkT(v); if (n !== v) r.nodeValue = n; } return; }
+  if (r.nodeType !== 1 || !/beat\s?\d/i.test(r.textContent || '')) return; const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) nkSwap(n); }
+try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') nkSwap(m.target); else m.addedNodes.forEach(nkSwap); })); const go = () => { nkSwap(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); } catch(e){}
+function arMyName(){ const st = (S.home && S.home.student) || {}, nm = String(st.name || (AR.h && AR.h.nick) || '').trim(); return nkT(nm); }
 /* v846 (Khalid «الكلام اللي تحت وايد»): the rounds-left line shows only near the daily cap */
 function arCapLine(n){ if (n < 7) return ''; return '<p class="ar-cap' + (n >= 10 ? ' lo' : '') + '">' + (n < 10 ? 'باقي لك <b>' + (10 - n) + '</b> ' + (10 - n === 1 ? 'جولة' : 'جولات') + '' : n < 20 ? 'بنص النقاط · باقي <b>' + (20 - n) + '</b>' : 'خلصت نقاط اليوم') + '</p>'; }
 /* v729 (Khalid): the island screen never scrolls; on short phones the islands shrink to fit */
-function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw|wd|sb)\b/.test(o.className)) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0);
+function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw|wd|sb)\b/.test(o.className)) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0); if (document.documentElement.classList.contains('embed')) $app.scrollTop = 0;
   const nm = document.getElementById('ar-onm'), ar = o.closest('.ar') || o.parentElement; o.style.transition = 'none'; if (nm) nm.style.transition = 'none'; /* reduced-motion's global .01ms transition made new heights/margins read back as the old ones */ o.style.height = ''; o.style.removeProperty('margin-top'); if (nm) nm.style.removeProperty('margin-top'); AR.k = 1; const an = (o.getAnimations ? o.getAnimations() : []).filter(x => { try { return isFinite(x.effect.getComputedTiming().endTime); } catch (e) { return false; } }).map(x => [x, x.currentTime]); an.forEach(x => { try { x[0].finish(); } catch (e) {} }); /* v858: infinite animations can't finish() (it threw and stopped the orbit) */ /* v853: measure the real layout, not the zoom-in frame */
   /* v871 (Khalid «وحد اماكن العناوين وحجم المدار»): one rule for every orbit (worlds, Kuwait, curricula, inner worlds).
      The name sits at the same height on every screen (where the worlds screen had it, ~110px above the tab bar), the front island
      ends 14px above it, and the island size k comes only from the screen size (the band between the tallest header — title, online
      pill and level card — and the name), so islands, spacing and the ellipse are the same on every orbit. */
-  const nav = document.querySelector('.s-nav'), nr = nav && nav.getBoundingClientRect(), lap = innerWidth >= 760, bot = (nr && nr.height ? nr.top : innerHeight - 80) - (lap ? 12 : 8), nmH = lap && nm ? (() => { let t = nm.scrollHeight; for (let e = nm.nextElementSibling; e; e = e.nextElementSibling) { const cs = getComputedStyle(e); if (cs.position === 'static' && cs.display !== 'none') t += e.offsetHeight + (parseFloat(cs.marginTop) || 0); } return Math.max(44, Math.min(101, t + 14)); })() : 101, nameTop = bot - nmH, /* v1010 (Khalid «فراغ بين الشريط السفلي والكلام»): on wide screens the name block keeps only its real height above the tab bar */ GAP = 14, sh = innerHeight < 600 && !!ar.querySelector('.ar-me'); ar.classList.toggle('ar-short', sh); /* v950: short laptop windows (zoom 110%+, toolbars) squeezed the islands into the level card; hide the online pill there (-48px) and give its room to the islands */ const wh0 = (lap || ar.classList.contains('ar-cw')) && !ar.querySelector('.ci-top') && [...ar.querySelectorAll('.wd-h,.wd-top,.ar-me,.kw-mix')].filter(e => e.offsetHeight && getComputedStyle(e).display !== 'none'), top = wh0 && wh0.length ? Math.max.apply(null, wh0.map(e => e.getBoundingClientRect().bottom)) + 6 : ar.getBoundingClientRect().top + (sh ? 152 : 200); /* v1008 (Khalid «الجزر مو اكبر ع اللاب توب وفيه فرغ فوق»): laptop worlds screen starts right under the real title (the online pill sits beside it), so the islands use all the free height */ /* v959: laptop worlds screen: only the title is above the orbit, so the islands use that room (no big gap) and the hint keeps 24px above the tab bar */
-  const k = Math.max(.5, Math.min(lap || innerWidth >= 600 ? 2.1 : /\bwd\b/.test(o.className) || ar.classList.contains('ar-cw') ? 1.8 : 1.6, (nameTop - GAP - top) / (lap && innerHeight < 760 ? 215 : 260))); /* v981: the worlds screen may grow a little more on tall phones */ /* islands span 256k from the back island top to the front island bottom */
+  const nav = document.querySelector('.s-nav'), nr = nav && nav.getBoundingClientRect(), lap = innerWidth >= 760, bot = (nr && nr.height ? nr.top : NB3 ? (() => { const sd = innerHeight > innerWidth && document.querySelector('#nb3:not([hidden]) .nb3-side'), r = sd && sd.getBoundingClientRect(); return r && r.height ? r.top + 2 : innerHeight - 90; })() /* Khalid 2026-12-07: keep the name + dots above the bottom row (icons + chest) */ : innerHeight - 80) - (lap ? 12 : 8), shortH = innerHeight < 780, nmH = nm ? (() => { let t = nm.scrollHeight; for (let e = nm.nextElementSibling; e; e = e.nextElementSibling) { const cs = getComputedStyle(e); if (cs.position === 'static' && cs.display !== 'none') t += e.offsetHeight + (parseFloat(cs.marginTop) || 0); } return lap ? Math.max(44, Math.min(101, t + 14)) : Math.max(/\b(wd|k3)\b/.test(o.className) || ar.classList.contains('ar-cw') ? (shortH ? 44 : 101) : 150, Math.min(170, t + 14)); })() : 101, /* v1181: the island text is filled after this fit and changes as the orbit turns (bar + «عرفت…» + «باقي…» only on the current island), so island orbits always keep room for the tallest block */ /* v1181 (Khalid, iPhone Duo inner screen portrait): phones/tablets under 760 wide also keep the whole name block (bar + «عرفت… / باقي…») above the tab bar */ /* v1180 (Khalid, iPhone Duo outer screen): on short screens the name block keeps its full height (bar + «عرفت… / باقي…») above the tab bar */ nameTop = bot - nmH, /* v1010 (Khalid «فراغ بين الشريط السفلي والكلام»): on wide screens the name block keeps only its real height above the tab bar */ GAP = 14, sh = innerHeight < 600 && !!ar.querySelector('.ar-me'); ar.classList.toggle('ar-short', sh); /* v950: short laptop windows (zoom 110%+, toolbars) squeezed the islands into the level card; hide the online pill there (-48px) and give its room to the islands */ const wh0 = (lap || ar.classList.contains('ar-cw')) && !ar.querySelector('.ci-top') && [...ar.querySelectorAll('.wd-h,.wd-top,.ar-me,.kw-mix:not(.cw-st)')].filter(e => e.offsetHeight && getComputedStyle(e).display !== 'none'), top = NB3 && /\bwd\b/.test(o.className) ? Math.max(0, ar.getBoundingClientRect().top) + 84 /* Khalid 2026-12-07: no title on the worlds screen, only the slim top bar */ : wh0 && wh0.length ? Math.max.apply(null, wh0.map(e => e.getBoundingClientRect().bottom)) + 6 : ar.getBoundingClientRect().top + (sh ? 152 : 200); /* v1008 (Khalid «الجزر مو اكبر ع اللاب توب وفيه فرغ فوق»): laptop worlds screen starts right under the real title (the online pill sits beside it), so the islands use all the free height */ /* v959: laptop worlds screen: only the title is above the orbit, so the islands use that room (no big gap) and the hint keeps 24px above the tab bar */
+  const k = (NB3 && innerWidth > innerHeight && innerHeight < 700 ? .82 : 1) /* Khalid 2026-12-07: short landscape phones: islands covered the title and the back button → 18% smaller */ * Math.max(.5, Math.min(NB3 && /\bwd\b/.test(o.className) && innerHeight > innerWidth ? 1.85 : lap || innerWidth >= 600 ? 2.1 : /\bwd\b/.test(o.className) ? (NB3 && innerHeight > innerWidth ? 1.85 : 1.8) : ar.classList.contains('ar-cw') ? 1.8 : 1.6, (nameTop - GAP - top) / (lap && innerHeight < 760 ? 215 : 260))); /* v981: the worlds screen may grow a little more on tall phones */ /* islands span 256k from the back island top to the front island bottom */
   o.style.height = Math.round(320 * k) + 'px'; AR.k = k;
+  { const rg = o.querySelector('.ar-ring'); if (rg) { if (k < 1) { rg.style.width = Math.round(Math.min(150, o.offsetWidth * .34) * k * 2.2) + 'px'; rg.style.height = Math.round(132 * k) + 'px'; } else { rg.style.removeProperty('width'); rg.style.removeProperty('height'); } } } /* Khalid 2026-12-07 «الجزر صغيرة وبعيدة»: on short screens the islands shrank but the dashed ring kept its full size */
   const isl = o.querySelector('.ar-isl'); if (isl) { const fb = isl.offsetTop + isl.offsetHeight / 2 + 64 * k + isl.offsetHeight / 2 * 1.05 * k; /* front island: centre + RY, scale 1.05k (see place in arOrb) */
     o.style.setProperty('margin-top', (parseFloat(getComputedStyle(o).marginTop) || 0) + Math.round(nameTop - GAP - fb - o.getBoundingClientRect().top) + 'px', 'important');
     if (nm) nm.style.setProperty('margin-top', (parseFloat(getComputedStyle(nm).marginTop) || 0) + Math.round(nameTop - nm.getBoundingClientRect().top) + 'px', 'important'); }
@@ -1220,22 +1374,26 @@ function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw
    the player's grade (asked once for solo players); قارات العالم + المجموعة الشمسية show «قريباً» until their questions are wired.
    Each world has a moving part that circles it while it is in front (boat, pencil, plane, rocket). */
 const WD = [
-  { k: 'isl', n: 'جزر الكويت', d: 'لهجتنا وتراثنا وديرتنا', mv: 'boat', c: '#39C7CF', open: 1 },
-  { k: 'cur', n: 'المناهج', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
-  { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
-  { k: 'sol', n: 'مجرّة المنوعات', d: 'ألغاز ومشاهير وكرتون وجسم الإنسان وفضاء', mv: 'rocket', c: '#FFB340', open: 0, isl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] },
-  { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, isl: ['colors', 'khatt', 'arch', 'craft'] },
-  { k: 'hist', n: 'التاريخ', d: 'السيرة والخلفاء والعلماء والحضارات', mv: 'camel', c: '#E0A050', open: 0, isl: ['seerah', 'prophets', 'caliphs', 'states', 'scholars', 'ancient', 'voyages'] },
+  { k: 'isl', n: 'جزر الكويت', d: 'ثلاث تحديات وأسئلة منوعة', mv: 'boat', c: '#39C7CF', open: 1 },
+  { k: 'cur', n: 'مناهج الكويت', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
+  { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, soon: 1, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
+  { k: 'sol', n: 'مجرّة المنوعات', d: 'ألغاز ومشاهير وكرتون وجسم الإنسان وفضاء', mv: 'rocket', c: '#FFB340', open: 0, soon: 1, isl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] },
+  { k: 'art', n: 'الفنون', d: 'ألوان وخط عربي وعمارة وحِرف', mv: 'brush', c: '#FF6FA8', open: 0, soon: 1, isl: ['colors', 'khatt', 'arch', 'craft'] },
+  { k: 'hist', n: 'التاريخ', d: 'السيرة والخلفاء والعلماء والحضارات', mv: 'camel', c: '#E0A050', open: 0, soon: 1, isl: ['seerah', 'prophets', 'caliphs', 'states', 'scholars', 'ancient', 'voyages'] },
   /* v988 (Khalid 2026-12-02): sports world shown as «قريباً» until its islands get 60 questions each and art */
   { k: 'sport', n: 'الرياضة', d: 'كورة وأولمبياد وأبطال', mv: 'ball', c: '#34C759', open: 0, soon: 1, isl: ['football', 'olympics', 'ballgames', 'kuwait', 'heroes'] }];
+/* beta (Khalid card «نخلطها ونلغي العوالم» 2026-12-07): the hidden worlds are gone; their questions now play inside the 3 Kuwait challenges */
+for (let i = WD.length - 1; i >= 0; i--) if (WD[i].soon) WD.splice(i, 1);
+/* beta (Khalid 2026-12-07 «صفي صار داخل جزر الكويت؟»): «صفّي» is its own world on the first screen, next to جزر الكويت and المناهج (not a 4th Kuwait island) */
+WD.splice(1, 0, { k: 'cls', n: 'صفّي', d: 'تحدي الصف', mv: 'none', c: '#5AA9FF', open: 1 });
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || psBtn()) + '</div>'; }
 /* a world with its own islands (payload.w) is open once the server lists at least one of its subjects ('cont:asia' …) */
-const wdHas = w => !w.soon && (!!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0)));
+const wdHas = w => !w.soon && !(S.kwd && w.k !== 'isl') && (!!w.open || !!(w.isl && AR.h && (AR.h.subjects || []).some(x => x.s.indexOf(w.k + ':') === 0)));
 /* v976 (Khalid «نعم» 2026-12-01): worlds unlock in a chain by islands the player opened himself (Kuwait + every other world except المناهج; each world's first island doesn't count):
    القارات after 4, مجرّة المنوعات after 10 (4+6), الفنون after 18 (+8). v989: applies to everyone, even worlds already played. */
 const WD_LOCK = { cont: 4, sol: 10, art: 18 };
-function wdIslN(){ const h = AR.h || {}; let n = h.lvl ? kwCur(h.lvl.n) : 0;
+function wdIslN(){ const h = AR.h || {}; if (h.iprog) return Object.keys(h.iprog).filter(k => /^(isl|cont|sol|art|hist):/.test(k) && h.iprog[k][0] >= h.iprog[k][1]).length; /* v1129 islands finished = 75% known */ let n = h.lvl ? kwCur(h.lvl.n) : 0;
   WD.forEach(w => { if (w.isl && h.wpts && (+h.wpts[w.k] || 0) > 0) { const p = wxProg(w); if (p) n += p.cur; } }); return n; }
 function wdNeed(w){ const h = AR.h || {}, m = WD_LOCK[w.k]; if (!m || !h.lvl) return 0; /* v989 (Khalid 2026-12-02): no grandfathering, the chain applies to everyone */ const n = wdIslN(); return n < m ? m - n : 0; }
 const wdOpen = w => wdHas(w) && !wdNeed(w);
@@ -1246,13 +1404,16 @@ function wdSrc(s){ if (kwIx(s) >= 0) return 'img/ar/kw/i' + (kwIx(s) + 1) + '.we
 /* v847 (Khalid «العوالم الثانية نفس الكويت»): each world has its own progress from the points earned in it (server arena_home.wpts).
    3 stations per island, 100 points per station; island i opens after island i-1. Without wpts (older server) every island is open. */
 const WX_ST = 100, WX_PER = 3;
-function wxProg(w){ const h = AR.h || {}; if (!h.wpts) return null; const pts = +h.wpts[w.k] || 0, n = w.isl.length, st = Math.floor(pts / WX_ST), cur = Math.min(n - 1, Math.floor(st / WX_PER)), done = st >= n * WX_PER;
+function wxProg(w){ const h = AR.h || {}; if (h.iprog) { const L = w.isl.map(k => h.iprog[w.k + ':' + k] || [0, 1, 0]), n = L.length; let cur = L.findIndex(p => p[0] < p[1]); const done = cur < 0; if (done) cur = n - 1; return { pts: +((h.wpts || {})[w.k]) || 0, n, cur, done, ip: L[cur], L }; } /* v1129 islands by questions known */
+  if (!h.wpts) return null; const pts = +h.wpts[w.k] || 0, n = w.isl.length, st = Math.floor(pts / WX_ST), cur = Math.min(n - 1, Math.floor(st / WX_PER)), done = st >= n * WX_PER;
   return { pts, n, cur, done, inSt: st - cur * WX_PER, left: WX_ST - pts % WX_ST, frac: (pts % WX_ST) / WX_ST }; }
-function arWxCard(w, p){ const h = AR.h || {};
-  return '<div class="ar-me ar-me2 ar-me3 wx-me"><button class="ar-ttb" data-act="s-av" aria-label="شخصيتي">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'sb1') + '</button>' +
-    '<button class="ar-lvb" data-act="ar-lvs" data-k="' + w.k + '" aria-label="لقبي"><span class="r1"><b class="ar-nm">' + esc(arMyName()) + '</b><b>الجزيرة ' + (p.cur + 1) + ' من ' + p.n + '</b></span>' + wtChip(w.k) +
-    '<span class="kw-trip">' + w.isl.map((x, i) => '<i class="' + (i < p.cur || p.done ? 'd' : i === p.cur ? 'c' : '') + '"' + (i === p.cur && !p.done ? ' style="--p:' + Math.round((p.inSt + p.frac) / WX_PER * 100) + '%"' : '') + '></i>').join('') + '</span>' +
-    '<span class="r2"><span>' + (p.done ? 'خلّصت كل الجزر ✓' : 'باقي <b>' + p.left + '</b> نقطة للمحطة الجاية') + '</span><small>' + ((((h.boss || {})[w.k] || {}).won) ? '<span class="wx-stamp" title="فزت بالمواجهة الأخيرة">🏅</span>' : '🏁') + '</small></span></button></div>'; }
+/* v1106 (Khalid 👍 «البطاقة تعرض المستوى لجميع العوالم»): one level card in every world = overall level (lvlAll), one bar, points to next level; island progress lives under the island name */
+function arLvCard(h, k){ const l = h.lvlAll || h.lvl || {}, st = (S.home && S.home.student) || {}, pc = l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
+  return '<div class="ar-me ar-me2 ar-me3 wx-me cw-me"><button class="ar-ttb" data-act="s-av" aria-label="شخصيتي">' + avI(h.avatar || st.avatar || 'sb1') + '</button>' +
+    '<button class="ar-lvb" data-act="ar-lvs" data-k="' + k + '" aria-label="لقبي"><span class="r1"><b class="ar-nm">' + esc(arMyName()) + '</b><b>المستوى ' + (l.n || 1) + '</b></span>' + wtChip(k) +
+    '<span class="cw-bar"><i style="width:' + pc + '%"></i></span>' +
+    '<span class="r2"><span>' + ((l.n || 1) < 60 ? 'باقي <b>' + Math.max(0, (l.need || 0) - (l.into || 0)) + '</b> نقطة للمستوى ' + ((l.n || 1) + 1) : '⭐ ' + (l.stars || 0)) + '</span></span></button></div>'; }
+function arWxCard(w, p){ return arLvCard(AR.h || {}, w.k); }
 /* v848 (Khalid, ChatGPT moving parts): islands inside the art and history worlds move like the curricula islands (only the front one animates) */
 const WXF_SZ = { colors: [250, 300], khatt: [236, 308], arch: [236, 337], craft: [243, 292], cartoon: [245, 307], seerah: [318, 380], caliphs: [314, 405], states: [305, 368], scholars: [316, 403], kuwait: [391, 383], ancient: [372, 378], voyages: [366, 394], mercury: [500, 520], venus: [500, 520], earth: [500, 520], mars: [500, 520], jupiter: [382, 416], saturn: [500, 520], uranus: [500, 520], neptune: [381, 407], asia: [420, 389], africa: [420, 393], europe: [420, 389], americas: [420, 369], oceania: [420, 386] };
 const wxT = (x, y, d) => '<i class="fx-tw" style="left:' + x + '%;top:' + y + '%;animation-delay:' + (d || 0) + 's"></i>';
@@ -1305,10 +1466,10 @@ function wxArt(s){ const m = /^(\w+):(\w+)$/.exec(s || ''), k = m && m[2], im = 
   return k && WXF[k] ? '<span class="isl-g wx-g" style="aspect-ratio:' + WXF_SZ[k][0] + '/' + WXF_SZ[k][1] + ';--isl:url(' + wdSrc(s) + ')">' + im + WXF[k] + '</span>' : im; }
 function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), list = w.isl.map(k => w.k + ':' + k), p = wxProg(w), first = p ? list[p.cur] : list.find(x => on.indexOf(x) >= 0) || list[0];
   sPage('ar', '<div class="ar ar-wx">' + wdTop(w.n) + (p ? arWxCard(w, p) : '') + '<div class="ar-orb sb wx" id="ar-orb"><div class="ar-ring"></div>' + list.map((s, i) => { const ok = on.indexOf(s) >= 0, d = arSubj(s), lk = ok && p && i > p.cur;
-      return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + wxArt(s) + '' + (ok ? lk ? '<em class="kw-lock">🔒</em>' : '' : '<em>قريباً</em>') + '</button>'; }).join('') +
-    '</div><div class="ar-onm" id="ar-onm"><b></b><small class="isl-t"></small><small class="wx-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' + arBossBtn(w, p) +
+      return '<button class="ar-isl' + (ok ? '' : ' soon') + (lk ? ' lk' + (lkAge(s) ? ' age age-' + lkAge(s) : '') : '') + '" style="--c:' + AR_COL[d.c][0] + '" data-act="ar-isl" data-s="' + esc(s) + '" data-n="' + esc(d.n) + '" data-h="' + (lk ? esc(arSubj(list[i - 1]).n) : '') + '" aria-label="' + esc(d.n) + '"><span class="ar-glow"></span>' + (lk && lkAge(s) ? '<img class="lk-img" src="' + lkSrc(s) + '" alt="" draggable="false" decoding="sync" data-k="' + esc(s) + '">' : wxArt(s)) + '' + (ok ? lk ? (lkAge(s) ? '' : '<em class="kw-lock">🔒</em>') : '' : '<em>قريباً</em>') + '</button>'; }).join('') +
+    '</div><div class="ar-onm" id="ar-onm"><b></b><small class="isl-t"></small><span class="kw-st"></span><small class="wx-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' + arBossBtn(w, p) +
     '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(first) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) + '</div>');
-  arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck(w.k); }
+  arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck(w.k); lkWxCheck(w, p, list); }
 /* v955 boss round «الزعيم» (Khalid card «إيه، سوها» 2026-12-01): opens after every island of a world, 5 questions that get harder, 4 of 5 wins, once a day, +100 and a gold stamp. Server: sql/arena_boss.sql (arena_boss_start, arena_home.boss) */
 function arBossBtn(w, p){ if (!p || !p.done || !AR_HOST[w.k]) return ''; const b = ((AR.h || {}).boss || {})[w.k] || {};
   return '<button class="ar-boss' + (b.today ? ' off' : '') + (b.won ? ' won' : '') + '" data-act="ar-boss" data-w="' + esc(w.k) + '"><span class="bi">' + (b.won ? '🏅' : '👑') + '</span><span><b>' + (b.today ? esc(arShort(AR_HOST[w.k][0])) + ' ينتظرك بكرة' : b.won ? 'واجه ' + esc(arShort(AR_HOST[w.k][0])) + ' مرة ثانية' : 'المواجهة الأخيرة مع ' + esc(arShort(AR_HOST[w.k][0]))) + '</b><small>' + (b.today ? 'جولة وحدة كل يوم' : '٥ أسئلة تصعب · ٤ صح تفوز بـ ١٠٠ نقطة') + '</small></span></button>'; }
@@ -1327,12 +1488,14 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="img/ar/w/' + w.k + '.webp?v=1" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>قريباً</em>') + '</button>').join('') +
+  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 }
 function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
-  nm.querySelector(':scope > b').textContent = w.n;
-  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? ' · قريباً' : w.k === 'isl' ? ' · الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9' : w.k === 'cur' && h.grade ? ' · الصف ' + h.grade : ''));
+  /* v1230 (Khalid 2026-12-05 «نخلي الباقي بس بدون اسم»): worlds being reworked stay on the orbit, locked, without their name */
+  nm.querySelector(':scope > b').textContent = w.soon ? 'عالم جديد' : w.n;
+  if (w.soon) { nm.querySelector('.wd-inf').textContent = '🔒 قريباً'; const pl0 = nm.querySelector('.ar-pill'); if (pl0) pl0.hidden = true; const g0 = document.querySelector('.ar-go.wd'); if (g0) { g0.classList.add('off'); g0.querySelector('span').textContent = 'قريباً'; } return; }
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (K3_ON ? (k3Hi() + 1) + ' من 3' : (kwCur(h.lvl.n) + 1) + ' من 9') : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : w.k === 'cls' ? (S.solo ? ' · ادخل صفك برمز معلمك وتحدَّ ربعك' : S.home && S.home.played_today ? ' · لعبت جولة اليوم ✓' : ' · جولة اليوم تنتظرك') : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
 /* v994 (Khalid «بايخ الدخان»): smoke removed; locked world = grey + dim + «n/m 🏝» pill, colour returns in the unlock popup. wdFog kept unused. v992: the smoke is now a real looping clip (Higgsfield, animated webp with alpha); each world turns it to its own angle/flip. v990 (Khalid 2026-12-02 «دخان يلف… كل ما يقرب يخف… لون كل عالم»): locked world = swirling smoke in the world's own colour; thinner as the player nears the unlock; each world turns it at its own angle, flip and speed */
@@ -1350,9 +1513,10 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
   try { localStorage.setItem(key, JSON.stringify(open)); } catch(e){}
   if (!Array.isArray(old)) return; const nw = open.filter(k => old.indexOf(k) < 0); if (!nw.length) return;
   const i = WD.findIndex(x => x.k === nw[0]), w = WD[i]; haptic && haptic(); setTimeout(() => { try { FX.win(); } catch(e){} haptic && haptic(); }, 1250);
-  modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>'); }
+  const pop = () => modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>');
+  lkUnlockWorld(w, i, pop); }
 /* v990: the unlock popup clears the smoke (it swells, spreads and fades while the world regains colour) */
-function wdBreakHtml(w){ return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
+function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
 function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700);
   sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
@@ -1373,20 +1537,147 @@ function cwRepBody(d, rows){ const subs = (rows || []).filter(r => AR_SHOW.index
   return '<div class="cw-big"><b>' + tot + '</b><span>سؤال حليته ' + CW_P[d][1] + '</span></div>' + (best ? '<p class="cw-best">أقوى مادة: <b>' + esc(best.s) + '</b></p>' : '') +
     subs.map(r => { const im = AR_IMG[r.s], a = Math.round(100 * acc(r)); return '<div class="cw-row' + (r === wk ? ' w' : '') + '">' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '<i></i>') + '<div class="cw-rb"><div class="cw-rh"><b>' + esc(r.s) + '</b><span>' + r.n + ' سؤال' + (prim ? ' · ' + '★'.repeat(a >= 85 ? 3 : a >= 60 ? 2 : 1) : ' · ' + a + '٪') + '</span></div><div class="cw-pb"><i style="width:' + Math.max(6, Math.round(100 * r.n / mx)) + '%"></i></div></div></div>'; }).join('') +
     (wk ? '<button class="btn cw-prac" data-act="ar-play" data-s="' + esc(wk.s) + '" data-ok="1">تدرّب على ' + esc(wk.s) + '</button>' : ''); }
-async function cwRepShow(d){ const box = document.getElementById('cw-rb'); if (!box) return; AR.cwD = d;
+async function cwRepShow(d){ const box = document.getElementById('cw-rb'); if (!box) return; AR.cwD = d; const C = AR.cwC = AR.cwC || {};
+  /* v1171 (Khalid «تغلق وتفتح بسرعه النافذة مو ثابتة»): switching tabs keeps the old numbers (dimmed, same height) until the new ones come, and each period is kept so going back is instant */
   document.querySelectorAll('.cw-tabs button').forEach(b => b.setAttribute('aria-selected', +b.dataset.d === d ? 'true' : 'false'));
-  box.innerHTML = '<p class="cw-emp">لحظة…</p>';
-  try { const rows = await rpc('arena_report', { p_token: S.token, p_days: d }); if (AR.cwD === d && document.getElementById('cw-rb')) document.getElementById('cw-rb').innerHTML = cwRepBody(d, rows); }
-  catch (e) { if (AR.cwD === d && document.getElementById('cw-rb')) document.getElementById('cw-rb').innerHTML = '<p class="cw-emp">ما قدرنا نجيب التقرير الحين، جرّب بعد شوي.</p>'; } }
-ACTS['cw-rep'] = () => { modal('<div class="cw-sh"><div class="cw-hd"><b>تقريري</b><button class="cw-x" data-act="close-modal" aria-label="إغلاق">✕</button></div><div class="cw-tabs" role="tablist">' + [1, 7, 30].map(d => '<button role="tab" data-act="cw-rep-t" data-d="' + d + '">' + CW_P[d][0] + '</button>').join('') + '</div><div id="cw-rb"></div></div>'); cwRepShow(7); };
+  const put = h => { const el = document.getElementById('cw-rb'); if (AR.cwD !== d || !el) return; el.style.minHeight = ''; el.classList.remove('ld'); el.innerHTML = h; };
+  if (C[d]) put(C[d]); else if (box.children.length) { box.style.minHeight = box.offsetHeight + 'px'; box.classList.add('ld'); } else box.innerHTML = '<p class="cw-emp">لحظة…</p>';
+  try { const rows = await rpc('arena_report', { p_token: S.token, p_days: d }); C[d] = cwRepBody(d, rows); put(C[d]);
+    [1, 7, 30].forEach(k => { if (!C[k] && !(AR.cwP || (AR.cwP = {}))[k]) { AR.cwP[k] = 1; rpc('arena_report', { p_token: S.token, p_days: k }).then(r => { C[k] = cwRepBody(k, r); }).catch(() => {}).then(() => { AR.cwP[k] = 0; }); } }); }
+  catch (e) { if (!C[d]) put('<p class="cw-emp">ما قدرنا نجيب التقرير الحين، جرّب بعد شوي.</p>'); } }
+ACTS['cw-rep'] = () => { AR.cwC = {}; modal('<div class="cw-sh"><div class="cw-hd"><b>تقريري</b><button class="cw-x" data-act="close-modal" aria-label="إغلاق">✕</button></div><div class="cw-tabs" role="tablist">' + [1, 7, 30].map(d => '<button role="tab" data-act="cw-rep-t" data-d="' + d + '">' + CW_P[d][0] + '</button>').join('') + '</div><div id="cw-rb"></div></div>'); cwRepShow(7); };
 ACTS['cw-rep-t'] = t => cwRepShow(+t.dataset.d);
-function arCurDraw(){ const h = AR.h, subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة');
-  const chip = '<button class="wd-chip" data-act="' + (S.solo ? 'ar-grade' : 'ar-isl') + '">' + (h.grade ? 'الصف <b>' + h.grade + '</b>' : 'كل الصفوف') + '</button>';
-  sPage('ar', '<div class="ar ar-cw">' + wdTop('المناهج', chip) + cwMeHtml(h) +
-    (subs.length ? arOrbHtml(subs, ['عامة'], 'sb') + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">أسئلة صفك تنضاف قريب.</p>') + '</div>');
-  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck('cur'); }
-function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (!wdOpen(w)) return wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
-  if (w.k === 'cur' && S.solo && !AR.h.grade) return arGradeAsk();
+function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة'); if (stOn() && stpG()) subs = AR_SHOW.filter(x => x !== 'عامة').map(x => (h.subjects || []).find(y => y.s === x) || { s: x }); /* study mode: subjects of the chosen grade, any stage */
+  if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f; else AR.stpCap = 1; /* Khalid 2026-12-07 «زحمة»: nothing picked in «موادي» → the orbit shows at most 8 subjects (AR_SHOW order); the student adds others from «موادي» */
+    /* v1178 (Khalid «اخترت صف ابتدائي وفيه مواد فيزيا او كيميا… شنو السيناريو؟»): with a grade chosen, only subjects that have lessons in that grade show; otherwise physics for a grade-1 child played the nearest grade (10th). Subject info loads once, then the world redraws. */
+    const g = stpG(); if (g) { const miss = subs.filter(x => !ST.info[x.s]); if (miss.length && !AR.stpL && !AR.stpF) { AR.stpL = 1; Promise.all(miss.map(x => stInfo(x.s).catch(() => { AR.stpF = 1; return null; }))).then(() => { AR.stpL = 0; if (AR.w === 'cur' && document.querySelector('.ar-cw')) arCurDraw(); }); }
+      else if (!miss.length) { const ok = subs.filter(x => stpLes(x.s, g).length); subs = ok; } }
+    if (AR.stpCap && !stpSubs().length) { subs = subs.slice().sort((a, b) => AR_SHOW.indexOf(a.s) - AR_SHOW.indexOf(b.s)).slice(0, 8); } AR.stpCap = 0; }
+  const chip = ''; /* beta 1235e1 (Khalid «شنو هذا؟»): the old grade chip did nothing and covered the title; the study pill below picks the grade */
+  sPage('ar', '<div class="ar ar-cw">' + wdTop('مناهج الكويت', chip) + cwMeHtml(h) +
+    (subs.length ? arOrbHtml(subs, Object.keys(AR_IMG), 'sb') /* Khalid 2026-12-07: after the secondary subjects joined AR_IMG every student got ~12 «قريباً» islands → no «قريباً» islands on the curricula orbit */ /* v1179 (Khalid «جزيرة القران موجودة وعليها قريبا»): study mode adds no «قريباً» islands */ + '<button class="sp-play sp-play2 ar-go sb" data-act="ar-play" data-s="' + esc(subs[0].s) + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">' + (stOn() && stpG() ? 'ما في مواد مختارة فيها دروس لـ' + ST_GN[stpG()] + '. غيّر موادك أو صفك من «أنا» ← مذاكرتي.' : 'أسئلة صفك تنضاف قريب.') + '</p>') + '</div>');
+  arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); stSegPlace(); requestAnimationFrame(stSegPlace); setTimeout(stSegPlace, 450); stLine(); psCheck('cur'); }
+/* v1112 (Khalid «تمام بس البناء يكون بشكل الثيم الحالي», preview https://claude.ai/artifact/6HwELJ4SLNDh9jizkU38Hg): «📖 مذاكرة» in each curriculum subject.
+   Pick the grade (any stage, defaults to the student's class) and lessons, then the same arena round against the host, no points, no level
+   (rpc arena_study_info / arena_study_start, sql migration arena_study; the round is opp.prac so arena_finish gives 0). Grades/lessons under 4 questions = «قريباً».
+   The last choice is kept per subject in LS mc_st_<subject>. */
+const ST_GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
+/* v1116 (Khalid «تمام» on preview /mnt/project-files/previews/study-v2.png: «وايد كلام… اختيار المرحلة والدروس ممل»): a «تحدي | مذاكرة» switch under the level card.
+   In «مذاكرة» the island tap starts a study round at once; one line under the subject name: grade with ‹ › and «كل الدروس ▾» (tiles, tap = play).
+   «كل الدروس» leans on the lessons the student got wrong lately (server). LS mc_st_on = switch, mc_st_<subject> = {g, l}. */
+const ST = { info: {} };
+function stOn(){ return LS.get('mc_st_on') === '1'; }
+function stGet(s){ try { return JSON.parse(LS.get('mc_st_' + s) || 'null') || {}; } catch (e) { return {}; } }
+function stSet(s, c){ LS.set('mc_st_' + s, JSON.stringify(c)); }
+function stGrades(s){ const i = ST.info[s]; return i ? i.g.filter(x => x.n >= 4).map(x => x.g) : []; }
+function stCur(s){ const c = stGet(s), i = ST.info[s], gs = stGrades(s); let g = c.g; if (i && gs.indexOf(g) < 0) { const me = i.me || 7; g = gs.slice().sort((a, b) => Math.abs(a - me) - Math.abs(b - me) || a - b)[0]; } if (!g) g = (i && i.me) || (AR.h && AR.h.grade) || 7;
+  const les = i ? ((i.g.find(x => x.g === g) || { l: [] }).l.filter(x => x.n >= 4).map(x => x.l)) : null; const l = (c.g === g ? c.l || [] : []).filter(x => !les || les.indexOf(x) >= 0); return { g, l }; }
+function stSegHtml(){ const on = stOn(); return '<div class="cw-seg" role="tablist"><button data-act="cws-mode" data-v="0" class="' + (on ? '' : 'on') + '">تحدي</button><button data-act="cws-mode" data-v="1" class="' + (on ? 'on' : '') + '">مذاكرة</button></div>'; }
+function stLine(){ const nm = document.getElementById('ar-onm'); if (!nm) return; let el = nm.querySelector('.cw-sl'); const go = document.querySelector('.ar-go.sb'), s = go && go.dataset.s;
+  if (!stOn() || !s) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'cw-sl'; nm.appendChild(el); ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(k => el.addEventListener(k, e => e.stopPropagation(), { passive: true })); } /* v1117: taps on this line never turn the islands */
+  const c = stCur(s), l = c.l[0];
+  el.innerHTML = '<button class="ls" data-act="cws-ls"><small>📖 مذاكرة</small>' + ST_GN[c.g] + ' · ' + esc(c.l.length ? 'لين: ' + c.l[c.l.length - 1] : 'كل الدروس') + ' ✎</button><button class="ar2 stg" data-act="stp-me" aria-label="إعدادات المذاكرة">⚙</button>'; /* v1152 (Khalid): the floating «وضع المذاكرة شغّال» bar is gone (it covered the level card and islands in landscape); the mode shows as a label on the lesson pill and ⚙ opens the setup in «أنا» */
+  if (!ST.info[s]) stInfo(s).then(() => stLine(), () => {}); }
+async function stInfo(s){ if (!ST.info[s]) ST.info[s] = await rpc('arena_study_info', { p_token: S.token, p_subject: s }); return ST.info[s]; }
+function stSegPlace(){ const sg = document.querySelector('.ar-cw .cw-seg'), c = document.querySelector('.ar-cw .cw-me'); if (sg && c) sg.style.top = (c.offsetTop + c.offsetHeight + 10) + 'px'; }
+ACTS['cws-mode'] = t => { LS.set('mc_st_on', t.dataset.v === '1' ? '1' : '0'); document.querySelectorAll('.cw-seg button').forEach(b => b.classList.toggle('on', b === t)); stLine(); haptic && haptic(); };
+/* v1117 (Khalid 👍): grade = a pill that lists only the grades this subject has; each subject keeps its own grade */
+ACTS['cws-gr'] = async () => { const s = (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; try { await stInfo(s); } catch (e) { return toast(errMsg(e)); }
+  const gs = stGrades(s), c = stCur(s); if (!gs.length) return toast('قريباً'); ST.s = s;
+  modal('<div class="wd-gr st-sh"><h3>' + esc(arSubj(s).n) + ' · أي صف؟</h3><div class="wd-g4">' + gs.map(g => '<button class="wd-gb' + (g === c.g ? ' on' : '') + '" data-act="cws-gp" data-v="' + g + '"><b>' + g + '</b>' + ST_GN[g] + '</button>').join('') + '</div></div>'); };
+ACTS['cws-gp'] = t => { const s = ST.s, g = +t.dataset.v; stSet(s, { g, l: (stGet(s).g === g ? stGet(s).l : []) || [] }); closeModals(); stLine(); };
+/* v1119 (Khalid «نفذ» on /mnt/project-files/previews/study-v4.png): one window: grade circles (only this subject's grades), «كل الدروس» + lesson tiles with ✓ (many), one «يلا نذاكر · N دروس». */
+/* v1120 (Khalid «عرض الصفوف وايد أرقام»): only the grades of the chosen grade's stage show; «⋯» opens the rest */
+const stStg = g => g <= 5 ? 0 : g <= 9 ? 1 : 2;
+ACTS['cws-allg'] = () => { ST.allG = true; stSheet(); };
+/* v1121 (Khalid «الأرقام مو مفهومة»): stage tabs ابتدائي/متوسط/ثانوي, then that stage's grades by name */
+ACTS['cws-stg'] = t => { const k = +t.dataset.v, gs = stGrades(ST.s).filter(g => stStg(g) === k), me = (ST.info[ST.s] || {}).me; if (!gs.length || stStg(ST.g) === k) return; ST.g = gs.indexOf(me) >= 0 ? me : gs[0]; ST.sel = []; stSave(); stSheet(); };
+function stLesTxt(l){ const n = (l || []).length; return !n ? 'كل الدروس' : n === 1 ? (l[0].length > 14 ? l[0].slice(0, 13) + '…' : l[0]) : n === 2 ? 'درسين' : n + ' دروس'; }
+function stSheet(){ const s = ST.s, i = ST.info[s], gs = stGrades(s), gi = i.g.find(x => x.g === ST.g), les = gi ? gi.l.filter(x => x.n >= 4).map(x => x.l) : []; ST.les = les;
+  const html = '<div class="wd-gr st-sh"><h3>مذاكرة ' + esc(arSubj(s).n) + '</h3>' + (gs.length > 1 ? (() => { const stg = [0, 1, 2].filter(k => gs.some(g => stStg(g) === k)), cur = stStg(ST.g);
+      return (stg.length > 1 ? '<div class="cw-seg st-stg">' + stg.map(k => '<button class="' + (k === cur ? 'on' : '') + '" data-act="cws-stg" data-v="' + k + '">' + ['ابتدائي', 'متوسط', 'ثانوي'][k] + '</button>').join('') + '</div>' : '') +
+        '<div class="st-gc">' + gs.filter(g => stStg(g) === cur).map(g => '<button class="' + (g === ST.g ? 'on' : '') + '" data-act="cws-g" data-v="' + g + '">' + ST_GN[g] + '</button>').join('') + '</div>'; })() : '') +
+    '<div class="st-tl"><button class="wd-gb all' + (ST.sel.length ? '' : ' on') + '" data-act="cws-t" data-i="-1">كل الدروس</button>' + les.map((x, k) => '<button class="wd-gb' + (ST.sel.indexOf(x) >= 0 ? ' on' : '') + '" data-act="cws-t" data-i="' + k + '">' + esc(x) + '</button>').join('') + '</div>' +
+    '<button class="btn" data-act="cws-go">يلا نذاكر · ' + esc(ST.sel.length ? stLesTxt(ST.sel) : 'كل الدروس') + '</button></div>';
+  const m = document.querySelector('.modal-back .st-sh'); if (m) { const sc = (m.querySelector('.st-tl') || {}).scrollTop || 0; m.outerHTML = html; const t2 = document.querySelector('.modal-back .st-tl'); if (t2) t2.scrollTop = sc; } else modal(html); }
+ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; ST.s = s;
+  try { await stInfo(s); } catch (e) { return toast(errMsg(e)); } if (!stGrades(s).length) return toast('أسئلة هالمادة تنضاف قريب'); const c = stCur(s); ST.g = c.g; ST.sel = c.l.slice(); ST.allG = false; stSheet(); };
+ACTS['cws-g'] = t => { const g = +t.dataset.v; if (g === ST.g) return; ST.g = g; ST.sel = []; ST.allG = false; stSave(); stSheet(); };
+ACTS['cws-t'] = t => { const i = +t.dataset.i; if (i < 0) ST.sel = []; else { const x = ST.les[i], k = ST.sel.indexOf(x); if (k >= 0) ST.sel.splice(k, 1); else ST.sel.push(x); if (ST.sel.length === ST.les.length) ST.sel = []; } stSave(); stSheet(); };
+function stSave(){ if (!ST.s || !ST.g) return; stSet(ST.s, { g: ST.g, l: ST.sel.slice() }); try { stLine(); } catch (e) {} } /* v1124 Khalid: every tick saves, ✕ keeps the choice */
+ACTS['cws-go'] = () => { const s = ST.s, c = { g: ST.g, l: ST.sel.slice() }; stSet(s, c); stLine(); stPlay(s, c.g, c.l); };
+ACTS['st-open'] = t => ACTS['cws-ls'](t);
+ACTS['st-lp'] = t => { const s = ST.s, c = stCur(s), i = +t.dataset.i, l = i < 0 ? [] : [ST.les[i]]; stSet(s, { g: c.g, l }); stLine(); stPlay(s, c.g, l); };
+ACTS['st-again'] = () => { const c = AR.st; if (c) stPlay(c.s, c.g, c.l); };
+async function stPlay(s, gr, les){
+  if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen; AR.lastS = s; AR.st = { s, g: gr, l: les }; stopTimer(); closeModals();
+  try { const r = await rpc('arena_study_start', { p_token: S.token, p_subject: s, p_grade: gr, p_lessons: les }); if (AR.gen !== g) return;
+    AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 3, q: r.question, study: true, live: false });
+    { const hk = arHostK(s); AR.r.opp.hk = hk; AR.r.opp.name = AR_HOST[hk][0]; AR.r.opp.av = 'bot:' + hk; AR.r.opp.avatar = null; }
+    haptic(); await arVs(g); if (AR.gen !== g) return; arQ();
+  } catch(e){ if (AR.gen === g) { toast(/no_questions/.test(String(e && e.message)) ? 'هالدروس ما فيها أسئلة كافية، اختار غيرها' : errMsg(e)); arHome(); } }
+  finally { AR.busy = false; } }
+/* v1148 (Khalid «تمام بس راعي الثيم» on /mnt/project-files/previews/study-setup.png; «طريقة اختيار الدروس خلها ابسط»): study mode is set up once from «أنا» → «مذاكرتي»:
+   on/off (mc_st_on), one grade for all subjects (mc_st_g), subjects (mc_st_subs, empty = all), lessons per subject = «وين وصلتوا؟» one tap (mc_st_<s>.l = the lessons up to it),
+   ⏱ الوقت (mc_st_nt = '1' → no clock; arena_answer accepts late answers in prac/study rounds). The curricula world then shows only those subjects and a bar instead of the «تحدي | مذاكرة» switch. */
+/* v1188 (Khalid 👍): ONE grade for challenge + study. A class student's grade comes from the class (teacher); a solo player's «صفي» is saved on the server (students.grade, solo_set_grade 1-12) */
+function stpG(){ const h = typeof AR !== 'undefined' && AR.h; return (h && h.grade) || +LS.get('mc_st_g') || 0; }
+function stpSubs(){ try { return JSON.parse(LS.get('mc_st_subs') || '[]') || []; } catch (e) { return []; } }
+function stNT(){ return LS.get('mc_st_nt') === '1'; }
+function stBarHtml(){ return stOn() ? '<div class="cw-seg cw-stb"><button class="on" data-act="stp-me">📖 وضع المذاكرة شغّال · غيّر</button></div>' : ''; }
+ACTS['stp-me'] = () => ACTS['s-tab']({ dataset: { t: 'me' } });
+async function stpLoad(){ if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); const all = AR_SHOW.filter(x => x !== 'عامة'); /* Khalid 2026-12-07 «اخترت صف ١٢ … ٥ مواد»: arena_home lists only the student's own stage; study may pick any grade, so every curricula subject is checked */
+  await Promise.all(all.map(s => stInfo(s).catch(() => null))); return all; }
+function stpLes(s, g){ const i = ST.info[s], gi = i && i.g.find(x => x.g === g); return gi ? gi.l.filter(x => x.n >= 4).map(x => x.l) : []; }
+function stpMine(all){ const g = stpG(), sel = stpSubs(), has = all.filter(s => stpLes(s, g).length); const m = has.filter(s => sel.indexOf(s) >= 0); return m.length ? m : has; }
+function stpLTxt(s){ const c = stGet(s), l = c.g === stpG() ? c.l || [] : []; return l.length ? 'لين: ' + l[l.length - 1] : 'كل الدروس'; }
+function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.filter(s => (stGet(s).l || []).length && stGet(s).g === g);
+  const v = t => '<b class="stp-v">' + esc(t) + '</b>', ch = '<span class="set-chev">' + ic('back') + '</span>';
+  return '<div id="stp">' +
+    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة بدون نقاط</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : ((AR.h && AR.h.grade) ? '<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(ST_GN[g] || '') + '</div>' : '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>')) + '</div>' +
+    '<p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر موادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
+    '<div class="s-me-l stp' + (on ? '' : ' off') + '">' +
+    '<button data-act="stp-on"><i>' + ic('book') + '</i><span class="grow">وضع المذاكرة</span><em class="sw' + (on ? ' on' : '') + '"></em></button>' +
+    '<button class="stp-r" data-act="stp-s"><i>' + ic('layers') + '</i><span class="grow">موادي</span>' + v(sel.length ? sel.map(s => arSubj(s).n).join('، ') : 'كل المواد') + ch + '</button>' +
+    '<button class="stp-r" data-act="stp-l"><i>' + ic('check') + '</i><span class="grow">دروسي</span>' + v(lim.length ? arSubj(lim[0]).n + ' ' + stpLTxt(lim[0]) + (lim.length > 1 ? ' +' + (lim.length - 1) : '') : 'كل الدروس') + ch + '</button>' +
+    '<button class="stp-r" data-act="stp-t"><i>' + ic('clock') + '</i><span class="grow">الوقت<small>طفّه لو تبي تجاوب براحتك</small></span><em class="sw' + (stNT() ? '' : ' on') + '"></em></button></div></div>'; }
+function stpRe(){ const el = document.getElementById('stp'); if (el) el.outerHTML = stpCard(); }
+ACTS['stp-on'] = () => { const on = !stOn(); LS.set('mc_st_on', on ? '1' : '0'); stpRe(); if (on) { const c = document.querySelector('#stp .stp'); if (c) c.classList.add('go'); } haptic && haptic(); if (on && !stpG()) ACTS['stp-g'](); else toast(on ? 'وضع المذاكرة شغّال 📖' : 'رجعنا للتحدي بالنقاط'); };
+ACTS['stp-t'] = () => { const nt = !stNT(); LS.set('mc_st_nt', nt ? '1' : '0'); stpRe(); toast(nt ? 'بدون وقت: جاوب براحتك' : 'الوقت شغّال ⏱'); };
+const STPX = {};
+function stpGSheet(){ const all = STPX.all || [], gs = [...new Set([].concat(...all.map(s => stGrades(s))))].sort((a, b) => a - b), cur = STPX.stg != null ? STPX.stg : stStg(stpG() || (AR.h && AR.h.grade) || 7);
+  const stg = [0, 1, 2].filter(k => gs.some(g => stStg(g) === k));
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>أنت في أي صف؟</h3><p class="stp-d">الأسئلة تجيك من منهج صفك</p>' + (stg.length > 1 ? '<div class="cw-seg st-stg">' + stg.map(k => '<button class="' + (k === cur ? 'on' : '') + '" data-act="stp-stg" data-v="' + k + '">' + ['ابتدائي', 'متوسط', 'ثانوي'][k] + '</button>').join('') + '</div>' : '') +
+    '<div class="st-gc">' + gs.filter(g => stStg(g) === cur || stg.length < 2).map(g => '<button class="' + (g === stpG() ? 'on' : '') + '" data-act="stp-gp" data-v="' + g + '">' + ST_GN[g] + '</button>').join('') + '</div></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-g'] = async () => { try { STPX.all = await stpLoad(); } catch (e) { return toast(errMsg(e)); } STPX.stg = null; stpGSheet(); };
+ACTS['stp-stg'] = t => { STPX.stg = +t.dataset.v; stpGSheet(); };
+ACTS['stp-gp'] = async t => { const g = +t.dataset.v; /* Khalid 2026-12-07: a class student whose class name has no grade got stuck (picker closed without saving) → keep the pick on this device for study */ if (S.solo) { try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); } catch (e) { return toast(errMsg(e)); } } if (AR.h && S.solo) AR.h.grade = g; if (S.home && S.home.me) S.home.me.grade = g; AR.stpF = 0; LS.set('mc_st_g', String(g)); (STPX.all || []).forEach(s => { if (stGet(s).g !== g) stSet(s, { g, l: [] }); });
+  LS.set('mc_st_subs', JSON.stringify(stpSubs().filter(s => stpLes(s, g).length))); closeModals(); stpRe(); toast('صفك: ' + ST_GN[g] + ' ✓'); };
+async function stpNeed(){ try { STPX.all = await stpLoad(); } catch (e) { toast(errMsg(e)); return false; } if (!stpG()) { STPX.stg = null; stpGSheet(); return false; } return true; }
+function stpSSheet(){ const g = stpG(), has = (STPX.all || []).filter(s => stpLes(s, g).length), sel = stpSubs();
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>موادي</h3><p class="stp-d">علّم على المواد اللي تبي تذاكرها</p><div class="st-tl stp-sj">' + has.map(s => { const im = AR_IMG[s]; return '<button class="wd-gb' + (sel.indexOf(s) >= 0 ? ' on' : '') + '" data-act="stp-sp" data-s="' + esc(s) + '">' + (im ? '<img src="img/ar/' + im + '.webp?v=2" alt="" draggable="false">' : '') + '<span>' + esc(arSubj(s).n) + '</span></button>'; }).join('') + '</div>' +
+    '<button class="btn" data-act="close-modal">تم · ' + (sel.length ? sel.length + (sel.length === 1 ? ' مادة' : ' مواد') : 'كل المواد') + '</button></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-s'] = async () => { if (await stpNeed()) stpSSheet(); };
+ACTS['stp-sp'] = t => { const s = t.dataset.s, a = stpSubs(), k = a.indexOf(s); if (k >= 0) a.splice(k, 1); else a.push(s); LS.set('mc_st_subs', JSON.stringify(a)); /* Khalid 2026-12-07: re-rendering the sheet jumped the list back to the top → toggle in place */ const sh = t.closest('.stp-sh'); if (sh) { t.classList.toggle('on', k < 0); const sel = stpSubs(), b = sh.querySelector('[data-act="close-modal"]'); if (b) b.textContent = 'تم · ' + (sel.length ? sel.length + (sel.length === 1 ? ' مادة' : ' مواد') : 'كل المواد'); } else stpSSheet(); stpRe(); };
+function stpLSheet(){ const mine = stpMine(STPX.all || []);
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>دروسي</h3><p class="stp-d">اختر المادة، واضغط آخر درس وصلتوا له بالمدرسة</p><div class="s-me-l stp-ls">' + mine.map(s => '<button data-act="stp-ls" data-s="' + esc(s) + '"><span class="grow">' + esc(arSubj(s).n) + '</span><b class="stp-v">' + esc(stpLTxt(s)) + '</b><span class="set-chev">' + ic('back') + '</span></button>').join('') + '</div></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-l'] = async () => { STPX.fromW = false; if (await stpNeed()) stpLSheet(); };
+function stpL1(s){ const g = stpG(), les = stpLes(s, g), c = stGet(s), n = c.g === g ? (c.l || []).length : 0; STPX.s = s; STPX.les = les;
+  const html = '<div class="wd-gr st-sh stp-sh"><h3>' + esc(arSubj(s).n) + ' · وين وصلتوا؟</h3><p class="stp-d">اضغط آخر درس وصلتوا له، ونذاكر لين عنده</p><div class="st-tl stp-ll"><button class="wd-gb all' + (n ? '' : ' on') + '" data-act="stp-lp" data-i="-1">كل الدروس</button>' +
+    les.map((x, k) => '<button class="wd-gb' + (n && k < n ? ' on' : '') + (n && k === n - 1 ? ' last' : '') + '" data-act="stp-lp" data-i="' + k + '"><em>' + (k + 1) + '</em><span>' + esc(x) + '</span></button>').join('') + '</div><div class="stp-ft">' + (STPX.fromW ? '' : '<button class="btn ghost" data-act="stp-l">‹ المواد</button>') + '<button class="btn" data-act="close-modal">تم</button></div></div>';
+  const m = document.querySelector('.modal-back .stp-sh'); if (m) m.outerHTML = html; else modal(html); }
+ACTS['stp-ls'] = t => { STPX.fromW = false; stpL1(t.dataset.s); };
+ACTS['stp-lp'] = t => { const i = +t.dataset.i, s = STPX.s, l = i < 0 ? [] : STPX.les.slice(0, i + 1); stSet(s, { g: stpG(), l: l.length === STPX.les.length ? [] : l }); stpRe(); try { stLine(); } catch (e) {}
+  const ol = document.querySelector('.modal-back .stp-ll'), sc = ol ? ol.scrollTop : 0; stpL1(s); const nl = document.querySelector('.modal-back .stp-ll'); if (nl) nl.scrollTop = sc; }; /* v1149 (Khalid «النافذة تتسكر واردجع افتحها عشان اختار درس ثاني»): the window stays open after a tap; «المواد» goes back, «تم» closes */
+/* the world line «السابع · كل الدروس ✎» and the result's «غيّر الدروس» open the same one-tap lesson list */
+ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return;
+  if (!(await stpNeed())) return; if (!stpLes(s, stpG()).length) return toast('هالمادة ما فيها أسئلة لصفك بعد'); STPX.fromW = true; stpL1(s); };
+function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (w.k === 'cls') return k3ClsGo(); if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
+  /* v1104: no grade question; the hidden level finds each player's place */
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
@@ -1409,12 +1700,12 @@ function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCu
 const PS_W = ['isl', 'cont', 'sol', 'art', 'hist'];
 const PS_GO = { isl: '⛵ يلا نبحر', cont: '✈️ يلا نسافر', sol: '🚀 يلا ننطلق للفضاء', art: '🎨 يلا نرسم', hist: '📜 يلا نرجع بالزمن', cur: '📚 يلا نذاكر' };
 const PS_HI = {
-  isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٩ جزر، كل وحدة تحكي حكاية من ديرتنا، وكل ما فزت بجزيرة ختمت لك جوازك.',
+  isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٣ جزر، كل جزيرة فيها تحدي مختلف، وكل ما فزت كسبت لؤلؤ.',
   cont: 'يا هلا ومسهلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نلف القارات سوا، وكل قارة تفوز فيها تاخذ ختمها.',
   sol: 'أهلاً وسهلاً! أنا عباس بن فرناس، أول واحد حاول يطير. يلا نطير في مجرّة المنوعات: كل كوكب له أسئلته، وكل كوكب تفوز فيه تاخذ ختمه.',
   art: 'حياك الله! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٤ جزر من الفن، وكل جزيرة تفوز فيها تاخذ ختمها.',
   hist: 'السلام عليكم! أنا ابن خلدون، أحب التاريخ وأكتبه. معاك ٧ جزر من تاريخنا، وكل جزيرة تفوز فيها تاخذ ختمها.',
-  cur: 'حياك الله يا بطل! أنا ابن سينا، كنت أحب العلم من صغري. هني أسئلة كتابك المدرسي، اختار مادتك وخلنا نذاكر سوا.' };
+  cur: 'حياك الله يا بطل! أنا شيخ النواخذة. هني أسئلة كتابك المدرسي، اختار مادتك وخلنا نذاكر سوا.' };
 const PS_F = {
   isl: ['أصغر جزيرة في الكويت، والسلاحف البحرية تجي تبيض على رملها كل صيف 🐢', 'جزيرة صغيرة قريبة من فيلكا، وحولها شعاب مرجانية ملوّنة 🐠', 'أول أرض كويتية ارتفع عليها علم الكويت يوم التحرير سنة ١٩٩١ 🇰🇼',
     'جزيرة مرجانية يحبها الغوّاصين، والطيور البحرية تعشش فيها 🐦', 'في جون الكويت، ولقوا فيها آثار قديمة من آلاف السنين 🏺', 'جزيرة صغيرة شمال فيلكا، فيها منارة ترشد السفن 🗼',
@@ -1442,8 +1733,16 @@ function psDone(k){ const h = AR.h; if (!h) return [];
   const w = WD.find(x => x.k === k), p = w && w.isl && wxProg(w); return (w && w.isl || []).map((x, i) => !!p && (p.done || i < p.cur)); }
 function psKey(){ return 'mc_ps_' + String(S.token || 'x').slice(-8); }
 function psGet(){ try { return JSON.parse(LS.get(psKey()) || 'null'); } catch(e){ return null; } }
-function psSave(o){ LS.set(psKey(), JSON.stringify(o)); }
-function psHost(k){ const H = AR_HOST[psHostK(k)]; return { n: H[0], img: 'img/ar/h/' + psHostK(k) + '.webp?v=2', e: H[2] }; }
+function psSave(o){ LS.set(psKey(), JSON.stringify(o)); psPush(o); }
+/* v1087: the same memory is kept on the student's row (sql/student_ps.sql) so it follows the account; merged as a union, failures stay silent */
+let psPT = null;
+function psPush(o){ if (S.demo || !S.token) return; const t = S.token; clearTimeout(psPush.t); psPush.t = setTimeout(() => { rpc('student_ps_set', { p_token: t, p_ps: o }).then(() => {}, () => {}); }, 800); }
+function psMerge(a, b){ if (!a) return b; if (!b) return a; const o = Object.assign({}, a);
+  Object.keys(b).forEach(k => { const x = o[k], y = b[k]; o[k] = Array.isArray(x) && Array.isArray(y) ? Array.from(new Set(x.concat(y))) : (x && y && typeof x === 'object' && typeof y === 'object') ? Object.assign({}, y, x) : (x != null ? x : y); }); return o; }
+function psPull(){ const t = S.token; if (S.demo || !t) return Promise.resolve(); if (psPT && psPT.t === t) return psPT.p;
+  const p = rpc('student_ps_get', { p_token: t }).then(sv => { if (S.token !== t) return; const lo = psGet(), m = psMerge(lo, sv); if (m) { LS.set(psKey(), JSON.stringify(m)); if (JSON.stringify(m) !== JSON.stringify(sv)) psPush(m); } }).catch(() => {});
+  psPT = { t, p }; return p; }
+function psHost(k){ const H = AR_HOST[psHostK(k)]; return { n: H[0], img: 'img/ar/h/isl.webp?v=2', e: H[2] }; }
 function psClose(){ document.querySelectorAll('.ps-ov').forEach(x => x.remove()); }
 function psOv(html, cls){ psClose(); const d = document.createElement('div'); d.className = 'ps-ov ' + (cls || ''); d.innerHTML = html; document.body.appendChild(d); psType(d); return d; }
 /* v977 (Khalid): the host's words appear one word at a time; the box keeps its full height, a tap shows the rest at once */
@@ -1459,15 +1758,16 @@ function psScene(k, island, title, text, btn, act){ const H = psHost(k);
     '<img class="ps-host" src="' + H.img + '" alt="" draggable="false"><p class="ps-who">' + esc(H.n) + ' يقول:</p><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
     '<button class="ps-ok" data-act="' + act + '">' + esc(btn) + '</button></div></div>'; }
 /* first entry to a world: the host welcomes once; otherwise a newly finished island is stamped (one at a time) */
-function psCheck(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h) return; const g = AR.gen;
+function psCheck(k){ psPull().then(() => psCheck0(k)); }
+function psCheck0(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h) return; const g = AR.gen;
   setTimeout(() => { if (AR.gen !== g || S.tab !== 'ar' || ((AR.w || 'isl') !== k && !(k === 'isl' && AR.w === 'isl')) || document.querySelector('.ps-ov,.modal')) return;
     let o = psGet(); const d = psDone(k); if (k === 'isl' && !AR.h.lvl) return;
     if (!o) { o = { hi: {} }; if (!AR.h.lvl) return; PS_W.forEach(w => { o[w] = psDone(w).map((x, i) => x ? i : -1).filter(i => i >= 0); }); psSave(o); }
     o.hi = o.hi || {}; o[k] = o[k] || [];
-    const tg = () => ' ومن اليوم أنت «' + wtTitle(k) + '» 🎖'; o.tt = o.tt || {};
+    const tg = () => ''; /* Khalid 2026-12-07: titles come from the character now, the host gives none */ o.tt = o.tt || {};
     if (!o.hi[k]) { o.hi[k] = 1; o.tt[k] = 1; psSave(o); psOv(psScene(k, '', 'أهلاً فيك!', PS_HI[k] + tg(), PS_GO[k], 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
-    if (!o.tt[k] && WT1H[k]) { o.tt[k] = 1; psSave(o); psOv(psScene(k, '', 'عندي لك هدية!', 'من اليوم أنت «' + wtTitle(k) + '» 🎖' + (k === 'cur' ? '' : ' خلّص كل الجزر واهزمني في المواجهة الأخيرة، وأسلّمك لقبي ✨'), 'تمام', 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
-    if (k === 'cur') return;
+    if (false && !o.tt[k] && WT1H[k]) { o.tt[k] = 1; psSave(o); psOv(psScene(k, '', 'عندي لك هدية!', 'من اليوم أنت «' + wtTitle(k) + '» 🎖' + (k === 'cur' ? '' : ' خلّص كل الجزر واهزمني في المواجهة الأخيرة، وأسلّمك لقبي ✨'), 'تمام', 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
+    if (k === 'cur' || K3_ON) return;
     const i = d.findIndex((x, j) => x && o[k].indexOf(j) < 0); if (i < 0) return;
     const L = psList(k), it = L[i], all = d.every(Boolean) && o[k].length + 1 >= L.length;
     AR.psNew = { k, i, all };
@@ -1508,7 +1808,7 @@ function rvIntro(t){ const s = t.dataset.s; if (!rvCur(s) || S.demo) return fals
   AR.rvS = s; return true; }
 ACTS['rv-go'] = () => { psClose(); const b = document.createElement('button'); b.dataset.s = AR.rvS; b.dataset.ok = '1'; ACTS['ar-play'](b); };
 function rvBtn(r){ const m = r.miss || []; if (!m.length || !rvCur(AR.lastS)) return ''; AR.rv = m;
-  return '<button class="btn ghost ps-rvb" data-act="rv-open"><img src="' + psHost('cur').img + '" alt="">راجع أخطاءك مع ابن سينا (' + m.length + ')</button>'; }
+  return '<button class="btn ghost ps-rvb" data-act="rv-open"><img src="' + psHost('cur').img + '" alt="">راجع أخطاءك مع شيخ النواخذة (' + m.length + ')</button>'; }
 ACTS['rv-open'] = () => { const m = AR.rv || [], H = psHost('cur');
   psOv('<div class="ps-pg"><div class="ps-top"><b>📖 مراجعة أخطائك</b><button class="ps-cl" data-act="ps-x" aria-label="سكّر">✕</button></div>' +
     '<p class="ps-say"><img src="' + H.img + '" alt=""><span>' + (m.length === 1 ? 'غلطة وحدة بس! خلنا نفهمها 👌' : 'ولا يهمك، كل غلطة نفهمها ما نرجع لها 💡') + '</span></p>' +
@@ -1523,12 +1823,8 @@ function arKwDraw(){
   sPage('ar', '<div class="ar ar-kw">' + wdTop('جزر الكويت') +
     /* v671 (Khalid «تمام»): name lives inside the level card, no second avatar, «موجودين» pill only when someone is here */
     '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
-    '<div class="ar-me ar-me2 ar-me3">' +
-      '<button class="ar-ttb" data-act="s-av" aria-label="شخصيتي">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'sb1') + '</button>' /* v846 (Khalid «تمام»): the player's own character, no island title */ + /* v728 (Khalid): the current title character sits beside the card */
-      '<button class="ar-lvb" data-act="ar-lvs" aria-label="لقبي"><span class="r1"><b class="ar-nm">' + esc(arMyName()) + '</b><b>الجزيرة ' + (kwCur(l.n) + 1) + ' من 9</b></span>' + wtChip('isl') +
-      '<span class="kw-trip">' + KW.map((x, i) => { const c = kwCur(l.n); return '<i class="' + (i < c || l.n > 60 ? 'd' : i === c ? 'c' : '') + '"' + (i === c && l.n <= 60 ? ' style="--p:' + Math.round((l.n - x[1] + Math.min(1, l.into / Math.max(1, l.need))) / (x[2] - x[1] + 1) * 100) + '%"' : '') + '></i>'; }).join('') + '</span>' +
-      '<span class="r2"><span>' + (l.n < 60 ? 'باقي <b>' + Math.max(0, l.need - l.into) + '</b> نقطة للمحطة الجاية' : '⭐ ' + (l.stars || 0)) + '</span><small>بوبيان 🏁</small></span></button><button class="ar-chev" data-act="ar-lvs" aria-label="لقبي">‹</button></div>' +
-    (subs.length ? '<button class="kw-mix" data-act="ar-play" data-s="isl:mix">🎲 خلطة الديرة <small>من كل الجزر</small></button>' + arKwHtml() + arBossBtn({ k: 'isl' }, l.n >= 51 ? { done: 1 } : null) + '<button class="sp-play sp-play2 ar-go kwg" data-act="ar-play" data-s="isl:' + KW_K[kwCur(l.n)] + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
+    arLvCard(h, 'isl') +
+    (subs.length ? /* v1180 (Khalid «ما بيها احذفها»): «خلطة الديرة» button removed */ arKwHtml() + arBossBtn({ k: 'isl' }, l.n >= 51 ? { done: 1 } : null) + '<button class="sp-play sp-play2 ar-go kwg" data-act="ar-play" data-s="isl:' + KW_K[kwCur(l.n)] + '" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>' + arCapLine(h.today || 0) : '<p class="muted center">الأسئلة تنضاف قريب.</p>') + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); { const gi = document.querySelector('.ar-go img'); if (gi && !gi.complete) gi.addEventListener('load', arFit, { once: true }); }
   { const m = document.querySelector('.kw-mix'), c = document.querySelector('.ar-kw .ar-me'); if (m && c) m.style.top = (c.offsetTop + c.offsetHeight + 8) + 'px'; } /* v932: «خلطة الديرة» sits under the level card */
   psCheck('isl'); setTimeout(ktPromo, 900);
@@ -1536,11 +1832,19 @@ function arKwDraw(){
 /* v662 (Khalid «تمام»): level card is one row; the three stages open in a sheet */
 /* v727: the chevron opens «ألقابي» */
 ACTS['ar-lvs'] = t => { if (!AR.h) return; wtCard((t && t.dataset && t.dataset.k) || 'isl'); };
-function wtCard(k){ const H = AR_HOST[k] || AR_HOST.isl, gd = wtGold(k), f = ktG() === 'g';
-  modal('<div class="wt-card' + (gd ? ' gold' : '') + '"><img src="' + H[1] + '" alt=""><small>لقبك في ' + esc(k === 'isl' ? 'جزر الكويت' : WT_NAME[k] || '') + '</small><b>' + (gd ? '✨ ' : '') + esc(wtTitle(k)) + '</b><p>' + (k === 'cur' ? 'لقبك يرافقك في كل مواد المناهج 📚' : gd ? (f ? 'هزمتي ' : 'هزمت ') + esc(WT1H[k] || '') + ' وسلّمك لقبه 🏅' : 'خلّص كل الجزر واهزم ' + esc(WT1H[k] || '') + ' في المواجهة الأخيرة، ويسلّمك لقبه ✨') + '</p><button class="btn" data-act="close-modal">تمام</button></div>'); }
+/* v1149 (Khalid «تمام توصيتك»): full 1-60 level path, opened from the title card; the level card itself still shows only the next level. Level n needs 100+10*(n-1) points. */
+const lvCum = n => 100 * (n - 1) + 5 * (n - 1) * (n - 2);
+ACTS['ar-lvp'] = () => { const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, cur = Math.min(60, l.n || 1), left = Math.max(0, (l.need || 0) - (l.into || 0)), rows = [];
+  for (let n = 1; n <= 60; n++) { const st = n < cur ? 'd' : n === cur ? 'c' : 'n', pts = 100 + 10 * (n - 1);
+    rows.push('<li class="lp-' + st + '"' + (n === cur ? ' id="lp-cur"' : '') + '><i>' + (st === 'd' ? '✓' : n) + '</i><span><b>المستوى ' + n + '</b><small>' + (st === 'c' ? 'أنت هنا · باقي ' + left + ' نقطة' : st === 'd' ? 'خلّصته' : 'يحتاج ' + pts + ' نقطة') + '</small></span>' + (n % 10 === 0 ? '<em>' + (n === 60 ? '🏁' : '⭐') + '</em>' : '') + '</li>'); }
+  modal('<div class="lp"><h3 class="sheet-t">مسار المستويات</h3><p class="lp-s">' + (cur >= 60 ? 'وصلت المستوى ٦٠ 🏁' : 'أنت في المستوى <b>' + cur + '</b> من ٦٠ · باقي <b>' + (60 - cur) + '</b> مستوى') + '</p><div class="lp-bar"><i style="width:' + Math.round(cur / 60 * 100) + '%"></i></div><ol class="lp-l">' + rows.join('') + '</ol><button class="btn" data-act="close-modal">تمام</button></div>');
+  setTimeout(() => { const e = document.getElementById('lp-cur'), L = e && e.parentNode; if (L) { const a = e.getBoundingClientRect(), b = L.getBoundingClientRect(); L.scrollTop += a.top - b.top - L.clientHeight / 2 + a.height / 2; } }, 60); };
+function wtCard(k){ const a = avCur(), tt = avTitle(), f = ktG() === 'g';
+  modal('<div class="wt-card"><span class="wt-av">' + avI(a || (f ? 'sg1' : 'sb1')) + '</span><small>لقبك</small><b>' + esc(tt || '—') + '</b><p>' + (tt ? 'لقب شخصيتك. ' + (f ? 'غيّري' : 'غيّر') + ' شخصيتك ويتغير لقبك' : (f ? 'اختاري' : 'اختر') + ' شخصية بحرية وتاخذ لقبها') + '</p><button class="btn ghost" data-act="s-av">' + (f ? 'غيّري' : 'غيّر') + ' شخصيتك</button><button class="btn lp-open" data-act="ar-lvp">📈 مسار المستويات ١–٦٠</button><button class="btn" data-act="close-modal">تمام</button></div>'); }
 /* v898 layout-jump fix: width/height of img/ar/kw/i1..i9.webp, so the search screen reserves the island's height before it loads */
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
+  if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s; if (!stGet(s0).g && stpG()) stSet(s0, { g: stpG(), l: [] }); if (!stGet(s0).g) return ACTS['cws-ls']({ dataset: { s: s0 } }); const c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
   if (AR.w === 'cur' && !t.dataset.ok && rvIntro(t)) return;
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; AR.lastS = s; /* v875: «جولة ثانية» replays the same island */ stopTimer(); closeModals();
@@ -1614,7 +1918,7 @@ ACTS['ar-prac'] = async t => {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hid = Date.now(); const n = document.querySelector('.play.cr #tnum'); clsLeft = n ? Number(n.textContent) || 0 : 0; return; }
     if (!hid) return; const away = Date.now() - hid; hid = 0;
-    const r = AR.r, inAr = r && !r.done && !r.dead && !r.prac && document.querySelector('.ar-round:not(.cr)');
+    const r = AR.r, inAr = r && !r.done && !r.dead && !r.prac && !r.study && document.querySelector('.ar-round:not(.cr)');
     if (inAr && away > 30000) { AR.gen++; AR.tm = null; clearTimeout(AR.ot); r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: r.round }).catch(() => {}); arHome(); setTimeout(() => toast('طلعت من الجولة فانتهت، وما انحسبت'), 400); return; }
     if (!inAr && clsLeft && away >= clsLeft * 1000 && document.querySelector('.play.cr #tnum')) setTimeout(() => toast('فاتك سؤال لأنك طلعت من التطبيق'), 300);
     clsLeft = 0; });
@@ -1628,10 +1932,10 @@ function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && A
 /* v631 (Khalid ✓ preview): face-off in the app theme: black, red, gold; crossed pencils, then 3-2-1 in the same circle */
 function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
-  $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + (wtGold(arHostK(r.subject)) ? '✨ ' : '') + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
+  $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
     '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot ? '<small>' + (o.boss ? '👑 المواجهة الأخيرة' : 'مضيف ' + (WT_NAME[o.hk] || 'الجزر')) + '</small>' : '') + '</div>' /* v893 (Khalid «الأول احلى»): column layout, small gold countdown ring with room around it */ +
-    '<p class="cap">' + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
+    '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '') /* v734 (Khalid): no subject names any more, show the island */ + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
       n.innerHTML = '<span class="cd">' + c + '</span>'; FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
@@ -1656,16 +1960,16 @@ function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
     '<div class="ar-tgm"><span class="ar-vsx">ضد</span></div>' +
     '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(arShort(r.opp.name || '')) + '<b id="ar-o">' + s.o + '</b></span><span class="ar-dots" id="ar-od">' + arDots(r.op) + '</span></div></div>'; }
 /* v714 (Khalid): shrink each answer's text until it fits inside the cream face of its tile (long answers used to overflow) */
-function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .opt').forEach(b => { const t = b.querySelector('.txt'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 19, n = 0; /* at most 3 lines; shrink the font down to 12px to get there */ const ln = b.closest('.ar-round') ? 2 : 3; while (t.scrollHeight > fs * 1.65 * ln && fs > 12 && n++ < 10) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } }); } catch (e) {} }
+function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .opt').forEach(b => { const t = b.querySelector('.txt'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 19, n = 0; /* at most 3 lines; shrink the font, v1184: never below 15px (young readers); still too long = one more line */ const ln = b.closest('.ar-round') ? 2 : 3; while (t.scrollHeight > fs * 1.65 * ln && fs > 15 && n++ < 10) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } }); } catch (e) {} }
 /* v925 (Khalid «ثبّت بطاقات الأسئلة والأجوبة بحجم واحد»): the question card has a fixed height; a long question shrinks its font to fit instead of growing the card */
-function arFitQ(){ try { const b = document.querySelector('.ar-round .qbox'), t = b && b.querySelector(':scope > span'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 20, n = 0; const room = () => b.clientHeight - (b.querySelector('.ar-qimg') ? b.querySelector('.ar-qimg').offsetHeight + 6 : 0) - 20; while (t.scrollHeight > room() && fs > 13 && n++ < 12) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } } catch (e) {} }
+function arFitQ(){ try { const b = document.querySelector('.ar-round .qbox'), t = b && b.querySelector(':scope > span'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 20, n = 0; const room = () => b.clientHeight - (b.querySelector('.ar-qimg') ? b.querySelector('.ar-qimg').offsetHeight + 6 : 0) - 20; while (t.scrollHeight > room() && fs > 15 && n++ < 12) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } b.classList.toggle('q-long', t.scrollHeight > room()); /* v1184: min 15px; a question that still doesn't fit scrolls inside its card */ } catch (e) {} }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
-  const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); const isOrd = !isGame && !!q.ord; AR.ord = []; /* v950 batch 3: true/false inside arena rounds */
-  $app.innerHTML = '<div class="play pv pvx ar-round"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.5h4.5v15H14"/><path d="M13 12H4.5M8.5 8 4.5 12l4 4"/></svg></button>' + arTugHtml() +
+  const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); const isOrd = !isGame && !!q.ord; AR.ord = []; const qe = !isGame && !isOrd && QA.get(q.body), qv = t => { const e = qe && QA.get(t); return e ? e[0] : t; }; /* v1141 read-aloud (grades 1-2 Islamic) inside island rounds too */ /* v950 batch 3: true/false inside arena rounds */
+  $app.innerHTML = '<div class="play pv pvx ar-round' + (qe ? ' qa-kid' : '') + '"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="icon-btn pv-btn ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button>' + (QA.au(qe) ? QA.tgHtml() : '') + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
-    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(q.body) + '</span></div><div class="pts-pop" id="pop"></div>' +
-    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
+    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (QA.au(qe) ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">' + QA.ic() + '</button>' : '') + '</div><div class="pts-pop" id="pop"></div>' +
+    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (QA.au(qe) && QA.au(QA.get(o)) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">' + QA.ic() + '</span>' : '') + '</button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>'; /* Khalid 2026-11-30: reactions row removed from the round */
   /* v814 (Khalid 2026-11-30): exit = a small door button at the top, between the two players, away from the timer and the answers */
   AR.q0 = performance.now(); requestAnimationFrame(() => { fitOpts(); arFitQ(); });
   /* memory mini-game inside the arena: same games as the class round, the result goes to arena_answer as 0 (won) / 1 (lost) */
@@ -1673,18 +1977,24 @@ function arQ(){
   if (isGame) { S.locked = false; MG.end = ok => { if (AR.lock || AR.gen !== g || AR.r !== r) return; AR.lock = true; AR.tm = null; arSubmit(ok ? 0 : 1); }; mgStart({ question: q, arena: true }); }
   (r.opp.emo || []).forEach(e => { if (e.pos === r.pos) setTimeout(() => { if (AR.gen !== g || AR.r !== r || r.pos !== e.pos || arMuted()) return; arBubble('ar-oav', e.k); }, Math.max(700, (e.t || 1) * 1000)); });
   const begin = () => { if (AR.gen !== g || AR.r !== r) return;
+  if (r.study && stNT()) { if (!r.pv) rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {}); const bx = document.getElementById('timer'); if (bx) bx.classList.add('st-nt'); AR.tm = { add(){} }; return; } /* v1148 «بدون وقت»: no clock, the host waits */
   if (!r.pv) rpc('arena_served', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {});
   const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'), qi = document.querySelector('#ar-qimg.blur'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
     if (sec !== shown) { shown = sec; num.textContent = arD(sec); if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } } /* v876 (Khalid): clock sound only in the last 5 seconds; the world music fills the rest */ /* v869 (Khalid «صوت عداد الوقت ما يظهر في بعض الجزر»): the clock ticks softly every second, not only in the last 5 (20/15 s islands were silent until the answer); a memory game's show phase keeps its own ticks */
-    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FF5A6E' : left <= 5 ? '#F0AD38' : '#39C7CF'; void h; box.style.setProperty('--hc', tc); fg.style.setProperty('background', tc, 'important'); fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'aa', 'important'); }
+    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FFD54A' : left <= 5 ? '#F0AD38' : '#39C7CF'; void h; box.classList.toggle('crit', left > 0 && left <= 2); /* v1184: no red; the last 2s pulse in gold */ box.style.setProperty('--hc', tc); fg.style.setProperty('background', tc, 'important'); fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'aa', 'important'); }
     if (left <= 0) { AR.tm = null; if (!AR.lock) { AR.lock = true; MG.end = null; MG.tap = null; arSubmit(null); } return; }
     requestAnimationFrame(tick); };
   tick();
   /* the recorded opponent answers at the moment they really answered */
   const oa = (r.opp.ans || [])[r.pos]; if (oa) AR.ot = setTimeout(() => { if (AR.gen !== g || r.op[r.pos] !== undefined) return; r.op[r.pos] = !!oa.ok; arTug(); }, Math.max(800, oa.t * 1000));
   };
-  if (!hpTip(begin)) begin();
+  /* v1141: read the question and answers first, then arena_ready restarts the server clock and the timer begins */
+  const go = () => { begin(); if (qe) QA.read(q, [...$app.querySelectorAll('.opts .opt')]); }; /* v1143: timer starts with the voice */
+  const go0 = () => { if (!qe || !FX.on()) return begin(); const box = document.getElementById('timer'); if (box) box.classList.add('qa-wait');
+    QA.read(q, [...$app.querySelectorAll('.opts .opt')]).then(ok => { if (AR.gen !== g || AR.r !== r || AR.lock) return; if (box) box.classList.remove('qa-wait');
+      (ok && !r.pv ? rpc('arena_ready', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {}) : Promise.resolve()).then(() => { if (AR.gen === g && AR.r === r) begin(); }); }); };
+  if (!hpTip(go)) go();
 }
 /* v737 (Khalid «تمام خوش فكرة»): sea-heritage helps, one per round, each opens on an island (server arena_help) */
 const HP = [['fanar', 'الفنار', 'شال جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
@@ -1717,7 +2027,7 @@ ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = 
   } catch(e){ if (AR.gen !== g) return; const m = String(e && e.message || ''); toast(m.includes('locked') ? 'هذي المساعدة تنفتح بجزيرة ' + x[3] + ' 🔒' : m.includes('help_used') ? 'مساعدة وحدة بس بالجولة' : errMsg(e));
     if (!r.help && !m.includes('help_used')) document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = false; }); }
   finally { r.hpBusy = false; } };
-ACTS['ar-ans'] = t => { if (AR.lock) return; AR.lock = true; AR.tm = null; arSubmit(Number(t.dataset.idx)); };
+ACTS['ar-ans'] = t => { if (AR.lock) return; QA.stop(); AR.lock = true; AR.tm = null; arSubmit(Number(t.dataset.idx)); };
 /* v953 batch 3: «رتّب» in the arena — tap in order (tap again to undo from that one); the server gets 10^n + display indices like the class round */
 ACTS['ar-ord'] = t => { if (AR.lock || !AR.r || !AR.r.q) return; const i = +t.dataset.idx, n = AR.r.q.options.length, at = AR.ord.indexOf(i);
   if (at >= 0) AR.ord.splice(at); else AR.ord.push(i);
@@ -1726,12 +2036,15 @@ ACTS['ar-ord'] = t => { if (AR.lock || !AR.r || !AR.r.q) return; const i = +t.da
   if (AR.ord.length === n) { AR.lock = true; AR.tm = null; let code = Math.pow(10, n); AR.ord.forEach((d, k) => { code += d * Math.pow(10, n - 1 - k); }); arSubmit(code); } };
 ACTS['ar-now'] = t => { AR.now = true; t.disabled = true; };
 ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_token: S.token, p_round: null }).catch(() => {}); arHome(); };
-ACTS['ar-quit'] = async () => { if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
+ACTS['ar-quit'] = async () => { QA.stop(); if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
 async function arSubmit(idx){
   const r = AR.r, g = AR.gen, pos = r.pos; AR.tm = null; MG.end = null; MG.tap = null;
   const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; }); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
   try {
-    const res = r.pv ? arPvRes(r, idx) : await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx });
+    /* v1186 (review point 2): a dropped connection retries the same answer twice; the server keys it by round + position, so it never counts twice */
+    let res; if (r.pv) res = arPvRes(r, idx); else for (let k = 0; ; k++) { try { res = await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx }); break; } catch (e) { const m = (e && e.message) || '';
+      if (k < 2 && /fetch|network|load failed|timeout|abort|offline/i.test(m)) { await new Promise(ok => setTimeout(ok, 900 * (k + 1))); if (AR.gen !== g) return; continue; }
+      if (k > 0 && /wrong_position/.test(m)) { toast('النت انقطع، وإجابتك انحسبت'); return arHome(); } throw e; } }
     if (AR.gen !== g) return;
     const ci = res.correct_index;
     if (res.order) { const mine = AR.ord || []; btns.forEach((b, i) => { const k = res.order.indexOf(i), sh = b.querySelector('.shp'); if (sh) sh.textContent = String(k + 1); b.classList.add(mine[k] === i ? 'good' : 'bad'); }); }
@@ -1758,12 +2071,28 @@ function arPoll(r){ if (!r.live) return;
   setTimeout(tick, 1200); }
 function arWait(){ const r = AR.r; r.waiting = true;
   $app.innerHTML = '<div class="sh pvx ar-res ar-wait">' + arTugHtml() + '<div class="spin"></div><h1>ننتظر خصمك يخلص…</h1><p>النتيجة تطلع أول ما يجاوب آخر سؤال</p></div>'; }
+/* v1129: after a round, «+N أسئلة جديدة عرفتها · باقي X وتنفتح Y» (fresh arena_home vs before) */
+function ipNews(r, k0){ if (!r || r.study || S.kwd || S.demo || k0 == null || !S.token) return; const s = r.subject;
+  rpc('arena_home', { p_token: S.token }).then(arH).then(h => { if (!h || !h.iprog || !h.iprog[s]) return; AR.h = h; const p = h.iprog[s], d = Math.max(0, p[0] - k0), box = document.querySelector('.ar-res'); if (!box || AR.r !== r) return;
+    let nx = ''; const ki = kwIx(s); if (ki >= 0) nx = KW[ki + 1] ? KW[ki + 1][0] : ''; else { const m = /^(\w+):(\w+)$/.exec(s), w = m && WD.find(x => x.k === m[1]); if (w && w.isl) { const j = w.isl.indexOf(m[2]); nx = w.isl[j + 1] ? arSubj(m[1] + ':' + w.isl[j + 1]).n : ''; } }
+    const done = p[0] >= p[1], el = document.createElement('p'); el.className = 'ip-new';
+    el.innerHTML = (d ? '<b>+' + d + '</b> ' + (d === 1 ? 'سؤال جديد عرفته' : d === 2 ? 'سؤالين جداد عرفتهم' : 'أسئلة جديدة عرفتها') + (done || !nx ? '' : ' · ') : '') + (done ? (k0 < p[1] && nx ? ' · انفتحت <b>' + esc(nx) + '</b> 🎉' : '') : nx ? ipLeft(p, nx) : '');
+    if (!el.textContent.trim()) return; const hero = box.querySelector('.ar-rhero, .sr2-chip, h1'); if (hero && hero.parentNode) hero.parentNode.insertBefore(el, hero.nextSibling); else box.prepend(el); }).catch(() => {}); }
 function arResult(sm){
+  { const r0 = AR.r, p0 = r0 && r0.subject && ipr(r0.subject); if (p0) setTimeout(() => ipNews(r0, p0[0]), 0); }
   const r = AR.r, g = ++AR.gen, b = sm.before, a = sm.after, SEG = 14, f0 = Math.round(b.into / b.need * SEG), f1 = sm.up ? SEG : Math.round(a.into / a.need * SEG);
   r.done = true;
+  if (r.study) { const n = r.nq || 0, me = sm.me || 0, gf = ktG() === 'g', stn = me === n && n ? 3 : n && me / n >= .6 ? 2 : me ? 1 : 0, st = AR.st || {}, H = psHost('cur'), sb = r.subject && wdSrc(r.subject); /* v1126 Khalid «نفذ» preview study-result.png */
+    const ln = me === n ? 'ممتاز! كلها صح، شكل' + (gf ? 'ج جاهزة' : 'ك جاهز') + ' للاختبار' : me / n >= .6 ? 'زين! باقي ' + (n - me === 1 ? 'سؤال واحد' : (n - me) + ' أسئلة') + '، راجع' + (gf ? 'يه' : 'ه') + ' معي وجرّب' + (gf ? 'ي' : '') + ' مرة ثانية' : 'ولا يهمك! راجع' + (gf ? 'ي' : '') + ' أخطاءك معي وجرّب' + (gf ? 'ي' : '') + ' مرة ثانية';
+    $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="sr2"><div class="sr2-av"><img src="' + AR_HOST.cur[1] + '" alt=""></div><div class="sr2-bub">' + esc(ln) + '</div>' +
+      '<div class="sr2-st">' + [0, 1, 2].map(i => '<img src="img/ar/cr-star.webp?v=1" alt=""' + (i < stn ? '' : ' class="off"') + '>').join('') + '</div>' +
+      '<div class="sr2-sc">' + me + '<small> / ' + n + '</small></div><div class="sr2-l">إجابات صحيحة</div>' +
+      '<div class="sr2-chip">' + (sb ? '<img src="' + sb + '" alt="">' : '') + esc((r.subject ? arSubj(r.subject).n : '') + (st.g ? ' · ' + ST_GN[st.g] : '') + ' · ' + stLesTxt(st.l || [])) + '</div>' +
+      '<div class="sr2-b">' + rvBtn(r) + '<button class="btn" data-act="st-again">جولة ثانية</button><button class="btn ghost" data-act="cws-ls" data-s="' + esc(st.s || '') + '">غيّر الدروس</button><button class="sr2-bk" data-act="s-tab" data-t="ar">‹ رجوع للمناهج</button></div></div></div>';
+    if (me === n && n && FX.win) FX.win(); else FX.meh && FX.meh(); return; }
   if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
-      '<p class="ar-vsbot">تدريب بدون نقاط</p>' +
-      rvBtn(r) + '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div>';
+      '<p class="ar-vsbot">' + (r.study ? 'مذاكرة · بدون نقاط' : 'تدريب بدون نقاط') + '</p>' +
+      rvBtn(r) + (r.study ? '<button class="btn" data-act="st-again">جولة ثانية</button><button class="btn ghost" data-act="cws-ls" data-s="' + esc(AR.st ? AR.st.s : '') + '">غيّر الدرس</button><div class="ar-rb2" style="display:flex;justify-content:center"><button class="ar-back" data-act="s-tab" data-t="ar">رجوع للمناهج</button></div>' : '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button>') + '</div>';
     FX.meh && FX.meh(); return; }
   const head = { win: 'فزت!', draw: 'تعادل!', lose: 'قربت!' }[sm.result], hk = { win: 'trophy', draw: 'draw', lose: 'medal' }[sm.result] || 'medal';
   /* v637: result hero from the ChatGPT sheet: confetti, trophy / medal / shields, red ribbon with the title, three stars for a perfect round */
@@ -1778,56 +2107,56 @@ function arResult(sm){
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    rvBtn(r) + /* v919 (Khalid «الأزرار توو مچ»): one red «جولة ثانية», a small row for تحدَّ ربعك / ستوري, and «رجوع» as plain text */ '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    rvBtn(r) + /* v919 (Khalid «الأزرار توو مچ»): one red «جولة ثانية», a small row for تحدَّ ربعك / ستوري, and «رجوع» as plain text */ '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (r.opp && r.opp.boss && AR.h) { AR.h.boss = AR.h.boss || {}; AR.h.boss[r.opp.hk] = { today: true, won: !!((AR.h.boss[r.opp.hk] || {}).won || sm.result === 'win') }; if (AR.h.wpts) AR.h.wpts[r.opp.hk] = (+AR.h.wpts[r.opp.hk] || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
-  if (S.solo) soloCodeAfter();
+  /* v1084 (Khalid «ما حد ينسخ الرمز»): no code popup after the first round; the code stays in «أنا» */
+  if (S.kwd) kwdCta();
 }
 /* ===== v736 growth (Khalid «تمام» 2026-11-30): «تحدَّ ربعك» link with the same questions, story card, sql/arena_dare.sql ===== */
 const DARE = {};
 function dareUrl(c){ return location.origin + location.pathname + '#/d/' + c; }
-function cvTxt(x, t, X, Y, w, size, col, maxW){ x.font = w + ' ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); x.fillStyle = col; x.fillText(t, X, Y, maxW); }
+function cvTxt(x, t, X, Y, w, size, col, maxW){ t = nkT(t); x.font = w + ' ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); x.fillStyle = col; x.fillText(t, X, Y, maxW); }
 function cvRing(x, im, cx, cy, r){ const g = x.createRadialGradient(cx, cy - r * .2, r * .1, cx, cy, r); g.addColorStop(0, '#2F6285'); g.addColorStop(1, '#16354D');
   x.save(); x.shadowColor = 'rgba(245,183,43,.5)'; x.shadowBlur = 50; x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
   if (im) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const w = r * 1.85, h = w * im.height / im.width; x.drawImage(im, cx - w / 2, cy + r - h + 4, w, h); x.restore(); }
   x.lineWidth = r * .075; x.strokeStyle = '#F5B72B'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }
 function cvPill(x, t, cx, cy, size, bg, sh){ x.font = '900 ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const w = x.measureText(t).width + size * 2.4, h = size * 1.7;
   const rr = (yy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(cx - w / 2, yy - h / 2, w, h, h / 2); x.fill(); }; if (sh) rr(cy + size * .18, sh); rr(cy, bg); x.fillStyle = '#fff'; x.fillText(t, cx, cy + 2); }
-function cvSea(x, W, H){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B1729'); g.addColorStop(.55, '#16354D'); g.addColorStop(1, '#105762'); x.fillStyle = g; x.fillRect(0, 0, W, H); } /* v766: Night Sea behind every shared image */
-function cvBg(x, W, H, cy){ cvSea(x, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .7); g.addColorStop(0, 'rgba(57,199,207,.16)'); g.addColorStop(1, 'rgba(57,199,207,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; const y2 = c2.getContext('2d'); y2.drawImage(im, 0, 0, w, h);
-  y2.globalCompositeOperation = 'destination-in'; y2.translate(w / 2, h / 2); y2.scale(1, h / w); const m = y2.createRadialGradient(0, 0, w * .33, 0, 0, w * .5); m.addColorStop(0, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); y2.fillStyle = m; y2.fillRect(-w / 2, -w / 2, w, w); x.drawImage(c2, cx - w / 2, y); x.restore(); }
+function cvSea(x, W, H){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#061038'); g.addColorStop(.55, '#0E2256'); g.addColorStop(1, '#16336E'); x.fillStyle = g; x.fillRect(0, 0, W, H); } /* v766: Night Sea behind every shared image */
+function cvBg(x, W, H, cy){ cvSea(x, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .7); g.addColorStop(0, 'rgba(124,196,255,.16)'); g.addColorStop(1, 'rgba(124,196,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.drawImage(im, cx - w / 2, y, w, h); x.restore(); return y + h; } /* v1232 (Khalid «صاير في خلفية زرقاء»): img/logo-cut.webp is the 60s logo cut out (transparent), no dark box behind it */
+function cvWm(x, wm, cx, y, w){ if (!wm) return y; const h = w * wm.height / wm.width; x.drawImage(wm, cx - w / 2, y, w, h); return y + h; }
 function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
 async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, isl, ch, gull] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
+  const [lg, wm, isl, ch, gull] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg('img/wordmark2.webp?v=1'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
   cvBg(x, W, H, 760); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  cvLogo(x, lg, W / 2, 30, 420);
+  cvWm(x, wm, W / 2, cvLogo(x, lg, W / 2, 70, 340) + 14, 260);
   if (gull) { x.save(); x.translate(290, 0); x.scale(-1, 1); x.drawImage(gull, 0, 400, 170, 170 * gull.height / gull.width); x.restore(); }
   if (isl) { const w = 620, h = w * isl.height / isl.width; x.save(); x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 60; x.shadowOffsetY = 40; x.drawImage(isl, W / 2 - w / 2, 1100 - h, w, h); x.restore(); }
   cvRing(x, ch, W - 280, 480, 150);
   cvTxt(x, m.nick, W / 2, 1190, 900, 70, '#fff');
   cvTxt(x, a.result === 'win' ? 'فزت ' + a.me + ' من ' + a.nq + ' ⚡' : a.me + ' من ' + a.nq + ' صح ⚡', W / 2, 1300, 900, 104, '#F5B72B', W - 80);
-  const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(m.dist ? ['📍 ' + m.dist] : []).concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
+  const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
   x.font = '800 38px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const ws = chips.map(t => x.measureText(t).width + 60), tot = ws.reduce((p, q) => p + q, 0) + 16 * (chips.length - 1); let cx = W / 2 + tot / 2;
-  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#16354D'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = '#3F6580'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
+  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#0E2256'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = 'rgba(124,196,255,.28)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
   cvTxt(x, 'تقدر تغلبني؟', W / 2, 1640, 900, 76, '#fff');
-  x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#C8102E', '#8E0B21');
+  x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#2766C6', '#17396B');
   return c; }
 async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, boom] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg(m.ch), shImg('img/ar/boom.webp?v=1')]);
+  const [lg, ch, boom, wm] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(m.ch), null, shImg('img/wordmark2.webp?v=1')]); /* v1232 (Khalid «الشعار مو مضبوط»): same logo + wordmark as the class poster, clear of the top edge */
   cvBg(x, W, H, 540); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  cvLogo(x, lg, W / 2, 0, 320);
-  cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 300, 900, 74, '#F5B72B', W - 80);
+  cvWm(x, wm, W / 2, cvLogo(x, lg, W / 2, 30, 230) + 10, 190);
+  cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 322, 900, 70, '#F5B72B', W - 80);
   cvRing(x, ch, W - 225, 515, 135);
-  x.fillStyle = '#16354D'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
-  const sg = x.createLinearGradient(0, 545, 0, 589); sg.addColorStop(0, '#36c3f0'); sg.addColorStop(1, '#0b6fb8'); x.fillStyle = sg; x.beginPath(); x.roundRect(370, 545, W - 740, 44, 22); x.fill();
-  if (boom) x.drawImage(boom, W / 2 - 85, 410, 170, 170 * boom.height / boom.width);
+  x.fillStyle = '#0E2256'; x.beginPath(); x.arc(225, 515, 135, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5B72B'; x.stroke(); cvTxt(x, '؟', 225, 530, 900, 160, '#F5B72B');
+  { const vg = x.createLinearGradient(0, 445, 0, 585); vg.addColorStop(0, '#FFE08A'); vg.addColorStop(1, '#F5B72B'); x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 24; x.shadowOffsetY = 6; x.fillStyle = vg; x.beginPath(); x.arc(W / 2, 515, 70, 0, 7); x.fill(); x.restore(); x.lineWidth = 6; x.strokeStyle = '#0E2256'; x.stroke(); x.direction = 'ltr'; cvTxt(x, 'VS', W / 2, 520, 900, 64, '#0E2256'); x.direction = 'rtl'; } /* v1234 (Khalid): gold VS circle between the two pictures */
   x.direction = 'ltr'; cvTxt(x, d.nick || m.nick, W - 225, 690, 800, 34, '#fff'); x.direction = 'rtl'; cvTxt(x, 'أنت', 225, 690, 800, 34, '#fff');
   cvTxt(x, 'جاب ' + d.me + ' من ' + d.nq + (d.t ? ' بـ' + d.t + ' ثانية' : '') + '، نفس الأسئلة تنتظرك', W / 2, 800, 800, 44, '#C7C7CC', W - 80);
-  cvPill(x, 'اقبل التحدي 👆', W / 2, 970, 52, '#C8102E', '#8E0B21');
+  cvTxt(x, 'تقدر تغلبه؟', W / 2, 935, 900, 72, '#fff'); x.direction = 'ltr'; cvTxt(x, 'beat60s.com', W / 2, 1015, 800, 36, '#7CC4FF'); x.direction = 'rtl'; /* v1235 (Khalid «ليش عليه صبع؟»): it is a picture, not a button: no fake button or finger */
   return c; }
 async function arShareCanvas(c, text, name){ const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], name, { type: 'image/png' });
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
@@ -1835,7 +2164,7 @@ async function arShareCanvas(c, text, name){ const blob = await new Promise(r =>
 ACTS['ar-story'] = async () => { try { const c = await arStoryCanvas(); await arShareCanvas(c, 'تقدر تغلبني؟ 🔥\n' + location.origin + location.pathname, 'beat60s.png'); } catch(e){ toast(errMsg(e)); } };
 ACTS['ar-dare'] = async t => { const a = AR.last; if (!a || !a.round || DARE.busy) return; DARE.busy = true; if (t) t.disabled = true;
   try { const d = await rpc('arena_dare_create', { p_token: S.token, p_round: a.round }); d.t = d.t || a.t;
-    const c = await arInviteCanvas(d), msg = d.nick + ' يتحداك ⚔️ جاب ' + d.me + ' من ' + d.nq + ' في دقيقة، تقدر تغلبه؟ نفس الأسئلة 👇\n' + dareUrl(d.code);
+    const c = await arInviteCanvas(d), msg = nkT(d.nick) + ' يتحداك ⚔️ جاب ' + d.me + ' من ' + d.nq + ' في دقيقة، تقدر تغلبه؟ نفس الأسئلة 👇\n' + dareUrl(d.code);
     await arShareCanvas(c, msg, 'tahaddi.png'); }
   catch(e){ toast(errMsg(e)); } finally { DARE.busy = false; if (t) t.disabled = false; } };
 /* the friend opens #/d/CODE: who dares you + «اقبل التحدي»; with no account yet the code waits in LS until the arena opens */
@@ -1908,7 +2237,7 @@ ACTS['ch-open'] = async t => { const c = CH.month; if (!c) return; const d = c.d
     '<h3 class="sheet-t">👑 أبطال الشهر الماضي</h3><p class="ch-wk">الكويت · ' + esc(chMon(d.week)) + '</p><div class="ch-list">' + d.rows.map(r => '<div class="ch-row"><em>' + chMedal(r.rank) + '</em><span class="ch-av sm"><img src="' + chImg(r) + '" alt="" draggable="false"></span><bdi>' + esc(r.name) + '</bdi><b>' + r.pts + '</b></div>').join('') + '</div><p class="ch-wk">أول كل شهر نعلن الأبطال الجدد. العب هالشهر وخلك منهم!</p>') +
     '<button class="btn ghost" data-act="close-modal">رجوع</button></div>'); };
 async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, sc] = await Promise.all([shImg('img/logo-hero.webp?v=2'), shImg(chImg(r)), shImg('img/cert/scroll.webp?v=1')]);
+  const [lg, ch, sc] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(chImg(r)), shImg('img/cert/scroll.webp?v=1')]);
   cvSea(x, W, H); /* v934: the same scroll as the ceremony */
   const sw = 900, sh = sc ? sw * sc.height / sc.width : 1088, sx = (W - sw) / 2, sy = 40; if (sc) x.drawImage(sc, sx, sy, sw, sh);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; const cx = W / 2, top = sy + sh * .17;
@@ -1918,7 +2247,7 @@ async function chCertCanvas(d, r){ const W = 1080, H = 1350, c = document.create
   cvRing(x, ch, cx, top + 390, 130);
   x.direction = 'ltr'; cvTxt(x, r.name, cx, top + 580, 900, 60, '#2B1D0E', sw * .7); x.direction = 'rtl';
   cvTxt(x, chMedal(r.rank) + ' ' + r.pts + ' نقطة', cx, top + 655, 800, 44, '#8A5A0B');
-  cvLogo(x, lg, cx, sy + sh + 20, 230);
+  cvLogo(x, lg, cx, sy + sh + 20, 160);
   return c; }
 ACTS['ch-share'] = async t => { const c = CH.month; if (!c) return; const me = c.d.rows.find(r => r.me); if (!me) return;
   try { const cv = await chCertCanvas(c.d, me); await arShareCanvas(cv, (me.rank === 1 ? 'صرت بطل ' : 'خذيت المركز ' + ['', 'الأول', 'الثاني', 'الثالث'][me.rank] + ' في ') + 'الكويت الشهر الماضي 👑\n' + location.origin + location.pathname, 'champion.png'); } catch(e){ toast(errMsg(e)); } };
@@ -1927,6 +2256,18 @@ async function champsPop(){ if (CH.pop || !S.token) return; CH.pop = 1; let d; t
   const me = d && d.rows && d.rows.find(r => r.me); if (!me) return; const k = 'mc_champ_' + d.week + '_' + d.area; if (LS.get(k)) return; LS.set(k, '1');
   if (S.tab !== 'ar' || document.querySelector('.modal')) return;
   chCeremony(d, me); }
+/* v1214 (Khalid «ابدا ب١ و٣» 2026-12-05): «أنا» = gold level bar («باقي X نقطة للمستوى Y»), streak + next badge pills, blue 3D icons on the three cards, one «العب جولة الحين» button */
+const meDays = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يوم';
+function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null ? Number(S.daily.xp) : S.demo ? 410 : null; let o = '';
+  /* beta (Khalid 2026-12-07 test: «أنا» said المستوى 2 while the top bar said 31): show the same player level as the top bar (arena lvlAll) when known */
+  const al = NB3 && AR.h && (AR.h.lvlAll || AR.h.lvl); if (al && al.n) o += soLvBar(al);
+  else if (xp != null) { const l = lvlOf(xp), pc = Math.max(3, Math.min(100, Math.round((xp - l.lo) * 100 / Math.max(1, l.hi - l.lo))));
+    o += '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + l.n + '</span><small>باقي ' + Math.max(0, l.hi - xp).toLocaleString('en-US') + ' نقطة للمستوى ' + (l.n + 1) + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
+  const bs = bgVals(), fr = b => { const lv = bgLv(b); return lv === b.t.length ? -1 : b.v / b.t[lv]; }, nb = bs.filter(b => fr(b) >= 0).sort((a, b) => fr(b) - fr(a))[0], st = h.streak || 0;
+  o += '<div class="s-me-pl"><button data-act="s-tab" data-t="bd">' + (st ? 'سلسلتك ' + meDays(st) : 'ابدأ سلسلتك اليوم') + '</button>' +
+    (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
+  return o; }
+ACTS['s-me-play'] = async () => { await renderHome(); const b = $app.querySelector('[data-act="s-start"][data-kind="official"]:not([disabled])'); if (b) ACTS['s-start'](b); };
 ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
@@ -1934,9 +2275,9 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if (k === 'home') return renderHome();
   if (k === 'bd') return sPage('bd', '<div class="s-pgc">' + badgesHtml() + '</div>');
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
-    return sPage('me', '<div class="s-pgc"><h3>أنا</h3><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b><small>' + esc(h.class.name) + '</small>' + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span>' + (S.daily && S.daily.xp != null ? '<span><small>المستوى</small><b>' + lvlOf(S.daily.xp).n + '</b></span>' : '') + '</div></div>' +
-      '<div class="s-me-o s-me-3">' + [['s-rep-me', 'chart', 'تقريري'], ['s-lvl', 'layers', 'مستواي'], ['s-profile', 'user', 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li">' + ic(o[1]) + '</i>' + o[2] + '</button>').join('') + '</div>' +
-      '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
+    return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b>' + (avTitle() ? '<em class="me-tt">' + esc(avTitle()) + '</em>' : '') + '<small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
+      '<div class="s-me-o s-me-3">' + [['s-rep-me', 75, 'تقريري'], ['s-lvl', 82, 'مستواي'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
+      stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['sec-me', ic('lock'), 'طريقة الدخول من جهاز ثاني'], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
       '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div>' +
       '</div>'); }
@@ -1951,7 +2292,7 @@ function lbStgSet(on){ if (on === lbStgOn()) return false; on ? LS.set(lbStgKey(
 function lbStgHtml(d){ const rows = d.rows || [], me = d.me, md = ['🥇', '🥈', '🥉'], hp = !!d.hide_pts, st = (S.home && S.home.student) || {}, cl = (S.home && S.home.class) || {};
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av') +
     '<span class="lba-nm"><b>' + esc(r.name || '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + esc(r.cls || '') + '</small></span>' + (hp ? '' : '<b class="lba-p">' + nf(r.pts) + '</b>') + '</div>';
-  if (!rows.length) return '<div class="lbx-empty"><span>🚀</span><b>ما أحد لعب للحين</b><small>العب جولتك وكن أول المرحلة!</small></div>';
+  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب للحين</b><small>العب جولتك وكن أول المرحلة!</small></div>';
   return '<div class="lbx-list">' + rows.map(r => row(r, r.me)).join('') + '</div>' +
     (me && me.rank > 10 && me.pts > 0 ? '<div class="lba-me">' + row({ rank: me.rank, pts: me.pts, name: fmtStu(st.name, 'first'), avatar: st.avatar, cls: cl.name }, true) + '</div>' : '') +
     (me ? '<div class="lbx-zero">' + (me.pts > 0 ? 'مركزك ' + me.rank + ' من ' + d.total : 'العب جولتك عشان يطلع مركزك بين ' + d.total) + '</div>' : ''); }
@@ -1962,7 +2303,7 @@ function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls'; if (S.solo) L
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av', r.av) +
     '<span class="lba-nm"><b>' + esc(r.name || '') + (r.ok ? ' <i class="lba-ok" title="طالب في صف">✓</i>' : '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
-  if (!rows.length) return '<div class="lbx-empty"><span>🚀</span><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
+  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
   const h = AR.h || {}, st = (S.home && S.home.student) || {};
   return '<div class="lbx-list">' + rows.map(r => row(r, r.me)).join('') + '</div>' +
     (me ? '<div class="lba-me">' + (me.rank > 20 ? row({ rank: me.rank, pts: me.pts, name: h.nick || fmtStu(st.name, 'first'), avatar: st.avatar, av: h.av, ok: !!(S.home && S.home.class) }, true) : '') +
@@ -2028,8 +2369,8 @@ ACTS['ar-pf-pic'] = () => { S.avFrom = 'ar'; ACTS['s-av'](); };
 /* v480 (Khalid: the picker was one long page of pictures): big preview on top + 3 small tabs, one screen, no scrolling */
 function avTabs(){ const g = S.home && S.home.student && S.home.student.gender, sx = g === 'f' ? ['g'] : g === 'm' ? ['b'] : ['b', 'g']; /* v758 (Khalid): one page «بحّارتي»: free sailors first, then the island titles; boys see boys, girls see girls */
   const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1;
-  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => ['s' + x + '1'].concat((v => /^(s[bg][2-6]|t[bg][1-9])$/.test(v) && v[1] === x ? [v] : [])(S.home.student.avatar || ''))), w: sx.flatMap(x => x === 'b' ? AV_WB : AV_WG), t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
-function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>'; }
+  return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => AV_FREE[x].concat((v => /^(s[bg][5-6]|t[bg][1-9]|[ceaph][bg]1)$/.test(v) && v[1] === x ? [v] : [])(S.home.student.avatar || ''))), w: [], /* v1246: world characters left the free list; whoever wears one keeps it */ t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
+function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>' + (avTitle(v) ? '<b class="av2-tt">' + esc(avTitle(v)) + '</b>' : ''); }
 function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
   const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>';
   return '<div class="s-avg s-avf">' + t.a.concat(t.w).map(tile).join('') + '</div>' + /* v825 (Khalid «البحارة ليش وايد»): one sailor + one character per world; other sailors only for whoever already wears one */
@@ -2054,7 +2395,7 @@ function avFirst(){ const h = S.home; if (!h || S.demo || h.student.avatar) retu
   popQ(1, () => { if (!S.home || S.home.student.avatar) return; S.avPick = (S.home.student.gender === 'f' ? 'sg1' : 'sb1'); S.avTab = 'p'; modal(avHtml(true)); }); }
 ACTS['av-skip'] = () => { LS.set('mc_av1_' + String(S.token || '').slice(0, 12), '1'); closeModals(); };
 ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avPick; if (S.demo) { S.home.student.avatar = v; closeModals(); return ACTS['s-tab']({ dataset: { t: 'me' } }); }
-  try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
+  try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; profAv(S.token, v); closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
 ACTS['s-profile'] = () => { closeModals();
   const h = S.home;
   const code = LS.get('mc_code');
@@ -2081,6 +2422,10 @@ ACTS['s-leaders'] = async () => {
   } catch(e){ m.remove(); toast(errMsg(e)); }
 };
 
+function lbZero(n, me){ const f = S.home && S.home.student && S.home.student.gender === 'f', v = f ? 'ما لعبن بعد' : 'ما لعبوا بعد'; /* v1091: no «و0 آخرون», feminine for girls */
+  const cnt = k => k === 1 ? (f ? 'طالبة وحدة' : 'طالب واحد') : k === 2 ? (f ? 'طالبتين' : 'طالبين') : k + (k <= 10 ? (f ? ' طالبات' : ' طلاب') : (f ? ' طالبة' : ' طالب'));
+  if (me) return n <= 1 ? '<b>' + (f ? 'أنتِ ما لعبتِ بعد' : 'أنت ما لعبت بعد') + '</b>' : '<b>' + (f ? 'أنتِ و' : 'أنت و') + cnt(n - 1) + '</b> ' + v;
+  return '<b>' + cnt(n) + '</b> ' + (n === 1 ? (f ? 'ما لعبت بعد' : 'ما لعب بعد') : v); }
 function leadersHtml(rows, hidden, hp){
   const P = r => hp && !r.is_me ? '' : r.points;
   const th = document.body.dataset.theme || 'mid';
@@ -2088,13 +2433,13 @@ function leadersHtml(rows, hidden, hp){
   const ini = n => esc(String(n || '?').trim().split(/\s+/)[0]);
   const top = on.slice(0, 3), rest = on.slice(3), max = Math.max(1, ...on.map(r => r.points));
   const pod = top.length && !hidden ? '<div class="lbx-pod">' + [1, 0, 2].map(i => { const r = top[i]; if (!r) return '<div class="lbx-pd empty"></div>';
-      return '<div class="lbx-pd p' + (i + 1) + (r.is_me ? ' me' : '') + '"><div class="lbx-av">' + (r.av ? '<span class="lbx-em">' + avI(r.av) + '</span>' : ini(r.name).charAt(0)) + '<span class="lbx-md">' + (i + 1) + '</span></div><b>' + ini(r.name) + '</b><span class="lbx-pts">' + P(r) + '</span><div class="lbx-step"></div></div>'; }).join('') + '</div>' : '';
+      return '<div class="lbx-pd p' + (i + 1) + (r.is_me ? ' me' : '') + '"><div class="lbx-av">' + (r.av ? '<span class="lbx-em">' + avI(r.av) + '</span>' : ini(r.name).charAt(0)) + '<span class="lbx-md">' + (i + 1) + '</span></div><b' + (ini(r.name).length > 6 ? ' class="ln"' : '') + '>' + ini(r.name) + '</b><span class="lbx-pts">' + P(r) + '</span><div class="lbx-step"></div></div>'; }).join('') + '</div>' : '';
   const list = (hidden ? on : rest).map(r => '<div class="lbx-r' + (r.is_me ? ' me' : '') + '"><span class="lbx-no">' + r.rank + '</span>' + (r.av ? '<span class="lbx-ea">' + avI(r.av) + '</span>' : '') + '<span class="lbx-nm">' + esc(r.name) + (r.is_me ? ' <small>(أنت)</small>' : '') + (hp ? '' : '<i><u style="width:' + Math.round(r.points * 100 / max) + '%"></u></i>') + '</span><b>' + P(r) + '</b></div>').join('');
   const meZero = me && !(me.points > 0);
   return '<div class="lbx pvx"><div class="lbx-top"><h3>🏆 المتصدرون</h3><span>' + esc(S.home.class.name) + '</span><button class="lbx-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button></div>' +
     (hidden ? '<div class="lbx-hid">المراكز تطلع لما يخلص التحدي 🤫<small>هذا مركزك أنت فقط</small></div>' : '') +
-    (on.length ? pod + (list ? '<div class="lbx-list">' + list + '</div>' : '') : '<div class="lbx-empty"><span>🚀</span><b>العب وكن الأول!</b></div>') +
-    (on.length && zero.length && !hidden ? '<div class="lbx-zero">' + (meZero ? '<b>أنت و' + (zero.length - 1) + ' آخرون</b>' : '<b>' + zero.length + ' طالب/ـة</b>') + ' ما لعبوا بعد</div>' : '') +
+    (on.length ? pod + (list ? '<div class="lbx-list">' + list + '</div>' : '') : '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>العب وكن الأول!</b></div>') +
+    (on.length && zero.length && !hidden ? '<div class="lbx-zero">' + lbZero(zero.length, meZero) + '</div>' : '') +
     '</div>';
 }
 
@@ -2104,18 +2449,24 @@ const FX = (() => {
   const reduce = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const on = () => LS.get('mc_sound') !== '0';
   if (!LS.get('mc_snd877')) { LS.set('mc_snd877', '1'); LS.set('mc_sound', '1'); } /* v877: effects were off on Khalid's phone while music played; switch them back on once */
-  const ctx = () => { if (ac && ac.state === 'closed') ac = null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (ac && ac.state === 'running') document.dispatchEvent(new Event('mc-audio-on')); }; } catch(e){} } if (ac && ac.state !== 'running' && !document.hidden) { try { ac.resume(); } catch(e){} } return ac; };
-  document.addEventListener('touchstart', () => ctx(), { passive: true });
-  document.addEventListener('click', () => ctx());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctx(); else if (ac && ac.state === 'running') { try { ac.suspend(); } catch(e){} } }); /* v861: suspend while away so iOS resumes cleanly; music restarts on 'running' */
+  /* v1117 (Khalid «إذا طلعت ٥-١٠ دقايق ورجعت الصوت يروح»): iOS can hand back a context that says running/interrupted but stays silent after a long time away;
+     after 45s+ away (or when iOS marks it interrupted) the next touch closes it and makes a fresh one (decoded sounds are reused) */
+  let awayAt = 0, renew = false;
+  const ctx = (gest) => { if (ac && (renew || ac.state === 'interrupted') && gest) { renew = false; const old = ac; ac = null; try { old.close(); } catch(e){} document.dispatchEvent(new Event('mc-audio-new')); }
+    if (ac && ac.state === 'closed') ac = null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => { if (ac && ac.state === 'running') document.dispatchEvent(new Event('mc-audio-on')); }; } catch(e){} } if (ac && ac.state !== 'running' && !document.hidden) { try { ac.resume(); } catch(e){} } return ac; };
+  document.addEventListener('touchstart', () => ctx(true), { passive: true });
+  document.addEventListener('click', () => ctx(true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (awayAt && Date.now() - awayAt > 1500) renew = true; /* v1180: any trip out of the app (Khalid: short away also lost sound) */  awayAt = 0; ctx(); } else { awayAt = Date.now(); } if (!document.hidden) return; else if (ac && ac.state === 'running') { try { ac.suspend(); } catch(e){} } }); /* v861: suspend while away so iOS resumes cleanly; music restarts on 'running' */
   addEventListener('pageshow', () => ctx());
   /* v787 sound pack: pre-decoded mp3 effects, synth tones remain as fallback until they load */
   const SFX = {}, SV = (document.querySelector('script[src*="app.js"]') || {}).src, SVER = (SV && SV.split('?v=')[1]) || '1';
   let sfxLoading = false;
   function sfxLoad(){ if (sfxLoading) return; const c = ctx(); if (!c || c.state !== 'running') return; sfxLoading = true;
-    ['tap','tick','tick_final','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh'].forEach(k =>
+    ['tap','tick','tick_final','hurry','countdown','correct1','correct2','correct3','wrong','meh','win','levelup','coin','box','duel','whoosh'].forEach(k =>
       fetch('snd/fx/' + k + '.mp3?v=' + SVER).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(buf => { SFX[k] = buf; }).catch(() => {})); }
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(sfxLoad, 200), { passive: true }));
+  /* v1093 (Khalid pick): soft tap on ordinary buttons; answers, rounds and games keep their own sounds */
+  let tapT = 0; document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button,.btn,[data-act]'); if (!b || b.closest('.play,.opts,.mg,.ar-round,.cin') || b.matches('.opt,[data-act="s-answer"]')) return; if (document.body.classList.contains('wide') && LS.get('mc_tsnd') !== '1') return; /* v1103: teacher screens follow the teacher «الأصوات» switch */ const n = Date.now(); if (n - tapT < 120) return; tapT = n; play('tap', .6); }, true);
   function play(k, vol, at){ const c = ctx(); if (!c || !on() || !SFX[k]) return false;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX[k]; g.gain.value = (vol == null ? 1 : vol) * .12; /* v878 (Khalid «صوت المؤثرات عالي»): halved again */ /* v809 (Khalid): effects were too loud */ s.connect(g).connect(c.destination); s.start(c.currentTime + (at || 0)); return true; }
   function tone(f, d, type, vol, at, slide){
@@ -2164,8 +2515,11 @@ const FX = (() => {
     })(t0);
   }
   return {
-    reduce, on, ctx, play, toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
-    tick(final, soft){ if (play(final ? 'tick_final' : 'tick', soft ? .45 : .8)) return; tone(final ? 1100 : 880, .06, 'square', soft ? .035 : .06); },
+    reduce, on, ctx, play, /* v1093 (Khalid picks, ElevenLabs): one 5s clock clip for the last seconds, stopped when the question ends */
+    hurry(){ return false; /* v1122: last seconds use the arcade beep each second instead of the long hurry clip */ const c = ctx(); if (!c || !on() || !SFX.hurry) return false; try { FX._hs && FX._hs.stop(); } catch(e){} const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.hurry; g.gain.value = .12; s.connect(g).connect(c.destination); s.start(); FX._hs = s; return true; },
+    hurryStop(){ try { FX._hs && FX._hs.stop(); } catch(e){} FX._hs = null; },
+    toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
+    tick(final, soft){ /* v1122 (Khalid picked «ألعاب أركيد» on https://claude.ai/artifact/9BBRs3Yc1Z2DU9YguW7dW6): arcade beep, the last one a short rising tune */ const v = soft ? .16 : .28; if (final) [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'square', v, i * .06)); else tone(660, .12, 'square', v); },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
       const k = Math.pow(1.122, Math.max(0, Math.min(3, (combo || 1) - 1)));
@@ -2223,7 +2577,8 @@ const MU = (() => {
     if (document.body.classList.contains('wide') || location.hash.indexOf('#/p/') === 0 || location.hash.indexOf('#/t') === 0) return null;
     const root = document.getElementById('app'); if (!root) return null;
     if (root.querySelector('.sl-red')) return null;
-    if (root.querySelector('.play.pv.pvx')) return 'mar'; /* v872 (Khalid picked «ماريمبا»): soft synth marimba + slow heartbeat during a round */
+    if (document.getElementById('sp-ov') && !document.querySelector('#sp-ov .sp-res')) return 'round'; /* beta: Kuwait speed challenge overlay lives outside #app */
+    if (root.querySelector('.play.pv.pvx')) return 'round'; /* v1136: Khalid's Clockwork Treasure Trial track (v1133) replaces the synth marimba */ // /* v872 (Khalid picked «ماريمبا»): soft synth marimba + slow heartbeat during a round */
     if (root.querySelector('.sh.pvx')) return 'calm';
     return null;
   }
@@ -2255,10 +2610,14 @@ const MU = (() => {
     if (k && k !== 'mar' && ac && ac.state === 'running') play(k); }
   let tm = 0; const sched = () => { clearTimeout(tm); tm = setTimeout(ev, 150); };
   const root = document.getElementById('app'); if (root) new MutationObserver(sched).observe(root, { childList: true });
-  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); synStop(.1); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched);
+  addEventListener('hashchange', sched); document.addEventListener('visibilitychange', () => { if (document.hidden) { for (const n in T) stop(n, .2); synStop(.1); } else setTimeout(ev, 400); }); document.addEventListener('mc-audio-on', sched); document.addEventListener('mc-mu', sched);
+  /* v1135 (Khalid «انتقلت من التطبيق ورجعت الموسيقى ما طلعت»): when FX swaps in a fresh AudioContext, drop sources/synth tied to the old one, else play() saw t.src and never restarted */
+  document.addEventListener('mc-audio-new', () => { for (const n in T) { T[n].src = null; T[n].buf = null; } loading = {}; if (syn) { clearInterval(syn.iv); syn = null; } sched(); });
   ['touchend', 'click'].forEach(e => document.addEventListener(e, () => setTimeout(ev, 120), { passive: true }));
   setInterval(ev, 4000);
-  return { eval: ev, on, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
+  /* v1137 read-aloud: lower the round music while a question is being read */
+  function duck(f){ const ac = FX.ctx(); if (!ac) return; for (const n in T) { const t = T[n]; if (t.gain) { try { t.gain.gain.cancelScheduledValues(ac.currentTime); t.gain.gain.setValueAtTime(t.gain.gain.value, ac.currentTime); t.gain.gain.linearRampToValueAtTime(t.vol * f, ac.currentTime + .3); } catch(e){} } } }
+  return { eval: ev, on, duck, toggle(){ LS.set('mc_music', on() ? '0' : '1'); ev(); return on(); } };
 })();
 ACTS['s-sound'] = t => { const on = FX.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute'); toast(on ? 'الصوت مفعّل' : 'الصوت مكتوم'); };
 
@@ -2278,7 +2637,35 @@ function pvClose(show){
   x.addEventListener('click', () => { stopTimer(); const b = LS.get('mc_pvback') || '#/t/home'; LS.del('mc_pvback'); location.hash = b.indexOf('#/p/') === 0 ? '#/t/home' : b; q4TryBack(); });
   document.body.appendChild(x);
 }
+/* v1074 (Khalid: about page «جرّبها بنفسك» = the islands, only «جزر الكويت» playable): #/p/kw runs the real worlds → Kuwait → round screens
+   against a local stand-in for the server (kwdRpc): no account, nothing written, points only in memory; other worlds stay grey; the result ends with the App Store link */
+const KWD_Q = [["ما معنى كلمة «منو» باللهجة الكويتية؟", ["أين", "ماذا", "متى", "مَن"], 3], ["ما معنى كلمة «يسوّي» باللهجة الكويتية؟", ["يركض", "يفعل أو يصنع", "ينام", "يبكي"], 1], ["ما معنى كلمة «گلاص» باللهجة الكويتية؟", ["ملعقة", "صحن", "إبريق", "كوب الشرب"], 3], ["ما معنى كلمة «رقّي» باللهجة الكويتية؟", ["بطيخ أحمر", "خيار", "يقطين", "شمّام أصفر"], 0], ["ما معنى كلمة «موتر» باللهجة الكويتية؟", ["قارب", "حافلة", "سيارة", "دراجة"], 2], ["ما الكلمة الكويتية التي تعني «يوجد»؟", ["ماكو", "وايد", "أكو", "شوي"], 2], ["ما معنى كلمة «ليش» باللهجة الكويتية؟", ["لماذا", "أين", "كيف", "متى"], 0], ["ما معنى كلمة «شنو» باللهجة الكويتية؟", ["ماذا", "أين", "متى", "كيف"], 0], ["ما معنى كلمة «يمه» باللهجة الكويتية؟", ["يا أمي", "يا أختي", "يا جدتي", "يا خالتي"], 0], ["ما معنى «وايد» في اللهجة الكويتية؟", ["كثير", "بعيد", "قليل", "سريع"], 0], ["ما معنى كلمة «يبه» باللهجة الكويتية؟", ["يا أبي", "يا أخي", "يا جدي", "يا أمي"], 0], ["ما معنى كلمة «ليت» باللهجة الكويتية؟", ["سقف", "مصباح", "نافذة", "باب"], 1], ["ما معنى كلمة «وين» باللهجة الكويتية؟", ["متى", "لماذا", "أين", "كم"], 2], ["ما معنى كلمة «كنديشن» باللهجة الكويتية؟", ["الثلاجة", "مكيّف الهواء", "مروحة السقف", "المدفأة"], 1], ["ما معنى كلمة «شوي» باللهجة الكويتية؟", ["قليل", "كثير", "بعيد", "كبير"], 0]];
+function kwdStart(){ stopTimer(); closeModals(); document.body.classList.remove('wide'); document.body.classList.add('kwd'); S.demo = null; S.solo = false; S.token = null;
+  S.kwd = { pts: 0, games: 0, used: [], nick: 'Beater' + (100 + Math.floor(Math.random() * 900)) }; S.home = { student: { name: '' } }; AR.h = null; AR.w = null; AR.r = null; arHome();
+  /* v1076 (Khalid: «لما اضغط على جزر الكويت تتاخر» / «الصفحة تنسحب»): warm the Kuwait islands while the worlds screen shows; the framed demo page never scrolls on the orbit screens */
+  setTimeout(() => { KW.forEach((_, i) => { const im = new Image(); im.src = 'img/ar/kw/i' + (i + 1) + '.webp?v=1'; }); ['img/ar/lb-play-n.webp?v=1', 'img/ar/pass.webp?v=1'].forEach(u => { const im = new Image(); im.src = u; }); }, 600);
+  if (!S.kwdTm) { S.kwdTm = 1; document.addEventListener('touchmove', e => { if (S.kwd && document.body.classList.contains('ar-lock') && !e.target.closest('#ar-orb')) e.preventDefault(); }, { passive: false }); } }
+function kwdLvlQ(r, p){ const q = KWD_Q[r.qs[p]], perm = r.perms[p]; return { position: p, total: r.nq, secs: r.secs, body: q[0], options: perm.map(k => q[1][k]) }; }
+function kwdRpc(name, a){ const K = S.kwd, sh = x => x.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
+  if (name === 'arena_home') return Promise.resolve({ pts: K.pts, kpts: K.pts, lvl: arLvl(K.pts), tier: { t: 1, nq: 3, secs: 20 }, wins: 0, games: K.games, nick: K.nick, wpts: {}, grade: null, boss: {}, avatar: null, av: 'b1', setup: false, today: K.games, players_today: 0, now: 0,
+    subjects: KW_K.map(k => ({ s: 'isl:' + k, q: 50, played: 0, now: 0 })).concat([{ s: 'عامة', q: 50, played: 0, now: 0 }]) });
+  if (name === 'arena_start') { let pool = KWD_Q.map((_, i) => i).filter(i => K.used.indexOf(i) < 0); if (pool.length < 3) { K.used = []; pool = KWD_Q.map((_, i) => i); }
+    const qs = sh(pool).slice(0, 3); K.used = K.used.concat(qs);
+    const r = K.r = { qs, perms: qs.map(() => sh([0, 1, 2, 3])), nq: 3, secs: 20, pos: 0, ans: [] };
+    return Promise.resolve({ round: 'kwd', subject: a.p_subject, lvl: arLvl(K.pts).n, nq: 3, secs: 20, opp: { bot: true, name: '', av: 'bot', ans: qs.map(() => ({ ok: Math.random() < .55, t: +(3 + Math.random() * 13).toFixed(1) })) }, question: kwdLvlQ(r, 0) }); }
+  if (name === 'arena_answer') { const r = K.r, p = a.p_pos, q = KWD_Q[r.qs[p]], ci = r.perms[p].indexOf(q[2]), el = (performance.now() - (AR.q0 || 0)) / 1000, ok = a.p_chosen === ci, sp = ok ? Math.round(5 * Math.max(0, r.secs - el) / r.secs) : 0;
+    r.ans[p] = { ok, sp }; const base = { correct: ok, correct_index: ci, speed: sp };
+    if (p + 1 < r.nq) return Promise.resolve(Object.assign(base, { question: kwdLvlQ(r, p + 1) }));
+    const me = r.ans.filter(x => x && x.ok).length, op = ((AR.r && AR.r.opp && AR.r.opp.ans) || []).filter(x => x.ok).length, res = me > op ? 'win' : me < op ? 'lose' : 'draw', bonus = { win: 20, draw: 10, lose: 5 }[res], spd = r.ans.reduce((t, x) => t + (x ? x.sp : 0), 0), tot = me * 10 + spd + bonus, before = arLvl(K.pts);
+    K.pts += tot; K.games++; const after = arLvl(K.pts);
+    return Promise.resolve(Object.assign(base, { summary: { me, opp: op, result: res, correct_pts: me * 10, speed_pts: spd, bonus, pts: tot, prac: false, before, after, up: after.n > before.n, tier_up: false } })); }
+  return Promise.resolve(null); }
+/* the App Store card on the demo's result screen */
+function kwdCta(){ const b = $app.querySelector('.ar-res .ar-rbtns'); if (!b || $app.querySelector('.kwd-cta')) return;
+  b.insertAdjacentHTML('beforebegin', '<a class="kwd-cta" href="https://beat60s.com/ios" target="_blank" rel="noopener"><b>عجبتك؟ نزّل التطبيق</b><small>كل الجزر والعوالم، وتتحدى لاعبين من كل الكويت</small></a>'); }
 function demoStart(th){
+  if (th === 'kw') return kwdStart();
+  document.body.classList.remove('kwd'); S.kwd = null;
   stopTimer(); closeModals();
   document.body.classList.remove('wide');
   setTheme(['kids', 'mid', 'uni'].includes(th) ? th : 'mid'); applyMode();
@@ -2290,11 +2677,13 @@ function demoStart(th){
   renderHome();
 }
 function demoQ(pos){
+  if (!QA.ready()) return QA.load().then(() => demoQ(pos));
   if (pos === 1) { S.demo.pts = 0; S.demo.ok = 0; }
   const q = (S.demoQ || DEMO_Q)[pos - 1], ord = q.payload && q.payload.kind === 'order';
   S.demoPerm = ord ? q.options.map((_, k) => k).sort(() => Math.random() - .5) : null;
   showQuestion({ attempt_id: 0, kind: 'practice', position: pos, total: (S.demoQ || DEMO_Q).length, seconds_left: 15, question: { body: q.body, options: ord ? S.demoPerm.map(k => q.options[k]) : q.options, payload: q.payload || null } });
 }
+function crCap(ok, combo){ const cp = document.getElementById('crcap'); if (!cp) return; cp.querySelector('img').src = 'img/st/cap-' + (ok ? (combo >= 3 ? 'wow' : 'cheer') : 'oops') + '.webp?v=1'; cp.classList.remove('go'); void cp.offsetWidth; cp.classList.add('go'); }
 function demoSubmit(idx, seq){
   const st = S.cur, q = (S.demoQ || DEMO_Q)[st.position - 1], ok = seq ? seq.every((x, k) => S.demoPerm[x] === k) : idx === q.c, d = S.demo;
   const left = Number((document.getElementById('tnum') || {}).textContent) || 0, pts = ok ? 50 + left * 10 : 0;
@@ -2306,13 +2695,45 @@ function demoSubmit(idx, seq){
   if (q.payload && q.payload.kind === 'game') { if (ok) FX.correct(document.getElementById('mg'), pts); else FX.wrong(null, idx == null); }
   else if (seq) { if (ok) FX.correct(btns[seq[seq.length - 1]], pts); else FX.wrong(null, false); }
   else if (ok) FX.correct(btns[q.c], pts); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
+  crCap(ok, 1);
   const pop = document.getElementById('pop');
   if (pop) { pop.className = 'pts-pop ' + (ok ? 'good' : 'bad'); pop.textContent = ok ? '+' + pts + ' نقطة' : (idx == null ? 'انتهى الوقت' : 'إجابة غير صحيحة'); }
   setTimeout(() => { if (S.demo !== d || S.cur !== st || !$app.querySelector('.play')) return; const n = (S.demoQ || DEMO_Q).length; if (n === 1) { const x = document.getElementById('pv-x'); if (x) x.click(); return; } if (st.position >= n) showResult({ kind: 'practice', correct_count: S.demo.ok, total_points: S.demo.pts }); else demoQ(st.position + 1); }, 1500);
 }
 
 /* ---- play ---- */
-function stopTimer(){ document.body.classList.remove('danger'); if (S.timer) { cancelAnimationFrame(S.timer.raf); S.timer = null; } }
+/* v1137 read-aloud for young kids (Khalid 2026-12-03: grades 1-3 struggle to read). tts/qa.json maps a question/answer text as stored
+   to [vowelled text, audio id]; audio lives in the public bucket «qa» as b/<id>.mp3 (boy voice) and g/<id>.mp3 (girl voice), made by the «tts» edge function.
+   The question and each answer are read one by one (the answer being read lights up), then attempt_ready restarts the server clock so the timer starts after reading. */
+const QA_CUT = { 'b/aca624aea1cbce94': 4.1, 'b/da422447276c6a6b': 2.6, 'b/1d78a4212f8accff': 6.1, 'b/1e1ad01906c3a811': 6.4 }; /* v1175: boy recordings of «... » questions that end in a long hum (scan of all 4292 files 2026-12-04) */
+const QA = (() => {
+  let map = null, loading = null, gen = 0, src = null;
+  const base = (window.APP_CONFIG && APP_CONFIG.SUPABASE_URL || '') + '/storage/v1/object/public/qa/', bufs = {};
+  const load = () => map ? Promise.resolve(map) : loading || (loading = fetch('tts/qa.json?v=' + ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1]).then(r => r.ok ? r.json() : {}).then(m => (map = m)).catch(() => (map = {})));
+  const young = () => !!(S.home && S.home.class && stageOf(S.home.class.name) === 'p') || !!S.demo;
+  const get = t => map && map[String(t || '').trim()]; const au = e => !!(e && e[1] && e[2] !== 0); const off = () => LS.get('mc_qa_off') === '1'; /* v1146 Khalid: button to turn the read-aloud off (remembered) */ /* v1144: grades 3-5 entries are [display, h, 0] = vowels only, no audio yet */
+  const voice = () => (typeof ktG === 'function' ? ktG() : 'b');
+  function buf(id){ const k = voice() + '/' + id; if (bufs[k]) return bufs[k]; const ac = FX.ctx();
+    return bufs[k] = fetch(base + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete bufs[k]; return null; }); }
+  function stop(){ gen++; if (src) { try { src.stop(); } catch(e){} src = null; } MU.duck && MU.duck(1); }
+  async function say(id, g){ const b = await Promise.race([buf(id), new Promise(r => setTimeout(() => r(null), 4000))]), ac = FX.ctx(); if (!b || !ac || g !== gen) return false;
+    const cut = QA_CUT[voice() + '/' + id], dur = cut ? Math.min(b.duration, cut) : b.duration; /* v1175 (Khalid «بعد أن يقول من الصوت يستمر في طنة»): some recordings end in a long hum; QA_CUT stops them where the speech ends, with a short fade */
+    return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (dur + .5) * 1000);
+      if (cut) { const t0 = ac.currentTime; v.gain.setValueAtTime(1, t0 + Math.max(0, dur - .25)); v.gain.linearRampToValueAtTime(0, t0 + dur); s.start(0, 0, dur); } else s.start(); }); }
+  /* reads q (question object) aloud; resolves true when everything was read, false when skipped/stopped */
+  async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (off() || !au(e) || !FX.ctx()) return false;
+    /* v1170 (Khalid «الصوت ما يشتغل الا لما اضغط ع السماعة»): the voice no longer depends on the effects switch (it has its own speaker toggle), and a context that is still waking up gets 2s to start instead of skipping the reading */
+    if (FX.ctx().state !== 'running') { try { FX.ctx().resume(); } catch(x){} for (let i = 0; i < 20 && FX.ctx().state !== 'running'; i++) await new Promise(r => setTimeout(r, 100)); if (g !== gen || FX.ctx().state !== 'running') return false; }
+    MU.duck && MU.duck(.25); const ids = q.options.map(o => { const x = get(o); return au(x) ? x[1] : null; });
+    buf(e[1]); ids.forEach(i => i && buf(i));
+    if (!await say(e[1], g)) { if (g === gen) MU.duck && MU.duck(1); return false; }
+    for (let i = 0; i < ids.length; i++) { if (g !== gen) return false; if (!ids[i]) continue; const b = opts && opts[i]; if (b) b.classList.add('rd'); await new Promise(r => setTimeout(r, 250)); await say(ids[i], g); if (b) b.classList.remove('rd'); }
+    if (g === gen) MU.duck && MU.duck(1); return g === gen; }
+  return { load, young, get, read, stop, ready: () => !!map, say1(id){ const g = ++gen; return say(id, g); }, has: q => !!(map && au(get(q.body))), au, off,
+    ic: w => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21v-3h1.6a1.6 1.6 0 0 0 1.6-1.6V14l1.6-.6c.4-.2.5-.6.3-1L16 9.6A7 7 0 0 0 9.4 4.5C5.6 4.5 2.5 7.5 2.5 11.3c0 2.1.9 3.9 2.4 5.2V21"/>' + (w === 0 ? '' : '<path d="M18 6.3c.8.7 1.2 1.6 1.2 2.6"/><path d="M19.5 3.5c1.6 1.4 2.5 3.4 2.5 5.5"/>') + '</svg>',
+    tgHtml: () => '<button class="icon-btn pv-btn qa-tg' + (off() ? ' off' : '') + '" data-act="qa-tg" aria-label="قراءة الأسئلة" aria-pressed="' + !off() + '">' + QA.ic(off() ? 0 : 1) + '</button>' };
+})();
+function stopTimer(){ QA.stop(); document.body.classList.remove('danger'); FX.hurryStop && FX.hurryStop(); if (S.timer) { cancelAnimationFrame(S.timer.raf); S.timer = null; } }
 ACTS['s-start'] = async (t) => {
   if (S.starting) return;
   S.log = [];
@@ -2324,6 +2745,8 @@ ACTS['s-start'] = async (t) => {
     if (resumed) { await countIn(gen, 'نكمل جولتك…'); if (S.gen !== gen) return; }
     const st = await rpc('start_attempt', { p_token: S.token, p_kind: t.dataset.kind });
     if (S.gen !== gen) return;
+    if (st && st.position > 1) { try { const sv = JSON.parse(LS.get('mc_rlog') || 'null'); if (sv && sv.a === st.attempt_id && Array.isArray(sv.L)) S.log = sv.L.filter(e => e.pos < st.position).sort((a, b) => a.pos - b.pos); } catch(e){} }
+    if (QA.young()) await QA.load();
     if (st.finished) { LS.del('mc_prac'); toast('أنهيت هذه الجولة'); return loadHome(); }
     if (t.dataset.kind !== 'official' && t.dataset.kind !== 'knockout') LS.set('mc_prac', String(Date.now()));
     if (!resumed && st.position === 1 && st.seconds_left >= 14) await countIn(gen);
@@ -2377,20 +2800,40 @@ function showQuestion(st){
   let dots = '';
   const L0 = S.log || [], lg = st.position > 1 ? L0.slice(-(st.position - 1)) : [], lo = st.position - 1 - lg.length;
   for (let i = 1; i <= st.total; i++) { const e = i < st.position && i - 1 - lo >= 0 ? lg[i - 1 - lo] : null; dots += '<span class="dot' + (i < st.position ? ' done' + (e ? (e.ok ? ' ok' : ' no') : '') : i === st.position ? ' cur' : '') + '"></span>'; }
-  const long = q.options.some(o => String(o).length > 22);
+  const long = q.options.some(o => String(o).length > 22), yg = !st.arena && !isGame && QA.young(), qv = t => { const e = yg && QA.get(t); return e ? e[0] : t; }, qr = yg && QA.has(q);
   $app.innerHTML =
-    '<div class="play pv pvx ar-round cr">' +
-    '<div class="play-top"><button class="icon-btn pv-btn" data-act="s-quit" aria-label="الخروج للرئيسية">' + ic('home') + '</button>' +
+    '<div class="play pv pvx ar-round cr' + (yg && QA.get(q.body) ? ' qa-kid' : '') + '">' + (qr ? QA.tgHtml() : '') +
+    '<div class="play-top"><button class="icon-btn pv-btn" data-act="s-quit" aria-label="الخروج للرئيسية"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' /* beta 1235e6 (Khalid «وحد الرموز»): every round quits with the same ✕ */ + '</button>' +
     '<div class="pv-head"><b class="pv-pill">السؤال ' + st.position + ' من ' + st.total + '</b><div class="dots">' + dots + '</div>' +
     (st.kind === 'practice' ? '<span class="pv-kind">تدريب</span>' : '') + (S.home && S.home.student && S.home.student.avatar && !S.demo ? '<span class="pv-av ' + lvlFrame() + '" id="pvav">' + avI(S.home.student.avatar) + '</span>' : '') + '<span class="pv-pts" id="pvpts">' + lg.reduce((a, x) => a + (x.p || 0), 0) + '</span></div>' +
     '<button class="icon-btn pv-btn pv-snd" data-act="s-sound" aria-label="الصوت">' + ic(FX.on() ? 'sound' : 'mute') + '</button></div>' +
+    '<span class="cr-cap" id="crcap" aria-hidden="true"><img src="img/st/cap-think.webp?v=1" alt="" draggable="false"></span>' + /* v1167 (Khalid idea list «تمام ١»): the captain watches the round: thinking → cheers / oops / wow on a streak */
     '<div class="ar-clk cr-clk' + (st.position === st.total ? ' last' : '') + '" id="timer"><i id="tfill" hidden></i><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + Math.ceil(st.seconds_left) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
-    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(q.body) + '</span><div class="pts-pop" id="pop"></div></div>' +
+    '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (qr ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">' + QA.ic() + '</button>' : '') + '<div class="pts-pop" id="pop"></div></div>' +
     (isOrd ? '<div class="ord-hint">اضغطها بالترتيب 1 ← ' + ['', '', '', '3', '4'][q.options.length] + '</div>' : '') +
-    (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(o) + '</span></button>').join('') + '</div></div></div>');
-  runTimer(st.seconds_left, st.secs); requestAnimationFrame(() => fitOpts());
+    (isGame ? '<div class="mg" id="mg"></div></div></div>' : '<div class="opts kc' + (long ? ' long' : '') + (q.options.length === 2 ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 's-ord' : 's-answer') + '" data-idx="' + i + '">' + (isOrd || q.options.length === 2 ? '<span class="letter shp" aria-hidden="true">' + (isOrd ? '' : ['✓', '✗'][i]) + '</span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (qr && QA.au(QA.get(o)) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">' + QA.ic() + '</span>' : '') + '</button>').join('') + '</div></div></div>');
+  requestAnimationFrame(() => fitOpts());
   if (isGame) mgStart(st);
+  runTimer(st.seconds_left, st.secs);
+  if (qr) QA.read(q, [...$app.querySelectorAll('.opts .opt')]); /* v1143 (Khalid «والوقت يبدأ مع الصوت»): the clock runs while the question is read; a tap answers at once */
 }
+/* v1137: read the question, then start the clock (server restarts it via attempt_ready); answers wait until the reading ends */
+async function qaRead(st){
+  const gen = S.gen, box = document.getElementById('timer'), num = document.getElementById('tnum');
+  if (box) box.classList.add('qa-wait'); /* v1142 (Khalid «اي»): answers stay open while reading; a tap stops the voice */ if (num) num.textContent = Math.round(st.secs || 15);
+  const t0 = performance.now(), ok = await QA.read(st.question, [...$app.querySelectorAll('.opts .opt')]);
+  if (S.gen !== gen || S.locked) return;
+  let left = Math.max(1, st.seconds_left - (performance.now() - t0) / 1000);
+  if (ok && !S.demo) { try { const r = await rpc('attempt_ready', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position }); if (r && r.ok) left = Number(r.seconds_left) || left; } catch(e){} }
+  else if (ok) left = st.secs || left;
+  if (S.gen !== gen || S.locked) return;
+  st.qaDone = true; if (box) box.classList.remove('qa-wait');
+  runTimer(left, st.secs);
+}
+const qaCur = () => document.querySelector('.ar-x') ? (AR.tm && AR.r && AR.r.q) : (S.timer && S.cur && S.cur.question);
+ACTS['qa-tg'] = t => { const was = QA.off(); LS.set('mc_qa_off', was ? '0' : '1'); QA.stop(); t.outerHTML = QA.tgHtml(); toast(was ? 'القراءة شغّالة' : 'القراءة موقفة'); if (was) { const q = qaCur(); if (q) QA.read(q, [...$app.querySelectorAll('.opts .opt')]); } };
+ACTS['qa-q'] = () => { const q = qaCur(); const e = q && QA.get(q.body); if (QA.au(e)) QA.say1(e[1]); };
+ACTS['qa-o'] = t => { const q = qaCur(); const e = q && QA.get(q.options[Number(t.dataset.i)]); if (QA.au(e)) QA.say1(e[1]); };
 /* ---- memory mini-games: question payload {kind:'game', g:'squares'|'seq'|'pairs'|'where'|'cups'|'diff'|'path'|'digits', lv} ----
    options are ['نجحت','ما نجحت'] with correct_index 0: the client plays the game and submits 0 (won) or 1 (lost). The round timer runs the whole time. */
 const MG = { tap: null };
@@ -2519,14 +2962,14 @@ function runTimer(secs, tot){
   const box = document.getElementById('timer'), fill = document.getElementById('tfill'), last = box.classList.contains('last');
   let shown = -1;
   const tick = () => {
-    if (S.timer !== state) return;
+    if (S.timer !== state) { FX.hurryStop && FX.hurryStop(); return; }
     const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left);
     num.textContent = sec;
     if (sec !== shown) {
       shown = sec;
       if (sec <= 5 && sec > 0) {
         box.classList.add('hurry'); box.classList.remove('beat'); void box.offsetWidth; box.classList.add('beat');
-        if (last) { FX.heart(); document.body.classList.add('danger'); } else FX.tick();
+        if (last) { FX.heart(); document.body.classList.add('danger'); } else if (!(sec === 5 && FX.hurry()) && !FX._hs) FX.tick();
       }
     }
     if (last && left <= 5) fill.style.transform = `scale(${Math.min(1, (5 - left) / 5)})`;
@@ -2564,11 +3007,14 @@ async function submit(idx, seq){
   if (!st) return;
   const pop0 = document.getElementById('pop'); if (pop0) { pop0.className = 'pts-pop wait'; pop0.textContent = 'جارٍ تسجيل الإجابة…'; }
   $app.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
+  { const pb = idx != null && !seq ? $app.querySelectorAll('.opt')[idx] : null; if (pb) pb.classList.add('sent'); }
   try {
     const res = await rpc('submit_answer', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position, p_chosen: idx });
     if (S.gen !== gen || S.cur !== st) return; // left the question meanwhile
     const r = res.result, ci = r.correct_index != null ? r.correct_index : (r.correct ? idx : null);
-    (S.log = S.log || []).push({ q: st.question.body, o: st.question.options, c: ci, x: seq ? null : idx, ok: !!r.correct, p: r.correct ? (r.points || 0) : 0 });
+    /* v1197 (ChatGPT review 10): a wrong ordering answer is «رتبتها غلط» (x -1, with the right order), not «خلص الوقت»; the log is kept per attempt so a resumed round still reviews its first answers */
+    (S.log = S.log || []).push({ q: st.question.body, o: st.question.options, c: ci, x: seq ? (r.timeout || !seq.length ? null : -1) : idx, ok: !!r.correct, p: r.correct ? (r.points || 0) : 0, ord: seq && Array.isArray(r.order) ? r.order : null, pos: st.position });
+    LS.set('mc_rlog', JSON.stringify({ a: st.attempt_id, L: S.log.filter(e => e.pos) }));
     { const pe = document.getElementById('pvpts'); if (pe && r.correct) { const L = (S.log || []).slice(-st.position); pe.textContent = '' + L.reduce((a, x) => a + (x.p || 0), 0); pe.classList.remove('bump'); void pe.offsetWidth; pe.classList.add('bump'); } }
     const btns = $app.querySelectorAll('.opt');
     const isGame = !!(st.question.payload && st.question.payload.kind === 'game'), mgEl = document.getElementById('mg');
@@ -2585,6 +3031,7 @@ async function submit(idx, seq){
     else if (seq) { if (r.correct) FX.correct(btns[seq[seq.length - 1]], r.points, combo); else FX.wrong(null, r.timeout); }
     else if (r.correct) FX.correct(btns[ci], r.points, combo); else FX.wrong(idx != null ? btns[idx] : null, idx == null || r.timeout);
     { const av = document.getElementById('pvav'); if (av) { av.classList.remove('hop', 'nope'); void av.offsetWidth; av.classList.add(r.correct ? 'hop' : 'nope'); } }
+    crCap(r.correct, combo);
     const dl = $app.querySelectorAll('.dots .dot')[st.position - 1]; if (dl) dl.classList.add('done', r.correct ? 'ok' : 'no');
     const pop = document.getElementById('pop');
     if (pop) {
@@ -2602,7 +3049,7 @@ async function submit(idx, seq){
   } catch(e){
     if (S.gen !== gen || S.cur !== st) return;
     S.locked = false;
-    toast('تعذّر تسجيل الإجابة. نتحقق من جولتك…');
+    { const pw = document.getElementById('pop'); if (pw) { pw.className = 'pts-pop wait'; pw.textContent = 'النت ضعيف… نحاول'; } }
     let nx = null;
     for (let k = 0; k < 4 && !nx; k++) {
       try { nx = await rpc('resume_attempt', { p_token: S.token, p_attempt: st.attempt_id }); }
@@ -2622,11 +3069,11 @@ function optMark(b, sym, sr){ if (b.querySelector('.opt-mk')) return; const m = 
 function reviewHtml(){
   /* v998 (Khalid): one folded row «راجع أخطاءك», memory games (نجحت/ما نجحت) left out, correct answers not listed */
   const L = (S.log || []).slice(-4).filter(x => !(Array.isArray(x.o) && x.o[0] === 'نجحت')); if (!L.length) return '';
-  const bad = L.filter(x => !x.ok), ans = x => Array.isArray(x.o) && x.c != null ? esc(x.o[x.c]) : '';
+  const bad = L.filter(x => !x.ok), ans = x => !Array.isArray(x.o) ? '' : x.ord ? x.ord.map(i => esc(x.o[i])).join(' ← ') : x.c != null && x.c >= 0 ? esc(x.o[x.c]) : '';
   if (!bad.length) return '<div class="rv3-all">ما غلطت في ولا سؤال</div>';
   return '<details class="rv3"><summary><span>راجع أخطاءك</span><em>' + bad.length + '</em><i class="rv3-ch">' + ic('back') + '</i></summary>' +
     bad.map(x => '<div class="rv3-w"><p>' + esc(x.q) + '</p>' +
-      '<div class="rv3-l rv3-n"><small>إجابتك</small>' + (x.x == null ? '<b>خلص الوقت</b>' : '<b>' + esc(x.o[x.x]) + '</b>') + '</div>' +
+      '<div class="rv3-l rv3-n"><small>إجابتك</small>' + (x.x == null ? '<b>خلص الوقت</b>' : x.x === -1 ? '<b>رتبتها غلط</b>' : '<b>' + esc(x.o[x.x]) + '</b>') + '</div>' +
       (ans(x) ? '<div class="rv3-l rv3-y"><small>الصحيحة</small><b>' + ans(x) + '</b></div>' : '') + '</div>').join('') +
     '<button class="rv3-dr" data-act="s-start" data-kind="review">' + ic('refresh') + ' تدرّب على أخطائك</button></details>';
 }
@@ -2652,7 +3099,7 @@ async function showResult(sm){
   const th = document.body.dataset.theme || 'mid';
   const me = shMe(), word = perfect ? 'ممتاز!' : cc * 2 >= qn ? 'زين!' : 'حاول بكرة';
   $app.innerHTML = '<div class="sh pvx">' +
-    '<div class="result rs3 ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="rs3-av">' + (me.img ? '<img src="' + me.img + '" alt="" draggable="false">' : '<span>' + esc(me.av) + '</span>') + '</div>' +
+    '<div class="result rs3 ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="rs3-art"><img src="img/st/' + (cc * 2 >= qn ? 'win' : 'lose') + '.webp?v=1" alt="" draggable="false"></div><div class="rs3-av">' + (me.img ? '<img src="' + me.img + '" alt="" draggable="false">' : '<span>' + esc(me.av) + '</span>') + '</div>' +
     '<h2 class="center res-h rs3-h">' + word + '</h2>' +
     (sm ? '<p class="center rs3-ok">جاوبت صح على <b>' + (sm.correct_count || 0) + ' من ' + qn + '</b>' + (sm.kind === 'practice' ? ' · تدريب' : sm.kind === 'knockout' ? ' · مواجهة التصفيات' : '') + '</p>' : '') +
     (sm && sm.kind === 'knockout' ? '<p class="center sub">تُحسم المواجهة بعدد الإجابات الصحيحة ثم السرعة، وتظهر النتيجة في الرئيسية عندما ينهي منافسك.</p>' : '') +
@@ -2675,25 +3122,26 @@ const SHK = {
   star: () => ['🌟', 'نجم الأسبوع في الصف', 'أعلى تحسّن هالأسبوع'],
   pts: (a) => [a.p ? '💯' : '🔥', 'حصلت على ' + a.n + ' نقطة', 'تقدر تفوز علي؟ 💪']
 };
-function shMe(){ const st = (S.home && S.home.student) || {}; const a = AV_OLD[st.avatar] || st.avatar || '', f = /^p\d/.test(a) ? a : AV_IMG[a]; return { n: String(st.name || '').trim().split(/\s+/)[0] || 'بطل', av: f ? '' : (a || '🙂'), img: f ? 'av/' + f + '.webp' : '' }; }
+function shMe(){ const st = (S.home && S.home.student) || {}; const a = AV_OLD[st.avatar] || st.avatar || (/^[fg]/.test(st.gender || '') ? 'sg1' : 'sb1'), /* v1090: no character (teacher «جرّب» or a student who skipped) → default sailor, never 🙂 */ f = /^p\d/.test(a) ? a : AV_IMG[a]; return { n: String(st.name || '').trim().split(/\s+/)[0] || 'بطل', av: f ? '' : (a || '🙂'), img: f ? 'av/' + f + '.webp' : '' }; }
 const shImg = src => new Promise(r => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 function shLink(){ return location.origin + location.pathname + '#/w'; }
 async function shDraw(kind, a){
   const [icn, t1, t2] = SHK[kind](a || {}), me = shMe(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'system-ui', f = (w, s) => w + ' ' + s + 'px ' + F;
-  cvSea(x, W, H);
+  const bg = await shImg('img/st/share-bg.webp?v=1'); /* v1170: ChatGPT art (boy + gold stopwatch on the dhow); text sits in the empty sky */
+  if (bg) x.drawImage(bg, 0, 0, W, H); else cvSea(x, W, H);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  x.fillStyle = '#16354D'; x.beginPath(); x.arc(W / 2, 260, 150, 0, 7); x.fill(); x.lineWidth = 12; x.strokeStyle = '#F5C542'; x.stroke();
+  x.fillStyle = '#0C2862'; x.beginPath(); x.arc(W / 2, 165, 105, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5C542'; x.stroke();
   const im = await shImg(me.img);
-  if (im) { x.save(); x.beginPath(); x.arc(W / 2, 260, 144, 0, 7); x.clip(); x.drawImage(im, W / 2 - 144, 116, 288, 288); x.restore(); } else { x.font = f(400, 170); x.fillText(me.av || '🙂', W / 2, 272); }
-  x.fillStyle = '#fff'; x.font = f(800, 84); x.fillText(me.n, W / 2, 500);
-  x.font = f(400, 230); x.fillText(icn, W / 2, 750);
-  x.fillStyle = '#F5C542'; x.font = f(800, 66); x.fillText(t1, W / 2, 960, W - 120);
-  if (t2) { x.fillStyle = '#C7C7CC'; x.font = f(500, 44); x.fillText(t2, W / 2, 1040, W - 120); }
-  x.fillStyle = '#3F6580'; x.fillRect(80, 1170, W - 160, 3);
-  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = f(800, 52); x.fillText('تحدي', W - 90, 1250); const w1 = x.measureText('تحدي ').width;
-  x.fillStyle = '#F5C542'; x.fillText('الستين', W - 90 - w1, 1250);
-  x.textAlign = 'left'; x.fillStyle = '#C7C7CC'; x.font = f(500, 38); x.fillText(kind === 'pts' ? '👈 شارك الحين' : '👈 جرّبها مع صفك', 90, 1250);
+  if (im) { x.save(); x.beginPath(); x.arc(W / 2, 165, 100, 0, 7); x.clip(); x.drawImage(im, W / 2 - 100, 65, 200, 200); x.restore(); } else { x.font = f(400, 130); x.fillText(me.av || '🙂', W / 2, 175); }
+  x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 18;
+  x.fillStyle = '#fff'; x.font = f(800, 76); x.fillText(me.n, W / 2, 330);
+  x.fillStyle = '#F5C542'; x.font = f(900, 70); x.fillText((bg ? '' : icn + ' ') + t1, W / 2, 420, W - 100);
+  if (t2) { x.fillStyle = '#DCE6F5'; x.font = f(600, 44); x.fillText(t2, W / 2, 492, W - 120); }
+  const sh = x.createRadialGradient(W, H, 0, W, H, 520); sh.addColorStop(0, 'rgba(6,16,56,.9)'); sh.addColorStop(.6, 'rgba(6,16,56,.6)'); sh.addColorStop(1, 'rgba(6,16,56,0)'); x.shadowBlur = 0; x.fillStyle = sh; x.fillRect(0, 0, W, H);
+  x.shadowBlur = 14; x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = f(900, 64); x.fillText('تحدي', W - 60, 1270); const w1 = x.measureText('تحدي ').width;
+  x.fillStyle = '#F5C542'; x.fillText('الستين', W - 60 - w1, 1270);
+  x.fillStyle = '#DCE6F5'; x.font = f(600, 38); x.fillText(kind === 'pts' ? 'شارك الحين 👈' : 'جرّبها مع صفك 👈', W - 60, 1190); x.shadowBlur = 0;
   return { c, t1, me };
 }
 async function shareCard(kind, a){
@@ -2725,50 +3173,38 @@ async function certDraw(o){
   const m = CERT_M[Math.min(2, Math.max(0, (o.rank || 1) - 1))], [mk, g1, g2, g3, num] = m;
   const CA = (w, s) => w + ' ' + s + 'px Cairo, system-ui, sans-serif', RQ = s => '700 ' + s + 'px CertRuqaa, Cairo, serif';
   const [medal, logo] = await Promise.all([shImg('img/cert/m-' + mk + '.webp?v=1'), shImg('img/cert/logo-navy.webp?v=1')]);
-  /* paper */
-  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FFF8EC'); g.addColorStop(1, '#F4DFBC'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.save(); x.globalAlpha = .05; x.strokeStyle = '#16354D'; x.lineWidth = 1; for (let r = 9; r < 760; r += 9) { x.beginPath(); x.arc(435, 424, r, 0, 7); x.stroke(); } x.restore();
-  /* side panel (right) */
-  const PX = 870, PW = 330;
-  g = x.createRadialGradient(PX + PW / 2, 340, 10, PX + PW / 2, 340, 620); g.addColorStop(0, '#16354D'); g.addColorStop(.6, '#1B4560'); g.addColorStop(1, '#0E2033');
-  x.fillStyle = g; x.fillRect(PX, 0, PW, H);
-  x.save(); x.beginPath(); x.rect(PX, 0, PW, H); x.clip(); x.globalAlpha = .16; x.strokeStyle = '#F0CF7A'; x.lineWidth = 1;
-  const p1 = new Path2D('M30 4l7.6 18.4L56 30l-18.4 7.6L30 56l-7.6-18.4L4 30l18.4-7.6z'), p2 = new Path2D('M30 12l12.7 5.3L48 30l-5.3 12.7L30 48l-12.7-5.3L12 30l5.3-12.7z');
-  for (let ty = 0; ty < H; ty += 60) for (let tx = PX; tx < W; tx += 60) { x.save(); x.translate(tx, ty); x.stroke(p1); x.stroke(p2); x.restore(); }
-  x.restore();
-  g = x.createLinearGradient(PX, 0, PX + 14, 0); g.addColorStop(0, g3); g.addColorStop(.4, g1); g.addColorStop(.6, g2); g.addColorStop(1, g3); x.fillStyle = g; x.fillRect(PX, 0, 14, H);
-  x.save(); x.globalAlpha = .75; x.strokeStyle = g2; x.lineWidth = 1.5; x.strokeRect(PX + 36, 22, PW - 58, H - 44); x.restore();
-  if (medal) { const mw = 250, mh = mw * medal.height / medal.width, mx = PX + 7 + (PW - 7) / 2 - mw / 2, my = (H - mh) / 2;
-    x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 18; x.shadowOffsetY = 14; x.drawImage(medal, mx, my, mw, mh); x.restore();
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = RQ(96);
-    const ny = my + mh * .6; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText(arD(o.rank), mx + mw / 2, ny + 1); x.fillStyle = num; x.fillText(arD(o.rank), mx + mw / 2, ny); }
-  /* main frame */
-  x.strokeStyle = g2; x.lineWidth = 1.5; x.strokeRect(22, 24, PX - 46, H - 48);
-  x.save(); x.globalAlpha = .5; x.lineWidth = 1; x.strokeRect(28, 30, PX - 58, H - 60); x.restore();
-  const cx = 435; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  /* v1172 (Khalid idea 7): ChatGPT background = cream panel in a gold Arabian frame on navy, stopwatch bottom-left, dhow bottom-right; medal sits under the laurel */
+  const bg = await shImg('img/cert/bg.webp?v=1');
+  if (bg) { const sw = bg.height * W / H, sx = (bg.width - sw) / 2; x.drawImage(bg, sx, 0, sw, bg.height, 0, 0, W, H); }
+  else { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#FFF8EC'); g.addColorStop(1, '#F4DFBC'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  const cx = 600; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+  const mcut = .3; /* medal picture without its ribbon (the ribbon is red; Khalid: no red) */
+  if (medal) { const mw = 104, mh = mw * medal.height * (1 - mcut) / medal.width, mx = cx - mw / 2, my = 138;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 12; x.shadowOffsetY = 8; x.drawImage(medal, 0, medal.height * mcut, medal.width, medal.height * (1 - mcut), mx, my, mw, mh); x.restore();
+    x.font = RQ(40); const ny = my + mh * .48; x.fillStyle = 'rgba(255,255,255,.6)'; x.fillText(arD(o.rank), cx, ny + 1); x.fillStyle = num; x.fillText(arD(o.rank), cx, ny); }
   const dia = (px, py, r, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(px, py - r); x.lineTo(px + r, py); x.lineTo(px, py + r); x.lineTo(px - r, py); x.closePath(); x.fill(); };
-  x.fillStyle = '#16354D'; x.font = CA(800, 20); x.fillText('شهادة', cx, 113); const ew = x.measureText('شهادة').width / 2 + 16; dia(cx - ew, 115, 4, g2); dia(cx + ew, 115, 4, g2);
-  x.fillStyle = '#16354D'; x.font = RQ(92); x.fillText('شكر وتقدير', cx, 200);
-  x.fillStyle = '#5A7387'; x.font = CA(600, 20); x.fillText(o.f ? 'تُمنح هذه الشهادة للطالبة' : 'تُمنح هذه الشهادة للطالب', cx, 280);
-  let ns = 88; x.font = RQ(ns); while (ns > 48 && x.measureText(o.name).width > 690) { ns -= 4; x.font = RQ(ns); }
-  x.fillStyle = '#0B1729'; x.fillText(o.name, cx, 372);
-  x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 200, 445); x.lineTo(cx - 32, 445); x.moveTo(cx + 32, 445); x.lineTo(cx + 200, 445); x.stroke();
-  dia(cx, 445, 10, '#16354D'); dia(cx - 18, 445, 6, g2); dia(cx + 18, 445, 6, g2);
+  const top = medal ? 138 + 104 * medal.height * (1 - mcut) / medal.width : 170;
+  x.fillStyle = '#0C2862'; x.font = RQ(78); x.fillText('شكر وتقدير', cx, top + 48);
+  x.fillStyle = '#5A7387'; x.font = CA(600, 19); x.fillText(o.f ? 'تُمنح هذه الشهادة للطالبة' : 'تُمنح هذه الشهادة للطالب', cx, top + 106);
+  let ns = 80; x.font = RQ(ns); while (ns > 44 && x.measureText(o.name).width > 640) { ns -= 4; x.font = RQ(ns); }
+  x.fillStyle = '#061038'; x.fillText(o.name, cx, top + 182);
+  const dy = top + 240; x.strokeStyle = '#B8862A'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(cx - 190, dy); x.lineTo(cx - 30, dy); x.moveTo(cx + 30, dy); x.lineTo(cx + 190, dy); x.stroke();
+  dia(cx, dy, 9, '#0C2862'); dia(cx - 17, dy, 5, '#B8862A'); dia(cx + 17, dy, 5, '#B8862A');
   /* message: mixed colours, laid out right to left by hand */
-  const seg = [[o.f ? 'لحصولها على ' : 'لحصوله على ', '#16354D', 600], [CERT_R[o.rank - 1], '#16354D', 800], [' في تحدي الصف، تقديرًا ' + (o.f ? 'لتميّزها والتزامها.' : 'لتميّزه والتزامه.'), '#16354D', 600]];
-  x.textAlign = 'right'; let tw = 0; seg.forEach(s => { x.font = CA(s[2], 21); tw += x.measureText(s[0]).width; });
-  let sx = cx + tw / 2; seg.forEach(s => { x.font = CA(s[2], 21); x.fillStyle = s[1]; x.fillText(s[0], sx, 494); sx -= x.measureText(s[0]).width; });
-  x.textAlign = 'center'; x.fillStyle = '#16354D'; x.font = CA(600, 21); x.fillText(o.f ? 'واصلي تألقك، فالقمة تليق بك.' : 'واصل تألقك، فالقمة تليق بك.', cx, 533);
+  const seg = [[o.f ? 'لحصولها على ' : 'لحصوله على ', '#16354D', 600], [CERT_R[o.rank - 1], '#0C2862', 800], [' في تحدي الصف، تقديرًا ' + (o.f ? 'لتميّزها والتزامها.' : 'لتميّزه والتزامه.'), '#16354D', 600]];
+  x.textAlign = 'right'; let tw = 0; seg.forEach(s => { x.font = CA(s[2], 20); tw += x.measureText(s[0]).width; });
+  let sx = cx + tw / 2; seg.forEach(s => { x.font = CA(s[2], 20); x.fillStyle = s[1]; x.fillText(s[0], sx, dy + 40); sx -= x.measureText(s[0]).width; });
+  x.textAlign = 'center'; x.fillStyle = '#16354D'; x.font = CA(600, 20); x.fillText(o.f ? 'واصلي تألقك، فالقمة تليق بك.' : 'واصل تألقك، فالقمة تليق بك.', cx, dy + 74);
   const chip = [o.title, o.cls].filter(Boolean).join('  |  ');
-  if (chip) { x.font = CA(700, 16); const cw = Math.min(640, x.measureText(chip).width + 40), ch = 38, cy = 592;
-    x.fillStyle = 'rgba(22,53,77,.08)'; x.strokeStyle = 'rgba(22,53,77,.25)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 19); else x.rect(cx - cw / 2, cy - ch / 2, cw, ch); x.fill(); x.stroke();
-    x.fillStyle = '#16354D'; x.fillText(chip, cx, cy + 1, cw - 30); }
+  if (chip) { x.font = CA(700, 15); const cw = Math.min(600, x.measureText(chip).width + 40), ch = 34, cy = dy + 118;
+    x.fillStyle = 'rgba(12,40,98,.07)'; x.strokeStyle = 'rgba(12,40,98,.25)'; x.lineWidth = 1; x.beginPath(); if (x.roundRect) x.roundRect(cx - cw / 2, cy - ch / 2, cw, ch, 17); else x.rect(cx - cw / 2, cy - ch / 2, cw, ch); x.fill(); x.stroke();
+    x.fillStyle = '#0C2862'; x.fillText(chip, cx, cy + 1, cw - 30); }
   /* footer: teacher (right), date (left), logo + link (centre) */
-  const sig = (sx2, v, l) => { x.fillStyle = '#16354D'; x.font = CA(800, 19); x.fillText(v, sx2, 733, 230); x.strokeStyle = g2; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx2 - 105, 757); x.lineTo(sx2 + 105, 757); x.stroke(); x.fillStyle = '#5A7387'; x.font = CA(600, 14); x.fillText(l, sx2, 776); };
-  sig(655, o.teacher || ' ', o.tf ? 'توقيع المعلمة' : 'توقيع المعلم');
-  sig(215, o.date ? arD(String(o.date).slice(0, 10).split('-').reverse().join(' / ')) : ' ', 'التاريخ');
-  if (logo) { const lw = 86, lh = lw * logo.height / logo.width; x.save(); x.globalAlpha = .85; x.drawImage(logo, cx - lw / 2, 790 - lh, lw, lh); x.restore(); }
-  x.save(); x.globalAlpha = .85; x.fillStyle = '#16354D'; x.font = CA(700, 14); x.direction = 'ltr'; x.fillText('beat60s.com', cx, 804); x.restore();
+  const fy = 662, sig = (sx2, v, l) => { x.fillStyle = '#0C2862'; x.font = CA(800, 18); x.fillText(v, sx2, fy, 220); x.strokeStyle = '#B8862A'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(sx2 - 100, fy + 22); x.lineTo(sx2 + 100, fy + 22); x.stroke(); x.fillStyle = '#5A7387'; x.font = CA(600, 13); x.fillText(l, sx2, fy + 40); };
+  sig(850, o.teacher || ' ', o.tf ? 'توقيع المعلمة' : 'توقيع المعلم');
+  sig(350, o.date ? arD(String(o.date).slice(0, 10).split('-').reverse().join(' / ')) : ' ', 'التاريخ');
+  if (logo) { const lw = 70, lh = lw * logo.height / logo.width; x.save(); x.globalAlpha = .85; x.drawImage(logo, cx - lw / 2, fy + 22 - lh, lw, lh); x.restore(); }
+  x.save(); x.globalAlpha = .85; x.fillStyle = '#0C2862'; x.font = CA(700, 13); x.direction = 'ltr'; x.fillText('beat60s.com', cx, fy + 38); x.restore();
   return c;
 }
 const certBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
@@ -2906,7 +3342,17 @@ ACTS['nt-bulk'] = async t => { const ks = [...(NT.sel || [])]; if (!ks.length) r
 const navIc = n => n[3] ? n[2] + (n[0] === 'admin/rep' ? admNb() : '') : n[0] === 'new' ? NAV_SQ : NAV_LN[n[0]] ? NAV_LN[n[0]] + nbHtml(n[0]) : ic(n[2]);
 
 const LS_TNEWLBL = () => true;
+/* v1157 (Khalid: «اكون فاتح هالصفحة واروح لشاشة الصفوف وارجع القى نفسي في شاشة التحدي الرئيسية»): each teacher tab remembers the page it was on (e.g. a challenge page under الرئيسية); tapping a tab from another tab goes back there, tapping the tab you're on goes to its top page */
+const TABMEM = {};
+const navTops = () => { try { return curNav().map(n => '#/t/' + n[0]); } catch(e){ return []; } };
+function tabGo(h){ const k = (h || '').replace('#/t/', ''), m = TABMEM[k]; if (TABMEM.cur && TABMEM.cur !== k && m && m !== h && m.indexOf('#/t/') === 0 && !navTops().includes(m)) { const y = TABSY[m] || 0; if (y) [350, 900].forEach(t => setTimeout(() => { if (location.hash === m && scrollY < 5) window.scrollTo(0, y); }, t)); return m; } return h; }
+const TABSY = {}; addEventListener('scroll', () => { if (location.hash.indexOf('#/t/') === 0) TABSY[location.hash] = scrollY; }, { passive: true });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.t-nav a'); if (!a) return; const h = a.getAttribute('href'), g = tabGo(h); if (g !== h) { e.preventDefault(); e.stopPropagation(); location.hash = g; } }, true);
 function shell(title, body, active, top, back){
+  /* v1163: a slow page (e.g. البنك) that finishes loading after you moved to another tab must not save that other tab's address as its own (bank tab kept opening الحسابات) */
+  /* v1198 (Khalid's video: tapping الرئيسية in the admin bar went to «أسئلة التحدي»): in the admin app a page only saves its address for the tab that owns it, so a late render of one tab can't store another tab's page */
+  const admOwn = lh => { const sub = (lh.split('/')[3] || '').split('?')[0]; return sub === 'rate' || sub === 'met' || sub === 'rep' ? 'admin/more' : sub === 'wq' ? 'admin/arena' : sub ? 'admin/' + sub : 'admin'; };
+  if (active) { const lh = location.hash; if (!(navTops().includes(lh) && lh !== '#/t/' + active) && !(lh.indexOf('#/t/admin') === 0 && String(active).indexOf('admin') === 0 && admOwn(lh) !== active)) { TABMEM.cur = active; TABMEM[active] = lh; } }
   return `<div class="t-top"><div class="brand">${back ? (back.indexOf('act:') === 0 ? `<button class="icon-btn back-btn" data-act="${back.slice(4)}" aria-label="رجوع">${ic('back')}</button>` : `<a class="icon-btn back-btn" href="${back}" aria-label="رجوع">${ic('back')}</a>`) : LOGO_S}<span class="t-title${String(title).length > 19 ? ' t-xl' : String(title).length > 13 ? ' t-lg' : ''}">${esc(title)}</span></div><div class="t-acts">${top || ''}<button class="t-bell" data-act="t-bell" aria-label="الإشعارات">${ic('bell')}<em class="t-bell-n"${NT.n ? '' : ' hidden'}>${NT.n > 9 ? '9+' : NT.n}</em></button><button class="t-av" data-act="t-menu" aria-label="حسابي">${avatarHtml('t-av-img')}<i class="av-dot"${profMiss().length ? '' : ' hidden'}></i></button></div></div>` +
     `<div class="t-body">${body}</div>` +
     `<nav class="t-nav${admMode() ? ' adm-nav' : ''}" data-k="${admMode() ? 'a' : 't'}" aria-label="القائمة"><span class="lens" style="--i:${NAVI.prev}"></span>${curNav().map(n => `<a href="#/t/${n[0]}" class="${n[0] === active ? 'on' : ''}${n[0] === 'new' ? ' t-sq' : ''}"${n[0] === 'new' ? ' aria-label="تحدي جديد"' : ''}>${navIc(n)}${n[0] === 'new' && !LS_TNEWLBL() ? '' : `<span>${n[1]}</span>`}</a>`).join('')}</nav>` + (setTimeout(nbPending, 0) && '');
@@ -2925,7 +3371,7 @@ function applyMode(){
   const dark = !wide || !!document.querySelector('.ta') || m === 'dark' || (m === 'auto' && !!(MQ && MQ.matches));
   document.body.classList.toggle('dark', dark);
   applyLook();
-  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = dark && document.body.classList.contains('wide') ? '#161112' : '#C8102E';
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = dark && document.body.classList.contains('wide') ? '#161112' : '#061038';
 }
 if (MQ && MQ.addEventListener) MQ.addEventListener('change', applyMode);
 const MODE_AR = { light: 'فاتح', dark: 'داكن', auto: 'تلقائي' };
@@ -2935,9 +3381,12 @@ ACTS['set-mode'] = t => { LS.set('mc_mode', t.dataset.v); applyMode(); t.parentE
 const NS = { stack: [], cur: null, keepY: null, swipe: false };
 function pgBg(){ const tb = $app.querySelector(':scope > .t-body'), d = document.documentElement.style; d.setProperty('--pgh', innerHeight + 'px'); d.setProperty('--pgy', (tb ? -tb.getBoundingClientRect().top : 0) + 'px'); }
 function snapLayer(html, y, cls){
-  const r = $app.getBoundingClientRect();
+  /* v1055 (Khalid: settings rows looked small then jumped bigger): with the teacher font size (html zoom) the measured px got zoomed twice; copy #app's own centred max-width instead */
+  const mw = getComputedStyle($app).maxWidth;
   const L = document.createElement('div'); L.className = 'pg-layer ' + (cls || '');
-  L.innerHTML = `<div class="pg-in" style="left:${r.left}px;width:${r.width}px"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
+  /* v1223 (Khalid video: settings rows small then bigger on swipe back): the snapshot keeps the settings-page sizing (#app.set-pg) */
+  const sp = /[" ]set-(profile|grp)[" ]/.test(String(html));
+  L.innerHTML = `<div class="pg-in${sp ? ' set-pg' : ''}" style="left:0;right:0;margin:0 auto;max-width:${sp && document.body.classList.contains('wide') ? '760px' : mw}"><div class="pg-sc" style="transform:translateY(${-y}px)">${html}</div></div>`;
   document.body.appendChild(L);
   const tt = L.querySelector('.pg-sc > .t-top'); if (tt && y > 0) { const c = tt.cloneNode(true); c.classList.add('pg-tt'); L.firstChild.prepend(c); tt.style.visibility = 'hidden'; }
   return L;
@@ -2954,6 +3403,7 @@ function actsPin(ms){
 }
 const pageEls = () => [...$app.querySelectorAll(':scope > .t-top, :scope > .t-body, :scope > .sh.s-tabpg')];
 function view(title, body, active, top, back){
+  if (active && location.hash !== '#/t/' + active && navTops().includes(location.hash)) return; /* v1165: a slow tab (e.g. المشرف الرئيسية) that finishes after you tapped another tab must not draw itself over it and pull the lens back */
   const h = location.hash, prev = NS.cur, first = h !== prev;
   if (first && body.indexOf('<div class="spin"></div>') === 0) {
     if ((!NS.pend || NS.pend.h !== h) && $app.querySelector(':scope > .t-body')) NS.pend = { h, html: pageEls().map(e => e.outerHTML).join(''), y: scrollY };
@@ -2982,7 +3432,8 @@ function view(title, body, active, top, back){
   if (keep != null) window.scrollTo(0, keep);
   if (mode === 'pop') { const e = NS.stack.pop(); window.scrollTo(0, e.y); }
   if (NS.swipe) { NS.swipe = false; document.querySelectorAll('.pg-layer').forEach(x => x.remove()); $app.classList.remove('pg-anim'); return; }
-  if (!mode || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  /* v1058 (Khalid video: the page grows after going back): iOS lays out slid pages wrongly while the «حجم الخط» zoom is on, so with a zoom the pages swap without the slide */
+  if (!mode || matchMedia('(prefers-reduced-motion: reduce)').matches || (document.documentElement.style.zoom && document.documentElement.style.zoom !== '1')) return;
   const els = pageEls(), W = $app.offsetWidth;
   actsPin(mode === 'push' ? 380 : 340);
   if (mode === 'push') {
@@ -3005,6 +3456,8 @@ function view(title, body, active, top, back){
   }
 }
 function viewRaw(title, body, active, top, back){
+  /* v1071 (Khalid video: settings rows short, then grow): iOS re-checks #app:has(.set-grp) late, so the settings look is a plain class set here */
+  $app.classList.toggle('set-pg', /[" ]set-(profile|grp)[" ]/.test(String(body)));
   applyMode();
   // a slow page that finishes loading after the user already moved to another tab must not take over the screen
   if (location.hash.indexOf('#/t') === 0) {
@@ -3046,6 +3499,9 @@ function viewRaw(title, body, active, top, back){
   const back = d => { if (!d || !d.lens || !d.nav.isConnected) return; const k = items(d.nav).findIndex(el => el.classList.contains('on')); if (k >= 0) { d.lens.style.setProperty('--i', k); d.nav.dataset.cur = String(k); } };
   const reset = () => { if (drag && drag.lens) { drag.lens.classList.remove('drag', 'live'); back(drag); } if (drag) items(drag.nav).forEach(el => el.classList.remove('hover')); drag = null; };
   document.addEventListener('touchcancel', reset, { passive: true });
+  /* v1228 (Khalid screenshot): swiping the iPhone home bar starts a touch on the tab bar and iOS never sends touchend → glass lens stuck on «الرئيسية». Reset when the app hides/blurs, and after 1.5s of a still finger. */
+  document.addEventListener('visibilitychange', reset); window.addEventListener('blur', reset); window.addEventListener('pagehide', reset);
+  let still = 0; document.addEventListener('touchstart', () => { clearTimeout(still); still = setTimeout(() => { if (drag && !drag.moved) reset(); }, 1500); }, { passive: true });
   document.addEventListener('touchstart', e => {
     reset();
     const nav = e.target.closest && e.target.closest('.t-nav,.s-nav'); if (!nav || e.touches.length > 1) return;
@@ -3073,7 +3529,7 @@ function viewRaw(title, body, active, top, back){
     if (!d.moved || !d.lens) return;
     const k = idxAt(d.nav, e.changedTouches[0].clientX); d.lens.style.setProperty('--i', k); d.nav.dataset.cur = String(k); if (d.nav.classList.contains('t-nav')) NAVI.prev = k; else S.navPrev = k;
     const el = items(d.nav)[k];
-    if (d.nav.classList.contains('t-nav')) { const h = '#/t/' + curNav()[k][0]; if (location.hash !== h) location.hash = h; }
+    if (d.nav.classList.contains('t-nav')) { const h = tabGo('#/t/' + curNav()[k][0]); if (location.hash !== h) location.hash = h; }
     else if (el && !el.classList.contains('on')) el.click();
   });
 })();
@@ -3102,7 +3558,7 @@ function authFormHtml(){
 function teacherAuth(){
   document.body.classList.remove('ar-lock');
   $app.innerHTML = `
-  <div class="ta"><div class="hero lg-rays"><img class="ta-hero lg" src="img/intro-a.webp?v=2" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
+  <div class="ta"><div class="hero ta-art"><img class="ta-art-i" src="img/st/hero-t.webp?v=1" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
@@ -3179,7 +3635,7 @@ ACTS['t-bio'] = async () => {
     await BIO().verifyIdentity({ reason: 'الدخول إلى تحدي الستين' });
     const c = await BIO().getCredentials({ server: BIO_SRV });
     const { error } = await sb.auth.signInWithPassword({ email: c.username, password: c.password });
-    if (error) { await bioOff(); teacherAuth(); const b = document.getElementById('aerr'); if (b) b.innerHTML = '<div class="err">تغيّرت كلمة المرور. سجّل دخولك مرة وحدة وفعّل Face ID من جديد.</div>'; return; }
+    if (error) { await bioOff(); teacherAuth(); const b = document.getElementById('aerr'); if (b) b.innerHTML = '<div class="err">تغيّرت كلمة المرور. سجّل دخولك مرة وحدة وفعّل الدخول ' + bioBy() + ' من جديد.</div>'; return; }
     go('#/t/home');
   } catch(e){ if (box && !/cancel/i.test(String((e && e.message) || ''))) box.innerHTML = '<div class="err">ما تأكدت البصمة. جرّب مرة ثانية أو ادخل بكلمة المرور.</div>'; }
 };
@@ -3189,7 +3645,7 @@ async function lockCheck(){
   if (!lockOn() || document.getElementById('lockov')) return;
   const o = document.createElement('div'); o.id = 'lockov';
   o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;color:#fff;font-family:inherit';
-  o.innerHTML = '<div style="font-size:64px">🔒</div><b style="font-size:20px">تحدي الستين مقفل</b><button class="btn" data-lk="open" style="max-width:280px;width:100%">افتح بالوجه</button><button class="link" data-lk="out" style="color:#C7C7CC">تسجيل الخروج</button>';
+  o.innerHTML = '<div style="font-size:64px">🔒</div><b style="font-size:20px">تحدي الستين مقفل</b><button class="btn" data-lk="open" style="max-width:280px;width:100%">افتح ' + bioBy() + '</button><button class="link" data-lk="out" style="color:#C7C7CC">تسجيل الخروج</button>';
   document.body.appendChild(o);
   const tryOpen = async () => { try { await BIO().verifyIdentity({ reason: 'فتح تحدي الستين' }); o.remove(); } catch(e){} };
   o.addEventListener('click', e => { const k = e.target.closest('[data-lk]'); if (!k) return; if (k.dataset.lk === 'open') tryOpen(); else { o.remove(); ACTS['t-logout'](); } });
@@ -3197,10 +3653,11 @@ async function lockCheck(){
 }
 { let hid = 0;
   document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 60000) { hid = 0; lockCheck(); } });
-  setTimeout(lockCheck, 200); }
+  setTimeout(() => { let sk = false; try { sk = sessionStorage.getItem('mc_nolock') === '1'; sessionStorage.removeItem('mc_nolock'); } catch(e){} if (!sk) lockCheck(); }, 200); } /* v1130 Khalid: admin switching accounts reloads the page; that reload must not ask Face ID again */
+const noLockReload = () => { try { sessionStorage.setItem('mc_nolock', '1'); } catch(e){} location.reload(); };
 ACTS['st-lock'] = async () => {
   if (LS.get('mc_lock') === '1') { LS.del('mc_lock'); toast('انوقف القفل'); return tAccount(); }
-  if (!(await bioAvail())) return toast('فعّل Face ID من إعدادات الآيفون أول');
+  if (!(await bioAvail())) return toast('فعّل ' + bioNm() + ' من إعدادات الجهاز أول');
   try { await BIO().verifyIdentity({ reason: 'تفعيل القفل' }); LS.set('mc_lock', '1'); toast('تفعّل القفل ✓'); tAccount(); } catch(e){}
 };
 const pwBad = v => /[^\x20-\x7E]/.test(String(v || ''));
@@ -3222,7 +3679,7 @@ ACTS['t-auth'] = async f => {
       let { error } = await sb.auth.signInWithPassword({ email, password });
       if (error && raw !== password) { used = raw; ({ error } = await sb.auth.signInWithPassword({ email, password: raw })); }
       if (error) throw error;
-      go('#/t/home'); bioOffer(email, used); return;
+      go('#/t/home'); popQ(1, () => bioOffer(email, used)); return; /* v1063: queued so the Face ID and notification dialogs never open on top of each other */
     }
     go('#/t/home');
   } catch(e){ box.innerHTML = `<div class="err">${esc(errMsg(e))}</div>`; }
@@ -3246,11 +3703,11 @@ ACTS['t-resend'] = async t => { const email = T.authEmail; if (!email || t.disab
   toast('أرسلناها مرة ثانية ✓'); tResendCd(t); };
 function tResendCd(t){ if (!t) return; let n = 60; t.disabled = true; t.textContent = 'أعد الإرسال بعد ' + n + ' ث';
   const iv = setInterval(() => { n--; if (!document.body.contains(t)) return clearInterval(iv); if (n <= 0) { clearInterval(iv); t.disabled = false; t.textContent = 'أعد إرسال الرسالة'; } else t.textContent = 'أعد الإرسال بعد ' + n + ' ث'; }, 1000); }
-ACTS['t-logout'] = async () => { T.loggedOut = 1; teacherAuth.asked = 1; if (LS.get('mc_tpush') === '1') await tPushStop(); LS.del('mc_pc'); Object.keys(PCACHE).forEach(h => delete PCACHE[h]); await sb.auth.signOut(); T.user = null; teacherAuth(); };
+ACTS['t-logout'] = async () => { T.loggedOut = 1; teacherAuth.asked = 1; if (LS.get('mc_tpush') === '1') await tPushStop(); LS.del('mc_pc'); Object.keys(PCACHE).forEach(h => delete PCACHE[h]); try { await rpc('admin_act', { p_teacher: null }); } catch(e){} /* v1131 Khalid: logging out ends «view as» so the next login is his own account */ await sb.auth.signOut(); T.user = null; teacherAuth(); };
 
 /* ---- admin: dashboard + support access (view only until «تفعيل الدعم») ---- */
 const ADM = { st: null, tab: 'act', d: null };
-const ADM_READ = /^(admin_|question_pool|question_stats|shared_preview|teacher_bracket|teacher_class_results|teacher_comp_bracket|teacher_comp_results|teacher_student_report)/;
+const ADM_READ = /^(admin_|question_pool|question_stats|shared_preview|teacher_bracket|teacher_class_results|teacher_comp_bracket|teacher_comp_results|teacher_student_report|lh_teacher_card|lh_teacher_preview)/;
 const admView = () => !!(ADM.st && ADM.st.act && !ADM.st.act.can_write && location.hash.indexOf('#/t') === 0);
 const admFake = new Proxy(function(){}, { get(t, k){ if (k === 'then') return r => r({ data: null, error: { message: 'adm_view' } }); return () => admFake; } });
 (function(){
@@ -3277,8 +3734,8 @@ ACTS['adm-w'] = async t => {
   if (on && !await ask('أي تعديل ينحفظ في حسابه وباسمك.', { title: 'تفعيل الدعم؟', ok: 'تفعيل', danger: false })) return;
   try { ADM.st = await rpc('admin_act', { p_teacher: a.teacher_id, p_write: on }); admApply(T.user.real); toast(on ? 'الدعم مفعّل 🛠' : 'رجعت للمشاهدة 👁'); } catch(e){ toast(errMsg(e)); }
 };
-ACTS['adm-exit'] = async () => { try { await rpc('admin_act', { p_teacher: null }); } catch(e){} location.hash = '#/t/admin'; location.reload(); };
-ACTS['adm-enter'] = async t => { try { await rpc('admin_act', { p_teacher: t.dataset.id, p_write: false }); location.hash = '#/t/home'; location.reload(); } catch(e){ toast(errMsg(e)); } };
+ACTS['adm-exit'] = async () => { try { await rpc('admin_act', { p_teacher: null }); } catch(e){} location.hash = '#/t/admin'; noLockReload(); };
+ACTS['adm-enter'] = async t => { try { await rpc('admin_act', { p_teacher: t.dataset.id, p_write: false }); location.hash = '#/t/home'; noLockReload(); } catch(e){ toast(errMsg(e)); } };
 ACTS['adm-tab'] = t => { ADM.tab = t.dataset.t; admRender(); };
 const admAgo = d => { if (!d) return '—'; const day = t => { const z = new Date(t); z.setHours(0, 0, 0, 0); return z.getTime(); }; const x = Math.round((day(Date.now()) - day(d)) / 864e5); return x <= 0 ? 'اليوم' : x === 1 ? 'أمس' : x < 30 ? `قبل ${x} يوم` : new Date(d).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' }); };
 const nf = n => Number(n || 0).toLocaleString('en-US');
@@ -3664,6 +4121,7 @@ async function teacherRoute(){
   setTheme('mid');
   const { data } = await sb.auth.getSession();
   if (!data.session) return teacherAuth();
+  if (!BD.resumeAsked) { BD.resumeAsked = 1; setTimeout(() => bdResumeAsk().catch(() => {}), 1200); }
   const parts = location.hash.replace(/^#\/t\/?/, '').split('/');
   const page = parts[0] || 'home';
   if (!ADM.st) pcLoad(data.session.user.id);
@@ -3830,7 +4288,7 @@ async function joinPrep(k){ const kc = (STP.classes || CL.classes || []).find(x 
   if (Object.keys(up).length) { const u = k.group_id ? await sb.from('competitions').update(up).eq('group_id', gid) : await sb.from('competitions').update(up).eq('id', k.id); if (u.error) throw u.error; }
   return { gid, title }; }
 ACTS['stp-new'] = () => { const ids = (STP.grp || []).map(c => c.id);
-  Object.assign(NW, { board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
+  Object.assign(NW, { fixSt: null, ceF: null, board: false, step: 1, cls: ids, multi: false, cu: null, subj: '', days: 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = true; go('#/t/new'); };
 ACTS['stp-join'] = async t => {
   const j = (STP.plan || []).filter(p => p.t), rest = (STP.plan || []).filter(p => !p.t); if (!j.length) return go('#/t/new');
   const by = {}; j.forEach(p => { const k = STP.classes.find(x => x.id === p.t.class_id); (by[k.name] = by[k.name] || []).push(p.c.name); });
@@ -3970,6 +4428,12 @@ ACTS['ob-finish'] = async t => {
 ACTS['ob-close'] = () => { const el = document.getElementById('ob'); if (el) el.remove(); if (OB.demo) return; /* demo opens on top of the page you were on (admin dashboard): stay there */ location.hash = '#/t/home'; rerender(); };
 ACTS['ob-open'] = () => obStart();
 ACTS['ob-demo'] = () => obStart(true);
+/* v1192 (Khalid): admin-only preview of the royal colours on teacher screens; html.t-royal + generated rules at the end of style.css */
+/* v1194 (Khalid «عمم»): royal for every teacher and the admin panel */
+function tRoyal(){ document.documentElement.classList.toggle('t-royal', location.hash.indexOf('#/t') === 0 || document.body.classList.contains('wide')); }
+/* v1199 (Khalid: old colours after reopening the app): the app opens without #/t and the router swaps the address without a hashchange, so also follow body.wide */
+tRoyal(); window.addEventListener('hashchange', tRoyal); try { new MutationObserver(tRoyal).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch(e){}
+ACTS['adm-royal'] = () => { if (LS.get('mc_t_royal')) LS.del ? LS.del('mc_t_royal') : localStorage.removeItem('mc_t_royal'); else LS.set('mc_t_royal', '1'); tRoyal(); const v = document.querySelector('[data-act="adm-royal"] .set-val, [data-act="adm-royal"] .val'); if (v) v.textContent = LS.get('mc_t_royal') ? 'شغّال' : 'طافي'; toast(LS.get('mc_t_royal') ? 'اللون الجديد شغّال على جهازك' : 'رجع اللون القديم'); };
 ACTS['ob-cardx'] = async () => { await saveSettings({ obCard: 1 }); rerender(); };
 /* ---- «تحدي جديد»: who → subject → how long → ready (one question per screen) ---- */
 const NW = { step: 1, cls: [], multi: false, cu: null, subj: '', days: 5, made: null, poll: null, startOff: 0, koQ: 0 };
@@ -4103,7 +4567,7 @@ async function tNew(fresh){
   const brd = location.hash.indexOf('#/t/new/board') === 0;
   /* v380 (Khalid): coming back within 10 minutes continues from the same step */
   const resume = NW.ts && Date.now() - NW.ts < 600000 && NW.step > 1 && NW.step < 4 && (NW.board === brd || !brd); /* v530: «تحدي مباشر» picked by the switch on #/t/new survives a swipe back from the lessons page */
-  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
+  if (fresh !== false && !NW.keep && !resume) Object.assign(NW, { fixSt: null, ceF: null, board: brd, step: 1, cls: [], multi: false, cu: null, subj: '', days: brd ? 0 : 5, made: null, lessons: null, les: {}, allSubj: false, diff: null, startOff: 0, startDate: null, open: null, koQ: 0, prizes: null, sel: null, cus: null, gtypes: null, more: false, clsTouched: false, selTouched: false }); NW.keep = false;
   /* v423 (Khalid: ＋ تحدي slow): subjects/question counts load in the background; only step 2 waits for them */
   const prep = Promise.all([loadCurricula().catch(() => {}), qCounts().catch(() => {})]);
   NW.prepP = prep; prep.then(() => { if (NW.prepP === prep) NW.prepP = null; });
@@ -4138,11 +4602,11 @@ function nwOne(){
   const st0 = c && !c.grade && NC_ST.find(x => x[0] === (c.stage || 'primary'));
   if (!c) subj = '<p class="nw-note">اختر الصف عشان تطلع مواده</p>';
   else if (st0) subj = `<div class="nw-lbl">«${esc(c.name)}» أي صف؟ <small>نسألك مرة وحدة بس</small></div><div class="nw-days nw-grs">${st0[2].map(g => `<button data-act="nw-setgr" data-g="${g}">${GRADES[g - 1]}</button>`).join('')}</div>`;
-  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (!NW.board && location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
+  else if (NW.prepP) { const p = NW.prepP; p.then(() => { if (location.hash.indexOf('#/t/new') === 0) nwRender(); }); subj = '<div class="spin"></div>'; }
   else {
     if (NW.sel && NW.glob) { const ok = new Set(subjList(c).map(y => y[0].id)); NW.sel = NW.sel.filter(k => NW_GEN.some(o => o[0] === k) || ok.has(k)); }
     if (!(NW.sel || []).length && !NW.selTouched) { const sl = subjList(c), my = myBankSubj(), gen = NW.gen || {}; let last = []; try { last = JSON.parse(localStorage.getItem('mc_nw_sel') || '[]') || []; } catch(_){}
-      const ok = new Set(sl.map(y => y[0].id).concat(NW_GEN.filter(o => gen[o[0]]).map(o => o[0]))), keep = last.filter(k => ok.has(k));
+      const ok = new Set(sl.map(y => y[0].id)), keep = last.filter(k => ok.has(k)); /* v1044 (Khalid): extras (عامة/سرعة/ذاكرة) always start off */
       const my0 = mySubjects(), m = sl.find(([x]) => my0.includes(x.subject)) || sl.find(([x]) => !my.length || my.includes(x.subject) || x.owner_id);
       NW.sel = keep.length ? keep : m ? [m[0].id] : []; }
     const sel = NW.sel || (NW.sel = []);
@@ -4152,7 +4616,7 @@ function nwOne(){
   const opts = NW.board ? nwBoardOpts(ready) : `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp">
         <button type="button" class="ce1-row nw-dur" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>مدة التحدي · ${esc(nwDaysTxt(NW.days || 5))}</b><small>${esc(nwRangeTxt())}${NW.open ? ' · تفتح ' + esc(openTxt(NW.open)) : ''}</small></span><span class="ce1-ch">←</span></button></div>
       <div class="nw-grp">
-        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>مستوى الأسئلة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
       </div></div>`;
   return nwMode() + `<div class="nw-one"><div class="nw-lbl nw-l1">الصف</div><div class="nw-tiles">${NW.classes.map(c => { const busy = NW.busy.has(c.id), on = NW.cls.includes(c.id); return `<button class="nw-tile${on ? ' on' : ''}${busy ? ' busy' : ''}" data-act="nw-cls-pick" data-id="${c.id}"><b>${esc(c.name)}</b>${busy ? '<small>عنده تحدي</small>' : ''}</button>`; }).join('')}</div>${subj}</div>
@@ -4194,12 +4658,11 @@ function nwRender(){
     if (NW.board) b = `<h2 class="nw-q">الفرق</h2>` + bdOpts(); else if (NW.days === 0) b = dz + bdOpts(); else
     b = dz + `
       <p class="nw-note">${esc(nwEndTxt())}</p>
-      ${NW.more ? '' : `<button type="button" class="nw-set1" data-act="nw-more"><span class="ce1-e">⚙️</span><span class="grow"><b>الإعدادات</b><small>${esc(nwSumTxt())}</small></span><em>تعديل ←</em></button>`}
+      <button type="button" class="nw-set1 acc${NW.more ? ' open' : ''}" data-act="nw-more" aria-expanded="${!!NW.more}"><span class="ce1-e">⚙️</span><span class="grow"><b>الإعدادات</b><small>${esc(nwSumTxt())}</small></span><em class="acc-ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></em></button>
       <div class="nw-grp"${NW.more ? '' : ' hidden'}>
         <button type="button" class="ce1-row" data-act="nw-opt" data-k="start"><span class="ce1-e">📅</span><span class="grow"><b>يبدأ</b></span><em class="nw-v">${esc(nwStartTxt())}</em><span class="ce1-ch">←</span></button>
-        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>الصعوبة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
+        <button type="button" class="ce1-row" data-act="nw-opt" data-k="diff"><span class="ce1-e">🎚️</span><span class="grow"><b>مستوى الأسئلة</b></span><em class="nw-v">${esc(nwDiffTxt())}</em><span class="ce1-ch">←</span></button>
         ${pzRow(NW.prizes, 'nw')}
-        <button type="button" class="nw-less" data-act="nw-more">إخفاء ⌃</button>
       </div><div class="nw-sp"></div><button class="btn nw-go" data-act="nw-start">ابدأ التحدي 🚀</button>`;
   }
   if (st === 4) {
@@ -4235,7 +4698,7 @@ ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id; NW.clsTouched = true
   NW.cls = [id]; NW.step = 2; nwRender(); };
 ACTS['nw-ph'] = t => { NW.phones = t.dataset.v === '1'; nwRender(); };
 ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 5; NW.multi = false; NW.more = false;
-  if (b) { NW.cls = NW.skip1 ? NW.cls : []; if (!NW.skip1) NW.step = 1; } else { NW.skip1 = false; NW.step = NW.classes.length ? 2 : 1; } /* v967: daily = one screen */ { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
+  if (b) { NW.cls = NW.cls.slice(0, 1); NW.step = NW.cls.length ? 2 : 1; } else { NW.skip1 = false; NW.step = NW.classes.length ? 2 : 1; } /* v967: daily = one screen */ { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
 ACTS['nw-multi'] = () => { NW.multi = true; NW.cls = []; nwRender(); };
 ACTS['nw-next'] = () => { if (NW.cls.length) { NW.step = 2; nwRender(); } };
 const NW_GEN = [['general', SI(21), 'ثقافة عامة'], ['quick', SI(22), 'سرعة بديهة'], ['memory', SI(23), 'ذاكرة']];
@@ -4256,11 +4719,25 @@ function nwBoardOpts(){ const ph = NW.phones !== false;
   return `<div class="nw-opts"><div class="nw-lbl">الإعدادات</div><div class="nw-grp nw-play"><div class="nw-pl-h"><span class="ce1-e">🎮</span><b>طريقة اللعب</b></div><div class="nw-pl">
     <button type="button" class="${ph ? 'on' : ''}" data-act="nw-ph" data-v="1"><b>📱 بجوالات الطلاب</b><small>السؤال على السبورة والجواب من جوالاتهم</small></button>
     <button type="button" class="${ph ? '' : 'on'}" data-act="nw-ph" data-v="0"><b>🖥 بدون جوالات</b><small>فرق على السبورة والمعلم يضغط</small></button></div></div>
-    ${ph ? '' : bdOpts().replace(/<div class="nw-sp"><\/div><button class="btn nw-go"[^>]*>[^<]*<\/button>/, '')}</div>`; }
+    ${ph ? '' : bdOpts2()}</div>`; }
+/* v1025 (Khalid «ابسط نموذج» + «١٠، ٢٠، ٣٠ دقيقة»): two questions only; the game itself has 3 rounds (warm-up with steal, speed, decider with wager) */
+const BD_LEN = { 10: { rn: 1, sp: 4, d: 1 }, 20: { rn: 2, sp: 6, d: 1 }, 30: { rn: 3, sp: 8, d: 2 } };
+/* v1048 (Khalid board v2): questions per team for each game length */
+const BD_N = { 10: 4, 20: 8, 30: 12 };
+function bdOpts2(){ const c = (NW.classes || []).find(x => x.id === NW.cls[0]) || {};
+  if (BD.lvSet !== c.id) { BD.lvSet = c.id; BD.lv = stageOf(c.name) === 'p' ? 0 : 1; } BD.nq = BD.nq || 5; BD.len = BD.len || 20; BD.mg = false; BD.split = 'rand'; BD.rn = 1;
+  const chip = (on, act, d, h) => `<button type="button" class="bd-chip${on ? ' on' : ''}" data-act="${act}" data-v="${d}">${h}</button>`;
+  return `<div class="nw-grp bd-set"><div class="bd-lb">كم فريق؟</div><div class="bd-row">${[2, 3, 4].map(n => chip(BD.T === n, 'bd-set-t', n, n)).join('')}</div>
+    <div class="bd-lb">كم سؤال لكل فريق؟</div><div class="bd-row">${[5, 10, 15].map(n => chip(BD.nq === n, 'bd-set-nq', n, `<b>${n}</b><small>${bdMin(n)}</small>`)).join('')}</div>
+    <p class="bd-sum">قرعة تختار مين يبدأ · سؤال لكل فريق بدوره · المجموع ${BD.nq * BD.T} سؤال</p></div>`; }
+/* v1054 (Khalid «ليش بالوقت؟ المعلم يختار العدد»): the teacher picks questions per team; the time under each is an estimate (~1 min a question) */
+function bdMin(n){ const m = Math.max(1, Math.round(n * BD.T * 0.67)); return 'تقريباً ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m + (m <= 10 ? ' دقايق' : ' دقيقة')); }
+ACTS['bd-set-nq'] = t => { BD.nq = Number(t.dataset.v); nwRender(); };
+ACTS['bd-set-len'] = t => { BD.len = Number(t.dataset.v); BD.rn = BD_LEN[BD.len].rn; nwRender(); };
 const nwSelApply = () => { const sel = NW.sel || [], cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; return sel; };
-ACTS['nw-lv-go'] = () => { if (!NW.cls.length || !nwSelApply().length) return; try { localStorage.setItem('mc_nw_sel', JSON.stringify(NW.sel)); } catch(_){} return liveStart(); };
+ACTS['nw-lv-go'] = () => { if (!NW.cls.length || !nwSelApply().length) return; try { localStorage.setItem('mc_nw_sel', JSON.stringify((NW.sel || []).filter(k => !NW_GEN.some(o => o[0] === k)))); } catch(_){} return liveStart(); };
 ACTS['nw-bd-go'] = t => { if (!NW.cls.length || !nwSelApply().length) return; return ACTS['bd-go'](t); };
 ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !sel.length || NW.saving) return;
   const cus = nwLesCus(sel), back = () => { t.removeAttribute('aria-busy'); t.textContent = 'ابدأ التحدي 🚀'; };
@@ -4270,7 +4747,7 @@ ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !s
     if (QS.glob && QS.pick) for (const cu of cus) if (Object.keys(q4By(cu)).length && !nwPkOn(cu)) { const qs = q4VisLes(cu).flatMap(l => q4LesQs(cu, l)); if (qs.length && !(await q4Fast(qs, true, () => {}))) return back(); } }
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة';
-  try { localStorage.setItem('mc_nw_cls', NW.cls[0]); localStorage.setItem('mc_nw_sel', JSON.stringify(sel)); } catch(_){}
+  try { localStorage.setItem('mc_nw_cls', NW.cls[0]); localStorage.setItem('mc_nw_sel', JSON.stringify(sel.filter(k => !NW_GEN.some(o => o[0] === k)))); } catch(_){}
   back(); return ACTS['nw-start'](t); };
 /* v233 (Khalid): pick lessons (one subject) + start / difficulty / knockout rows on the last step */
 function nwLesCus(sel){ return (sel || []).filter(k => !NW_GEN.some(o => o[0] === k)); }
@@ -4344,7 +4821,7 @@ ACTS['nw-les-done'] = () => { closeModals(); nwRender(); };
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => document.addEventListener(ev, () => clearTimeout(tm)));
   document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.nw-ls-r')) e.preventDefault(); });
 })();
-function nwStart(){ const d = todayKW(); if (NW.startOff === -1 && NW.startDate && NW.startDate >= d) return NW.startDate; if (NW.startOff === 7) { const w = new Date(d + 'T12:00:00').getDay(); return addDays(d, (7 - w) % 7 || 7); } return addDays(d, NW.startOff || 0); }
+function nwStart(){ const d = todayKW(); if (NW.fixSt) return NW.fixSt; if (NW.startOff === -1 && NW.startDate && NW.startDate >= d) return NW.startDate; if (NW.startOff === 7) { const w = new Date(d + 'T12:00:00').getDay(); return addDays(d, (7 - w) % 7 || 7); } return addDays(d, NW.startOff || 0); }
 const nwStartTxt = () => nwStartTxt0() + (NW.open ? ' ' + openTxt(NW.open) : '');
 const nwStartTxt0 = () => NW.startOff === -1 && NW.startDate ? (nwStart() === addDays(todayKW(), 1) ? 'بكرة' : fmtDay(nwStart())) : NW.startOff === 7 ? 'الأحد الجاي' : NW.startOff === 1 ? 'بكرة' : 'اليوم';
 const nwDiffTxt = () => { const k = NW.diff || (T.settings || {}).difficulty || 'normal', d = DIFF.find(x => x[0] === k); return d ? (k === 'adaptive' ? 'حسب الطالب' : d[1]) : 'متوسط'; };
@@ -4353,13 +4830,13 @@ function nwSumTxt(){ const pz = NW.prizes && NW.prizes.some(Boolean); return [nw
 ACTS['nw-more'] = () => { NW.more = !NW.more; nwRender(); if (NW.more && !NW.board) { const e = document.querySelector('.nw-sum1'); if (e) window.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'smooth' }); } };
 function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24);
   return 'من ' + fmtDay(st) + ' إلى ' + fmtDay(sp.end_date) + (NW.koQ ? ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام مواجهات' : ''); }
-ACTS['nw-opt'] = t => { const k = t.dataset.k;
+ACTS['nw-opt'] = t => { const k = t.dataset.k; if (!(NW.ceF && document.body.contains(NW.ceF))) { NW.fixSt = null; NW.ceF = null; } /* v1080: closing the edit calendar with ✕ left the old challenge's start locked in the next new challenge */
   if (k === 'start') { NW.calM = nwStart().slice(0, 7); NW.pickEnd = false; return modal(`<div class="aw-sheet nw-cal-s"><h3>مدة التحدي</h3><div id="nw-cal">${nwCal()}</div>
     <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>${NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'}</small></span><span class="ot-w"><em>${NW.open ? esc(openTxt(NW.open)) : 'اختر الوقت'}</em><input type="time" step="900" value="${NW.open || ''}" data-change="nw-time" aria-label="وقت فتح الجولة"></span></label>${NW.open ? '<button type="button" class="link nw-open-x" data-act="nw-open-x">خلها طول اليوم</button>' : ''}
     <button class="btn nw-cal-ok" data-act="nw-cal-ok">تم</button></div>`); }
 /* v1013 (Khalid «ليش ما تطلع نافذة اختيار التاريخ والوقت»): any start date + reminder time in the «يبدأ» sheet */
   if (k === 'diff') { const cur = NW.diff || (T.settings || {}).difficulty || 'normal';
-    return modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('nw-set', 'diff:' + d[0], cur === d[0], d[0] === 'adaptive' ? 'حسب الطالب' : d[1], d[2])).join('')}</div>`); }
+    return diffWheel(cur, t).then(v => { if (v) { NW.diff = v; nwRender(); } }); }
   if (k === 'ko') return modal(`<div class="aw-sheet"><h3>كم يتأهل للمواجهة؟</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(o => cf3Opt('nw-set', 'ko:' + o[0], NW.koQ === o[0], o[0] + ' طلاب', o[1])).join('')}</div>`);
 };
 /* v1017 (Khalid «بس نافذة للتاريخ والوقت، وتتلون الأيام من البداية لين نهاية التحدي»): month calendar, tap a day = start, the whole challenge span is coloured */
@@ -4369,19 +4846,30 @@ function nwCal(){
   const title = new Date(f + 'T12:00:00Z').toLocaleDateString('ar-KW-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const canPrev = m > td.slice(0, 7), lim = addDays(td, 90).slice(0, 7);
   let cells = ''; for (let i = 0; i < w0; i++) cells += '<i></i>';
-  for (let d = 1; d <= nd; d++) { const ds = m + '-' + String(d).padStart(2, '0'), dn = cfDays(st, ds) + 1, off = ds < td || ds > addDays(td, 90) || (NW.pickEnd && ds > st && (dn < 3 || dn > 14)), inr = !NW.pickEnd && ds >= st && ds <= en || (NW.pickEnd && ds === st);
+  for (let d = 1; d <= nd; d++) { const ds = m + '-' + String(d).padStart(2, '0'), dn = cfDays(st, ds) + 1, off = ds < td || ds > addDays(td, 90) || (NW.pickEnd && ds > st && (dn < 3 || dn > 14)) || (NW.fixSt && (ds <= st || dn < 3 || dn > 14)), inr = !NW.pickEnd && ds >= st && ds <= en || (NW.pickEnd && ds === st);
     cells += `<button type="button" class="nc-d${off ? ' off' : ''}${inr ? ' in' : ''}${ds === st ? ' st' : ''}${ds === en && !NW.pickEnd ? ' en' : ''}${inr && ds > pe ? ' ko' : ''}${ds === td ? ' td' : ''}" ${off ? 'disabled' : `data-act="nw-cal-d" data-d="${ds}"`}>${d}</button>`; }
   return `<div class="nc-h"><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="-1" ${canPrev ? '' : 'disabled'} aria-label="الشهر اللي قبل">→</button><b>${esc(title)}</b><button type="button" class="nc-nav" data-act="nw-cal-m" data-n="1" ${m < lim ? '' : 'disabled'} aria-label="الشهر الجاي">←</button></div>
-    <p class="nc-hint">${NW.pickEnd ? '👆 الحين اختر يوم النهاية (من 3 لين 14 يوم)' : '👆 اضغط يوم البداية، بعدين يوم النهاية'}</p><div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
+    <p class="nc-hint">${NW.fixSt ? '👆 التحدي بدأ، اختر يوم النهاية الجديد' : NW.pickEnd ? '👆 الحين اختر يوم النهاية (من 3 لين 14 يوم)' : '👆 اضغط يوم البداية، بعدين يوم النهاية'}</p><div class="nc-w">${['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'].map(x => `<span>${x}</span>`).join('')}</div><div class="nc-g">${cells}</div>
     <p class="nc-sum">${esc(NW.pickEnd ? 'يبدأ ' + nwDayS(st) : NW.days ? nwRangeTxt() + ' · ' + nwDaysTxt(NW.days) : 'يبدأ ' + fmtDay(st))}${NW.open && NW.days && !NW.pickEnd ? `<small>آخر جولة تسكّر ${esc(nwDayS(addDays(en, 1)))} الساعة ${esc(nwCloseTxt(NW.open))}</small>` : ''}${NW.koQ && NW.days ? '<small><i class="nc-k"></i> أيام المواجهة</small>' : ''}</p>`;
 }
 const nwCalRe = () => { const el = document.getElementById('nw-cal'); if (el) el.innerHTML = nwCal(); };
 ACTS['nw-cal-d'] = t => { const d = t.dataset.d, td = todayKW(), st = nwStart();
+  if (NW.fixSt) { NW.days = cfDays(st, d) + 1; return nwCalRe(); }
   if (NW.pickEnd && d > st && cfDays(st, d) + 1 >= 3 && cfDays(st, d) + 1 <= 14) { NW.days = cfDays(st, d) + 1; NW.pickEnd = false; return nwCalRe(); }
   if (d === td) { NW.startOff = 0; NW.startDate = null; } else { NW.startOff = -1; NW.startDate = d; } NW.pickEnd = true; nwCalRe(); };
 ACTS['nw-cal-m'] = t => { const m = NW.calM || nwStart().slice(0, 7), d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + Number(t.dataset.n), 1)); NW.calM = d.toISOString().slice(0, 7); nwCalRe(); };
+/* v1065 (Khalid «المدة شلناها في ٣ و ٧ و١٤؟»): edit challenge uses the same «مدة التحدي» range calendar as new challenge; a started challenge keeps its start and only the end moves */
+ACTS['ce-dur'] = t => { const f = t.closest('form'), td = todayKW(), s = f.start_date.value || td, e = f.end_date.value || s;
+  NW.ceF = f; NW.koQ = cfQ(f); NW.days = cfDays(s, e) + 1; NW.fixSt = s <= td ? s : null; NW.startOff = s > td ? -1 : 0; NW.startDate = s > td ? s : null; NW.calM = (s < td ? td : s).slice(0, 7); NW.pickEnd = false;
+  modal(`<div class="aw-sheet nw-cal-s"><h3>مدة التحدي</h3><div id="nw-cal">${nwCal()}</div><button class="btn nw-cal-ok" data-act="ce-cal-ok">تم</button></div>`); };
+ACTS['ce-cal-ok'] = () => { const f = NW.ceF; NW.pickEnd = false;
+  if (f && NW.days) { const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, Number(f.round_window_hours.value)); f.start_date.value = st; f.points_end_date.value = sp.points_end_date; f.end_date.value = sp.end_date; }
+  NW.fixSt = null; NW.ceF = null; NW.startOff = 0; NW.startDate = null; closeModals(); cfUpdate(); };
 ACTS['nw-cal-ok'] = () => { NW.pickEnd = false; closeModals(); nwRender(); };
 ACTS['nw-date'] = t => { const v = t.value; if (!v) return; NW.startDate = v < todayKW() ? todayKW() : v; NW.startOff = -1; closeModals(); nwRender(); };
+/* v1079 (Farah's iPad showed «9:42» in an empty time field: iOS paints the current time into an empty <input type=time>, so it looked like the round opens at 9:42). The edit form now shows «طول اليوم» over a transparent picker, like the new-challenge sheet. */
+ACTS['ce-time'] = t => { const tm = String(t.value || '').slice(0, 5), w = t.closest('.ot-w'), e = w && w.querySelector('em'); if (e) e.textContent = tm ? openTxt(tm) : 'طول اليوم'; const x = t.closest('.cf3') && t.closest('.cf3').querySelector('.ce-time-x'); if (x) x.hidden = !tm; };
+ACTS['ce-time-x'] = t => { const g = t.closest('.cf3'), i = g && g.querySelector('input[name=open_at]'); if (!i) return; i.value = ''; ACTS['ce-time'](i); };
 ACTS['nw-time'] = t => { const tm = String(t.value || '').slice(0, 5); NW.open = tm || null; const l = t.closest('.nw-dt'); if (l) { l.classList.toggle('on', !!NW.open); const e = l.querySelector('.ot-w em'), sm = l.querySelector('.grow small'); if (e) e.textContent = NW.open ? openTxt(NW.open) : 'اختر الوقت'; if (sm) sm.textContent = NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'; } if (!document.getElementById('nw-cal')) { closeModals(); nwRender(); } };
 ACTS['nw-open-x'] = t => { NW.open = null; if (document.getElementById('nw-cal')) { const m = t.closest('.modal'); closeModals(); ACTS['nw-opt']({ dataset: { k: 'start' } }); return; } closeModals(); nwRender(); };
 ACTS['nw-set'] = t => { const [k, v] = t.dataset.v.split(':');
@@ -4735,7 +5223,10 @@ async function tClasses(pre){
     const a = await sb.from('attempts').select('student_id,competition_id,play_date,total_points').eq('kind', 'official').eq('status', 'finished').in('competition_id', k.data.map(x => x.id));
     const td = todayKW();
     const kd = {}; k.data.forEach(x => { kd[x.id] = compDay(x); });
-    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === (kd[r.competition_id] || td)) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; });
+    (a.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); o.pts += r.total_points || 0; o.rounds++; if (r.play_date === (kd[r.competition_id] || td)) o.today = true; if (!o.last || r.play_date > o.last) o.last = r.play_date; (o.d || (o.d = {}))[r.play_date] = 1; });
+    /* v1154 (Khalid «تمام» + «عدد جولات التدريب والمستوى وتحسنه»): practice rounds (no points) per student for the teacher: count, best, level = % right in the last 5, first 5 vs last 5 */
+    const p = await sb.from('attempts').select('student_id,correct_count,nq,started_at').eq('kind', 'practice').eq('status', 'finished').in('competition_id', k.data.map(x => x.id)).order('started_at');
+    (p.data || []).forEach(r => { const o = CL.stat[r.student_id] || (CL.stat[r.student_id] = { pts: 0, rounds: 0, today: false }); (o.pr || (o.pr = [])).push(r.nq ? Math.round(100 * (r.correct_count || 0) / r.nq) : 0); o.prBest = Math.max(o.prBest || 0, r.correct_count || 0); o.prNq = r.nq || o.prNq || 4; });
   }
   if (location.hash.indexOf('#/t/ch/') === 0) loadCurricula().catch(() => {}); else await loadCurricula().catch(() => {});
   if (T.chPre) { await T.chPre.catch(() => {}); T.chPre = null; }
@@ -4759,17 +5250,21 @@ function renderClasses(){
 /* challenge page (v109): big «played today», remind the rest, ranking; everything else under ⋯ */
 function renderChallenge(gid){
   const ks = (CL.allComps || []).filter(k => (k.group_id || k.id) === gid); if (!ks.length) return location.replace('#/t/home');
-  if (CL.chg !== gid) CL.chSel = null;
+  if (CL.chg !== gid) { CL.chSel = null; CL.chCls = null; }
+  if (CL.chCls && !(CL.allComps || []).some(k => (k.group_id || k.id) === gid && k.class_id === CL.chCls)) CL.chCls = null;
   const c = ks[0], ph = phaseOf(c), multi = ks.length > 1;
-  const st = ks.flatMap(k => (CL.students[k.class_id] || []).filter(x => x.approved !== false).map(x => Object.assign({ _c: (CL.byId[k.class_id] || {}).name }, x)));
+  const stAll = ks.flatMap(k => (CL.students[k.class_id] || []).filter(x => x.approved !== false).map(x => Object.assign({ _c: (CL.byId[k.class_id] || {}).name, _cid: k.class_id }, x)));
+  const st = multi && CL.chCls ? stAll.filter(x => x._cid === CL.chCls) : stAll;
+  const rkSort = (a, b) => CST(b.id).pts - CST(a.id).pts || (+!!CST(b.id).rounds - +!!CST(a.id).rounds) || (+!!CST(b.id).today - +!!CST(a.id).today) || a.name.localeCompare(b.name, 'ar'), /* v1153 (Khalid): players with 0 points sit above those who never played */ allRk = new Map(stAll.slice().sort(rkSort).map((x, i) => [x.id, i + 1]));
   const n = st.length, played = st.filter(x => CST(x.id).today).length, left = n - played;
   const days = ph === 'points' ? cfDays(compDay(c), c.points_end_date) : ph === 'knockout' ? cfDays(compDay(c), c.end_date) : null;
   const meta = c.paused_at ? '⏸ متوقف مؤقتاً' : (PHASE_AR[ph] || '') + (days != null ? ' · ' + (days > 0 ? 'باقي ' + daysAr(days) : 'آخر يوم') : '') + (c.open_at ? ' · تفتح كل يوم ' + openTxt(c.open_at) : '');
-  const rows = st.slice().sort((a, b) => CST(b.id).pts - CST(a.id).pts || a.name.localeCompare(b.name, 'ar'));
+  if (CL.chDay && CL.chg !== gid) CL.chDay = null;
+  const rows = st.slice().sort(rkSort).filter(x => !CL.chDay || (CST(x.id).d || {})[CL.chDay]);
   const names = ks.map(k => (CL.byId[k.class_id] || {}).name).filter(Boolean).join('، ');
   CL.chg = gid;
   const body = `<div class="ch1"><div class="ch-sub">${esc(names)}</div><div id="ch-warn"></div>
-    <div class="ch-hero"><small>لعبوا اليوم</small><div class="ch-big"><b>${played}</b> <span>من ${n}</span></div><div class="ch-bar"><i style="width:${n ? played * 100 / n : 0}%"></i></div>
+    <div class="ch-hero"><small>لعبوا اليوم</small><div class="ch-big"><b>${played}</b> <span>من ${n}</span></div><div class="ch-bar"><i style="width:${n ? played * 100 / n : 0}%"></i></div>${chDaysLine(c, st)}
     ${left && !c.paused_at && ph === 'points' ? `<button class="btn ch-rem" data-act="ch-remind">🔔 ذكّر الباقين (${left})</button>` : ''}</div>
     ${chJoinLine(ks)}${chIdleLine(ks, st, ph)}
     <div class="ch-acts">${[['cp-try', '🎮', 'جرّب'], ['ch-code', '🔗', 'الرمز'], ['ch-edit', '✏️', 'تعديل'], ['ch-det', '📊', 'التفاصيل']].map(o => `<button class="ch-a" data-act="ch-run" data-a="${o[0]}" data-g="${esc(gid)}"><span>${o[1]}</span>${o[2]}</button>`).join('')}</div>
@@ -4777,7 +5272,7 @@ function renderChallenge(gid){
     <p class="ch-meta">${esc(meta)}</p><div id="ch-star">${(CL.starH || {})[gid] || ''}</div>
     ${rows.length && !CL.chSel ? chMsgLine(rows) : ''}
     ${rows.length ? `<div class="ch-lh">${CL.chSel ? `<button class="ch-mini soft" data-act="ch-all">${CL.chSel.size === rows.length ? 'إلغاء الكل' : 'اختر الكل'}</button><button class="ch-mini soft" data-act="ch-sel-x">إلغاء</button>` : `<button class="ch-mini" data-act="ch-sel">✉️ إرسال رسالة</button><span></span>`}</div>
-    <div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}</small>` : ''}</span><span class="cp-pts">${k.pts || '—'}</span></button>`; }).join('')}</div>`
+    ${multi ? chClsChips(ks, stAll) : ''}<div class="cp-list${CL.chSel ? ' picking' : ''}">${rows.map((x, i) => { const k = CST(x.id); return `<button class="cp-row${k.today ? '' : ' dim'}${k.pts || k.rounds ? '' : ' z'}${CL.chSel && CL.chSel.has(x.id) ? ' on' : ''}" data-act="${CL.chSel ? 'ch-pick' : 'ch-stu'}" data-id="${x.id}">${CL.chSel ? '<i class="ch-ck">✓</i>' : ''}<span class="cp-rk">${!k.pts && !k.rounds ? `<i class="cp-in">${esc((fmtStu(x.name) || '').trim().charAt(0))}</i>` : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="grow"><b>${x.avatar ? avI(x.avatar) + ' ' : ''}${esc(fmtStu(x.name))}${k.today ? ' <i class="cp-ok">✓</i>' : ''}</b>${chMb(x.id)}${multi ? `<small class="ch-cls">${esc(x._c || '')}${CL.chCls && k.pts ? ' · ' + allRk.get(x.id) + ' على الكل' : ''}</small>` : ''}</span>${k.pr ? `<span class="cp-pr" title="جولات تدريب">تدريب ${k.pr.length}</span>` : ''}<span class="cp-pts">${k.pts || (k.rounds ? '0' : '—')}</span></button>`; }).join('')}</div>`
       : `<div class="cl-empty sm"><b>ما فيه طلاب بعد</b><small>شارك رمز الصف من ⋯</small></div>`}</div>`;
   view(String(c.title || 'التحدي').split('·').pop().trim(), body + (CL.chSel ? `<div class="ch-sendbar"><button class="btn" data-act="ch-send" ${CL.chSel.size ? '' : 'disabled'}>✉️ أرسل إلى ${CL.chSel.size}</button></div>` : ''), CL.chFrom === gid ? 'classes' : 'home', '', CL.chFrom === gid ? '#/t/classes' : '#/t/home');
   chWarn(c); chStar(ks); chMsgLoad(gid, rows.map(x => x.id));
@@ -4796,7 +5291,7 @@ async function chMsgLoad(gid, ids){
 }
 const chMsgs = id => (CL.chMsg && CL.chMsg.m[id]) || [];
 const chMb = id => { const L = chMsgs(id); if (!L.length) return ''; const x = L[0], rd = L.every(y => y.read_at);
-  return ` <span class="ch-mb${rd ? ' rd' : ''}" data-act="ch-msg" data-id="${id}" role="button" aria-label="رسائل اليوم">${(MSG_K[x.kind] || ['', '', '✉️'])[2]}${L.length > 1 ? '<em>' + L.length + '</em>' : ''}${rd ? '<u>✓</u>' : ''}</span>`; };
+  return ` <span class="ch-mb${rd ? ' rd' : ''}" data-act="ch-msg" data-id="${id}" role="button" aria-label="رسائل اليوم" title="${rd ? 'قرأت رسالتك' : 'ما قرأت رسالتك للحين'}">${ic('mail')}${L.length > 1 ? '<em>' + L.length + '</em>' : ''}${rd ? '<u>✓</u>' : ''}</span>`; };
 function chMsgLine(rows){ const sent = rows.filter(x => chMsgs(x.id).length).length; if (!sent) return '';
   const left = rows.length - sent, read = rows.filter(x => { const L = chMsgs(x.id); return L.length && L.every(y => y.read_at); }).length;
   return `<div class="ch-ml"><span class="grow"><b>✉️ أرسلت اليوم لـ ${sent} من ${rows.length}</b><small>قرأها ${read}${left ? ` · باقي ${left}` : ''}</small></span>${left ? '<button class="btn sm" data-act="ch-rest">أرسل للباقين</button>' : ''}</div>`; }
@@ -4834,7 +5329,19 @@ ACTS['ch-join'] = async t => { const ks = chComps(), b = chBare(ks); if (!ks.len
   for (const c of b) { if (!c.self_join || !c.join_code) try { await rpc('set_self_join', { p_class: c.id, p_on: true }); } catch(e){} }
   toast('انضمت ✓'); rerender(); };
 const chComps = () => (CL.allComps || []).filter(k => (k.group_id || k.id) === CL.chg);
-const chStudents = () => chComps().flatMap(k => CL.students[k.class_id] || []);
+const chStudents = () => chComps().filter(k => !CL.chCls || k.class_id === CL.chCls).flatMap(k => CL.students[k.class_id] || []);
+/* v1088 (Khalid «ضيف ونفذ»): a challenge of several classes shows chips «الكل · ٧أ · ٧ب»; a chip filters the list, ranks, counts, reminders and the message picker to that class */
+function chClsChips(ks, stAll){ const one = k => { const a = stAll.filter(x => x._cid === k.class_id); return `<button class="ch-chip${CL.chCls === k.class_id ? ' on' : ''}" data-act="ch-cls" data-id="${k.class_id}"><b>${esc((CL.byId[k.class_id] || {}).name || '')}</b><small>${a.filter(x => CST(x.id).today).length}/${a.length}</small></button>`; };
+  return `<div class="ch-chips"><button class="ch-chip${CL.chCls ? '' : ' on'}" data-act="ch-cls" data-id=""><b>الكل</b><small>${stAll.filter(x => CST(x.id).today).length}/${stAll.length}</small></button>${ks.map(one).join('')}</div>`; }
+/* v1160 (Khalid «تقرير ملخص عن عدد اللي لعبوا امس واليوم، مختصر وبسيط»): one line of challenge days under «لعبوا اليوم», count per day; tap a day = list shows who played that day */
+const DAY_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+function chDaysLine(c, st){ if (!c || !c.start_date || !c.points_end_date) return ''; const td = compDay(c), out = []; let d = c.start_date;
+  for (let i = 0; i < 21 && d <= c.points_end_date; i++) { const fut = d > td, n = fut ? 0 : st.filter(x => (CST(x.id).d || {})[d]).length, nm = d === td ? 'اليوم' : DAY_AR[new Date(d + 'T12:00:00Z').getUTCDay()];
+    out.push(`<button class="ch-day${d === td ? ' now' : ''}${fut ? ' fut' : ''}${CL.chDay === d ? ' on' : ''}" data-act="ch-day" data-d="${d}"${fut ? ' disabled' : ''}><small>${nm}</small><b>${fut ? '—' : n}</b></button>`);
+    d = new Date(new Date(d + 'T12:00:00Z').getTime() + 864e5).toISOString().slice(0, 10); }
+  return `<div class="ch-days">${out.join('')}</div>`; }
+ACTS['ch-day'] = t => { CL.chDay = CL.chDay === t.dataset.d ? null : t.dataset.d; CL.chSel = null; chRe(); };
+ACTS['ch-cls'] = t => { CL.chCls = t.dataset.id || null; CL.chSel = null; chRe(); };
 /* v580 (Khalid): one alert for students who have not played for 3+ days */
 const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
 function chIdleIds(ks, st){ const td = todayKW(), c = ks[0]; if (!c || c.paused_at || !c.start_date || dayDiff(c.start_date, td) < 3) return [];
@@ -4843,19 +5350,19 @@ function chIdleLine(ks, st, ph){ if (ph !== 'points') return ''; const ids = chI
   return `<button class="ch-idle" data-act="ch-idle">⏰ ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'} ما لعبوا من 3 أيام<b>ذكّرهم</b></button>`; }
 ACTS['ch-idle'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
   const ids = chIdleIds(ks, chStudents().filter(x => x.approved !== false)); if (!ids.length) return;
-  CL.remIds = ids; CL.remTxt = `يا أبطال ⏱️ ما لعبتوا من فترة في «${c.title || 'تحدي الستين'}»، ارجعوا ولعبوا دقيقة وحدة اليوم!`;
+  CL.remIds = ids; CL.remTxt = `يا ${chStudents().length && chStudents().every(stF) ? 'بطلات' : 'أبطال'} ⏱️ ما لعبتوا من فترة في «${c.title || 'تحدي الستين'}»، ارجعوا ولعبوا دقيقة وحدة اليوم!`;
   modal(`<div class="s-avs center"><h3>⏰ ذكّر ${ids.length} ${ids.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">ما لعبوا من 3 أيام أو أكثر. توصلهم رسالة داخل التطبيق.</p>
     <button class="btn" data-act="ch-rem-in">أرسل التذكير</button><button class="btn soft" data-act="ch-rem-wa">أو شارك بقروب الواتساب</button></div>`); };
 ACTS['ch-remind'] = () => { const ks = chComps(), c = ks[0]; if (!c) return;
-  const cls = ks.map(k => CL.byId[k.class_id]).filter(Boolean), url = location.origin + location.pathname;
-  const txt = `يا أبطال ⏱️ لا تنسون جولة اليوم في «${c.title || 'تحدي الستين'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
+  const cls = ks.filter(k => !CL.chCls || k.class_id === CL.chCls).map(k => CL.byId[k.class_id]).filter(Boolean), url = location.origin + location.pathname;
+  const txt = `يا ${chStudents().length && chStudents().every(stF) ? 'بطلات' : 'أبطال'} ⏱️ لا تنسون جولة اليوم في «${c.title || 'تحدي الستين'}»، دقيقة وحدة بس!\n` + cls.map(x => x.join_code ? `${ks.length > 1 ? x.name + ': ' : ''}${joinLink(x.join_code)}` : url).join('\n');
   const left = chStudents().filter(x => x.approved !== false && !CST(x.id).today);
   CL.remTxt = txt; CL.remIds = left.map(x => x.id);
   modal(`<div class="s-avs center"><h3>🔔 ذكّر ${left.length} ${left.length === 1 ? 'طالب' : 'طلاب'}</h3><p class="sub">توصلهم رسالة داخل التطبيق، وإشعار للي مفعّل الإشعارات.</p>
     <button class="btn" data-act="ch-rem-in">أرسل التذكير</button><button class="btn soft" data-act="ch-rem-wa">أو شارك بقروب الواتساب</button></div>`); };
 ACTS['ch-rem-wa'] = () => { closeModals(); window.open('https://wa.me/?text=' + encodeURIComponent(CL.remTxt || ''), '_blank'); };
 ACTS['ch-rem-in'] = async t => { const ids = CL.remIds || []; if (!ids.length || t.disabled) return; t.disabled = true;
-  const rows = ids.map(id => { const s = chStudents().find(x => x.id === id) || { name: '' }; return { student_id: id, kind: 'encourage', body: `هلا ${String(s.name).split(' ')[0]} 👋 باقي لك جولة اليوم، دقيقة وحدة بس! ⏱️` }; });
+  const rows = ids.map(id => { const s = chStudents().find(x => x.id === id) || { name: '' }; return { student_id: id, kind: 'encourage', body: `هلا ${String(s.name).split(' ')[0]} 👋 باقي ${stF(s) ? 'لج' : 'لك'} جولة اليوم، دقيقة وحدة بس! ⏱️` }; });
   const { error } = await sb.from('messages').insert(rows); t.disabled = false;
   if (error) return toast(errMsg(error)); closeModals(); CL.chMsg = null; chRe(); toast('انرسل التذكير لـ ' + ids.length + ' 🔔'); };
 /* v181 pick some or all students on the challenge page, then the usual message composer (encourage / praise / advice) */
@@ -4870,16 +5377,28 @@ ACTS['ch-send'] = () => { const ks = chComps(), list = [];
 ACTS['ch-in'] = async t => { if (t.disabled) return; t.disabled = true;
   const { error } = await sb.from('messages').insert([{ student_id: t.dataset.id, kind: t.dataset.k, body: t.dataset.v }]); t.disabled = false;
   if (error) return toast(errMsg(error)); closeModals(); toast(t.dataset.n ? (t.dataset.k === 'praise' ? 'وصل التشجيع لـ ' : 'وصل التذكير لـ ') + t.dataset.n + ' ✓' : 'انرسلت ✓'); };
+const prAvg = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : 0;
+function stPrLine(k, f){ if (!k.pr) return '<div class="st1-pr none">' + (f ? 'ما تدرّبت للحين' : 'ما تدرّب للحين') + '</div>'; const L = k.pr, n = Math.min(5, L.length), lv = prAvg(L.slice(-n)), a0 = prAvg(L.slice(0, n)), up = L.length >= 4 ? lv - a0 : null;
+  return '<div class="st1-pr"><div><small>المستوى بالتدريب</small><b>' + lv + '٪</b><i>صح بآخر ' + n + ' ' + (n === 1 ? 'جولة' : 'جولات') + '</i></div><div><small>أفضل جولة</small><b>' + k.prBest + ' من ' + k.prNq + '</b></div>' + (up != null ? '<div class="' + (up > 0 ? 'up' : up < 0 ? 'dn' : '') + '"><small>التحسّن</small><b>' + (up > 0 ? '▲ ' + up : up < 0 ? '▼ ' + (-up) : '—') + (up ? '٪' : '') + '</b><i>من ' + a0 + '٪ إلى ' + lv + '٪</i></div>' : '') + '</div>'; }
 ACTS['ch-stu'] = t => { const s = chStudents().find(x => x.id === t.dataset.id); if (!s) return; const k = CST(s.id), url = location.origin + location.pathname;
-  const inMsg = k.today ? `أحسنت يا ${s.name.split(' ')[0]} 🌟 لعبت جولة اليوم، استمر!` : `هلا ${s.name.split(' ')[0]} 👋 باقي لك جولة اليوم، دقيقة وحدة بس! ⏱️`;
-  const msg = k.today ? `أحسنت يا ${s.name.split(' ')[0]} 🌟 لعبت جولة اليوم، استمر!` : `هلا ${s.name.split(' ')[0]} 👋 باقي لك جولة اليوم في «تحدي الستين»، دقيقة وحدة بس!\nادخل من هنا:\n${url}#/c/${s.code}`;
+  const f = stF(s), n1 = s.name.split(' ')[0];
+  const inMsg = k.today ? (f ? `أحسنتِ يا ${n1} 🌟 لعبتي جولة اليوم، استمري!` : `أحسنت يا ${n1} 🌟 لعبت جولة اليوم، استمر!`) : `هلا ${n1} 👋 باقي ${f ? 'لج' : 'لك'} جولة اليوم، دقيقة وحدة بس! ⏱️`;
+  const msg = k.today ? inMsg : `هلا ${n1} 👋 باقي ${f ? 'لج' : 'لك'} جولة اليوم في «تحدي الستين»، دقيقة وحدة بس!\n${f ? 'ادخلي' : 'ادخل'} من هنا:\n${url}#/c/${s.code}`;
   modal(`<div class="st1"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
-    <div class="st1-stats"><div><b>${k.pts}</b><small>نقطة</small></div><div><b>${k.rounds}</b><small>جولات</small></div></div>
-    <div class="st1-today ${k.today ? 'on' : ''}">${k.today ? 'لعب اليوم ✓' : 'ما لعب اليوم'}</div>
-    <div class="st1-msg"><small>${k.today ? 'رسالة تشجيع' : 'رسالة تذكير'} توصله داخل التطبيق:</small><p>${esc(inMsg)}</p></div>
+    <div class="st1-stats${k.pr ? ' st1-3' : ''}"><div><b>${k.pts}</b><small>نقطة</small></div><div><b>${k.rounds}</b><small>جولات</small></div>${k.pr ? `<div><b>${k.pr.length}</b><small>تدريب</small></div>` : ''}</div>${stPrLine(k, f)}
+    <div class="st1-today ${k.today ? 'on' : ''}">${k.today ? (f ? 'لعبت اليوم ✓' : 'لعب اليوم ✓') : (f ? 'ما لعبت اليوم' : 'ما لعب اليوم')}</div>
+    <div class="st1-msg"><small>${k.today ? 'رسالة تشجيع' : 'رسالة تذكير'} ${f ? 'توصلها' : 'توصله'} داخل التطبيق:</small><p>${esc(inMsg)}</p></div>
     <button class="btn cp-share" data-act="ch-in" data-id="${esc(s.id)}" data-n="${esc(s.name.split(' ')[0])}" data-k="${k.today ? 'praise' : 'encourage'}" data-v="${esc(inMsg)}">${k.today ? 'أرسل التشجيع 🌟' : 'أرسل التذكير 🔔'}</button>
     <button class="btn soft" data-act="ch-wa" data-ph="${esc(s.phone || '')}" data-v="${esc(msg)}">أو أرسلها واتساب</button>
-    <button class="btn soft" data-act="s-rep" data-id="${esc(s.id)}">📊 تقريره</button></div>`); };
+    <button class="btn soft" data-act="s-rep" data-id="${esc(s.id)}">📊 ${f ? 'تقريرها' : 'تقريره'}</button>
+    <button class="btn ghost" data-act="ch-reset" data-id="${esc(s.id)}" data-n="${esc(s.name.split(' ')[0])}">🔁 أعد جولة اليوم</button></div>`); };
+/* v1100 (Khalid): teacher gives a student today's round again (net dropped etc.): today's official round → practice, points removed */
+ACTS['ch-reset'] = async t => { const n = t.dataset.n || '';
+  if (!(await ask('تنحذف نقاط جولة اليوم ويلعبها من جديد.', { title: 'تعيد جولة اليوم لـ ' + n + '؟', ok: 'أعدها' }))) return;
+  try { const r = await rpc('teacher_reset_round', { p_student: t.dataset.id }); closeModals();
+    if (!r || !r.reset) return toast('ما بدأ جولة اليوم، يقدر يلعبها عادي');
+    toast('تم ✓ ' + n + ' يقدر يلعب جولة اليوم من جديد'); chRe();
+  } catch(e){ toast(errMsg(e)); } };
 ACTS['ch-wa'] = t => { let ph = (t.dataset.ph || '').replace(/[^0-9]/g, ''); if (ph.length === 8) ph = '965' + ph; else if (ph.startsWith('00')) ph = ph.slice(2); closeModals(); window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t.dataset.v), '_blank'); };
 ACTS['ch-more'] = () => { const ks = chComps(), c = ks[0]; if (!c) return; const g = c.group_id || c.id;
   const O = [c.paused_at ? ['cp-resume', '▶️', 'استئناف', `data-g="${g}"`] : ['cp-pause', '⏸', 'إيقاف مؤقت', `data-g="${g}"`], ['cp-end', '🏁', 'إنهاء', `data-g="${g}"`]];
@@ -4913,7 +5432,7 @@ function clsLive(k){ if (!k) return ''; const ph = phaseOf(k); if (ph === 'finis
 ACTS['cg-live'] = t => { CL.chFrom = t.dataset.g; go('#/t/ch/' + encodeURIComponent(t.dataset.g)); }; /* back from that challenge page returns to «الصفوف» */
 function clsRows(list){ const gs = clsGroups(list), cl = cgClosed();
   const row = c => { const st0 = CL.students[c.id] || [], comp = CL.comps[c.id], p = st0.filter(x => CST(x.id).today).length;
-    const bn = (String(c.name).match(/[0-9٠-٩]+(?!.*[0-9٠-٩])/) || [String(c.name).trim().charAt(0)])[0];
+    const bn = c.grade ? String(c.grade) : (String(c.name).match(/[0-9٠-٩]+(?!.*[0-9٠-٩])/) || [String(c.name).trim().charAt(0)])[0]; /* v1161 (Khalid 👍): circle shows the class grade number */
     return `<div class="sw-row cg-sw"><div class="sw-act"><div class="sw-r"><button class="del" data-act="c-del" data-cid="${c.id}"><i>${ic('trash')}</i><span>حذف</span></button></div><div class="sw-l"></div></div><div class="sw-main cg-r" role="button" tabindex="0" data-act="c-open" data-id="${c.id}" data-cid="${c.id}"><span class="cg-bd">${esc(bn)}</span><span class="cg-t"><b>${esc(c.name)}</b><small>${st0.length} طالب${comp ? ' · لعب اليوم ' + p : ''}</small></span>${clsLive(comp)}<span class="set-chev">${ic('back')}</span></div></div>`; };
   if (gs.length < 2) return `<div class="cg-l">${(gs[0] ? gs[0].items : []).map(row).join('')}</div>`;
   return gs.map(g => g.items.length === 1 ? `<div class="cg-l cg-solo">${row(g.items[0])}</div>` : `<details class="cg-g" data-g="${g.g}"${cl.indexOf(g.g) < 0 ? ' open' : ''}><summary data-act="cg-tog"><b>${g.label}</b><span class="cg-m"><i class="cg-ch">${ic('back')}</i><em>${g.items.reduce((n, c) => n + (CL.students[c.id] || []).length, 0)}</em>${ic('user')}</span></summary><div class="cg-l">${g.items.map(row).join('')}</div></details>`).join(''); }
@@ -4921,13 +5440,35 @@ ACTS['cg-tog'] = t => { const d = t.parentElement; d.open = !d.open; LS.set('mc_
 function classesList(){
   const top = CL.sel ? '' : `<button class="btn cl-add" data-act="aw-start">${ic('plus')} إضافة طلبة</button><div class="cl-newc"><button class="link" data-act="t-add-class">＋ صف جديد</button></div><input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
   const arch = CL.archived && CL.archived.length && !CL.sel ? `<a class="cl-arch cl-arch-l" href="#/t/archive">${ic('layers')} الصفوف المؤرشفة (${CL.archived.length})<span class="grow"></span>${ic('back')}</a>` : '';
-  if (!CL.sel) return (CL.classes.length ? `<div class="cl-toprow"><button class="btn cp-newc" data-act="c-addsheet">＋ صف جديد</button>${CL.classes.length > 1 ? '<button class="btn ghost cl-selb" data-act="c-select">تحديد</button>' : ''}</div>` + clsRows(CL.classes) : empNoCls('cls', 'ما عندك صفوف بعد', 'أضف صفك الأول، وبعدها تضيف الطلاب.', 'c-addsheet')) + arch + `<input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
+  if (!CL.sel) return (CL.classes.length ? `<div class="cl-toprow"><button class="btn cp-newc" data-act="c-addsheet">＋ صف جديد</button>${CL.classes.length > 1 ? '<button class="btn ghost cl-selb" data-act="c-select">تحديد</button>' : ''}</div>` + clSrchHtml() + '<div id="cl-rows">' + clsRows(CL.classes) + '</div>' : empNoCls('cls', 'ما عندك صفوف بعد', 'أضف صفك الأول، وبعدها تضيف الطلاب.', 'c-addsheet')) + arch + `<input type="file" id="awimg" accept="image/*" class="hide" data-change="aw-img"><input type="file" id="awxl" accept=".xlsx,.xls,.csv" class="hide" data-change="aw-xl"><input type="file" id="mxl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-multi-chosen"><input type="file" id="xl" accept=".xlsx,.xls,.csv" class="hide" data-change="t-xl-chosen">`;
   if (CL.sel.type === 'classes') return '<div class="cg-l cg-pickl">' + CL.classes.map(c => { const on = CL.sel.ids.has(c.id), st0 = CL.students[c.id] || [];
     return `<button class="cg-r cg-pick${on ? ' picked' : ''}" data-act="c-pick" data-id="${c.id}" aria-pressed="${on}"><span class="cg-ck">${on ? '✓' : ''}</span><span class="cg-t"><b>${esc(c.name)}</b><small>${st0.length} طالب</small></span></button>`; }).join('') + `</div><div style="height:120px"></div>`;
   if (!CL.classes.length) return top + `<div class="cl-empty">${ic('users')}<b>لا يوجد طلبة بعد</b><small>اضغط «إضافة طلبة» فوق، وصوّر كشف الأسماء أو الصقه، وخلال دقيقة يصير الصف جاهز.</small></div>` + arch;
   return top + CL.classes.map(classSection).join('') + arch;
 }
 const CST = id => CL.stat[id] || { pts: 0, rounds: 0, today: false };
+/* v1108 (Khalid «نفذ»): search a name across all classes + 3 filters (not joined / not played today / waiting approval) */
+const CL_F = [['in', 'ما دخلوا'], ['today', 'ما لعبوا اليوم'], ['pend', 'ينتظرون موافقتك']];
+function clSrchHtml(){ const f = CL.f2 || '';
+  const fic = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>', fl = CL_F.find(x => x[0] === f);
+  /* v1158 (Khalid «خانة البحث في الصفوف سوها نفس بحث اسئلة التحدي والفلتر نفسه»): same search box + filter button as the questions search; the 3 filters live in a sheet */
+  return `<div class="cl-srch"><div class="wq-top"><div class="wq-sb"><input id="cl-q" type="search" placeholder="🔍 ابحث عن طالب في كل الصفوف" value="${esc(CL.q2 || '')}" autocomplete="off" enterkeyhint="search"></div><button class="wq-fb${f ? ' on' : ''}" data-act="cl-fopen" aria-label="الفلتر">${fic}${f ? '<i>1</i>' : ''}</button></div>${fl ? `<div class="cl-flt cl-fon"><button class="on" data-act="cl-f" data-f="${f}">${fl[1]} ✕</button></div>` : ''}<div id="cl-res"></div></div>`; }
+/* v1159 (Khalid «مابي الفلتر نافذة سفلية خله نافذة عائمة بجوار الفلتر»): small floating menu under the filter button */
+ACTS['cl-fopen'] = t => { const w = document.querySelector('.cl-srch .wq-top'), old = document.querySelector('.cl-pop'); if (old) return old.remove(); if (!w) return; const f = CL.f2 || '';
+  w.insertAdjacentHTML('beforeend', `<div class="cl-pop" role="menu">${[['', 'كل الطلاب']].concat(CL_F).map(x => `<button class="${f === x[0] ? 'on' : ''}" data-act="cl-fset" data-f="${x[0]}" role="menuitemradio"><span>${x[1]}</span>${f === x[0] ? '<i>✓</i>' : ''}</button>`).join('')}</div>`);
+  setTimeout(() => { const off = e => { if (!e.target.closest('.cl-pop,.wq-fb')) { const p = document.querySelector('.cl-pop'); if (p) p.remove(); document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0); };
+ACTS['cl-fset'] = t => { CL.f2 = t.dataset.f || ''; const pp = document.querySelector('.cl-pop'); if (pp) pp.remove(); const w = document.querySelector('.cl-srch'); if (w) { const q = document.getElementById('cl-q'), v = q ? q.value : ''; w.outerHTML = clSrchHtml(); const q2 = document.getElementById('cl-q'); if (q2) q2.value = v; } clSrchRun(); };
+function clSrchRun(){ const box = document.getElementById('cl-res'), rows = document.getElementById('cl-rows'); if (!box) return;
+  const q = nmKey(CL.q2 || ''), f = CL.f2 || ''; if (!q && !f) { box.innerHTML = ''; if (rows) rows.hidden = false; return; }
+  const hits = []; CL.classes.forEach(c => (CL.students[c.id] || []).forEach(st => { if (st.deleted_at) return;
+    if (q && nmKey(st.name).indexOf(q) < 0) return;
+    if (f === 'in' && st.device) return; if (f === 'pend' && st.approved !== false) return; if (f === 'today' && (!CL.comps[c.id] || st.approved === false || CST(st.id).today)) return;
+    hits.push([c, st]); }));
+  hits.sort((a, b) => a[1].name.localeCompare(b[1].name, 'ar'));
+  if (rows) rows.hidden = true;
+  box.innerHTML = `<small class="cl-rn">${hits.length ? hits.length + (hits.length > 10 || hits.length < 3 ? ' طالب' : ' طلاب') : 'ما فيه أحد'}</small>` + hits.slice(0, 200).map(([c, st]) => `<button class="cl-hit" data-act="s-card" data-id="${st.id}" data-cid="${c.id}"><b>${esc(st.name)}</b><small>${esc(c.name)}</small></button>`).join(''); }
+document.addEventListener('input', e => { if (e.target.id === 'cl-q') { CL.q2 = e.target.value; clSrchRun(); } });
+ACTS['cl-f'] = () => ACTS['cl-fset']({ dataset: { f: '' } });
 /* simple class page (v98): big code + one share button, new students, ranked list, add row; rest under ⋯ */
 function classPage(c){
   const st0 = CL.students[c.id] || [], comp = CL.comps[c.id];
@@ -5018,8 +5559,8 @@ function pstTxt(c){
   const f = c.gender === 'f', subj = (SG('prof_subject') || '').split('|').filter(Boolean), sj = subj.length === 1 ? subj[0] : '';
   const who = tName().trim();
   return { f, sj, who, h: f ? 'استعدّي للتحدي!' : 'استعدّ للتحدي!',
-    s1: f ? 'حمّلي التطبيق' : 'حمّل التطبيق', s1b: (f ? 'صوّري الرمز أو ادخلي ' : 'صوّر الرمز أو ادخل ') + 'beat60s.com/ios',
-    s2: f ? 'ادخلي برمز الصف' : 'ادخل برمز الصف', s2b: f ? 'واختاري اسمك من القائمة' : 'واختر اسمك من القائمة',
+    s1: f ? 'صوّري الرمز بالكاميرا' : 'صوّر الرمز بالكاميرا', s1b: f ? 'يفتح صفّك، واختاري اسمك من القائمة' : 'يفتح صفّك، واختر اسمك من القائمة',
+    s2: f ? 'أو ادخلي برمز الصف' : 'أو ادخل برمز الصف', s2b: 'في التطبيق: beat60s.com/ios',
     s3: f ? 'تدرّبي من الحين' : 'تدرّب من الحين', s3b: f ? 'جرّبي جولة تدريب وكوني جاهزة أول يوم 💪' : 'جرّب جولة تدريب وكن جاهز أول يوم 💪',
     foot: (f ? 'أندرويد أو كمبيوتر؟ ادخلي من ' : 'أندرويد أو كمبيوتر؟ ادخل من ') + 'beat60s.com',
     sub: 'جولة كل يوم في دقيقة وحدة' + (sj ? ' من دروس ' + sj : '') };
@@ -5031,39 +5572,44 @@ function pstMsg(c){ const x = pstTxt(c), code = c.join_code || '';
     '🔑 رمز الصف: ' + fmtCode(code) + '\n' + (x.f ? 'بعدها اختاري اسمك من القائمة.' : 'بعدها اختر اسمك من القائمة.') + '\n\n' +
     '💪 ' + (x.f ? 'تقدرين تتدربين' : 'تقدر تتدرب') + ' من الحين بجولات تدريب، عشان ' + (x.f ? 'تكونين جاهزة' : 'تكون جاهز') + ' من أول يوم.\n\nبالتوفيق للجميع 🤍' + (x.who ? '\n' + x.who : ''); }
 const pstImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+/* v1231 (Khalid «تاريخ وأيام التحدي مو ظاهرة في البوستر»): the class's running challenge dates, absolute (the poster is read on other days) */
+async function pstDates(c){ try { if (!c.id) return ''; const r = await sb.from('competitions').select('start_date,end_date').eq('class_id', c.id).eq('status', 'active').order('created_at', { ascending: false }).limit(1); const k = r.data && r.data[0]; if (!k || !k.start_date || !k.end_date) return '';
+  const d = x => new Date(x + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }), n = cfDays(k.start_date, k.end_date) + 1;
+  return nwDaysTxt(n).replace(/^1 أيام$/, 'يوم واحد').replace(/^2 أيام$/, 'يومين') + ' · من ' + d(k.start_date) + ' لين ' + d(k.end_date); } catch(e){ return ''; } }
 async function pstDraw(c){
-  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), x = pstTxt(c);
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), x = pstTxt(c); x.dt = await pstDates(c);
   try { await Promise.all([900, 800, 700].map(w => document.fonts.load(w + ' 40px Cairo'))); } catch(e){}
-  let logo = null; try { logo = await pstImg('about-logo.webp'); } catch(e){}
+  let logo = null; try { logo = await pstImg('img/logo-cut.webp?v=1'); } catch(e){}
+  let wm = null; try { wm = await pstImg('img/wordmark2.webp?v=1'); } catch(e){} /* v1075 (Khalid «ليش مو نفس الشعار»): the «تحدي الستين» wordmark image, not typed text */
   try { await loadJs(QRJS, 'qrcode'); } catch(e){}
   cvSea(g, W, H);
   /* sun rays = same as the welcome page hero (24 rays: #D7102A 7deg / #140205 8deg, fading out from the logo) */
-  const cx = W / 2, cy = 215, R = 1150, rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
-  rx.fillStyle = 'rgba(0,0,0,0)'; rx.fillRect(0, 0, W, H); rx.fillStyle = 'rgba(57,199,207,.2)'; const d = Math.PI / 180;
+  const cx = W / 2, cy = 150, R = 1150, rc = document.createElement('canvas'); rc.width = W; rc.height = H; const rx = rc.getContext('2d');
+  rx.fillStyle = 'rgba(0,0,0,0)'; rx.fillRect(0, 0, W, H); rx.fillStyle = 'rgba(255,209,92,.16)'; const d = Math.PI / 180;
   for (let a = 0; a < 360; a += 15) { rx.beginPath(); rx.moveTo(cx, cy); rx.arc(cx, cy, R, (a - 90) * d, (a - 83) * d); rx.closePath(); rx.fill(); }
   const mk = rx.createRadialGradient(cx, cy, 0, cx, cy, 760); mk.addColorStop(0, 'rgba(0,0,0,1)'); mk.addColorStop(.45, 'rgba(0,0,0,.55)'); mk.addColorStop(1, 'rgba(0,0,0,0)');
   rx.globalCompositeOperation = 'destination-in'; rx.fillStyle = mk; rx.fillRect(0, 0, W, H);
   g.drawImage(rc, 0, 0);
-  if (logo) cvLogo(g, logo, cx, 20, 520);
+  const lb = logo ? cvLogo(g, logo, cx, 40, 300) : 250;
   g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const T = (s, y, sz, w, col, xx) => { g.font = w + ' ' + sz + 'px Cairo, sans-serif'; g.fillStyle = col; g.fillText(s, xx == null ? cx : xx, y); };
-  T('تحدي الستين · ' + c.name, 388, 34, 800, '#F5C542');
-  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', 492, 88, 900, '#fff'); g.restore();
-  T(x.sub, 556, 33, 700, '#E5E5EA');
+  if (wm) cvWm(g, wm, cx, lb + 14, 260); else T('تحدي الستين', lb + 50, 34, 800, '#F5C542');
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; T(x.h + ' 🏆', x.dt ? 420 : 440, x.dt ? 76 : 84, 900, '#fff'); g.restore();
+  T(x.sub, x.dt ? 482 : 510, 33, 700, '#E5E5EA'); if (x.dt) T(x.dt, 536, 30, 800, '#FFD15C'); const o = 0;
   const rr = (X, Y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(X, Y, w, h, r) : g.rect(X, Y, w, h); };
-  const card = (y, h, n, t, s) => { rr(70, y, W - 140, h, 34); g.fillStyle = 'rgba(16,40,62,.9)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#3F6580'; g.stroke();
-    const ny = y + h / 2; g.beginPath(); g.arc(W - 70 - 30 - 33, ny, 33, 0, 7); g.fillStyle = '#F5C542'; g.fill();
+  const card = (y, h, n, t, s) => { rr(70, y, W - 140, h, 34); { const cg = g.createLinearGradient(0, y, 0, y + h); cg.addColorStop(0, '#16336E'); cg.addColorStop(1, '#0E2256'); g.fillStyle = cg; } g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(124,196,255,.28)'; g.stroke();
+    const ny = y + h / 2; g.beginPath(); g.arc(W - 70 - 30 - 33, ny, 33, 0, 7); g.fillStyle = '#FFD15C'; g.fill();
     g.textAlign = 'center'; T(String(n), ny + 14, 38, 900, '#000', W - 70 - 30 - 33);
     g.textAlign = 'right'; T(t, ny - 4, 40, 900, '#fff', W - 70 - 30 - 66 - 26); T(s, ny + 40, 27, 700, '#C7C7CC', W - 70 - 30 - 66 - 26); g.textAlign = 'center'; };
-  card(600, 218, 1, x.s1, x.s1b);
-  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(IOS_LINK); q.make(); const m = q.getModuleCount(), S = 170, X = 100, Y = 624;
+  card(600 + o, 218, 1, x.s1, x.s1b);
+  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(c.join_code ? 'https://beat60s.com/#/j/' + c.join_code : IOS_LINK); /* v1077: the QR opens the class itself (the app if installed) */ q.make(); const m = q.getModuleCount(), S = 170, X = 100, Y = 624 + o;
     rr(X, Y, S, S, 22); g.fillStyle = '#fff'; g.fill(); const cs = (S - 28) / m; g.fillStyle = '#000';
     for (let r = 0; r < m; r++) for (let k = 0; k < m; k++) if (q.isDark(r, k)) g.fillRect(X + 14 + k * cs, Y + 14 + r * cs, cs + .4, cs + .4); }
-  card(836, 170, 2, x.s2, x.s2b);
+  card(836 + o, 170, 2, x.s2, x.s2b);
   g.font = '900 58px Cairo, sans-serif'; g.direction = 'ltr'; const code = fmtCode(c.join_code || ''), cw = Math.max(240, g.measureText(code).width + 30 * 2 + (code.length - 1) * 6);
-  rr(100, 921 - 50 + 8, cw, 100, 22); g.fillStyle = '#0A1E30'; g.fill(); rr(100, 921 - 50, cw, 100, 22); g.fillStyle = '#16354D'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#E3B23C'; g.stroke();
-  g.letterSpacing = '6px'; T(code, 921 + 20, 58, 900, '#fff', 100 + cw / 2); g.letterSpacing = '0px'; g.direction = 'rtl';
-  card(1024, 170, 3, x.s3, x.s3b);
+  rr(100, 921 + o - 50 + 8, cw, 100, 22); g.fillStyle = '#061038'; g.fill(); rr(100, 921 + o - 50, cw, 100, 22); g.fillStyle = '#0E2256'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#FFD15C'; g.stroke();
+  g.letterSpacing = '6px'; T(code, 921 + o + 20, 58, 900, '#fff', 100 + cw / 2); g.letterSpacing = '0px'; g.direction = 'rtl';
+  card(1024 + o, 170, 3, x.s3, x.s3b);
   T(x.foot, 1262, 27, 700, '#AEAEB2');
   if (x.who) T(x.who + (x.sj ? ' · ' + x.sj : ''), 1306, 27, 800, '#fff');
   return cv;
@@ -5091,7 +5637,7 @@ function classSection(c){
     const link = joinLink(c.join_code), q = CL.q[c.id] || ''; let sort = CL.sort[c.id] || SG('stu_sort') || 'no'; if (sort === 'pts' && !comp) sort = 'no';
     let st = st0.map((x, i) => Object.assign({ _i: i + 1 }, x));
     if (sort === 'name') st.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
-    if (sort === 'pts') st.sort((a, b) => CST(b.id).pts - CST(a.id).pts);
+    if (sort === 'pts') st.sort((a, b) => CST(b.id).pts - CST(a.id).pts || CST(b.id).rounds - CST(a.id).rounds);
     if (sort === 'idle') st.sort((a, b) => CST(a.id).today - CST(b.id).today || CST(a.id).rounds - CST(b.id).rounds);
     const selS = CL.sel && CL.sel.type === 'students' && CL.sel.cid === c.id;
     const fl = CL.flash && CL.flash.cid === c.id ? CL.flash : null;
@@ -5197,13 +5743,15 @@ function selBar(){
   return `<div class="sel-bar"><button class="link" data-act="sel-cancel">إلغاء</button><b>${n ? `تم تحديد ${n}` : isC ? 'حدد الصفوف' : 'حدد الطلبة'}</b><button class="link" data-act="sel-all">الكل</button>
     <div class="sel-acts">${!isC ? `<button class="btn sm soft" data-act="sel-move" ${n && CL.classes.length > 1 ? '' : 'disabled'}>${ic('layers')} نقل</button><button class="btn sm soft" data-act="sel-export" ${n ? '' : 'disabled'}>${ic('download')} تصدير</button><button class="btn sm soft" data-act="sel-msg" ${n ? '' : 'disabled'}>${ic('mail')} رسالة</button>` : ''}<button class="btn sm danger" data-act="sel-del" ${n ? '' : 'disabled'}>${ic('trash')} حذف</button></div></div>`;
 }
-const clStu = (c, s) => { const l = (CL.students[c.id] || []).slice().sort((a, b) => CST(b.id).pts - CST(a.id).pts); const p = CST(s.id).pts; return { id: s.id, name: s.name, pts: p, rank: p ? l.findIndex(x => x.id === s.id) + 1 : '—', cls: c.name }; };
+/* v1102: girl? student gender, else her class gender (Farah's classes are f, students mostly null) */
+const stF = s => s && (s.gender ? s.gender === 'f' : ((CL.byId[s._cid || s.class_id] || {}).gender === 'f'));
+const clStu = (c, s) => { const l = (CL.students[c.id] || []).slice().sort((a, b) => CST(b.id).pts - CST(a.id).pts); const p = CST(s.id).pts; return { id: s.id, name: s.name, f: s.gender ? s.gender === 'f' : c.gender === 'f', pts: p, rank: p ? l.findIndex(x => x.id === s.id) + 1 : '—', cls: c.name }; };
 ACTS['s-msg'] = t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (s) msgSend([clStu(c, s)]); };
 ACTS['sel-msg'] = () => { const c = CL.byId[CL.sel.cid] || CL.classes.find(x => x.id === CL.sel.cid); if (!c) return; msgSend((CL.students[c.id] || []).filter(s => CL.sel.ids.has(s.id)).map(s => clStu(c, s))); };
 ACTS['sel-del'] = async () => {
   const ids = [...CL.sel.ids], isC = CL.sel.type === 'classes';
-  if (!await ask(isC ? `حذف ${ids.length} صف مع طلبتها ونتائجها نهائياً؟` : `حذف ${ids.length} طالب/ـة؟ نتائجهم تبقى محفوظة وتقدر ترجعهم من الإعدادات.`)) return;
-  if (isC) { const { error } = await sb.from('classes').delete().in('id', ids); if (error) return toast(errMsg(error)); }
+  if (!await ask(isC ? `حذف ${ids.length} صف؟ ${TRASH_TXT}` : `حذف ${ids.length} طالب/ـة؟ نتائجهم تبقى محفوظة وتقدر ترجعهم من الإعدادات.`)) return;
+  if (isC) { if (!await clsTrash(ids)) return; }
   else if (!await hideStu(ids)) return;
   CL.sel = null; toast('تم الحذف'); await tClasses();
 };
@@ -5258,8 +5806,9 @@ function st1Order(c){ const comp = CL.comps[c.id], st0 = CL.students[c.id] || []
 function st1Html(c, s){
   const ord = st1Order(c), i = ord.findIndex(x => x.id === s.id), pv = ord[i - 1], nx = ord[i + 1], A = `data-id="${s.id}" data-cid="${c.id}"`;
   return `<div class="st1" data-cid="${c.id}" data-id="${s.id}"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div>
-    <button class="btn cp-share" data-act="s-wa" data-id="${s.id}">أرسل له رمز الدخول</button>
-    <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ['nm-fix', ic('user'), 'أحد دخل باسمه؟'], ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
+    <small class="st1-dv${s.device ? ' on' : ''}">${s.device ? '📱 ' + (stF(s) ? 'دخلت' : 'دخل') + ' من جهاز ✓' : (stF(s) ? 'ما دخلت بعد' : 'ما دخل بعد')}</small>
+    <button class="btn cp-share" data-act="s-snd" data-id="${s.id}">${stF(s) ? 'أرسل لها' : 'أرسل له'} رمز الدخول</button>
+    <div class="st1-opts">${[['s-edit', ic('edit'), 'تعديل الاسم'], ['s-msg', ic('mail'), 'رسالة'], ['nm-fix', ic('lock'), 'فك الجهاز'] /* v1236: always offered; most signed-in students have a session but no device mark */, ['t-regen', ic('refresh'), 'رمز جديد'], ['t-del-student', ic('trash'), 'حذف'], ['s-rep', ic('chart'), 'تقريره']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div>
     <div class="st1-nav"><button class="icon-btn" data-act="s-go" data-id="${pv ? pv.id : ''}" ${pv ? '' : 'disabled'} aria-label="السابق">→</button><small>${i + 1} من ${ord.length}</small><button class="icon-btn" data-act="s-go" data-id="${nx ? nx.id : ''}" ${nx ? '' : 'disabled'} aria-label="التالي">←</button></div></div>`;
 }
 ACTS['s-go'] = t => { const c = ctx(t), id = t.dataset.id, s = id && (CL.students[c.id] || []).find(x => x.id === id); const el = document.querySelector('.st1'); if (!s || !el) return; el.outerHTML = st1Html(c, s); };
@@ -5307,10 +5856,11 @@ ACTS['s-parent'] = () => {
 ACTS['nm-fix'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (!s) return; closeModals();
   let i = {}; try { i = await rpc('teacher_name_info', { p_student: s.id }) || {}; } catch(e){ return toast(/function|schema cache/i.test(e.message || '') ? 'تحتاج تشغيل ملف name_claim.sql أول' : errMsg(e)); }
   const nm = esc(fmtStu(s.name)), d = i.since ? new Date(i.since).toLocaleDateString('ar-KW', { day: 'numeric', month: 'long' }) : '';
-  modal(`<div class="col nm1" data-cid="${c.id}"><h3>أحد دخل باسم «${nm}»؟</h3>
+  modal(`<div class="col nm1" data-cid="${c.id}"><h3>🔓 فك جهاز «${nm}»؟</h3>
     <p class="sub">${i.devices ? `دخل باسمه ${i.devices === 1 ? 'جهاز واحد' : i.devices + ' أجهزة'} من ${d}${i.rounds ? `، ولعب <b>${i.rounds} ${i.rounds === 1 ? 'جولة' : 'جولات'}</b> (${nf(i.points)} نقطة)` : i.arena ? '، ولعب في التحدي العام بس' : '، وما لعب شي'}.` : 'ما دخل أي جهاز بهالاسم للحين.'}</p>
-    ${i.rounds || i.arena ? `<label class="nm-wipe"><input type="checkbox" id="nm-w" checked><span>امسح كل اللي لعبه (الصف والتحدي)</span></label>` : ''}
-    <button class="btn" data-act="nm-go" data-id="${s.id}" data-cid="${c.id}">طلّعه وأعطِ «${nm}» رمز جديد</button>
+    ${i.rounds || i.arena ? `<label class="nm-wipe"><input type="checkbox" id="nm-w"><span>أحد ثاني لعب باسمه؟ امسح جولات هالجهاز</span></label>` : ''}
+    <p class="sub">الجهاز يطلع من الحساب ويتغيّر رمز الدخول، والنقاط تبقى. بعدها عطه الرمز الجديد يدخل فيه (إذا قائمة الأسماء انقفلت، الرمز هو طريقه الوحيد).</p>
+    <button class="btn" data-act="nm-go" data-id="${s.id}" data-cid="${c.id}">فك الجهاز</button>
     ${s.claim_at ? `<button class="btn ghost" data-act="nm-x" data-id="${s.id}" data-cid="${c.id}">مو مشكلة، تجاهل</button>` : ''}</div>`).classList.add('rt-mid'); };
 ACTS['nm-go'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (!s) return; const w = document.getElementById('nm-w');
   t.disabled = true; let r; try { r = await rpc('teacher_name_fix', { p_student: s.id, p_wipe: !!(w && w.checked) }); } catch(e){ t.disabled = false; return toast(errMsg(e)); }
@@ -5328,6 +5878,16 @@ ACTS['s-wa'] = t => {
   window.open('https://wa.me/' + (ph || '') + '?text=' + encodeURIComponent(msg), '_blank');
   CL.sent.add(s.id); if (t.classList.contains('send-row')) { t.classList.add('sent'); t.querySelector('.send-ic').innerHTML = ic('check'); const sm = t.querySelector('small'); if (sm) sm.textContent = 'فُتح واتساب ✓'; }
 };
+/* v1101 (Khalid): «أرسل له رمز الدخول» opens 3 ways in place: واتساب · مشاركة (Teams, mail…) · نسخ */
+const sCodeMsg = s => `مرحباً ${s.name}\nرمز دخولك إلى «تحدي الستين»: ${s.code}\nللدخول مباشرة اضغط الرابط:\n${location.origin + location.pathname}#/c/${s.code}`;
+ACTS['s-snd'] = t => { const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
+  const sh = !!navigator.share, d = document.createElement('div'); d.className = 'st1-snd' + (sh ? '' : ' two');
+  d.innerHTML = `<button class="st1-o" data-act="s-wa" data-id="${s.id}"><span class="e">${ic('send')}</span><b>واتساب</b></button>` +
+    (sh ? `<button class="st1-o" data-act="s-share" data-id="${s.id}"><span class="e">${ic('share')}</span><b>مشاركة</b></button>` : '') +
+    `<button class="st1-o" data-act="copy" data-v="${esc(sCodeMsg(s))}"><span class="e">${ic('copy')}</span><b>نسخ</b></button>`;
+  t.replaceWith(d); };
+ACTS['s-share'] = async t => { const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
+  try { await navigator.share({ text: sCodeMsg(s) }); } catch(e){ if (!(e && e.name === 'AbortError')) { try { await navigator.clipboard.writeText(sCodeMsg(s)); toast('تم النسخ'); } catch(_){ copyBox(sCodeMsg(s)); } } } };
 /* v528 (Khalid «نفذ ١ ٣»): sharing codes for a class with no challenge warns, never blocks */
 ACTS['snd-new'] = () => { closeModals(); go('#/t/new'); };
 ACTS['c-send'] = t => { const c = ctx(t), only = t.dataset.only;
@@ -5354,7 +5914,7 @@ ACTS['c-archive'] = async t => { const c = ctx(t);
   if (!await ask(`أرشفة «${c.name}»؟ يختفي من القوائم وتبقى نتائجه، وتقدر تسترجعه من أسفل صفحة الصفوف.`, { ok: 'أرشفة' })) return;
   const { error } = await sb.from('classes').update({ archived: true }).eq('id', c.id); if (error) return toast(errMsg(error));
   closeModals(); CL.open.delete(c.id); toast('تمت الأرشفة'); await tClasses(); };
-ACTS['c-unarchive'] = async t => { const { error } = await sb.from('classes').update({ archived: false }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); await tClasses(); };
+ACTS['c-unarchive'] = async t => { const { error } = await sb.from('classes').update({ archived: false, deleted_at: null }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); await tClasses(); };
 function nextGradeName(n){
   const o = ORD.find(x => n.includes(x[0])); if (o) return o[1] >= 12 ? null : n.replace(o[0], GRADES[o[1]]);
   const m = String(n).match(/[0-9٠-٩]+/); if (!m) return null; /* v252: digits like 7G → 8G */
@@ -5364,18 +5924,22 @@ function nextGradeName(n){
 ACTS['c-promote'] = async t => { const c = ctx(t), nn = nextGradeName(c.name);
   const v = await ask(`نفس الطلبة ورموزهم ونقاطهم، بس يتغير اسم الصف. مثلاً في بداية السنة الجديدة.`, { title: 'ترقية «' + c.name + '» إلى:', input: nn || '', placeholder: 'اسم الصف الجديد', ok: 'ترقية' });
   const name = (v || '').trim(); if (!name || name === c.name) return;
-  const { error } = await sb.from('classes').update({ name }).eq('id', c.id); if (error) return toast(errMsg(error));
+  /* v1082: classes.grade moves up too (the islands and stage ranking read the class grade first since 2026-12-03) */
+  const up = { name }; if (c.grade && c.grade < 12) up.grade = c.grade + 1;
+  const { error } = await sb.from('classes').update(up).eq('id', c.id); if (error) return toast(errMsg(error));
   toast('تمت الترقية'); await tClasses(); };
 ACTS['c-joinshow'] = async t => { const c = ctx(t); if (!c || !c.self_join) return; const link = joinLink(c.join_code);
   let qr = ''; try { await loadJs(QRJS, 'qrcode'); qr = qrSvg(link); } catch(e){}
   const w = document.createElement('div'); w.className = 'joinshow'; w.innerHTML = `<button class="joinshow-x" aria-label="إغلاق">${ic('x')}</button><b>${esc(c.name)}</b><span>امسح الرمز بكاميرا الجوال للتسجيل</span>${qr ? `<div class="joinshow-qr">${qr}</div>` : ''}<code dir="ltr">${esc(link)}</code>`;
   w.querySelector('.joinshow-x').onclick = () => w.remove(); closeModals(); document.body.appendChild(w); };
+/* v1084 (Khalid «ابدا»): «حذف» a class = archive for 30 days (deleted_at), then the server deletes it and its students stay as players without a class with all their progress (trigger class_detach_students) */
+async function clsTrash(ids){ const { error } = await sb.from('classes').update({ archived: true, deleted_at: new Date().toISOString() }).in('id', ids); if (error) { toast(errMsg(error)); return false; } return true; }
+const TRASH_TXT = 'يروح للأرشيف، وتقدر ترجعه خلال ٣٠ يوم. والطلاب ما يخسرون تقدمهم أبداً.';
 ACTS['c-del-all'] = async () => {
   const n = CL.classes.length, st = Object.values(CL.students).reduce((x, s) => x + s.length, 0);
-  const v = await ask(`سيتم حذف ${n} صف و${st} طالب/ـة وكل النتائج والتحديات نهائياً.\nللتأكيد اكتب كلمة: حذف`, { title: 'حذف جميع الصفوف', input: '', placeholder: 'حذف', require: 'حذف', ok: 'حذف الكل' });
+  const v = await ask(`حذف ${n} صف و${st} طالب/ـة؟ ${TRASH_TXT}\nللتأكيد اكتب كلمة: حذف`, { title: 'حذف جميع الصفوف', input: '', placeholder: 'حذف', require: 'حذف', ok: 'حذف الكل' });
   if ((v || '').trim() !== 'حذف') return v === null ? null : toast('لم يتم الحذف');
-  const { error } = await sb.from('classes').delete().in('id', CL.classes.map(c => c.id));
-  if (error) return toast(errMsg(error));
+  if (!await clsTrash(CL.classes.map(c => c.id))) return;
   CL.open.clear(); toast('تم حذف جميع الصفوف'); await tClasses();
 };
 ACTS['c-rename'] = async f => {
@@ -5390,9 +5954,8 @@ ACTS['c-style'] = async t => {
 };
 ACTS['c-del'] = async t => {
   const c = ctx(t);
-  if (!await ask(`حذف «${c.name}» وكل طلبته ونتائجهم نهائياً؟`)) { document.querySelectorAll('.sw-main.open').forEach(x => { x.classList.remove('open'); x.style.transform = ''; x.dataset.off = 0; }); return; }
-  const { error } = await sb.from('classes').delete().eq('id', c.id);
-  if (error) return toast(errMsg(error)); closeModals(); CL.open.delete(c.id); await tClasses();
+  if (!await ask(TRASH_TXT, { title: `حذف «${c.name}»؟`, ok: 'حذف' })) { document.querySelectorAll('.sw-main.open').forEach(x => { x.classList.remove('open'); x.style.transform = ''; x.dataset.off = 0; }); return; }
+  if (!await clsTrash([c.id])) return; closeModals(); CL.open.delete(c.id); toast('انحذف، وتقدر ترجعه من الأرشيف'); await tClasses();
 };
 const GRADES = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'];
 const genderSeg = (name, cur, opts) => `<div class="tabs seg-g">${opts.map(x => `<label class="${(cur || '') === x[0] ? 'on' : ''}"><input type="radio" name="${name}" value="${x[0]}" ${(cur || '') === x[0] ? 'checked' : ''}>${x[1]}</label>`).join('')}</div>`;
@@ -5428,7 +5991,7 @@ document.addEventListener('keydown', e => { if (e.target.id === 'nc2-in' && e.ke
     const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
     const land = (screen.orientation && /landscape/.test(screen.orientation.type)) || Math.abs(window.orientation || 0) === 90;
     const wide = document.body.classList.contains('wide') && !document.querySelector('#app .ta, #app > .sh.sl'), W = land ? b : a, H = land ? a : b, s = wide ? Math.min(W / 720, H / 960) : Math.min(W / 540, H / 720);
-    const c = s > 1.15 ? 'width=' + Math.round(W / s) + ',user-scalable=no,viewport-fit=cover' : DEF;
+    let c = s > 1.15 ? 'width=' + Math.round(W / s) + ',user-scalable=no,viewport-fit=cover' : DEF;
     if (m.content !== c) m.content = c;
   };
   fit(); new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] }); { const ap = document.getElementById('app'); if (ap) new MutationObserver(fit).observe(ap, { childList: true }); } /* v863 (Khalid): teacher login uses the student scale so the logo stays put */
@@ -5450,7 +6013,7 @@ ACTS['nc2-st'] = t => { if (NC.stage !== t.dataset.v) NC.grade = null; NC.stage 
 ACTS['nc2-gr'] = t => { NC.grade = Number(t.dataset.v); NC.custom = ''; ncRender(); };
 ACTS['nc2-sec'] = t => { NC.sec = NC.sec === t.dataset.v ? '' : t.dataset.v; NC.custom = ''; ncRender(); };
 ACTS['nc2-stu'] = t => { NC.stu = t.dataset.v; ncRender(); };
-ACTS['nc2-gd'] = t => { NC.g = NC.g === t.dataset.v ? '' : t.dataset.v; ncRender(); };
+ACTS['nc2-gd'] = t => { NC.g = t.dataset.v; ncRender(); };
 document.addEventListener('change', e => { if (e.target.name !== 'start_date') return; const f = e.target.form, b = f && f.querySelector('.cf2-go'); if (b && /ابدأ التحدي|جدولة التحدي/.test(b.textContent)) b.textContent = e.target.value > todayKW() ? 'جدولة التحدي' : 'ابدأ التحدي'; });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nc2-det')) NC.det = e.target.open; }, true);
 ACTS['nc2-edit'] = () => { NC.editing = true; ncRender(); };
@@ -5693,7 +6256,7 @@ function rpDate(s, y){ try { return new Date(s + 'T12:00:00').toLocaleDateString
 function rpChart(d, light){
   const w = (d.weeks || []).filter(x => x.t > 0); if (w.length < 2) return '';
   const n = w.length, X = i => n === 1 ? 150 : 285 - i * (270 / (n - 1)), Y = p => 85 - p * .65, pts = w.map((x, i) => [X(i), Y(rpPct(x.c, x.t))]);
-  const ln = light ? '#C8102E' : '#FFD60A', grid = light ? '#EEEEF1' : '#2C2C2E', txt = light ? '#16161A' : '#fff', mut = light ? '#6B6B73' : '#8E8E93';
+  const ln = light ? '#0E8A92' : '#FFD60A', grid = light ? '#EEEEF1' : '#2C2C2E', txt = light ? '#0B1729' : '#fff', mut = light ? '#6B6B73' : '#8E8E93';
   const last = w[n - 1], first = w[0];
   return `<svg viewBox="0 0 300 100" class="rp2-svg" aria-label="نسبة الإجابات الصحيحة أسبوع بأسبوع">${[20, 52, 85].map(y => `<line x1="0" y1="${y}" x2="300" y2="${y}" stroke="${grid}"/>`).join('')}
     ${light ? `<polygon fill="${ln}" fill-opacity=".08" points="${pts.map(p => p.join(',')).join(' ')} ${pts[n - 1][0]},85 ${pts[0][0]},85"/>` : ''}
@@ -5721,8 +6284,8 @@ function rpHtml(d){
   const les = d.lessons || [], wr = d.wrong || [], cm = d.comps || [];
   return hero + `<div class="rp2-nums"><div><b>${d.rounds}</b><small>جولة</small></div><div><b>${acc}%</b><small>صح</small></div><div><b>${d.avg_secs != null ? Math.round(d.avg_secs) + 'ث' : '—'}</b><small>السرعة</small></div><div><b>${d.rank || '—'}</b><small>ترتيبه</small></div></div></div>
     ${tr != null ? `<h3 class="rp2-h">هل يتحسن؟</h3><div class="rp2-card"><p class="rp2-say">${tr > 2 ? `إجاباته الصحيحة زادت <b class="up">${tr}%</b> من أول أسبوع.` : tr < -2 ? `إجاباته الصحيحة نزلت <b class="dn">${-tr}%</b> عن أول أسبوع.` : 'مستواه ثابت من أول أسبوع.'}</p>${rpChart(d)}</div>` : ''}
-    ${les.length ? `<h3 class="rp2-h">دروسه</h3><div class="rp2-les">${les.map(x => { const k = rpLvl(x); return `<div class="rp2-l k-${k}"><i></i><span class="grow">${esc(rpLes(x.l))}</span><b>${k === 'few' ? 'قليل' : rpPct(x.c, x.t) + '%'}</b></div>`; }).join('')}</div>
-      <div class="rp2-key"><span><i class="k-ok"></i>متمكّن</span><span><i class="k-mid"></i>بين بين</span><span><i class="k-bad"></i>يحتاج مراجعة</span></div>` : ''}
+    ${les.length ? `<h3 class="rp2-h">دروسه</h3><div class="rp2-les">${les.map(x => { const k = rpLvl(x); return `<div class="rp2-l k-${k}"><i></i><span class="grow">${esc(rpLes(x.l))}</span><b>${k === 'few' ? x.c + ' من ' + x.t + ' صح' : rpPct(x.c, x.t) + '%'}</b></div>`; }).join('')}</div>
+      <div class="rp2-key"><span><i class="k-ok"></i>متمكّن</span><span><i class="k-mid"></i>بين بين</span><span><i class="k-bad"></i>يحتاج مراجعة</span>${les.some(x => rpLvl(x) === 'few') ? '<span><i class="k-few"></i>أسئلة قليلة، بدري نحكم</span>' : ''}</div>` : ''}
     ${wr.length ? `<h3 class="rp2-h">وين يغلط؟</h3><div id="rp2-wr">${rpWrong(wr)}</div>` : ''}
     ${cm.length || d.gone ? `<details class="rp2-det"><summary>التحديات اللي لعبها <span>${cm.length + (d.gone ? 1 : 0)}</span></summary>${cm.map(c => `<div class="rp2-ch"><b>${esc(c.t)}</b><span>${c.p ? (c.r <= 3 ? ['🥇', '🥈', '🥉'][c.r - 1] + ' ' : '') + 'المركز ' + c.r : '—'}</span></div>`).join('')}${d.gone ? `<div class="rp2-ch"><b>تحديات محذوفة</b><span class="gone">نتيجتها محفوظة</span></div>` : ''}</details>` : ''}
     <div class="rp2-bar"><button class="btn" data-act="rp-send">📤 أرسل التقرير</button></div>`;
@@ -5751,21 +6314,21 @@ ACTS['rp-wa'] = async () => { const d = RP.d; if (!d) return; const note = rpNot
 const RP_GR = p => p >= 90 ? ['ممتاز', 'ok'] : p >= 80 ? ['جيد جداً', 'ok'] : p >= 65 ? ['جيد', 'mid'] : p >= 50 ? ['مقبول', 'mid'] : ['يحتاج تطوير', 'bad'];
 const RP_COL = { ok: '#1E8E4E', mid: '#D9930D', bad: '#C8102E' };
 function rpRing(p, k, size, w){ const r = (size - w) / 2, C = 2 * Math.PI * r, f = Math.max(0, Math.min(100, p)) / 100;
-  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#F0E6D6" stroke-width="${w}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${RP_COL[k]}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; }
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#E3EAF0" stroke-width="${w}"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${RP_COL[k]}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`; }
 function rpRadar(les){ const n = les.length, R = 105, cx = 160, cy = 140, ang = i => -Math.PI / 2 + i * 2 * Math.PI / n, pt = (i, p) => [cx + Math.cos(ang(i)) * R * p / 100, cy + Math.sin(ang(i)) * R * p / 100];
   const poly = f => les.map((x, i) => pt(i, f(x)).map(v => v.toFixed(1)).join(',')).join(' ');
-  const grid = [25, 50, 75, 100].map(g => `<polygon points="${les.map((x, i) => pt(i, g).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${g === 100 ? '#FBF6EC' : 'none'}" stroke="#EADFC8" stroke-width="1"/>`).join('') + les.map((x, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 100)[0].toFixed(1)}" y2="${pt(i, 100)[1].toFixed(1)}" stroke="#EADFC8"/>`).join('');
+  const grid = [25, 50, 75, 100].map(g => `<polygon points="${les.map((x, i) => pt(i, g).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${g === 100 ? '#F5F8FB' : 'none'}" stroke="#DCE4EC" stroke-width="1"/>`).join('') + les.map((x, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, 100)[0].toFixed(1)}" y2="${pt(i, 100)[1].toFixed(1)}" stroke="#DCE4EC"/>`).join('');
   const me = les.map((x, i) => pt(i, rpPct(x.c, x.t)));
   const svg = `<svg viewBox="0 0 320 280" width="320" height="280">${grid}
-    ${les.some(x => x.ca != null) ? `<polygon points="${poly(x => x.ca || 0)}" fill="none" stroke="#3B2A1A" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}
-    <polygon points="${poly(x => rpPct(x.c, x.t))}" fill="#C8102E" fill-opacity=".22" stroke="#C8102E" stroke-width="2.4" stroke-linejoin="round"/>
-    ${me.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#C8102E"/>`).join('')}</svg>`;
-  const lbl = les.map((x, i) => { const p = pt(i, 122), a = Math.cos(ang(i)); return `<span class="rp4-rl" style="top:${(p[1] - 9).toFixed(0)}px;${Math.abs(a) < .2 ? `left:${(p[0] - 70).toFixed(0)}px;width:140px;text-align:center` : a > 0 ? `left:${(p[0] - 6).toFixed(0)}px;text-align:left` : `right:${(320 - p[0] - 6).toFixed(0)}px;text-align:right`}">${esc(rpLes(x.l))}</span>`; }).join('');
+    ${les.some(x => x.ca != null) ? `<polygon points="${poly(x => x.ca || 0)}" fill="none" stroke="#0B1729" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}
+    <polygon points="${poly(x => rpPct(x.c, x.t))}" fill="#0E8A92" fill-opacity=".22" stroke="#0E8A92" stroke-width="2.4" stroke-linejoin="round"/>
+    ${me.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#0E8A92"/>`).join('')}</svg>`;
+  const lbl = les.map((x, i) => { const p = pt(i, 122), a = Math.cos(ang(i)); return `<span class="rp4-rl" style="top:${(p[1] - 9).toFixed(0)}px;${Math.abs(a) < .2 ? `left:${(p[0] - 70).toFixed(0)}px;width:140px;text-align:center` : Math.abs(a) > .8 ? `left:${Math.max(0, Math.min(200, p[0] - 60)).toFixed(0)}px;width:120px;text-align:center;white-space:normal;line-height:1.15;transform:translateY(-22px)` /* 2026-12-07 (Khalid): a far left/right lesson name ran over the bar chart; it now sits above its point, two lines max */ : a > 0 ? `left:${(p[0] - 6).toFixed(0)}px;text-align:left` : `right:${(320 - p[0] - 6).toFixed(0)}px;text-align:right`}">${esc(rpLes(x.l))}</span>`; }).join('');
   return `<div class="rp4-radar">${svg}${lbl}</div>`; }
 function rpPdfHtml(d, note){
   const m = rpSummary(d), les = (d.lessons || []).filter(x => x.t >= 3), today = new Date().toISOString().slice(0, 10), subj = SG('prof_subject').split('|').filter(Boolean)[0] || '';
   const name = fmtStu(d.name || ''), ini = (d.name || '?').trim().charAt(0), acc = m.acc, g0 = RP_GR(acc), ca = d.cls_acc;
-  const head = `<div class="rp4-hd"><img src="icon-192.png?i=11" alt=""><div class="grow"><h1>تقرير أداء الطالب</h1><small>تحدي الستين${d.cls ? ' · الصف ' + esc(d.cls) : ''}${subj ? ' · ' + esc(subj) : ''}</small></div><span class="rp4-dt">${rpDate(today, 1)}</span></div>`;
+  const head = `<div class="rp4-hd"><div class="grow"><h1>تقرير أداء الطالب</h1><small>${[d.cls ? 'الصف ' + esc(d.cls) : '', subj ? esc(subj) : '', rpDate(today, 1)].filter(Boolean).join(' · ')}</small></div><span class="rp4-lg"><img class="m" src="img/intro-a.webp?v=2" alt=""><img class="w" src="img/wordmark2.webp?v=1" alt="تحدي الستين"></span></div>`;
   const foot = n => `<div class="rp4-ft"><span>${esc(d.school || 'تحدي الستين')}${d.teacher ? ' · المعلم: ' + esc(d.teacher) : ''}</span><span>${n} / 2</span></div>`;
   const diff = (a, b) => b == null ? '' : a >= b ? ` · <b class="g">أعلى بـ ${a - b}</b>` : ` · <b class="r">أقل بـ ${b - a}</b>`;
   const top = les.slice(0, 3), bars = les.slice(0, 8);
@@ -5781,7 +6344,7 @@ function rpPdfHtml(d, note){
       <div class="rp4-ring">${rpRing(p, g[1], 120, 15)}<span><b>${p}%</b><small>${x.t} سؤال</small></span></div>
       <b class="rp4-gr" style="color:${RP_COL[g[1]]}">${g[0]}</b><small>${x.ca != null ? 'متوسط الصف ' + x.ca + '%' + diff(p, x.ca) : '&nbsp;'}</small></div>`; }).join('')}</div>` : ''}
     ${bars.length >= 2 ? `<h2>الأداء حسب الدرس</h2><div class="rp4-two${bars.length >= 3 ? '' : ' one'}">
-      ${bars.length >= 3 ? `<div class="rp4-card">${rpRadar(bars)}<div class="rp4-leg"><span><i style="background:#C8102E"></i>الطالب</span><span><i style="background:#3B2A1A"></i>متوسط الصف</span></div></div>` : ''}
+      ${bars.length >= 3 ? `<div class="rp4-card">${rpRadar(bars)}<div class="rp4-leg"><span><i style="background:#0E8A92"></i>الطالب</span><span><i style="background:#0B1729"></i>متوسط الصف</span></div></div>` : ''}
       <div class="rp4-card rp4-bars">${bars.map(x => { const p = rpPct(x.c, x.t), g = RP_GR(p); return `<div class="rp4-br"><span class="n">${esc(rpLes(x.l))}</span><div class="tr"><i style="width:${Math.max(4, p)}%;background:${RP_COL[g[1]]}"></i>${x.ca != null ? `<u style="right:${x.ca}%"></u>` : ''}</div><b class="p">${p}%</b></div>`; }).join('')}
         <div class="rp4-ax"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
         <div class="rp4-leg"><span><i style="background:${RP_COL.ok}"></i>80% فأكثر</span><span><i style="background:${RP_COL.mid}"></i>50–79%</span><span><i style="background:${RP_COL.bad}"></i>أقل من 50%</span><span><i class="ln"></i>متوسط الصف</span></div></div></div>` : ''}
@@ -5815,13 +6378,13 @@ ACTS['rp-pdf'] = async t => { const d = RP.d; if (!d) return; const note = rpNot
     await loadScript(H2P); try { await document.fonts.ready; } catch(e){}
     await Promise.all([...page.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : 0));
     const _sy = window.scrollY; window.scrollTo(0, 0);
-    const w = html2pdf().set({ margin: 0, filename: file, image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: [] } }).from(page);
+    const w = html2pdf().set({ margin: 0, filename: file, image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff', onclone: h2cColors }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: [] } }).from(page);
     const blob = await w.outputPdf('blob'), f = new File([blob], file, { type: 'application/pdf' }); window.scrollTo(0, _sy);
     closeModals();
     if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: file }); } catch(e){} }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); toast('تم تنزيل التقرير'); }
-  } catch(e){ toast('ما قدرنا نجهز الملف، جرّب مرة ثانية'); }
-  finally { host.remove(); t.disabled = false; }
+  } catch(e){ const em = String((e && (e.message || e)) || '').slice(0, 160); toast('ما قدرنا نجهز الملف، جرّب مرة ثانية' + (em ? ' (' + em.slice(0, 60) + ')' : '')); try { sb.from('feedback').insert({ body: '⚙️ PDF error: ' + em + '\n' + navigator.userAgent }).then(() => {}, () => {}); } catch(e2){} } /* 2026-12-07: show + log the real reason */
+  finally { host.remove(); t.disabled = false; document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach(e => e.remove()); } /* Khalid 2026-12-07: a failed PDF left html2pdf's full-screen overlay behind and the app stopped taking taps */
 };
 /* student: «تقريري» in «أنا» */
 /* v479 (Khalid): a student with several teachers picks which subject's report to see, in place */
@@ -6037,7 +6600,7 @@ function compForm(){
         <button type="button" class="cf3-r ${CC.ko ? '' : 'hide'}" id="cf3-qr" data-act="cf3-q"><span class="grow">عدد المتأهلين</span><b id="cf3-qv"></b><i>‹</i></button>
       </div>
       <div class="set-grp cf3">
-        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">الصعوبة</span><b id="cf3-dv"></b><i>‹</i></button>
+        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">مستوى الأسئلة</span><b id="cf3-dv"></b><i>‹</i></button>
       </div>
       <div class="set-f">كل جولة: 4 أسئلة × 15 ثانية. جولة رسمية يومياً، والتدريب مفتوح.</div>
     </details>
@@ -6049,9 +6612,7 @@ function compEditForm(v){
   if (CC.pzFor !== v.group_id) { CC.pzFor = v.group_id; CC.prizes = v.prizes && v.prizes.length ? v.prizes.slice() : null; }
   return `<form class="col cf cf2 ce1" data-form="cp-save">
     <input class="input ce1-n" id="cf-title" name="title" value="${esc(v.title)}" required maxlength="80" aria-label="اسم التحدي">
-    <div class="ce1-q">كم مدته؟</div>
-    <div class="cf2-dur">${CF_DUR.map(d => `<button type="button" data-act="cf-dur" data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
-    <div class="cf2-end" id="cf-end"></div>
+    <button type="button" class="ce1-row nw-dur" data-act="ce-dur"><span class="ce1-e">📅</span><span class="grow"><b id="ce-dur-b">مدة التحدي</b><small id="cf-end"></small></span><span class="ce1-ch">←</span></button>
     <div class="ce1-q">الأسئلة</div>
     <button type="button" class="ce1-row" data-act="ce-open" data-p="les"><span class="ce1-e">📖</span><span class="grow"><b id="ce-lb">كل الدروس</b><small id="ce-ls"></small></span><span class="ce1-ch">←</span></button>
     ${pzRow(CC.prizes, 'cc')}
@@ -6069,13 +6630,13 @@ function compEditForm(v){
         <input type="hidden" name="points_end_date" value="${v.points_end_date}"><input type="hidden" name="end_date" value="${v.end_date}">
         <input type="hidden" name="group_size" value="${v.group_size || 6}"><input type="hidden" name="qualifiers" value="${v.qualifiers || 8}"><input type="hidden" name="round_window_hours" value="${v.round_window_hours || 24}">
       </div>
-      ${'remind_at' in v ? `<div class="set-grp cf3"><label class="cf3-r"><span class="grow">⏰ وقت فتح الجولة<small>فاضي = طول اليوم، وإلا ٢٤ ساعة من هالوقت</small></span><input class="cf3-time" type="time" name="open_at" step="900" value="${esc(String(v.open_at || '').slice(0, 5))}"></label><label class="cf3-r"><span class="grow">🔔 وقت التذكير<small>للي ما لعب، من الأحد للخميس</small></span><input class="cf3-time" type="time" name="remind_at" step="900" min="07:00" max="19:45" value="${esc(String(v.remind_at || '16:00').slice(0, 5))}"></label></div>` : ''}
+      ${'remind_at' in v ? `<div class="set-grp cf3"><label class="cf3-r"><span class="grow">⏰ وقت فتح الجولة<small>فاضي = طول اليوم، وإلا ٢٤ ساعة من هالوقت</small></span><span class="ot-w"><em>${v.open_at ? esc(openTxt(String(v.open_at).slice(0, 5))) : 'طول اليوم'}</em><input type="time" name="open_at" step="900" value="${esc(String(v.open_at || '').slice(0, 5))}" data-change="ce-time" aria-label="وقت فتح الجولة"></span></label>${'<button type="button" class="link ce-time-x"' + (v.open_at ? '' : ' hidden') + ' data-act="ce-time-x">خلها مفتوحة طول اليوم</button>'}<label class="cf3-r"><span class="grow">🔔 وقت التذكير<small>للي ما لعب، من الأحد للخميس</small></span><input class="cf3-time" type="time" name="remind_at" step="900" min="07:00" max="19:45" value="${esc(String(v.remind_at || '16:00').slice(0, 5))}"></label></div>` : ''}
       <div class="set-grp cf3">
         <button type="button" class="cf3-r" data-act="cf3-ko"><span class="grow">تصفيات في النهاية<small>الأوائل وجهاً لوجه</small></span><span class="ios-sw ${CC.ko ? 'on' : ''}" id="cf3-kosw"><i></i></span></button>
         <button type="button" class="cf3-r ${CC.ko ? '' : 'hide'}" id="cf3-qr" data-act="cf3-q"><span class="grow">عدد المتأهلين</span><b id="cf3-qv"></b><i>‹</i></button>
       </div>
       <div class="set-grp cf3">
-        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">الصعوبة</span><b id="cf3-dv"></b><i>‹</i></button>
+        <button type="button" class="cf3-r" data-act="cf3-diff"><span class="grow">مستوى الأسئلة</span><b id="cf3-dv"></b><i>‹</i></button>
       </div>
       <button type="button" class="btn" data-act="ce-close">تم</button></div></div>
   </form>`;
@@ -6133,7 +6694,9 @@ function cfUpdate(){
   const sum = document.getElementById('cf-sum'); if (sum) sum.textContent = n ? `${n === 1 ? 'صف واحد' : n + ' صفوف'} · ${st} طالب/ـة` : 'اختر صفاً واحداً على الأقل';
   const tot = s && e ? cfDays(s, e) + 1 : 0;
   f.querySelectorAll('[data-act="cf-dur"]').forEach(b => { const sp = s && cfSpan(s, Number(b.dataset.d), cfQ(f), Number(f.round_window_hours.value)); b.classList.toggle('on', !!sp && sp.end_date === e && sp.points_end_date === p); });
-  const en = document.getElementById('cf-end'); if (en) en.textContent = s && e ? `${s === todayKW() ? 'تبدأ اليوم' : 'تبدأ ' + fmtDate(s)} وتنتهي ${fmtDate(e)} (${tot} يوماً)` : '';
+  const en = document.getElementById('cf-end'), db = document.getElementById('ce-dur-b');
+  if (db) { db.textContent = 'مدة التحدي' + (tot ? ' · ' + nwDaysTxt(tot) : ''); if (en) en.textContent = s && e ? 'من ' + nwDayS(s) + ' لين ' + nwDayS(e) : ''; }
+  else if (en) en.textContent = s && e ? `${s === todayKW() ? 'تبدأ اليوم' : 'تبدأ ' + fmtDate(s)} وتنتهي ${fmtDate(e)} (${tot === 1 ? "يوم واحد" : tot === 2 ? "يومين" : nwDaysTxt(tot)})` : '';
   cf3Fill(f, s, p, e, kd);
   const tl = document.getElementById('cf-tl'); if (!tl) return;
   if (pd <= 0 || kd < 0) { tl.innerHTML = '<span class="cf-bad">تحقق من ترتيب التواريخ</span>'; return; }
@@ -6253,7 +6816,7 @@ const cf3Opt = (act, v, on, b, sm) => `<button class="aw-opt cf3-o${on ? ' on' :
 ACTS['cf3-q'] = () => { const q = Number(cf3Form().qualifiers.value);
   modal(`<div class="aw-sheet"><h3>عدد المتأهلين للتصفيات</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(x => cf3Opt('cf3-qset', x[0], q === x[0], 'أفضل ' + x[0], x[1])).join('')}</div>`); };
 ACTS['cf3-qset'] = t => { const f = cf3Form(); f.qualifiers.value = t.dataset.v; CC.cfS = f.start_date.value; closeModals(); cf3Respan(f); };
-ACTS['cf3-diff'] = () => modal(`<div class="aw-sheet"><h3>الصعوبة</h3>${DIFF.slice().sort((a, b) => (b[0] === 'adaptive') - (a[0] === 'adaptive')).map(d => cf3Opt('cf3-dset', d[0], CC.diff === d[0], d[1], d[2])).join('')}</div>`);
+ACTS['cf3-diff'] = async t => { const v = await diffWheel(CC.diff, t); if (v) { CC.diff = v; cfUpdate(); } };
 ACTS['cf3-dset'] = t => { CC.diff = t.dataset.v; closeModals(); cfUpdate(); };
 ACTS['cf3-qt'] = () => { modal(`<div class="aw-sheet"><h3>أنواع الأسئلة</h3><p class="sub">اختر نوعاً واحداً أو أكثر.</p><div id="cf3-qtl">${cf3QtList()}</div><button class="btn" data-act="close-modal">تم</button></div>`); };
 const cf3QtList = () => QTYPES.map(q => cf3Opt('cf3-qtset', q[0], CC.qtypes.includes(q[0]), q[1], q[2])).join('');
@@ -6311,7 +6874,7 @@ ACTS['cp-save'] = async f => {
     if (keep.length) chk(await sb.from('competitions').update(p).in('id', keep.map(c => c.id)));
     if (drop.length) { droppedIds = drop.map(c => c.id); chk(await sb.from('competitions').update({ status: 'finished' }).in('id', droppedIds)); }
     chk(await sb.from('classes').update({ qtypes: CC.qtypes, style: CC.style || 'mid' }).in('id', ids));
-    T.compEdit = null; toast('تم الحفظ'); if (location.hash.indexOf('#/t/new') === 0) { go('#/t/home'); return; } await tClasses();
+    T.compEdit = null; toast('تم الحفظ'); if (location.hash.indexOf('#/t/new') === 0) { go('#/t/home'); return; } /* v1186: the save is done here; a failed screen refresh must not undo it */ tClasses().catch(() => toast('انحفظ، بس تعذّر تحديث الشاشة. اسحب للتحديث'));
   } catch(e){
     let back = '';
     if (past) { try { if (addedIds.length) { const d = await sb.from('competitions').delete().in('id', addedIds); if (d.error) await sb.from('competitions').update({ status: 'finished' }).in('id', addedIds); } for (const x of snap) await sb.from('competitions').update(x.v).eq('id', x.id); if (droppedIds.length) await sb.from('competitions').update({ status: 'active' }).in('id', droppedIds); if (movedIds.length) await sb.from('competitions').update({ status: 'active' }).in('id', movedIds); back = ' رجع التحدي مثل ما كان.'; } catch(e4){ back = ' تنبيه: ما رجعت كل التغييرات، راجع التحدي.'; } }
@@ -7893,6 +8456,7 @@ async function tResults(classId, compId){
   RS.ko = null; RS.k = null;
   if (comp) { const { data: kk } = await sb.from('competitions').select('*').eq('id', RS.comp || comp.id).maybeSingle(); RS.k = kk || null; }
   if (comp && !RS.comp) { const { data: kc } = await sb.from('competitions').select('id,start_date,points_end_date,end_date,status').eq('id', comp.id).maybeSingle(); if (kc && phaseOf(kc) === 'finished') autoPraise(id, kc.id, RS.rows); }
+  await lhLoad();
   { try { const b = await (RS.comp ? rpc('teacher_comp_bracket', { p_class: id, p_comp: RS.comp }) : rpc('teacher_bracket', { p_class: id })); if (b && b.size && b.rounds.length && b.today >= b.rounds[0].day) RS.ko = b; } catch(e){} }
   renderResults();
 }
@@ -7903,10 +8467,10 @@ function renderResults(){
   const rank = new Map(); let rk = 0, prev = null;
   byPts.forEach((r, i) => { if (r.pts !== prev) { rk = i + 1; prev = r.pts; } rank.set(r, rk); });
   if (!RS.all) { rows.forEach(r => { if (r.r) rank.set(r, r.r); }); byPts.sort((x, y) => (x.r || 0) - (y.r || 0)); }
-  const sorters = { pts: (x, y) => y.pts - x.pts, acc: (x, y) => acc(y) - acc(x), rounds: (x, y) => y.rounds - x.rounds, idle: (x, y) => (x.played_today - y.played_today) || (x.rounds - y.rounds) };
+  const sorters = { pts: (x, y) => y.pts - x.pts || y.rounds - x.rounds, acc: (x, y) => acc(y) - acc(x), rounds: (x, y) => y.rounds - x.rounds, idle: (x, y) => (x.played_today - y.played_today) || (x.rounds - y.rounds) };
   let list = rows.slice().sort(sorters.pts);
   const played = rows.filter(r => r.played_today).length;
-  const tr = rows.reduce((a, r) => a + r.rounds, 0), tc = rows.reduce((a, r) => a + r.correct, 0);
+  const tr = rows.reduce((a, r) => a + r.rounds, 0), tc = rows.reduce((a, r) => a + r.correct, 0), tq = rows.reduce((a, r) => a + r.rounds * qPer(r.cls), 0); /* v1184: primary rounds have 3 questions, not 4 */
   const avg = n ? Math.round(rows.reduce((a, r) => a + r.pts, 0) / n) : 0;
   const top3 = byPts.filter(r => r.pts > 0).slice(0, 3);
   const pod = top3.length >= 2 ? `<div class="podium">${[1, 0, 2].map(i => top3[i] ? `<div class="pd pd${i + 1}"><div class="pd-medal">${i + 1}</div><b>${esc(top3[i].name.split(' ')[0])}</b><span>${top3[i].pts}</span><div class="pd-step"></div></div>` : '<div class="pd"></div>').join('')}</div>` : '';
@@ -7922,20 +8486,67 @@ function renderResults(){
       <span class="rs2-pts">${r.pts}</span></button>`; }).join('');
   if (RS.err) return view('النتائج', chips + `<div class="rs-empty rs-fail" role="alert">${ic('clock')}<div><b>تعذّر تحميل النتائج</b></div></div><button class="btn" data-act="r-retry">إعادة المحاولة</button>`, 'home', '', '#/t/home');
   /* v120: hero card (name, class, dates, champion), 3 numbers, medal list; ⋯ = again / Excel / message */
-  const ko = RS.ko ? `<div class="card col ko-card"><b>${ic('trophy')} التصفيات</b>${bracketHtml(RS.ko)}${honorHtml(RS.ko)}</div>` : '';
+  const ko = RS.ko ? `<div class="card col ko-card"><b>${ic('trophy')} التصفيات</b>${honorHtml(RS.ko)}${bracketHtml(RS.ko)}</div>` : '';
   const k = RS.k || {}, past = k.status === 'finished', top = top3[0];
   const hero = `<div class="rs2-hero"><div class="rs2-t">${esc(String(RS.title || '').split('·').pop().trim())}</div>
     <div class="rs2-s">${esc(RS.name)}${k.start_date ? ' · ' + esc(fmtDate(k.start_date)) + ' ← ' + esc(fmtDate(k.end_date)) : ''}${past ? ' · انتهى' : ''}</div>
     ${top ? `<div class="rs2-win">🏆 <b>${esc(top.name)}</b><span>${top.pts} نقطة</span></div>` : ''}${pzLine(k.prizes, 'rs2-pz')}</div>`;
   const cert = past && top ? '<button class="btn rs2-cert" data-act="r-cert">🏅 شهادات المراكز الأولى</button>' : '';
-  const nums = any ? `<div class="rs2-nums"><div><b>${n}</b><span>طالب</span></div><div><b>${past ? rows.filter(r => r.rounds).length : played}</b><span>${past ? 'شاركوا' : 'لعبوا اليوم'}</span></div><div><b>${tr ? Math.round(tc * 100 / (tr * 4)) + '%' : '—'}</b><span>إجابات صح</span></div></div>` : '';
-  const body = chips + hero + cert + nums + ko +
+  const nums = any ? `<div class="rs2-nums"><div><b>${n}</b><span>طالب</span></div><div><b>${past ? rows.filter(r => r.rounds).length : played}</b><span>${past ? 'شاركوا' : 'لعبوا اليوم'}</span></div><div><b>${tr ? Math.min(100, Math.round(tc * 100 / tq)) + '%' : '—'}</b><span>إجابات صح</span></div></div>` : '';
+  const body = chips + hero + cert + nums + lhCardHtml() + ko +
     (!n ? `<div class="rs-empty">${ic('users')}<div><b>لا يوجد طلبة في هذا الصف</b></div></div>` :
      !any ? `<div class="rs-empty">${ic('clock')}<div><b>ما لعب أحد للحين</b></div></div>` : '') +
     (n ? `<div class="rs2-list" id="r-list">${items}</div>` : '');
   view('النتائج', body, 'home', `<button class="icon-btn" data-act="r-more" aria-label="المزيد">${ic('more')}</button>`, CL.chg && !past ? '#/t/ch/' + CL.chg : past ? '#/t/comps' : '#/t/home');
 }
-ACTS['r-more'] = () => modal(`<div class="aw-sheet"><h3>المزيد</h3><div class="st1-opts">
+/* «فنار الصف» pilot (server: sql/lighthouse_pilot.sql, off unless an admin enables one class).
+   Teacher results: the lesson most of the class got wrong (aggregate counts only) → preview 3 bank questions → publish once.
+   Student home: optional «تدريب من معلمك» card → 60-second round played on the device only (no points, ranks, streaks or islands). */
+const LH_IC = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l1 4H9zM9 7h6l1.5 13h-9zM6 20h12M8.5 12h7M8 16h8M4 5.5 2 4.5M4 9 2 10M20 5.5l2-1M20 9l2 1"/></svg>';
+const LH = { st: null, stTok: null, run: null }, lhv = o => String(o == null ? '' : o);
+function lhStu(n){ const f = (RS.classes || []).find(c => c.id === RS.id), g = f && f.gender === 'f'; return n === 1 ? (g ? 'طالبة' : 'طالب') : n === 2 ? (g ? 'طالبتين' : 'طالبين') : n <= 10 ? (g ? 'طالبات' : 'طلاب') : (g ? 'طالبة' : 'طالب'); }
+function lhCardHtml(){ const c = RS.lh; if (!c) return '';
+  return '<div class="lh-card"><div class="lh-top"><span class="lh-ic">' + LH_IC + '</span><div class="grow"><small>فنار الصف' + (c.subject ? ' · ' + esc(c.subject) : '') + '</small><b>' + c.w + ' من ' + c.n + ' ' + lhStu(c.n) + ' غلطوا في «' + esc(c.lesson) + '»</b>' + (c.classes > 1 ? '<span class="lh-by">' + c.classes + ' صفوف مع بعض' + (c.by && c.by.length ? ' · أكثر غلط: ' + c.by.map(x => '<bdi>' + esc(x) + '</bdi>').join('، ') : '') + '</span>' : '') + '</div></div>' +
+    (c.published ? '<div class="lh-done">✓ نشرت ' + (c.classes > 1 ? 'لكل الصفوف' : 'لهم') + ' تدريب على هالدرس</div>' : '<button class="btn lh-go" data-act="lh-prev">جهّز تدريب</button>') + '</div>'; }
+async function lhLoad(){ RS.lh = null; const k = RS.k; if (!k || !RS.id || !(k.curriculum_id || (k.curricula || []).length)) return;
+  try { RS.lh = await rpc('lh_teacher_card', { p_class: RS.id, p_comp: k.id }); } catch(e){ RS.lh = null; } }
+ACTS['lh-prev'] = async t => { const k = RS.k; if (!k || !RS.lh) return; t.setAttribute('aria-busy', 'true');
+  let p; try { p = await rpc('lh_teacher_preview', { p_class: RS.id, p_comp: k.id }); } catch(e){ t.removeAttribute('aria-busy'); return toast('ما قدرنا نجهّز التدريب، جرّب مرة ثانية'); }
+  t.removeAttribute('aria-busy');
+  const qs = (p && p.qs) || [];
+  modal('<div class="lh-pv"><h3 class="sheet-t">تدريب «' + esc(p.lesson) + '»</h3><p class="so-sub">' + qs.length + ' أسئلة من بنك الأسئلة · دقيقة وحدة · بدون نقاط ولا ترتيب</p>' +
+    qs.map((q, i) => '<div class="lh-q"><b><span>' + (i + 1) + '</span>' + esc(q.body) + '</b><div class="lh-os">' + (q.options || []).map((o, j) => '<span class="' + (j === q.correct ? 'ok' : '') + '">' + (j === q.correct ? '✓ ' : '') + esc(lhv(o)) + '</span>').join('') + '</div>' + (q.fact ? '<p class="lh-f">' + esc(q.fact) + '</p>' : '') + '</div>').join('') +
+    '<button class="btn" data-act="lh-pub" data-l="' + esc(p.lesson) + '">' + (RS.lh && RS.lh.classes > 1 ? 'انشر لكل صفوف التحدي' : 'انشر للصف') + '</button><button class="btn ghost" data-act="close-modal">مو الحين</button></div>'); };
+ACTS['lh-pub'] = async t => { if (t.disabled) return; t.disabled = true; t.setAttribute('aria-busy', 'true'); const k = RS.k;
+  try { const r = await rpc('lh_publish', { p_class: RS.id, p_comp: k.id, p_lesson: t.dataset.l }); closeModals(); toast(r && r.dup ? 'هالتدريب منشور من قبل ✓' : r && r.classes > 1 ? 'وصل التدريب لـ ' + r.classes + ' صفوف ✓' : 'وصل التدريب للصف ✓');
+    if (RS.lh) { RS.lh.published = true; } const el = document.querySelector('.lh-card'); if (el) el.outerHTML = lhCardHtml(); }
+  catch(e){ t.disabled = false; t.removeAttribute('aria-busy'); toast(/no_gap|few_questions/.test(String(e.message || '')) ? 'تغيّرت النتائج، افتح الصفحة من جديد' : 'ما انتشر، جرّب مرة ثانية'); } };
+/* student side */
+async function lhStudent(){ if (S.demo || !S.token || S.solo) return; const slot = document.getElementById('lh-slot'); if (!slot) return;
+  if (LH.stTok !== S.token || !LH.at || Date.now() - LH.at > 3e5) { try { LH.st = await rpc('lh_student_drill', { p_token: S.token }); } catch(e){ LH.st = null; } LH.stTok = S.token; LH.at = Date.now(); }
+  const d = LH.st, el = document.getElementById('lh-slot'); if (!el) return;
+  if (!d || !d.qs || d.qs.length < 3) { el.innerHTML = ''; return; }
+  const done = LS.get('mc_lh_' + d.id);
+  el.innerHTML = '<button class="lh-st" data-act="lh-play"><span class="lh-ic">' + LH_IC + '</span><span class="grow"><small>تدريب من ' + (tchF() ? 'معلمتك' : 'معلمك') + '</small><b>' + esc(d.lesson) + '</b><i>' + (done ? '✓ خلصته · العبه مرة ثانية' : 'دقيقة · بدون نقاط') + '</i></span><span class="lh-arr">' + ic('back') + '</span></button>'; }
+ACTS['lh-play'] = () => { const d = LH.st; if (!d) return; LH.run = { d, i: 0, ok: 0, end: Date.now() + (d.secs || 60) * 1000 };
+  const w = document.createElement('div'); w.className = 'lh-run sh pvx'; w.innerHTML = '<div class="lh-bar"><i></i></div><div class="lh-body"></div>'; document.body.appendChild(w); lhQ(); lhTick(); };
+function lhTick(){ const r = LH.run, w = document.querySelector('.lh-run'); if (!r || !w) return; const left = Math.max(0, r.end - Date.now()), b = w.querySelector('.lh-bar i');
+  if (b) b.style.width = (left / ((r.d.secs || 60) * 10)) + '%';
+  if (left <= 0 && !r.fin) return lhEnd(); clearTimeout(r.t); r.t = setTimeout(lhTick, 250); }
+function lhQ(){ const r = LH.run, q = r.d.qs[r.i], w = document.querySelector('.lh-run .lh-body'); if (!w) return; r.ans = false;
+  w.innerHTML = '<p class="lh-n">' + (r.i + 1) + ' من ' + r.d.qs.length + ' · ' + esc(r.d.lesson) + '</p><div class="lh-qb">' + (q.image ? '<img src="' + esc(q.image) + '" alt="">' : '') + '<b>' + esc(q.body) + '</b></div><div class="lh-opts">' +
+    q.options.map((o, j) => '<button class="lh-o" data-act="lh-ans" data-j="' + j + '">' + esc(lhv(o)) + '</button>').join('') + '</div><div class="lh-after"></div>'; }
+ACTS['lh-ans'] = t => { const r = LH.run; if (!r || r.ans || r.fin) return; r.ans = true; const q = r.d.qs[r.i], j = +t.dataset.j, good = j === q.correct; if (good) r.ok++;
+  document.querySelectorAll('.lh-o').forEach((b, k) => { b.disabled = true; if (k === q.correct) b.classList.add('ok'); else if (k === j) b.classList.add('no'); });
+  const last = r.i >= r.d.qs.length - 1;
+  document.querySelector('.lh-after').innerHTML = '<p class="lh-say">' + (good ? 'صح ✓' : 'الجواب الصحيح: <b>' + esc(lhv(q.options[q.correct])) + '</b>') + '</p>' + (q.fact ? '<p class="lh-f">' + esc(q.fact) + '</p>' : '') +
+    '<button class="btn" data-act="' + (last ? 'lh-fin' : 'lh-next') + '">' + (last ? 'خلصت' : 'التالي') + '</button>'; };
+ACTS['lh-next'] = () => { const r = LH.run; if (!r || r.fin) return; r.i++; lhQ(); };
+ACTS['lh-fin'] = () => lhEnd();
+function lhEnd(){ const r = LH.run, w = document.querySelector('.lh-run .lh-body'); if (!r || !w) return; r.fin = true; clearTimeout(r.t); LS.set('mc_lh_' + r.d.id, '1');
+  w.innerHTML = '<div class="lh-endc"><span class="lh-ic big">' + LH_IC + '</span><h3>خلصت تدريب ' + (tchF() ? 'معلمتك' : 'معلمك') + '</h3><p>عرفت <b>' + r.ok + '</b> من ' + r.d.qs.length + '</p><small>تدريب فقط، ما يأثر على نقاطك ولا ترتيبك</small><button class="btn" data-act="lh-close">رجوع</button></div>'; }
+ACTS['lh-close'] = () => { const r = LH.run; if (r) clearTimeout(r.t); LH.run = null; document.querySelectorAll('.lh-run').forEach(x => x.remove()); lhStudent(); };
+ACTS['r-more'] = () => modal(`<div class="aw-sheet rs-more"><h3 class="sheet-t">المزيد</h3><div class="st1-opts${RS.k ? ' has-ag' : ''}">
   ${RS.k ? '<button class="st1-o rs2-again" data-act="r-run" data-a="r-again"><span>🔁</span>تحدي جديد بنفس الإعدادات</button>' : ''}
   <button class="st1-o" data-act="r-run" data-a="t-res-export"><span>📥</span>تنزيل Excel</button>
   <button class="st1-o" data-act="r-run" data-a="r-msg-all"><span>✉️</span>رسالة للصف</button></div></div>`);
@@ -7945,7 +8556,7 @@ ACTS['r-again'] = async () => {
   const k = RS.k; if (!k) return;
   const { data } = await sb.from('competitions').select('class_id').eq('group_id', k.group_id);
   const days = cfDays(k.start_date, k.end_date) + 1;
-  Object.assign(NW, { keep: true, step: 2, clsTouched: true, selTouched: true, more: false, multi: false, cls: [...new Set((data || []).map(x => x.class_id))], cu: k.curriculum_id || null, cus: k.curricula && k.curricula.length ? k.curricula.slice() : k.curriculum_id ? [k.curriculum_id] : [], gtypes: (k.qtypes || ['general', 'quick']).filter(x => x !== 'curriculum'),
+  Object.assign(NW, { fixSt: null, ceF: null, keep: true, step: 2, clsTouched: true, selTouched: true, more: false, multi: false, cls: [...new Set((data || []).map(x => x.class_id))], cu: k.curriculum_id || null, cus: k.curricula && k.curricula.length ? k.curricula.slice() : k.curriculum_id ? [k.curriculum_id] : [], gtypes: (k.qtypes || ['general', 'quick']).filter(x => x !== 'curriculum'),
     subj: String(k.title || '').split('·').pop().trim() || 'منوعة', days: days > 21 ? 30 : days > 10 ? 14 : 7, made: null, prizes: k.prizes && k.prizes.length ? k.prizes.slice() : null, lessons: k.lessons && k.lessons.length ? k.lessons : null, les: {}, diff: k.difficulty || null });
   NW.sel = NW.cus.concat(NW.gtypes); NW.board = false;
   go('#/t/new');
@@ -8034,6 +8645,10 @@ ACTS['r-report'] = async t => {
 };
 /* student report → PDF (rendered by the browser so Arabic shapes correctly) */
 const H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+/* 2026-12-07 (Khalid: report PDF «ما قدرنا نجهز الملف»): html2canvas can't read colors the browser computes as color(srgb …) (from color-mix in the CSS) and throws. Before drawing, rewrite those to rgba() inline on the cloned page. */
+function h2cColors(doc){ const P = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color', 'box-shadow', 'text-shadow', 'background-image', 'fill', 'stroke', 'caret-color', 'column-rule-color'];
+  const cv = v => v.replace(/color\(srgb ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)(?: \/ ([-\d.e]+%?))?\)/g, (m, r, g, b, a) => 'rgba(' + [r, g, b].map(x => Math.round(Math.max(0, Math.min(1, +x)) * 255)).join(',') + ',' + (a == null ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : +a) + ')').replace(/(?:color|oklab|oklch|lab|lch)\([^()]*\)/g, 'rgba(0,0,0,0)');
+  const w = doc.defaultView; doc.querySelectorAll('*').forEach(el => { let cs; try { cs = w.getComputedStyle(el); } catch(e){ return; } P.forEach(k => { const v = cs.getPropertyValue(k); if (v && /(?:color|oklab|oklch|lab|lch)\(/.test(v)) el.style.setProperty(k, cv(v), 'important'); }); }); }
 function loadScript(src){ return new Promise((ok, no) => { if (window.html2pdf) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
 /* canvas draws RTL runs badly: give each word / punctuation mark its own box (mirrored brackets) */
 function rpSplitWords(root){
@@ -8056,11 +8671,11 @@ ACTS['r-report-pdf'] = async t => {
   const file = 'تقرير-' + String(RS.lastName || 'طالب').replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
   try {
     await loadScript(H2P);
-    await html2pdf().set({ margin: [8, 8, 10, 8], filename: file, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } }).from(page).save();
+    await html2pdf().set({ margin: [8, 8, 10, 8], filename: file, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff', onclone: h2cColors }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } }).from(page).save();
     toast('تم تنزيل التقرير');
   } catch (e) {
     const pa = document.getElementById('print-area'); pa.innerHTML = ''; pa.appendChild(page.cloneNode(true)); window.print();
-  } finally { wrap.remove(); t.disabled = false; t.innerHTML = lbl; }
+  } finally { wrap.remove(); t.disabled = false; t.innerHTML = lbl; document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach(e => e.remove()); }
 };
 ACTS['r-report-copy'] = () => { navigator.clipboard && navigator.clipboard.writeText(RS.lastText || ''); toast('تم النسخ'); };
 ACTS['t-res-export'] = async () => { await XL();
@@ -8088,19 +8703,56 @@ ACTS['sw-tog'] = async t => {
   await saveSettings({ [k]: on });
   if (t.dataset.re) rerender();
 };
+/* v1041 (Khalid): question level = wheel */
+const DIFF_W = () => { const o = ['adaptive', 'beginner', 'normal', 'advanced']; return o.map(k => DIFF.find(d => d[0] === k)).filter(Boolean); };
+function diffWheel(cur, anchor){ const L = DIFF_W(); return pickNum({ anchor, live: true, title: 'مستوى الأسئلة', min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(d => d[0] === cur)), fmt: i => L[i][0] === 'adaptive' ? 'حسب الطالب' : L[i][1], sub: i => L[i][2] }).then(i => i == null ? null : L[i][0]); }
+/* v1056 (Khalid «مثل اختيار الوقت في الآيفون، تطلع في نفس الخانة»): the wheel opens inline under the row that was tapped.
+   It keeps the value when you tap the row again or anywhere outside it. */
+const NPI = { cur: null };
+function npiClose(){ const c = NPI.cur; if (!c) return; NPI.cur = null; c.close(); }
+document.addEventListener('click', e => { const c = NPI.cur; if (!c) return; if (c.el.contains(e.target)) return; if (c.anchor.contains(e.target)) { e.stopPropagation(); e.preventDefault(); npiClose(); return; } npiClose(); }, true);
+function pickInline(o){
+  return new Promise(res => {
+    npiClose();
+    const vals = []; for (let v = o.min; v <= o.max + 1e-9; v += o.step) vals.push(Math.round(v * 100) / 100);
+    const fmt = o.fmt || (v => String(v)); let idx = vals.indexOf(o.value); if (idx < 0) idx = vals.reduce((b, v, i) => Math.abs(v - o.value) < Math.abs(vals[b] - o.value) ? i : b, 0); const start = idx;
+    const el = document.createElement('div'); el.className = 'np-inl';
+    /* v1227 (Khalid «عجلة ما تاخذ مكان»): up to 4 choices = one row of buttons, one tap picks and closes */
+    if (vals.length <= 4) {
+      el.classList.add('np-seg');
+      el.innerHTML = `<div class="np-sg">${vals.map((v, i) => `<button type="button" class="${i === idx ? 'on' : ''}">${esc(fmt(v))}</button>`).join('')}</div>${o.sub ? `<div class="set-f center np-sub">${esc(o.sub(vals[idx]))}</div>` : ''}`;
+      const a = o.anchor; a.after(el); a.classList.add('np-open');
+      requestAnimationFrame(() => el.classList.add('in'));
+      const bs = [...el.querySelectorAll('.np-sg button')];
+      bs.forEach((b, i) => b.addEventListener('click', e => { e.stopPropagation(); bs[idx].classList.remove('on'); b.classList.add('on'); idx = i; haptic(); const vl = a.querySelector('.set-val, .nw-v, #cf3-dv'); if (o.live && vl) vl.textContent = fmt(vals[idx]); const se = el.querySelector('.np-sub'); if (se && o.sub) se.textContent = o.sub(vals[idx]); setTimeout(npiClose, 260); }));
+      NPI.cur = { el, anchor: a, close: () => { a.classList.remove('np-open'); el.classList.remove('in'); setTimeout(() => el.remove(), 220); res(idx === start ? null : vals[idx]); } };
+      return;
+    }
+    el.innerHTML = `<div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.sub || o.hint ? `<div class="set-f center np-sub">${esc(o.sub ? o.sub(vals[idx]) : o.hint)}</div>` : ''}`;
+    const a = o.anchor; a.after(el); a.classList.add('np-open');
+    const list = el.querySelector('.np-list'), H = 44, items = [...list.children];
+    requestAnimationFrame(() => { list.scrollTop = idx * H; el.classList.add('in'); });
+    let raf = 0;
+    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); const se = el.querySelector('.np-sub'); if (se && o.sub) se.textContent = o.sub(vals[idx]); const vl = a.querySelector('.set-val, .nw-v, #cf3-dv'); if (o.live && vl) vl.textContent = fmt(vals[idx]); } }); }, { passive: true });
+    items.forEach((it, i) => it.addEventListener('click', () => list.scrollTo({ top: i * H, behavior: 'smooth' })));
+    NPI.cur = { el, anchor: a, close: () => { a.classList.remove('np-open'); el.classList.remove('in'); setTimeout(() => el.remove(), 220); res(idx === start ? null : vals[idx]); } };
+    setTimeout(() => { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch(_){} }, 60);
+  });
+}
 /* number wheel */
 function pickNum(o){
+  if (o.anchor) return pickInline(o);
   return new Promise(res => {
     const vals = []; for (let v = o.min; v <= o.max + 1e-9; v += o.step) vals.push(Math.round(v * 100) / 100);
     const fmt = o.fmt || (v => String(v));
     let idx = Math.max(0, vals.indexOf(o.value)); if (vals.indexOf(o.value) < 0) idx = vals.reduce((b, v, i) => Math.abs(v - o.value) < Math.abs(vals[b] - o.value) ? i : b, 0);
     const m = modal(`<div class="np"><div class="np-top"><button type="button" class="link" data-np="0">إلغاء</button><b>${esc(o.title)}</b><button type="button" class="link np-ok" data-np="1">تم</button></div>
-      <div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.hint ? `<div class="set-f center">${esc(o.hint)}</div>` : ''}</div>`);
+      <div class="np-wheel"><div class="np-band"></div><div class="np-list">${vals.map((v, i) => `<div class="np-i${i === idx ? ' on' : ''}">${esc(fmt(v))}</div>`).join('')}</div></div>${o.hint || o.sub ? `<div class="set-f center np-sub">${esc(o.sub ? o.sub(vals[idx]) : o.hint)}</div>` : ''}</div>`);
     m.classList.add('np-back');
     const list = m.querySelector('.np-list'), H = 44, items = [...list.children];
     requestAnimationFrame(() => { list.scrollTop = idx * H; });
     let raf = 0;
-    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); } }); }, { passive: true });
+    list.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.max(0, Math.min(vals.length - 1, Math.round(list.scrollTop / H))); if (i !== idx) { items[idx].classList.remove('on'); items[i].classList.add('on'); idx = i; haptic(); if (o.sub) { const se = m.querySelector('.np-sub'); if (se) se.textContent = o.sub(vals[idx]); } } }); }, { passive: true });
     items.forEach((el, i) => el.addEventListener('click', () => list.scrollTo({ top: i * H, behavior: 'smooth' })));
     const done = v => { m.remove(); res(v); };
     m.addEventListener('click', e => { const b = e.target.closest('[data-np]'); if (b) done(b.dataset.np === '1' ? vals[idx] : null); else if (e.target === m) res(null); });
@@ -8117,7 +8769,7 @@ const numRow = (k, label, dim) => sRow({ act: 'num-pick', attrs: `data-k="${k}"$
 ACTS['num-pick'] = async t => {
   const k = t.dataset.k, N = NUMS[k];
   if (t.dataset.dim) return toast('أطفئ «تلقائي» عشان تعدّل النقاط');
-  const v = await pickNum({ title: N.t, min: N.min, max: N.max, step: N.step, value: SG(k), fmt: N.fmt, hint: N.hint });
+  const v = await pickNum({ anchor: t, live: true, title: N.t, min: N.min, max: N.max, step: N.step, value: SG(k), fmt: N.fmt, hint: N.hint });
   if (v == null || v === SG(k)) return;
   await saveSettings({ [k]: v }); rerender();
 };
@@ -8146,7 +8798,11 @@ const mySubjects = () => String(SG('prof_subject') || '').split('|').filter(Bool
 /* v972 (Khalid): القرآن الكريم counts as part of التربية الإسلامية, so an Islamic teacher sees it with his subjects (bank, new challenge) */
 const myBankSubj = () => { const m = mySubjects(); return m.includes('التربية الإسلامية') && !m.includes('القرآن الكريم') ? m.concat('القرآن الكريم') : m; };
 const optLabel = k => { if (OPTS[k].multi) { const v = String(SG(k) || '').split('|').filter(Boolean); return v.length ? v.join('، ') : 'بدون'; } const x = OPTS[k].o().find(o => o[0] === optGet(k)); return x ? x[1] : ''; };
-const optRow = (k, label, extra) => sRow(Object.assign({ act: 'go', attrs: `data-h="#/t/opt/${k}"`, label, val: esc(optLabel(k)) }, extra || {}));
+/* v1055 (Khalid «عجلة دوارة أسهل من إنه يدش صفحة ويرجع»): single-choice settings open the wheel in place; multi-choice still open a page */
+const optRow = (k, label, extra) => sRow(Object.assign(OPTS[k].multi ? { act: 'go', attrs: `data-h="#/t/opt/${k}"` } : { act: 'opt-wheel', attrs: `data-k="${k}"` }, { label, val: esc(optLabel(k)) }, extra || {}));
+ACTS['opt-wheel'] = async t => { const k = t.dataset.k, O = OPTS[k], L = O.o(), cur = optGet(k);
+  const i = await pickNum({ anchor: t, live: true, title: O.t, min: 0, max: L.length - 1, step: 1, value: Math.max(0, L.findIndex(x => x[0] === cur)), fmt: i => L[i][1], sub: i => L[i][2] || '' });
+  if (i == null || L[i][0] === cur) return; await saveSettings({ [k]: L[i][0] }); rerender(); };
 ACTS['go'] = t => go(t.dataset.h);
 function tOpt(k){
   const O = OPTS[k]; if (!O) return go('#/t/settings');
@@ -8182,7 +8838,6 @@ function tSetGroup(k){
       sRow({ act: 'go', attrs: 'data-h="#/t/msgtpl"', icon: 'mail', color: '#2F80ED', label: 'قوالب الرسائل', val: 'تشجيع · تقدير · توصية' }),
       sRow({ act: 'go', attrs: 'data-h="#/t/archive"', icon: 'archive', color: '#A2845E', label: 'الصفوف المؤرشفة' })])],
     app: ['التطبيق', sGrp('', [
-      tPushCan() ? swRow({ act: 't-push', k: 'tpush', on: tPushOn(), icon: 'bell', label: 'الإشعارات', sub: 'موافقات · نهاية التحدي · ملخص اليوم' }) : '',
       isStandalone() ? '' : sRow({ act: 'st-install', icon: 'download', color: '#2F80ED', label: 'تثبيت التطبيق على الشاشة الرئيسية' }),
       sRow({ act: 'st-invite', icon: 'star', color: '#F5B72B', label: 'دعوة زميل/ـة' }),
       sRow({ act: 'st-feedback', icon: 'send', color: '#14A89B', label: 'اقتراح أو مشكلة' }),
@@ -8364,8 +9019,8 @@ async function tAccount(){
     sGrp('تسجيل الدخول', [`<div class="set-row"><span class="grow">طريقة الدخول</span><span class="set-val">${PROV[prov] || esc(prov)}</span></div>`,
       `<div class="set-row"><span class="grow">البريد</span><span class="set-val" dir="ltr">${esc(T.user.email || '')}</span></div>`,
       prov === 'email' ? sRow({ act: 'st-pass', label: 'تغيير كلمة المرور' }) : '',
-      bioOn() ? sRow({ act: 'st-bio-off', label: 'إيقاف الدخول بـ Face ID' }) : '',
-      BIO() ? sRow({ act: 'st-lock', label: 'قفل التطبيق بالوجه', val: LS.get('mc_lock') === '1' ? 'مفعّل' : 'متوقف' }) : '']) +
+      bioOn() ? sRow({ act: 'st-bio-off', label: 'إيقاف الدخول ' + bioBy() }) : (BIO() && prov === 'email' ? sRow({ act: 'st-bio-on', label: 'الدخول ' + bioBy(), val: 'متوقف' }) : ''),
+      BIO() ? sRow({ act: 'st-lock', label: 'قفل التطبيق ' + bioBy(), val: LS.get('mc_lock') === '1' ? 'مفعّل' : 'متوقف' }) : '']) +
     sGrp('', [`<button class="set-row danger-row" data-act="st-logout-ask"><span class="grow center">تسجيل الخروج</span></button>`]) +
     sGrp('', [`<button class="set-row danger-row" data-act="st-del-acc"><span class="grow center">حذف الحساب</span></button>`], 'يحذف حسابك وكل صفوفك وطلبتك وأسئلتك نهائياً.'), 'settings', '', '#/t/settings');
   try {
@@ -8393,7 +9048,8 @@ function tRules(){
   const card = (v, e, b, sm) => `<button class="rl-pc${sc === v ? ' on' : ''}" data-act="rl-sc" data-v="${v}"><span class="rl-e">${e}</span><span class="grow"><b>${b}</b><small>${sm}</small></span><span class="rl-n"></span></button>`;
   const seg = (k, cur, opts) => `<div class="rl-sg">${opts.map(o => `<button class="${cur === o[0] ? 'on' : ''}" data-act="rl-seg" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   /* v372: scoring + who sees the ranking on top; the rest folds under «⚙️ إعدادات متقدمة» */
-  const advSum = [optLabel('difficulty'), optLabel('show_ans') === 'بعد كل سؤال' ? 'الإجابة بعد كل سؤال' : optLabel('show_ans'), SG('shuffle') ? 'خلط ✓' : 'بدون خلط'].filter(Boolean).join(' · ');
+  /* v1057 (Khalid): the folded header lists what is set and which switches are on */
+  const advSum = [optLabel('difficulty'), optLabel('show_ans') === 'بعد كل سؤال' ? 'الإجابة بعد كل سؤال' : 'الإجابة ' + optLabel('show_ans'), SG('shuffle') && 'خلط الخيارات', SG('norep') && 'لا تعيد سؤال جاوبه صح', { first_fam: 'الأسماء مختصرة', first: 'الاسم الأول بس' }[SG('names')], SG('lb_pts') && 'نقاط الآخرين ظاهرة'].filter(Boolean).join(' · ');
   view('قواعد اللعب',
     `<div class="set-h">النقاط</div><div class="rl-pts">${card('correct', '✅', 'الصح بس', 'كل إجابة صح تاخذ نقاطها')}${card('speed', '⚡', 'الصح + السرعة', 'الأسرع ياخذ لين ' + SG('speed_pct') + '٪ زيادة')}${card('penalty', '⚖️', 'الصح + السرعة − الخطأ', 'والخطأ يخصم ' + SG('pen_pct') + '٪')}</div>
     <div class="set-f">أعلى جولة تقريباً ${maxR} نقطة. التغيير يأثر على الجولات القادمة بس.</div>` +
@@ -8401,14 +9057,13 @@ function tRules(){
       <div class="rl2-row"><span>يشوف الطالب</span>${seg('lb', lb, [['all', 'كل الصف'], ['top', 'الأوائل بس'], ['hidden', 'ترتيبه بس']])}</div>
       ${lb === 'top' ? numRow('lb_n', 'عدد الأوائل') + swRow({ k: 'lb_me', label: 'يشوف ترتيبه دائماً', sub: 'حتى لو مو من الأوائل' }) : ''}
     </div>` +
-    (RL.more
-      ? sGrp('متقدمة', [optRow('difficulty', 'الصعوبة الافتراضية'), optRow('show_ans', 'إظهار الإجابة الصحيحة'),
+    `<button class="nw-set1 rl-more acc${RL.more ? ' open' : ''}" data-act="rl-more" aria-expanded="${!!RL.more}"><span class="rl-e rl-sl"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em class="acc-ch"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></em></button>` + (RL.more
+      ? sGrp('', [optRow('difficulty', 'الصعوبة الافتراضية'), optRow('show_ans', 'إظهار الإجابة الصحيحة'),
           swRow({ k: 'shuffle', label: 'خلط الخيارات', sub: 'الخيارات تنخلط، فكل طالب يشوفها بترتيب مختلف وما ينفع ينقل من غيره' }), swRow({ k: 'norep', label: 'لا تعيد سؤال جاوبه صح', sub: 'السؤال اللي جاوبه الطالب صح ما يرجع له، فيركز على الأسئلة الجديدة واللي غلط فيها' }),
           `<div class="rl2-row"><span>الأسماء عند الطلاب</span>${seg('names', nm, [['full', 'محمد أحمد العلي'], ['first_fam', 'محمد ع.'], ['first', 'محمد']])}</div>`,
-          swRow({ k: 'lb_pts', label: 'إظهار نقاط الآخرين' }),
-          `<button class="nw-less" data-act="rl-more">إخفاء ⌃</button>`],
+          swRow({ k: 'lb_pts', label: 'إظهار نقاط الآخرين' })],
         '4 أسئلة × 15 ثانية (الابتدائي 3 × 20). الصعوبة تقدر تغيّرها لكل تحدي.')
-      : `<button class="nw-set1 rl-more" data-act="rl-more"><span class="rl-e rl-sl"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="grow"><b>إعدادات متقدمة</b><small>${esc(advSum)}</small></span><em>تعديل ←</em></button>`),
+      : ''),
     'settings', '', '#/t/settings');
 }
 ACTS['rl-sc'] = async t => { haptic(); await saveSettings({ scoring: t.dataset.v }); rerender(); };
@@ -8533,7 +9188,7 @@ function tAppear(){
   view('المظهر',
     sGrp('الوضع', [`<div class="ap-fs">${modeSeg()}<p class="sub" style="margin-top:8px">الطلاب وشاشات اللعب تبقى داكنة. «تلقائي» يتبع إعداد جهازك.</p></div>`]) +
     sGrp('حجم الخط', [`<div class="ap-fs"><div class="ap-demo" id="ap-demo" style="font-size:${Math.round(16 * (FONTS.find(f => f[0] === fs) || FONTS[1])[2])}px">كذا بيبان الكلام في التطبيق.</div><div class="ap-sq">${FONTS.map(f => `<button type="button" class="${fs === f[0] ? 'on' : ''}" data-act="ap-fs" data-v="${f[0]}"><b style="font-size:${Math.round(22 * f[2] * f[2])}px">أ</b><span>${f[1]}</span></button>`).join('')}</div></div>`]) +
-    sGrp('', [swRow({ act: 'ap-ls', k: 'mc_tsnd', on: LS.get('mc_tsnd') === '1', label: 'الأصوات', sub: 'صوت خفيف عند الضغط' })].concat(vib ? [swRow({ act: 'ap-ls', k: 'mc_vib', on: LS.get('mc_vib') === '1', label: 'الاهتزاز', sub: 'اهتزاز خفيف عند الضغط' })] : []), 'تنحفظ على هذا الجهاز بس.'),
+    sGrp('', [tPushCan() ? swRow({ act: 't-push', k: 'tpush', on: tPushOn(), label: 'الإشعارات', sub: 'موافقات · نهاية التحدي · ملخص اليوم' }) : '', swRow({ act: 'ap-ls', k: 'mc_tsnd', on: LS.get('mc_tsnd') === '1', label: 'الأصوات', sub: 'صوت خفيف عند الضغط' })].concat(vib ? [swRow({ act: 'ap-ls', k: 'mc_vib', on: LS.get('mc_vib') === '1', label: 'الاهتزاز', sub: 'اهتزاز خفيف عند الضغط' })] : []), 'تنحفظ على هذا الجهاز بس.'),
     'settings', '', '#/t/settings');
 }
 ACTS['ap-mode'] = t => { LS.set('mc_mode', t.dataset.v); applyMode(); t.parentElement.querySelectorAll('.tick').forEach(x => x.classList.toggle('on', x.parentElement === t)); haptic(); };
@@ -8596,11 +9251,12 @@ function printTables(title, tables){
   setTimeout(() => window.print(), 50);
 }
 async function tArchive(){
-  const { data, error } = await sb.from('classes').select('id,name').eq('archived', true).order('created_at'); if (error) throw error;
-  view('الصفوف المؤرشفة', data.length ? sGrp('', data.map(c => `<div class="set-row"><span class="grow">${esc(c.name)}</span><button class="btn sm soft" data-act="ar-restore" data-id="${c.id}">استرجاع</button></div>`), 'الصفوف المؤرشفة ما تظهر بالقوائم، وبياناتها محفوظة.')
+  const { data, error } = await sb.from('classes').select('id,name,deleted_at').eq('archived', true).order('created_at'); if (error) throw error;
+  const left = c => Math.max(1, 30 - Math.floor((Date.now() - new Date(c.deleted_at)) / 864e5));
+  view('الصفوف المؤرشفة', data.length ? sGrp('', data.map(c => `<div class="set-row"><span class="grow">${esc(c.name)}${c.deleted_at ? `<small style="display:block;opacity:.7">🗑️ محذوف · ينحذف نهائياً بعد ${left(c)} يوم</small>` : ''}</span><button class="btn sm soft" data-act="ar-restore" data-id="${c.id}">استرجاع</button></div>`), 'الصفوف المؤرشفة ما تظهر بالقوائم، وبياناتها محفوظة.')
     : `<div class="cl-empty sm"><b>ما فيه صفوف مؤرشفة</b><small>تقدر تؤرشف صف من قائمة الصفوف، أو تبدأ سنة جديدة من الإعدادات.</small></div>`, 'settings', '', '#/t/sset');
 }
-ACTS['ar-restore'] = async t => { const { error } = await sb.from('classes').update({ archived: false }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); rerender(); };
+ACTS['ar-restore'] = async t => { const { error } = await sb.from('classes').update({ archived: false, deleted_at: null }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); rerender(); };
 
 /* ---- messages: templates + sending ---- */
 const MSG_K = { encourage: ['تشجيع', '#2F80ED', '💪'], praise: ['تقدير', '#E0A100', '🌟'], advice: ['توصية', '#1FA971', '💡'] };
@@ -8609,24 +9265,30 @@ const MSG_DEF = {
   praise: ['أحسنت يا {الاسم}! جمعت {النقاط} نقطة وترتيبك {الترتيب} في الصف 🌟', 'فخور فيك يا {الاسم}، أداؤك مميز في التحدي 👏'],
   advice: ['يا {الاسم}، راجع أخطاءك من «تدرّب على أخطائك» قبل الجولة القادمة', 'يا {الاسم}، اقرأ السؤال كامل قبل ما تختار، الدقة أهم من السرعة']
 };
-const tplList = k => (((T.settings || {}).msg_tpl || {})[k]) || MSG_DEF[k];
+const MSG_DEF_F = {
+  encourage: ['يا {الاسم}، أنتِ قادرة على الأفضل! جرّبي جولة اليوم وخلّينا نشوف إبداعج 💪', 'بداية حلوة يا {الاسم}، استمري وكل يوم بتتحسنين أكثر'],
+  praise: ['أحسنتِ يا {الاسم}! جمعتي {النقاط} نقطة وترتيبج {الترتيب} في الصف 🌟', 'فخورة فيج يا {الاسم}، أداؤج مميز في التحدي 👏'],
+  advice: ['يا {الاسم}، راجعي أخطاءج من «تدرّبي على أخطائك» قبل الجولة القادمة', 'يا {الاسم}، اقرئي السؤال كامل قبل ما تختارين، الدقة أهم من السرعة']
+};
+/* v1102: default templates follow the recipients (all girls → feminine); custom templates stay as the teacher wrote them */
+const tplList = (k, f) => (((T.settings || {}).msg_tpl || {})[k]) || ((f === undefined ? MS.to.length && MS.to.every(x => x.f) : f) ? MSG_DEF_F[k] : MSG_DEF[k]);
 const fillTpl = (s, st) => s.replace(/\{الاسم\}/g, fmtStu(st.name, 'first')).replace(/\{النقاط\}/g, st.pts != null ? st.pts : 0).replace(/\{الترتيب\}/g, st.rank || '—').replace(/\{الصف\}/g, st.cls || '');
 function tMsgTpl(){
-  view('قوالب الرسائل', Object.keys(MSG_K).map(k => sGrp(MSG_K[k][2] + ' ' + MSG_K[k][0], tplList(k).map((s, i) => sRow({ act: 'mt-edit', attrs: `data-k="${k}" data-i="${i}"`, label: `<span class="mt-txt">${esc(s)}</span>` }))
+  view('قوالب الرسائل', Object.keys(MSG_K).map(k => sGrp(MSG_K[k][2] + ' ' + MSG_K[k][0], tplList(k, false).map((s, i) => sRow({ act: 'mt-edit', attrs: `data-k="${k}" data-i="${i}"`, label: `<span class="mt-txt">${esc(s)}</span>` }))
       .concat(`<button class="set-row" data-act="mt-edit" data-k="${k}" data-i="-1"><span class="set-ic" style="background:#34C759">${ic('plus')}</span><span class="grow" style="color:var(--primary)">إضافة قالب</span></button>`))).join('') +
     sGrp('تلقائي', [swRow({ k: 'msg_auto', label: 'تقدير تلقائي للثلاثة الأوائل', sub: 'يوصلهم أول قالب تقدير لما يخلص التحدي' })],
       'تقدر تستخدم بالقوالب: {الاسم} و{النقاط} و{الترتيب} و{الصف}، وتتعبى تلقائياً لكل طالب.'), 'settings', '', '#/t/sset');
 }
 ACTS['mt-edit'] = t => {
-  const k = t.dataset.k, i = Number(t.dataset.i), s = i >= 0 ? tplList(k)[i] : '';
+  const k = t.dataset.k, i = Number(t.dataset.i), s = i >= 0 ? tplList(k, false)[i] : '';
   modal(`<h3>${i >= 0 ? 'تعديل قالب' : 'قالب جديد'} · ${MSG_K[k][0]}</h3><form class="col" data-form="mt-save" data-k="${k}" data-i="${i}"><textarea class="input" name="b" rows="4" maxlength="500" required>${esc(s)}</textarea>
     <div class="lv-chips">${['{الاسم}', '{النقاط}', '{الترتيب}', '{الصف}'].map(x => `<button type="button" data-act="mt-ins" data-v="${x}">${x}</button>`).join('')}</div>
     <button class="btn" type="submit">حفظ</button>${i >= 0 ? `<button type="button" class="btn soft dng-t" data-act="mt-del" data-k="${k}" data-i="${i}">${ic('trash')} حذف القالب</button>` : ''}</form>`);
 };
 ACTS['mt-ins'] = t => { const ta = t.closest('form').querySelector('textarea'), p = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, p) + t.dataset.v + ta.value.slice(p); ta.focus(); };
 async function saveTpl(k, list){ const all = Object.assign({}, (T.settings || {}).msg_tpl || {}); all[k] = list; await saveSettings({ msg_tpl: all }); }
-ACTS['mt-save'] = async f => { const k = f.dataset.k, i = Number(f.dataset.i), l = tplList(k).slice(), v = f.b.value.trim(); if (!v) return; if (i >= 0) l[i] = v; else l.push(v); await saveTpl(k, l); closeModals(); rerender(); };
-ACTS['mt-del'] = async t => { const k = t.dataset.k, l = tplList(k).slice(), i = Number(t.dataset.i);
+ACTS['mt-save'] = async f => { const k = f.dataset.k, i = Number(f.dataset.i), l = tplList(k, false).slice(), v = f.b.value.trim(); if (!v) return; if (i >= 0) l[i] = v; else l.push(v); await saveTpl(k, l); closeModals(); rerender(); };
+ACTS['mt-del'] = async t => { const k = t.dataset.k, l = tplList(k, false).slice(), i = Number(t.dataset.i);
   if (!await ask('سيُحذف هذا القالب من رسائلك الجاهزة. الرسائل المرسلة سابقاً لا تتأثر.', { title: 'حذف القالب؟', ok: 'حذف', danger: true, safe: true })) return;
   l.splice(i, 1);
   try { await saveTpl(k, l); } catch(e){ return toast('تعذّر حذف القالب. حاول مجدداً'); }
@@ -8658,7 +9320,7 @@ ACTS['ms-tpl'] = async t => {
 };
 ACTS['ms-send'] = async f => {
   const b = f.b.value.trim(); if (!b) return;
-  const rows = MS.to.map(s => ({ student_id: s.id, kind: MS.kind, body: MS.to.length === 1 ? b : fillTpl(b, s) }));
+  const rows = MS.to.map(s => { let t = b; const di = MS.i >= 0 && !MS.dirty && MS.to.length > 1 ? MSG_DEF[MS.kind].indexOf(b) : -1; if (di >= 0 && s.f) t = MSG_DEF_F[MS.kind][di]; return { student_id: s.id, kind: MS.kind, body: MS.to.length === 1 ? b : fillTpl(t, s) }; });
   const btn = f.querySelector('button[type=submit]'); if (btn.disabled) return; const lbl = btn.innerHTML; btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
   const { error } = await sb.from('messages').insert(rows); btn.disabled = false; btn.innerHTML = lbl;
   if (error) return toast(/relation|does not exist|schema cache/i.test(error.message || '') ? 'ميزة الرسائل غير مفعّلة بعد. تواصل مع الدعم' : 'تعذّر الإرسال، تأكد من الاتصال وحاول مجدداً. نصك محفوظ.');
@@ -8671,8 +9333,8 @@ async function autoPraise(classId, compId, rows){
     const done = (T.settings || {}).msg_done || []; if (done.includes(compId)) return;
     const top = rows.filter(r => r.pts > 0 && r.id).sort((a, b) => (a.r || 99) - (b.r || 99) || b.pts - a.pts).slice(0, 3);
     if (!top.length) return;
-    const tpl = tplList('praise')[0] || MSG_DEF.praise[0];
-    const { error } = await sb.from('messages').insert(top.map((r, i) => ({ student_id: r.id, kind: 'praise', body: fillTpl(tpl, { name: r.name, pts: r.pts, rank: r.r || i + 1, cls: r.cls }) })));
+    const fOf = r => { const st = Object.values(CL.students || {}).flat().find(x => x.id === r.id); return stF(st); };
+    const { error } = await sb.from('messages').insert(top.map((r, i) => ({ student_id: r.id, kind: 'praise', body: fillTpl(tplList('praise', fOf(r))[0] || MSG_DEF.praise[0], { name: r.name, pts: r.pts, rank: r.r || i + 1, cls: r.cls }) })));
     if (error) return;
     await saveSettings({ msg_done: done.concat(compId).slice(-200) }); toast('وصل التقدير للثلاثة الأوائل 🌟');
   } catch(e){}
@@ -8727,7 +9389,7 @@ ACTS['rs-pick'] = async t => {
 /* ---- question settings: curricula library + defaults ---- */
 const STAGE_AR = { primary: 'ابتدائي', middle: 'متوسط', secondary: 'ثانوي', university: 'جامعة' };
 const STAGE_GRADES = { primary: [1, 2, 3, 4, 5], middle: [6, 7, 8, 9], secondary: [10, 11, 12], university: [1, 2, 3, 4] };
-const DIFF = [['beginner', 'مبتدئ', '2 سهل · 2 متوسط'], ['normal', 'متوسط', '1 سهل · 2 متوسط · 1 صعب'], ['advanced', 'متقدم', '2 متوسط · 2 صعب'], ['adaptive', 'حسب مستوى الطالب', 'تتغير الأسئلة حسب أداء كل طالب']];
+const DIFF = [['beginner', 'سهل', '2 سهل · 2 متوسط'], ['normal', 'متوسط', '1 سهل · 2 متوسط · 1 صعب'], ['advanced', 'صعب', '2 متوسط · 2 صعب'], ['adaptive', 'حسب مستوى الطالب', 'تتغير الأسئلة حسب أداء كل طالب']];
 const CU = { list: [], loaded: false, form: null };
 async function loadCurricula(force){
   if (CU.loaded && !force) return CU.list;
@@ -8921,7 +9583,16 @@ ACTS['st-export'] = async () => {
     XLSX.writeFile(wb, 'بيانات-تحدي-الدقيقة.xlsx');
   } catch(e){ toast(errMsg(e)); }
 };
-ACTS['st-bio-off'] = async () => { if (await ask('تدخل بكلمة المرور مثل قبل.', { title: 'إيقاف Face ID؟', ok: 'إيقاف' })) { await bioOff(); LS.set('mc_bio_no', '1'); toast('انوقف'); tAccount(); } };
+/* v1078 (Khalid «فعلت البصمة وما يطلع»): Face ID login could only be turned on from the one-time offer after a password login; once refused (or after «قفل التطبيق بالوجه», a different thing) there was no way back. */
+ACTS['st-bio-on'] = async () => {
+  if (!(await bioAvail())) return toast('فعّل ' + bioNm() + ' من إعدادات الجهاز أول');
+  const pw = await ask('اكتب كلمة المرور مرة وحدة، وبعدها تدخل بالوجه أو البصمة.', { title: 'الدخول ' + bioBy(), input: '', pw: 1, dir: 'ltr', ok: 'فعّل', danger: false }); if (!pw) return;
+  const email = T.user && T.user.email; const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+  if (error) return toast('كلمة المرور غلط');
+  try { await BIO().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة' }); } catch(e){ return; }
+  if (await bioSave(email, pw)) { LS.del('mc_bio_no'); toast('تفعّل الدخول بالبصمة ✓'); tAccount(); } else toast('ما قدرنا نفعّله، جرّب مرة ثانية');
+};
+ACTS['st-bio-off'] = async () => { if (await ask('تدخل بكلمة المرور مثل قبل.', { title: 'إيقاف ' + bioNm() + '؟', ok: 'إيقاف' })) { await bioOff(); LS.set('mc_bio_no', '1'); toast('انوقف'); tAccount(); } };
 ACTS['st-logout-ask'] = async () => { if (await ask('تسجيل الخروج من الحساب؟')) ACTS['t-logout'](); };
 ACTS['t-save-name'] = async f => {
   const name = f.name.value.trim();
@@ -8945,8 +9616,15 @@ async function studentJoin(code){
   try {
     const info = await rpc('class_join_info', { p_join: code });
     setTheme(info.style || 'mid'); LS.set('mc_theme', info.style || 'mid');
-    Object.assign(JN, { code, info, first: '', fam: '' });
-    jnRender((info.names || []).some(n => !n.taken) ? 'list' : 'form');
+    /* v1099: a student already signed in on this device (saved profile for this class + her name is taken) goes straight home,
+       e.g. reopening the class link after the net dropped mid-round, instead of a join list where her name is now hidden */
+    /* v1185: names come masked («محمد ع. ع.»), so a saved profile of this class is enough to go home */
+    { const mine = profs().filter(p => !p.solo && p.cls === info.class);
+      if (mine.length === 1) { const p = mine[0]; S.token = p.token; LS.set('mc_token', p.token); if (p.code) LS.set('mc_code', p.code); history.replaceState(null, '', '#/s'); return loadHome(); } }
+    /* 2026-12-07 (Khalid «طبّقها»): a closed list still shows the names that have a secret (pictures / PIN), locked, so they can sign in with it */
+    if (info.closed) { try { info.sec = await rpcT('class_secret_names', { p_join: code }, 6000) || []; } catch(e){ info.sec = []; } if (info.sec.length) secPre(); }
+    Object.assign(JN, { code, info, first: '', fam: '', merge: null, soloAsk: null, mv: null, mvFrom: null });
+    jnRender(info.closed ? 'closed' : (info.names || []).length ? 'list' : 'form'); try { if ((info.names || []).some(n => n.taken)) secPre(); } catch(e){} /* v1236 (Khalid: Farah's girls «ما نشوف أسماءنا»): taken names stay in the list with a lock, tap → personal code or ask the teacher */
   } catch(e){
     // not a class code: maybe the student's personal code typed in «انضم» → normal login
     if (/invalid_join/.test((e && e.message) || '') && code.length === 6) { location.hash = '#/c/' + code; return; }
@@ -8955,28 +9633,39 @@ async function studentJoin(code){
 }
 function jnRender(step){
   JN.step = step;
-  const i = JN.info, head = `<div class="hero jn-h">${LOGO}<p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + esc(i.teacher) : ''}</p></div>`;
+  const i = JN.info, head = `<div class="hero jn-h"><div class="jn-lg lg-rays"><img class="lg" src="img/intro-a.webp?v=2" decoding="sync" alt="60s" draggable="false"></div><p>صف <b>${esc(i.class)}</b>${i.teacher ? ' · ' + (/^(أ\.|ا\.|د\.|الأستاذ|أستاذ|استاذ|المعلم|معلم)/.test(i.teacher) ? '' : 'أ. ') + '<bdi>' + esc(i.teacher) + '</bdi>' : ''}</p></div>`;
   let b = '';
-  if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.map(n => `<button class="jn-n${n.taken ? ' off' : ''}" data-act="${n.taken ? 'jn-locked' : 'jn-pick'}" data-id="${n.id}">${esc(n.name)}${n.taken ? ' 🔒' : ''}</button>`).join('')}</div>
-    <button class="link" data-act="jn-form">اسمي مو موجود ‹</button></div>`;
+  /* v1095 (Khalid 👍): names already taken were hidden (v1236: shown again with a lock); a student who joined before comes back with her personal code */
+  /* v1096 (Khalid «نطبق رقم ١»): a class with a name list has no «اسمي مو موجود»; the student asks the teacher to add her */
+  const who = /[ء-ي]/.test(i.teacher || '') ? esc(String(i.teacher).replace(/^(أ\.|ا\.)\s*/, '')) : 'معلمك';
+  const tk = (i.names || []).some(n => n.taken), back = tk ? '<button class="link jn-back" data-act="jn-code">دخلت قبل؟ ادخل برمزك ‹</button>' : '';
+  if (step === 'list') b = `<div class="card col"><b class="jn-q">اختر اسمك</b><div class="jn-names">${i.names.map(n => n.taken ? `<button class="jn-n tk" data-act="jn-locked" data-id="${n.id}"><i aria-hidden="true">🔒</i>${esc(n.name)}</button>` : `<button class="jn-n" data-act="jn-pick" data-id="${n.id}">${esc(n.name)}</button>`).join('')}</div>
+    <p class="sub center jn-ask">اسمك مو موجود؟ كلّم ${who} عشان ينضاف</p>${back}</div>`;
+  /* v1185 (Khalid): the name list closes 3 days after the teacher's last added name; late students use their personal code */
+  else if (step === 'closed') b = `<div class="card col center"><b class="jn-q">قائمة الأسماء انقفلت</b><p class="sub jn-ask">ادخل برمزك الخاص. وإذا ما عندك رمز، اطلبه من ${who}.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>` + ((i.sec || []).length ? `<div class="card col"><b class="jn-q">دخلت قبل بصورك أو رقمك السري؟</b><div class="jn-names">${i.sec.map(n => `<button class="jn-n tk" data-act="jn-locked" data-id="${n.id}"><i aria-hidden="true">🔒</i>${esc(n.name)}</button>`).join('')}</div></div>` : '');
+  else if (step === 'full') b = `<div class="card col center"><b class="jn-q">كل أسماء الصف انختارت</b><p class="sub jn-ask">إذا دخلت قبل، ادخل برمزك. وإذا اسمك مو موجود، كلّم ${who} عشان ينضاف.</p><button class="btn" data-act="jn-code">ادخل برمزك</button></div>`;
   else if (step === 'form') b = `<form class="card col" data-form="jn-next"><b class="jn-q">اسمك؟</b>
     <div class="field"><label for="jn-f">اسمك الأول</label><input class="input jn-in" id="jn-f" name="first" required maxlength="25" autocomplete="off" value="${esc(JN.first)}"></div>
     <div class="field"><label for="jn-l">اسم العائلة</label><input class="input jn-in" id="jn-l" name="fam" required maxlength="25" autocomplete="off" value="${esc(JN.fam)}"></div>
-    <div id="jerr"></div><button class="btn" type="submit">التالي</button></form>`;
+    <div id="jerr"></div><button class="btn" type="submit">التالي</button>${back}</form>`;
   else if (step === 'confirm') b = `<div class="card col center"><p class="sub">اسمك:</p><div class="jn-name">${esc(JN.name)}</div><b class="jn-q">صح؟</b>
     <div id="jerr"></div><button class="btn" data-act="jn-go">نعم صح ✓</button><button class="btn soft" data-act="${JN.pick ? 'jn-list' : 'jn-form'}">لا، أعدّل</button></div>`;
-  $app.innerHTML = head + '<div class="pad col">' + b + '</div>';
+  $app.innerHTML = head + '<div class="pad col">' + b + '<button class="link jn-back" data-act="jn-out" style="align-self:center;margin-top:6px">‹ رجوع لصفحة الدخول</button></div>';
   $app.querySelectorAll('.jn-in').forEach(el => el.addEventListener('input', () => { const raw = el.value.replace(/ک/g, 'ك').replace(/[یى](?=\S)/g, 'ي').replace(/ی/g, 'ى'), lat = /[A-Za-z]/.test(raw), v = raw.replace(/[^ء-ي ]/g, '').replace(/\s{2,}/g, ' '); if (v !== el.value) el.value = v;
     let h = el.parentNode.querySelector('.jn-hint'); if (lat && !h) { h = document.createElement('div'); h.className = 'jn-hint'; h.textContent = 'اكتب اسمك بالعربي (غيّر لوحة المفاتيح 🌐)'; el.after(h); } else if (!lat && h && v) h.remove(); }));
   const f = document.getElementById('jn-f'); if (f && !f.value) setTimeout(() => f.focus(), 60);
 }
-ACTS['jn-locked'] = t => { const n = JN.info.names.find(x => x.id === t.dataset.id); if (!n) return; JN.lock = n;
-  modal(`<form class="col" data-form="jn-unlock"><h3>هذا اسمك؟</h3><p class="sub">«${esc(n.name)}» دخل من جهاز ثاني. اكتب رمزك الخاص عشان تدخل من هذا الجهاز.</p>
+/* 2026-12-07: a name with a secret (pictures or PIN) opens that first; no secret → the personal code as before */
+ACTS['jn-locked'] = async t => { const n = (JN.info.names || []).concat(JN.info.sec || []).find(x => x.id === t.dataset.id); if (!n || JN.lkBusy) return; JN.lock = n; JN.lkBusy = 1;
+  let k = null; try { k = await rpcT('student_secret_kind', { p_join: JN.code, p_student: n.id }, 6000); } catch(e){} JN.lkBusy = 0;
+  if (k && k.kind) return secLogin(n, k.kind); jnLockCode(); };
+function jnLockCode(){ const n = JN.lock; if (!n) return;
+  modal(`<form class="col" data-form="jn-unlock"><h3>هذا اسمك؟</h3><p class="sub">«${esc(n.name)}» دخل قبل من جهاز ثاني. إذا هذا انت، اكتب رمزك الخاص وتكمل بنفس نقاطك.</p>
     <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
     <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
-    <p class="sub center">ما تعرف رمزك؟ اسأل معلمك، يلقاه في صفحة الصف عند اسمك.</p>
+    <p class="sub center jn-lkh">ما تعرف رمزك؟ اطلب من معلمك يضغط على اسمك في صفحة الصف ← «فك الجهاز»، وبعدها اختر اسمك من جديد ونقاطك ما تضيع.</p>
     <button type="button" class="btn soft jn-claim" data-act="jn-claim">😟 هذا اسمي وما دخلت!</button></form>`);
-  setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); };
+  setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); }
 /* v489 wrong name: the real student tells the teacher (sql/name_claim.sql) */
 ACTS['jn-claim'] = async () => { const n = JN.lock; if (!n) return;
   try { await rpc('student_claim', { p_join: JN.code, p_student: n.id }); } catch(e){}
@@ -8988,6 +9677,16 @@ ACTS['jn-unlock'] = async f => { const code = f.code.value.toUpperCase().replace
     if (!r.student || r.student.id !== JN.lock.id) { box.innerHTML = '<div class="err" role="alert">هذا الرمز مو لهذا الاسم</div>'; btn.disabled = false; return; }
     closeModals(); profAdd({ token: r.token, name: r.student.name, cls: r.class && r.class.name, code }); history.replaceState(null, '', '#/s'); loadHome();
   } catch(e){ box.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; btn.disabled = false; } };
+/* v1114 (Khalid «علقت في التطبيق»): a way out of the class join screen */
+ACTS['jn-out'] = () => { history.replaceState(null, '', '#/s'); if (S.token) loadHome(); else studentLogin(); };
+ACTS['jn-code'] = () => { modal(`<form class="col" data-form="jn-code-go"><h3>ادخل برمزك</h3><p class="sub">إذا دخلت قبل من جهاز ثاني، اكتب رمزك الخاص وترجع لنقاطك.</p>
+    <input class="input jn-code" name="code" maxlength="6" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="ABC123" required>
+    <div id="jlerr"></div><button class="btn" type="submit">ادخل</button>
+    <p class="sub center jn-lkh">${JN.step === 'closed' ? 'ما تعرف رمزك؟ اطلب رمزك الخاص من معلمك واكتبه هني، ونقاطك ما تضيع.' : 'ما تعرف رمزك؟ اطلب من معلمك يضغط على اسمك في صفحة الصف ← «فك الجهاز»، وبعدها اختر اسمك من جديد ونقاطك ما تضيع.'}</p></form>`); /* 2026-12-07 (ChatGPT review, checked): a closed list has no names to pick, so the closed hint asks for the code instead */
+  setTimeout(() => { const i = document.querySelector('.jn-code'); if (i) i.focus(); }, 60); };
+ACTS['jn-code-go'] = f => { const code = normCode(f.code.value).toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length < 6) { document.getElementById('jlerr').innerHTML = '<div class="err">اكتب الرمز كامل (6 خانات)</div>'; return; }
+  closeModals(); location.hash = '#/c/' + code; };
 ACTS['jn-form'] = () => { JN.pick = null; jnRender('form'); };
 ACTS['jn-list'] = () => { JN.pick = null; jnRender('list'); };
 ACTS['jn-pick'] = t => { const n = JN.info.names.find(x => x.id === t.dataset.id); if (!n) return; JN.pick = n.id; JN.name = n.name; jnRender('confirm'); };
@@ -8997,10 +9696,25 @@ ACTS['jn-next'] = f => {
   if (JN.first.length < 2 || JN.fam.length < 2) { box.innerHTML = '<div class="err" role="alert">اكتب اسمك الأول واسم العائلة</div>'; return; }
   JN.pick = null; JN.name = JN.first + ' ' + JN.fam; jnRender('confirm');
 };
+/* v1077 (Khalid «اي نعم كمل» 2026-12-03): a no-code player on this phone who joins a class is asked once whether to carry his islands progress into the class account (rpc student_join_solo, sql/solo_to_class.sql) */
+function jnSolo(){ const a = profs(); return a.find(p => p.solo && p.token === S.token) || a.find(p => p.solo) || null; }
+async function jnSoloAsk(sp, t){ JN.soloAsk = sp; let lv = '';
+  try { const h = arH(await rpc('arena_home', { p_token: sp.token })); if (h && h.lvl && (h.games || 0) > 0) lv = 'الجزيرة ' + (kwCur(h.lvl.n) + 1) + ' من 9 · ' + (h.games || 0) + ' جولة'; } catch(e){}
+  modal('<div class="col center jn-so"><h3>عندك حساب على هالجهاز</h3><p class="sub">لعبت قبل بدون رمز باسم</p><div class="jn-so-c"><b dir="ltr">' + esc(nkT(sp.name || '')) + '</b>' + (lv ? '<small>' + esc(lv) + '</small>' : '') + '</div><p class="sub">ننقل تقدمك (مستواك ونقاطك وشخصيتك) لحسابك بالصف؟</p><button class="btn" data-act="jn-so" data-v="1">انقل تقدمي</button><button class="btn ghost" data-act="jn-so" data-v="0">لا، أبدأ من جديد</button></div>'); }
+ACTS['jn-so'] = t => { JN.merge = t.dataset.v === '1'; closeModals(); const b = $app.querySelector('[data-act="jn-go"]'); if (b) ACTS['jn-go'](b); };
+/* v1085 (Khalid «رقم ٣»): a class student who enters a HIGHER grade's class code can move with the same account (sql/move_class.sql); same/lower grade keeps the normal multi-class join */
+function jnMoveFrom(){ const cp = profs().find(p => !p.solo && p.token === S.token && p.cls) || profs().find(p => !p.solo && p.cls); if (!cp) return null; const a = nwGrade({ name: cp.cls }), b = nwGrade({ name: JN.info.class }); return a && b && b > a && cp.cls !== JN.info.class ? cp : null; }
+ACTS['jn-mv'] = t => { JN.mv = t.dataset.v === '1' ? JN.mvFrom : false; closeModals(); const b = $app.querySelector('[data-act="jn-go"]'); if (b) ACTS['jn-go'](b); };
 ACTS['jn-go'] = async t => {
-  if (t.disabled) return; t.disabled = true; t.textContent = 'لحظة…';
+  if (t.disabled) return;
+  if (JN.merge == null) { const sp = jnSolo(); if (sp) return jnSoloAsk(sp, t); }
+  if (JN.mv == null && !JN.merge) { const cp = jnMoveFrom(); if (cp) { JN.mvFrom = cp; return modal('<div class="col center jn-so"><h3>انتقلت لهالصف؟</h3><p class="sub">أنت الحين في «' + esc(cp.cls) + '». ننقل حسابك لصف «' + esc(JN.info.class) + '» بنفس مستواك ونقاطك؟</p><button class="btn" data-act="jn-mv" data-v="1">انقلني بنفس حسابي</button><button class="btn ghost" data-act="jn-mv" data-v="0">لا، أضيف الصف بس</button></div>'); } }
+  t.disabled = true; t.textContent = 'لحظة…';
   try {
-    const r = await rpc('student_join', { p_join: JN.code, p_name: JN.pick ? null : JN.name, p_student: JN.pick || null, p_device: devId() });
+    const sp = JN.merge ? JN.soloAsk : null, mv = JN.mv || null;
+    const r = await rpc(mv ? 'student_move_class' : sp ? 'student_join_solo' : 'student_join', Object.assign({ p_join: JN.code, p_name: JN.pick ? null : JN.name, p_student: JN.pick || null, p_device: devId() }, sp ? { p_solo: sp.token } : {}, mv ? { p_old: mv.token } : {}));
+    if (r.moved && mv) { profSave(profs().filter(p => p.token !== mv.token)); toast('انتقلت لصفك الجديد بنفس حسابك ✓'); }
+    if (r.merged && sp) { profSave(profs().filter(p => p.token !== sp.token)); try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); if (l && l.token === sp.token) LS.del('mc_solo_last'); } catch(e){} S.solo = false; AR.h = null; toast('نقلنا تقدمك لحسابك بالصف ✓'); }
     profAdd({ token: r.token, name: r.student.name, cls: r.class.name, code: r.code });
     history.replaceState(null, '', '#/s'); loadHome();
   } catch(e){ const box = document.getElementById('jerr'), dt = String(e && e.message || '').match(/device_taken:(.+)/);
@@ -9029,6 +9743,7 @@ function route(){
   else if (h.indexOf('#/c/') === 0) { S.preCode = dcu(h.slice(4)); history.replaceState(null, '', '#/s'); studentLogin(); }
   else studentRoute();
 }
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || t.dataset.rt || !t.src || /^(data|blob):/.test(t.src)) return; t.dataset.rt = '1'; setTimeout(() => { t.src = t.src + (t.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + (Date.now() % 1e6); }, 500); }, true);
 window.addEventListener('hashchange', () => { saveUI(); route(); });
 /* remember where the user was, restore on reopen */
 function saveUI(){
@@ -9160,9 +9875,19 @@ if ('serviceWorker' in navigator) {
   let reloaded = false, had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!had) { had = true; return; }
-    if (reloaded) return;
-    if (document.getElementById('app').querySelector('.play, .qbox, .timer')) return;
-    reloaded = true; try { if (!document.body.classList.contains('wide') && S.token && S.tab) sessionStorage.setItem('mc_stab', S.tab); } catch(e){} location.reload();
+    if (reloaded) return; reloaded = true;
+    /* v1193 (ChatGPT review 9): check that a reload is safe right before it happens (also after coming back from the background), and retry on the next screen change instead of giving up.
+       Not safe: a round or its result/waiting screen, the opponent search/VS screen, an open sheet with typing, or a teacher form with unsaved text. v1072: never reload while iOS has the app hidden. */
+    const busy = () => { const a = document.getElementById('app'); if (!a) return false;
+      if (a.querySelector('.play, .qbox, .timer, .ar-fd, .ar-wait, .ar-vs2, .ar-vsbot, .ar-res')) return true;
+      if (document.querySelector('.modal input:not([type=checkbox]):not([type=radio]), .modal textarea')) return true;
+      const f = document.activeElement; if (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) return true;
+      return [...document.querySelectorAll('#app input:not([type=checkbox]):not([type=radio]):not([type=search]), #app textarea')].some(i => i.value !== i.defaultValue); };
+    const go = () => { if (document.hidden || busy()) return;
+      ['visibilitychange', 'hashchange'].forEach(e => (e === 'hashchange' ? window : document).removeEventListener(e, later)); clearInterval(tk);
+      try { if (!document.body.classList.contains('wide') && S.token && S.tab) sessionStorage.setItem('mc_stab', S.tab); } catch(e){} location.reload(); };
+    const later = () => setTimeout(go, 400); let tk = 0;
+    document.addEventListener('visibilitychange', later); window.addEventListener('hashchange', later); tk = setInterval(go, 20000); go();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
     const chk = () => reg.update().catch(() => {});
@@ -9189,7 +9914,7 @@ if ('serviceWorker' in navigator) {
    the teacher. Optional memory games (same mini-games as the round). Nothing is saved to the server. ===== */
 const BD = { T: 2, split: 'rand', lv: 1, rn: 1, mg: false, teams: [], qs: [], st: 'teams', gen: 0 };
 const BD_LV = [[3, 20, '3 أسئلة', '20 ثانية · ابتدائي'], [4, 15, '4 أسئلة', '15 ثانية · متوسط'], [6, 10, '6 أسئلة', '10 ثواني · تحدي']];
-const BD_COL = [['الأحمر', '#FF453A'], ['الأزرق', '#0A84FF'], ['الأصفر', '#FFD60A'], ['الأخضر', '#30D158']];
+const BD_COL = [['الفريق الأول', '#FF453A'], ['الفريق الثاني', '#0A84FF'], ['الفريق الثالث', '#FFD60A'], ['الفريق الرابع', '#30D158']];
 const BD_MG = ['squares', 'seq', 'pairs', 'where', 'cups', 'diff', 'path', 'digits'];
 const bdTouch = () => (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
 function bdOpts(){
@@ -9216,15 +9941,15 @@ ACTS['bd-set-rn'] = t => { BD.rn = Number(t.dataset.v); nwRender(); };
 ACTS['bd-set-mg'] = () => { BD.mg = !BD.mg; nwRender(); };
 function bdShuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function bdSplit(){
-  const st = bdShuffle(BD.students.slice());
-  BD.teams = BD_COL.slice(0, BD.T).map(c => ({ n: c[0], c: c[1], m: [], s: 0 }));
+  const ab = new Set(BD.absent || []), st = bdShuffle(BD.students.filter(x => !ab.has(x.id)));
+  const nm = BD.names || []; BD.teams = BD_COL.slice(0, BD.T).map((c, i) => ({ n: nm[i] || c[0], c: (BD.cols || [])[i] || c[1], m: [], s: 0 }));
   st.forEach((x, i) => BD.teams[i % BD.T].m.push(x));
 }
 ACTS['bd-go'] = async t => {
   if (BD.busy) return; BD.busy = true; t.setAttribute('aria-busy', 'true');
   try {
     const cus = NW.cus || (NW.cu ? [NW.cu] : []), gts = (NW.gtypes || []).filter(k => k !== 'memory');
-    const sel = 'id,body,options,correct_index,curriculum_id,lesson,payload,qtype';
+    const sel = 'id,body,options,correct_index,curriculum_id,lesson,payload,qtype,image';
     const ors = gts.length ? ['qtype.in.(' + gts.join(',') + ')'] : []; /* v379: curriculum lessons come from the ✓ on the questions page, never auto-picked */
     const qa = sb.from('questions').select(sel).is('owner_id', null).eq('status', 'approved').or(ors.join(',') || 'qtype.in.(general,quick)').limit(3000);
     const qb = sb.from('questions').select(sel).eq('owner_id', T.user.id).eq('status', 'approved').limit(2000);
@@ -9239,79 +9964,749 @@ ACTS['bd-go'] = async t => {
     let pool = [...(a.data || []), ...(b.data || []), ...cq2].filter(q => Array.isArray(q.options) && q.options.length >= 2 && !(q.payload && (q.payload.kind === 'order' || q.payload.kind === 'game')) &&
       ((q.qtype || 'curriculum') === 'curriculum' ? cuSet.has(q.curriculum_id) && (!les[q.curriculum_id] || les[q.curriculum_id].includes(q.lesson)) : gts.includes(q.qtype)));
     const seen = new Set(); pool = pool.filter(q => !seen.has(q.id) && seen.add(q.id));
-    BD.students = (s.data || []).filter(x => x.approved !== false).map(x => ({ id: x.id, n: String(x.name || '').trim(), ok: 0 }));
+    BD.absent = []; BD.students = (s.data || []).filter(x => x.approved !== false).map(x => ({ id: x.id, n: String(x.name || '').trim(), ok: 0 }));
     if (BD.students.length < BD.T) { toast('يحتاج ' + BD.T + ' طلاب على الأقل في الصف'); return; }
     if (pool.length < 4) { toast('ما فيه أسئلة كافية لهذي المادة أو الدروس'); return; }
-    BD.qs = bdShuffle(pool); BD.qi = 0; bdSplit(); BD.st = 'teams'; BD.gen++; bdDraw();
+    { const isC = q => (q.qtype || 'curriculum') === 'curriculum', cq = bdShuffle(pool.filter(isC)), gq = bdShuffle(pool.filter(q => !isC(q)));
+      /* v1033 (Khalid): extras mix like the daily challenge, 1 extra after every 3 subject questions */
+      if (cq.length >= 4 && gq.length) { const out = []; cq.forEach((q, i) => { out.push(q); if (i % 3 === 2 && gq.length) out.push(gq.shift()); }); BD.qs = out; } else BD.qs = cq.length >= 4 ? cq : bdShuffle(pool); }
+    BD.qi = 0; bdSplit(); BD.st = 'teams'; BD.gen++; bdDraw();
   } catch(e){ toast(errMsg(e)); }
   finally { BD.busy = false; t.removeAttribute('aria-busy'); }
 };
-function bdTop(){ return `<div class="bd-top">${BD.teams.map((t, i) => `<div class="bd-sc${BD.st === 'q' && i === BD.turn ? ' turn' : ''}" style="--c:${t.c}"><span>${t.n}</span><em>${t.s}</em></div>`).join('')}</div>`; }
+function bdTop(){ return `<div class="bd-top">${BD.teams.map((t, i) => `<div class="bd-sc${i < Math.floor(BD.T / 2) || (BD.T === 3 && i === 0) ? ' r' : ''}${BD.st === 'q' && i === bdNow() ? ' turn' : ''}" style="--c:${t.c}"><span>${t.n}</span><em data-i="${i}">${(BD.shown || [])[i] != null ? BD.shown[i] : t.s}</em></div>`).join('')}</div>`; }
+/* v1048 (Khalid «الدرجة مفاجأة بدون موشن»): scores count up with a pop instead of jumping */
+function bdRoll(){ BD.shown = BD.shown || []; document.querySelectorAll('.bd-sc em[data-i]').forEach(e => { const i = Number(e.dataset.i), to = BD.teams[i] ? BD.teams[i].s : 0, from = BD.shown[i] != null ? BD.shown[i] : to; BD.shown[i] = to; if (from === to) return;
+  const sc = e.closest('.bd-sc'); sc && sc.classList.remove('gain'); void e.offsetWidth; sc && sc.classList.add('gain'); const t0 = performance.now(), d = 900;
+  const f = n => { const k = Math.min(1, (n - t0) / d), v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (e.isConnected) e.textContent = v; if (k < 1) requestAnimationFrame(f); }; setTimeout(() => requestAnimationFrame(f), 350); }); }
 function bdDraw(){
   const L = BD_LV[BD.lv]; let h = '';
   if (BD.st === 'teams') {
-    h = `<h2 class="bd-h">الفرق</h2>${BD.split === 'me' ? '<p class="bd-sub">اضغط اسم الطالب وينتقل للفريق اللي بعده</p>' : ''}
-      <div class="bd-teams">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b>فريق ${t.n} <small>${t.m.length}</small></b><div>${t.m.map(x => `<button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div></div>`).join('')}</div>
-      <div class="bd-acts">${BD.split === 'rand' ? '<button class="btn soft" data-act="bd-reshuf">🎲 قسّمهم من جديد</button>' : ''}<div class="bd-foot"><button type="button" class="nw-bk" data-act="bd-x" aria-label="رجوع">${ic('back')}</button><button class="btn" data-act="bd-start">▶ ابدأ · ${BD.T * BD.rn === 2 ? 'جولتين' : BD.T * BD.rn + ' جولات'}</button></div></div>`;
+    h = `<div class="bd-th"><button type="button" class="bd-tb" data-act="bd-x" aria-label="رجوع">${ic('back')}</button><div class="bd-tt"><h2 class="bd-h">الفرق</h2><p class="bd-sub">اضغط اسم أي طالب ينتقل ${BD.T === 2 ? 'للفريق الثاني' : 'للفريق اللي بعده'}</p></div><button type="button" class="bd-rs" data-act="bd-reshuf">🎲 قسّمهم من جديد</button></div>
+      <div class="bd-teams bd-t2" data-n="${BD.T}">${BD.teams.map((t, i) => `<div class="bd-tm" style="--c:${t.c}"><b><button type="button" class="bd-col" data-act="bd-cp" data-t="${i}" style="--c:${t.c}" aria-label="لون الفريق"></button>${BD.ed === i ? `<input class="bd-tin" type="text" maxlength="16" value="${esc(t.n)}" data-change="bd-tname" data-t="${i}" aria-label="اسم الفريق" autofocus>` : `<span class="bd-tname">${esc(t.n)}</span><button type="button" class="bd-pen" data-act="bd-ed" data-t="${i}" aria-label="تعديل اسم الفريق">${ic('edit')}</button>`}<small>${t.m.length}</small></b>${BD.cp === i ? `<div class="bd-sw">${BD_SW.map(c => `<button type="button" data-act="bd-setc" data-t="${i}" data-c="${c}" style="--c:${c}" class="${c === t.c ? 'on' : ''}" aria-label="لون"></button>`).join('')}</div>` : ''}<div>${t.m.map(x => `<span class="bd-nw"><button type="button" class="bd-nm" data-act="bd-move" data-t="${i}" data-id="${esc(x.id)}">${esc(x.n)}</button><button type="button" class="bd-ab" data-act="bd-abs" data-t="${i}" data-id="${esc(x.id)}" aria-label="غايب">✕</button></span>`).join('')}</div></div>`).join('')}</div>${(BD.absent || []).length ? `<div class="bd-abl"><span>غايبين:</span>${BD.absent.map(id => BD.students.find(x => x.id === id)).filter(Boolean).map(x => `<button type="button" data-act="bd-back" data-id="${esc(x.id)}">${esc(x.n)} ↩</button>`).join('')}</div>` : ''}
+      <div class="bd-go"><button class="btn" data-act="bd-start">ابدأ اللعبة</button></div>`;
+  } else if (BD.st === 'draw') {
+    const w = BD.drawW;
+    h = `<div class="bd-call bd-draw"><small>القرعة</small><h2>${w == null ? 'مين يبدأ؟' : esc(BD.teams[w].n) + ' يبدأ!'}</h2><div class="bd-dr" data-n="${BD.T}">${BD.teams.map((t, i) => `<div class="bd-drn${w === i ? ' win' : ''}" style="--c:${t.c}">${esc(t.n)}</div>`).join('')}</div>${w == null ? '<button class="btn" data-act="bd-spin">🎲 اسحب القرعة</button>' : '<button class="btn" data-act="bd-play">ابدأ</button>'}</div>`;
   } else if (BD.st === 'q') {
-    const t = BD.teams[BD.turn], q = BD.q, game = q.game, ans = BD.ans;
-    const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">فريق ${t.n} · جولة ${BD.rd + 1}/${BD.rn} · سؤال ${BD.qr + 1}/${L[0]}</span><span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span>${ans == null && !BD.wait ? '<button type="button" class="bd-dice" data-act="bd-dice">🎲 غيره</button>' : ''}</div>`;
-    if (BD.wait) h = head + `<div class="bd-call"><div class="bd-em">🧠</div><h2>سؤال ذكاء!</h2><p>تعال يا ${esc(BD.who.n)} للسبورة 👆</p><button class="btn" data-act="bd-gstart">جاهز</button></div>`;
-    else h = head + `<div class="bd-qrow"><div class="qbox bd-q"><span>${game ? '' : esc(q.body)}</span></div><div class="bd-ring" id="bd-ring" style="--p:100"><b id="bd-left">${BD.secs}</b></div></div>` +
-      (game ? '<div class="mg bd-mg" id="mg"></div>' : `<div class="bd-opts${q.options.length === 2 ? ' tf' : ''}">${q.options.map((o, i) => `<button type="button" class="bd-opt oc${i}${ans == null ? '' : i === q.correct_index ? ' good' : i === ans ? ' bad' : ' dim'}" data-act="bd-ans" data-i="${i}">${esc(o)}</button>`).join('')}</div>`) +
-      `<div class="bd-fb">${ans == null ? '' : BD.ok ? `<span class="ok">✓ صح! +10 لفريق ${t.n}</span>` : ans === -1 ? '<span class="no">انتهى الوقت</span>' : '<span class="no">✗ خطأ</span>'}</div>` +
-      (ans == null ? '' : `<button class="btn bd-next" data-act="bd-next">${bdNextTxt()}</button>`);
+    const q = BD.q, ans = BD.ans, N = BD.nq || 5, t0 = BD.teams[BD.turn], t = BD.teams[bdNow()], ll = t0.ll, opts = q.options.length;
+    const lbl = BD.pass != null ? `↪️ ${esc(t0.n)} حوّلوا السؤال لـ ${esc(t.n)}` : `${esc(t.n)} · سؤال ${Math.floor(BD.k / BD.T) + 1} من ${N}`;
+    const head = `${bdTop()}<div class="bd-who"><span class="bd-sub">${lbl}</span><span class="bd-pick" style="--c:${t.c}">${esc(BD.who.n)}</span></div>`; /* v1051 (Khalid): no «غيره», absent students are removed on the teams screen */
+    const reveal = ans != null, cut = BD.cut || [];
+    const lifes = ans == null && BD.pass == null ? `<div class="bd-ll"><button type="button" data-act="bd-ll" data-v="cut" ${ll.cut || opts < 4 ? 'disabled' : ''}><i class="bd-ff">50:50</i><span>حذف إجابتين</span></button><button type="button" data-act="bd-ll" data-v="swap" ${ll.swap ? 'disabled' : ''}>${BD_SV.swap}<span>تبديل السؤال</span></button>${BD.T > 1 ? `<button type="button" data-act="bd-ll" data-v="pass" ${ll.pass ? 'disabled' : ''}>${BD_SV.pass}<span>حوّله لـ ${esc(BD.teams[(BD.turn + 1) % BD.T].n)}</span></button>` : ''}</div>` : '';
+    h = head + `<div class="bd-qrow"><div class="qbox bd-q${q.image ? ' has-img' : ''}">${q.image ? `<img class="bd-qimg" src="${esc(q.image)}" alt="">` : ''}<span>${esc(q.body)}</span></div><div class="bd-ring" id="bd-ring" style="--p:100"><b id="bd-left">${Math.max(0, Math.ceil((BD.end - Date.now()) / 1000))}</b></div></div>` +
+      `<div class="bd-opts${opts === 2 ? ' tf' : ''}">${q.options.map((o, i) => `<button type="button" class="bd-opt oc${i}${cut.includes(i) ? ' cut' : ''}${reveal ? (i === q.correct_index ? ' good' : i === ans ? ' bad' : ' dim') : ''}" data-act="bd-ans" data-i="${i}" ${cut.includes(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>` +
+      lifes + `<div class="bd-fb">${BD.fb || ''}</div>` + (ans == null ? '' : `<button class="btn bd-next" data-act="bd-next">${bdNextTxt()}</button>`);
   } else {
     const o = BD.teams.slice().sort((a, b) => b.s - a.s), tie = o[1] && o[0].s === o[1].s, stars = BD.students.filter(x => x.ok).sort((a, b) => b.ok - a.ok).slice(0, 3);
-    h = `<h2 class="bd-h center">${tie ? 'تعادل! 🤝' : '🏆 فاز فريق ' + o[0].n}</h2>
+    h = `<h2 class="bd-h center">${tie ? 'تعادل! 🤝' : '🏆 فاز ' + o[0].n}</h2>
       <div class="bd-pod">${[o[1], o[0], o[2]].filter(Boolean).map(t => `<div><b style="color:${t.c}">${t.n}</b><small>${t.s}</small><i style="--c:${t.c};height:${t === o[0] ? 150 : t === o[1] ? 110 : 80}px">${t === o[0] ? '🥇' : t === o[1] ? '🥈' : '🥉'}</i></div>`).join('')}</div>
       ${stars.length ? `<p class="bd-stars">نجوم الحصة: <b>${stars.map(x => esc(x.n.split(' ')[0])).join('، ')}</b></p>` : ''}
       <div class="bd-acts"><button class="btn soft" data-act="bd-again">جولة ثانية بنفس الفرق</button><button class="btn" data-act="bd-x">تم</button></div>`;
   }
-  $app.innerHTML = `<div class="bd"><div class="bd-bar">${BD.st === 'teams' ? '' : '<button type="button" class="bd-x" data-act="bd-x" aria-label="إغلاق">✕</button>'}${bdFsOk() ? '<button type="button" class="bd-fs" data-act="bd-fs">⛶ ملء الشاشة</button>' : ''}</div>${h}</div>`;
+  bdHost().innerHTML = `<div class="bd"><div class="bd-bar">${BD.st === 'teams' ? '' : '<button type="button" class="bd-x" data-act="bd-x" aria-label="إغلاق">✕</button>'}${bdFsOk() ? '<button type="button" class="bd-fs" data-act="bd-fs">⛶ ملء الشاشة</button>' : ''}</div>${h}</div>`;
   if (BD.st === 'end') setTimeout(() => FX.win && FX.win(false), 200);
+  bdRoll(); bdSave();
 }
-function bdNextTxt(){ const L = BD_LV[BD.lv]; if (BD.qr + 1 < L[0]) return 'السؤال التالي ›'; const nt = BD.turn + 1 < BD.T ? BD.turn + 1 : BD.rd + 1 < BD.rn ? 0 : -1; return nt < 0 ? '🏆 النتيجة' : 'دور فريق ' + BD.teams[nt].n + ' ›'; }
-ACTS['bd-move'] = t => { if (BD.split !== 'me') return; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
+/* v1051 (Khalid «سوها»): the board game is saved on the device after every step; closing the app by mistake → «نكمل اللعبة؟» on return.
+   Leaving the app mid-question pauses the clock. */
+const BD_SAVE = 'mc_bd_save';
+function bdSave(){ try {
+  if (BD.st !== 'draw' && BD.st !== 'q') { localStorage.removeItem(BD_SAVE); return; }
+  const left = BD.st === 'q' && BD.ans == null ? Math.max(1000, BD.paused ? BD.left : BD.end - Date.now()) : 0;
+  localStorage.setItem(BD_SAVE, JSON.stringify({ at: Date.now(), T: BD.T, len: BD.len, nq: BD.nq, lv: BD.lv, teams: BD.teams, students: BD.students, qs: BD.qs.slice(BD.qi, BD.qi + 300), q: BD.q,
+    k: BD.k, turn: BD.turn, pass: BD.pass, st: BD.st, drawW: BD.drawW, who: BD.who, ans: BD.ans, cut: BD.cut, fb: BD.fb, secs: BD.secs, left }));
+} catch(_){} }
+async function bdResumeAsk(){ let d; try { d = JSON.parse(localStorage.getItem(BD_SAVE) || 'null'); } catch(_){}
+  if (!d || Date.now() - d.at > 6 * 3600e3 || !Array.isArray(d.teams) || !d.teams.length) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
+  if (document.querySelector('.bd')) return;
+  if (!await ask(d.teams.map(t => t.n + ' ' + t.s).join(' · '), { title: 'نكمل لعبة السبورة؟', ok: 'نكمل', cancel: 'لا' })) { try { localStorage.removeItem(BD_SAVE); } catch(_){} return; }
+  Object.assign(BD, { T: d.T, len: d.len, nq: d.nq || 5, lv: d.lv, teams: d.teams, students: d.students, qs: d.qs.length ? d.qs : [d.q], qi: 0, q: d.q, k: d.k, turn: d.turn, pass: d.pass, st: d.st, drawW: d.drawW,
+    ans: d.ans, cut: d.cut || [], fb: d.fb || '', secs: d.secs || bdSecs(), shown: [], paused: 0, resumed: true });
+  BD.who = (d.who && BD.students.find(x => x.id === d.who.id)) || d.who; BD.teams.forEach(t => { t.ll = t.ll || {}; t.used = t.used || []; t.m = (t.m || []).map(x => BD.students.find(y => y.id === x.id) || x); });
+  BD.gen++; clearInterval(BD.tm); S.locked = true; BD.end = Date.now() + (d.left || BD.secs * 1000); bdDraw(); if (BD.st === 'q' && BD.ans == null) bdTimer(); }
+addEventListener('pagehide', () => { if (document.querySelector('.bd')) bdSave(); });
+document.addEventListener('visibilitychange', () => { if (!document.querySelector('.bd') || BD.st !== 'q' || BD.ans != null) return;
+  if (document.hidden) { if (BD.paused) return; BD.left = Math.max(1000, BD.end - Date.now()); BD.paused = 1; BD.gen++; clearInterval(BD.tm); bdSave(); }
+  else if (BD.paused) { BD.paused = 0; BD.end = Date.now() + BD.left; bdTimer(); } });
+
+/* v1051 lifeline line icons (Khalid: same line style as the tab bar, no colour emoji) */
+const BD_SV = { swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2"/><path d="M20 3v5h-5"/><path d="M20 15a8 8 0 0 1-14 3l-2-2"/><path d="M4 21v-5h5"/></svg>', pass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H6"/><path d="M11 6l-6 6 6 6"/></svg>' };
+/* v1052 (Khalid: resumed game flashed back to the home page): the board lives in its own layer on <body>, so page renders under it can't replace it */
+function bdHost(){ let h = document.getElementById('bdv'); if (!h) { h = document.createElement('div'); h.id = 'bdv'; document.body.appendChild(h); } return h; }
+function bdClose(){ const h = document.getElementById('bdv'); if (h) h.remove(); }
+function bdNow(){ return BD.pass != null ? BD.pass : BD.turn; }
+function bdNextTxt(){ const N = BD.nq || 5; return BD.k + 1 >= N * BD.T ? '🏆 النتيجة' : 'دور ' + BD.teams[(BD.turn + 1) % BD.T].n + ' ›'; }
+ACTS['bd-move'] = t => { BD.cp = null; const i = Number(t.dataset.t), j = (i + 1) % BD.T, from = BD.teams[i], k = from.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; BD.teams[j].m.push(from.m.splice(k, 1)[0]); bdDraw(); };
+ACTS['bd-tname'] = t => { const i = Number(t.dataset.t), v = String(t.value || '').trim().slice(0, 16) || BD_COL[i][0]; BD.teams[i].n = v; (BD.names = BD.names || [])[i] = v; BD.ed = null; bdDraw(); };
+ACTS['bd-abs'] = t => { BD.cp = null; const tm = BD.teams[Number(t.dataset.t)], k = tm.m.findIndex(x => x.id === t.dataset.id); if (k < 0) return; if (tm.m.length <= 1) return toast('كل فريق يحتاج طالب واحد على الأقل'); tm.m.splice(k, 1); (BD.absent = BD.absent || []).push(t.dataset.id); bdDraw(); };
+ACTS['bd-back'] = t => { const id = t.dataset.id, x = BD.students.find(y => y.id === id); BD.absent = (BD.absent || []).filter(y => y !== id); if (x) BD.teams.reduce((a, b) => b.m.length < a.m.length ? b : a).m.push(x); bdDraw(); };
+const BD_SW = ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#39C7CF', '#0A84FF', '#BF5AF2', '#FF6FB5'];
+ACTS['bd-cp'] = t => { const i = Number(t.dataset.t); BD.cp = BD.cp === i ? null : i; bdDraw(); };
+ACTS['bd-setc'] = t => { const i = Number(t.dataset.t), c = t.dataset.c; BD.teams[i].c = c; (BD.cols = BD.cols || [])[i] = c; BD.cp = null; bdDraw(); };
+ACTS['bd-ed'] = t => { BD.ed = Number(t.dataset.t); bdDraw(); const e = document.querySelector('.bd-tin'); if (e) { e.focus(); e.select(); e.addEventListener('keydown', k => { if (k.key === 'Enter') e.blur(); }); } };
 ACTS['bd-reshuf'] = () => { bdSplit(); bdDraw(); };
 /* v358: iOS (iPhone/iPad, also the installed app) breaks the page layout after leaving fullscreen → no fullscreen button there;
    elsewhere only on big screens (boards/laptops) */
 function bdFsOk(){ const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); return !!document.fullscreenEnabled && !ios && !(window.navigator.standalone) && innerWidth >= 900; }
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setTimeout(() => { window.dispatchEvent(new Event('resize')); scrollTo(0, 0); }, 120); });
 ACTS['bd-fs'] = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
-ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); nwRender(); };
-ACTS['bd-start'] = () => { if (BD.teams.some(t => !t.m.length)) return toast('كل فريق يحتاج طالب واحد على الأقل'); BD.teams.forEach(t => { t.s = 0; t.used = []; }); BD.students.forEach(x => { x.ok = 0; }); BD.turn = 0; BD.rd = 0; BD.qr = 0; BD.st = 'q'; bdQ(); };
+ACTS['bd-x'] = async () => { if (BD.st !== 'end' && BD.st !== 'teams' && !await ask('النتيجة ما تنحفظ.', { title: 'تطلع من اللعبة؟', cancel: 'نكمل', ok: 'اطلع', danger: true })) return; BD.gen++; clearInterval(BD.tm); MG.end = null; MG.tap = null; S.locked = true; try { localStorage.removeItem(BD_SAVE); } catch(_){} if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); bdClose(); if (BD.resumed) { BD.resumed = false; BD.st = 'teams'; return location.hash === '#/t/home' ? teacherRoute() : go('#/t/home'); } nwRender(); };
+/* v1048 (Khalid board v2): draw picks the first team, then each question goes to one team in turn (no warm-up, speed round, steal or wager).
+   Each team has 3 lifelines once per game: ✂️ remove two wrong answers, 🔄 swap the question (time keeps running), ↪️ pass it to the next team (fresh full time). */
+ACTS['bd-start'] = () => { if (BD.teams.some(t => !t.m.length)) return toast('كل فريق يحتاج طالب واحد على الأقل'); BD.teams.forEach(t => { t.s = 0; t.used = []; t.ll = {}; }); BD.students.forEach(x => { x.ok = 0; }); BD.k = 0; BD.turn = 0; BD.pass = null; BD.drawW = null; BD.shown = []; BD.st = 'draw'; bdDraw(); };
+ACTS['bd-spin'] = () => { if (BD.spin) return; BD.spin = true; const g = BD.gen, w = Math.floor(Math.random() * BD.T), steps = BD.T * 4 + w + 1; let i = 0;
+  const el = () => document.querySelectorAll('.bd-drn'), b = document.querySelector('.bd-draw .btn'); if (b) b.disabled = true;
+  const tick = () => { if (BD.gen !== g) { BD.spin = false; return; } el().forEach((e, j) => e.classList.toggle('on', j === i % BD.T)); FX.tick && FX.tick(); i++;
+    if (i < steps) return setTimeout(tick, 70 + Math.pow(i / steps, 3) * 380);
+    BD.spin = false; BD.drawW = w; BD.turn = w; bdDraw(); FX.correct && FX.correct(document.querySelector('.bd-drn.win'), 0, 1); };
+  tick(); };
+ACTS['bd-play'] = () => { BD.st = 'q'; bdQ(); };
 ACTS['bd-again'] = () => ACTS['bd-start']();
-function bdPick(){ const t = BD.teams[BD.turn]; let left = t.m.filter(x => !t.used.includes(x.id)); if (!left.length) { t.used = []; left = t.m; } const w = left[Math.floor(Math.random() * left.length)]; t.used.push(w.id); BD.who = w; }
-ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(); const e = $app.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
+function bdPick(ti){ const t = BD.teams[ti == null ? BD.turn : ti]; let left = t.m.filter(x => !t.used.includes(x.id)); if (!left.length) { t.used = []; left = t.m; } const w = left[Math.floor(Math.random() * left.length)]; t.used.push(w.id); BD.who = w; }
+ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(bdNow()); const e = document.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
+function bdSecs(){ return BD_LV[BD.lv][1] + 5; }
+function bdNextQ(){ BD.q = BD.qs[BD.qi % BD.qs.length]; BD.qi++; BD.cut = []; }
 function bdQ(){
-  const L = BD_LV[BD.lv]; BD.ans = null; BD.ok = false; clearInterval(BD.tm); BD.gen++;
-  const game = BD.mg && BD.qr === L[0] - 1;
-  if (game) BD.q = { game: true, payload: { kind: 'game', g: BD_MG[Math.floor(Math.random() * BD_MG.length)], lv: BD.lv + 1 } };
-  else { BD.q = BD.qs[BD.qi % BD.qs.length]; BD.qi++; }
-  bdPick(); BD.secs = game ? Math.max(25, L[1]) : L[1]; BD.wait = game; bdDraw(); if (!game) bdTimer();
+  BD.ans = null; BD.ok = false; BD.pass = null; BD.fb = ''; clearInterval(BD.tm); BD.gen++;
+  bdNextQ(); bdPick(); BD.secs = bdSecs(); BD.end = Date.now() + BD.secs * 1000; bdDraw(); bdTimer();
 }
-ACTS['bd-gstart'] = () => { BD.wait = false; bdDraw(); S.locked = false; const g = BD.gen;
-  MG.end = ok => { if (BD.gen !== g || BD.ans != null) return; bdDone(ok ? 1 : 0); };
-  mgStart({ question: BD.q, arena: true }); bdTimer(); };
-function bdTimer(){ const g = BD.gen, end = Date.now() + BD.secs * 1000;
-  BD.tm = setInterval(() => { if (BD.gen !== g || BD.ans != null) return clearInterval(BD.tm);
-    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)), e = document.getElementById('bd-left'), r = document.getElementById('bd-ring');
-    if (e) e.textContent = left; if (r) r.style.setProperty('--p', left * 100 / BD.secs); if (left <= 5 && left > 0 && FX.tick) FX.tick();
-    if (left <= 0) { clearInterval(BD.tm); bdDone(-1); } }, 250); }
-function bdDone(v){ /* v: option index, 1/0 for a game (won/lost), -1 timeout */
-  if (BD.ans != null) return; clearInterval(BD.tm); MG.tap = null; MG.end = null; S.locked = true;
-  const q = BD.q, ok = v !== -1 && (q.game ? v === 1 : v === q.correct_index);
-  BD.ans = q.game ? (v === -1 ? -1 : 9) : v; BD.ok = ok;
-  if (ok) { BD.teams[BD.turn].s += 10; BD.who.ok++; }
-  if (q.game) { const mg = document.getElementById('mg'); if (mg) mg.classList.add(ok ? 'won' : 'lost'); setTimeout(() => bdDraw(), 700); }
-  else bdDraw();
-  if (ok) FX.correct && FX.correct(q.game ? null : document.querySelector('.bd-opt.good'), 10, 1); else FX.wrong && FX.wrong(null, false);
+function bdTimer(){ const g = BD.gen; clearInterval(BD.tm);
+  const run = () => { if (BD.gen !== g || BD.ans != null) return clearInterval(BD.tm);
+    const left = Math.max(0, Math.ceil((BD.end - Date.now()) / 1000)), e = document.getElementById('bd-left'), r = document.getElementById('bd-ring');
+    if (e) e.textContent = left; if (left <= 5 && left > 0 && left !== BD.lastT) (FX.heart || FX.tick || (() => {}))(); /* v1053 (Khalid «ابي نبض»): heartbeat, not a tick */ BD.lastT = left;
+    if (left <= 0) { clearInterval(BD.tm); bdDone(-1); } };
+  run(); BD.tm = setInterval(run, 250);
+  /* v1052 (Khalid): the bar slides smoothly (every frame) and goes green → yellow (half) → red (last 5 seconds) */
+  const fr = () => { if (BD.gen !== g || BD.ans != null || BD.paused) return; const r = document.getElementById('bd-ring'); if (r) { const ms = Math.max(0, BD.end - Date.now()), p = ms / (BD.secs * 10); r.style.setProperty('--p', p.toFixed(2)); r.dataset.c = ms <= 5000 ? 'r' : p <= 50 ? 'y' : 'g'; } if (Date.now() < BD.end) requestAnimationFrame(fr); };
+  requestAnimationFrame(fr); }
+ACTS['bd-ll'] = t => { if (BD.ans != null || BD.pass != null) return; const k = t.dataset.v, tm = BD.teams[BD.turn]; if (tm.ll[k]) return; haptic();
+  if (k === 'cut') { const q = BD.q; if (q.options.length < 4) return; tm.ll.cut = 1; BD.cut = bdShuffle(q.options.map((_, i) => i).filter(i => i !== q.correct_index)).slice(0, 2); BD.fb = ''; bdDraw(); }
+  else if (k === 'swap') { tm.ll.swap = 1; bdNextQ(); BD.fb = '<span class="ll">سؤال جديد، الوقت يكمل</span>'; bdDraw(); bdTimer(); }
+  else if (k === 'pass' && BD.T > 1) { tm.ll.pass = 1; BD.pass = (BD.turn + 1) % BD.T; bdPick(BD.pass); BD.cut = []; BD.gen++; BD.end = Date.now() + BD.secs * 1000; BD.fb = ''; bdDraw(); bdTimer(); } };
+function bdDone(v){ /* v: option index, -1 timeout */
+  if (BD.ans != null) return; clearInterval(BD.tm); S.locked = true;
+  const q = BD.q, ok = v !== -1 && v === q.correct_index, t = BD.teams[bdNow()]; BD.ans = v; BD.ok = ok;
+  if (ok) { t.s += 10; BD.who.ok++; BD.fb = `<span class="ok">✓ صح! +10 لـ ${esc(t.n)}</span>`; } else BD.fb = v === -1 ? '<span class="no">انتهى الوقت</span>' : ''; /* v1050 (Khalid): the red answer is enough, no «خطأ» text */
+  bdDraw();
+  if (ok) FX.correct && FX.correct(document.querySelector('.bd-opt.good'), 10, 1); else FX.wrong && FX.wrong(null, false);
 }
-ACTS['bd-ans'] = t => { if (BD.ans != null || BD.st !== 'q') return; haptic(); bdDone(Number(t.dataset.i)); };
-ACTS['bd-next'] = () => { const L = BD_LV[BD.lv]; BD.qr++;
-  if (BD.qr >= L[0]) { BD.qr = 0; BD.turn++; if (BD.turn >= BD.T) { BD.turn = 0; BD.rd++; if (BD.rd >= BD.rn) { BD.st = 'end'; return bdDraw(); } } }
-  bdQ(); };
+ACTS['bd-ans'] = t => { if (BD.ans != null || BD.st !== 'q') return; const i = Number(t.dataset.i); if ((BD.cut || []).includes(i)) return; haptic(); bdDone(i); };
+ACTS['bd-next'] = () => { const N = BD.nq || 5; BD.k++; if (BD.k >= N * BD.T) { BD.st = 'end'; return bdDraw(); } BD.turn = (BD.turn + 1) % BD.T; bdQ(); };
+
+/* v-pearls (Khalid 2026-12-06 «تطوير ٢», beta): pearl wallet + daily shell. Server: sql/pearls_v1.sql (pearl_home / pearl_shell).
+   Shell = 50 pearls, next one 24h after the last tap. Balance chip sits top-left on student screens. */
+const PL = { bal: null, next: null, ready: false, t: null };
+const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/chest.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/chest-o.webp?v=1" alt="" draggable="false"></span>'; /* Khalid ChatGPT renders 2026-12-06 */
+const PL_ICON = '<img class="pl-ic" src="img/mg/pearl.webp?v=1" alt="" aria-hidden="true" draggable="false">';
+async function pearlCheck(){ if (!S.token || S.demo) return;
+  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r && r.refund > 0) setTimeout(() => toast('رجع لك ' + r.refund + ' لؤلؤة من تحدي ما بدا'), 900); /* beta 1235e9: sql/pearl_sweep.sql gives the fee back for a challenge left unplayed 5+ min */ } catch(e){} }
+/* beta (Khalid 2026-12-06): no auto popup; the chip turns into a wobbling shell when the gift is ready, tap to open */
+function pearlChip(){ let c = document.getElementById('pl-chip');
+  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play'));
+  document.body.classList.toggle('pl-on', !!on && !PL.fly); if (!on) { if (c) c.hidden = true; plGift(); return; }
+  if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
+  c.hidden = false; c.innerHTML = '<img class="pl-ic pl-wl" src="img/mg/wallet.webp?v=1" alt="" aria-hidden="true" draggable="false"><b>' + PL.bal + '</b>'; /* Khalid 2026-12-07: wallet = open shell with a pearl (gift stays a closed shell) */ plPos(c); if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
+}
+/* beta: chip sits right of the notification bell when there is one (bell moves with screen width), else aligned with the bell's column; shell button right of the chip */
+function plPos(c){ /* Khalid 2026-12-06: counter + shell on the RIGHT, away from the bell */
+  const R = Math.max(14, window.innerWidth / 2 - 224) + 10; /* Khalid 2026-12-07 (result screen, counter jumped to the right): inside a Kuwait challenge the pearls sit on the LEFT too, right after the ✕ / sound buttons */
+  { const tl = document.querySelector('#sp-ov:last-of-type .kw-tl') || document.querySelector('#sp-ov .kw-tl'); if (tl && tl.offsetParent !== null) { const q = tl.getBoundingClientRect(); c.style.right = 'auto'; c.style.left = Math.round(q.right + 22) + 'px'; c.style.top = Math.round(q.top + Math.min(q.height, 44) / 2 - 16) + 'px'; c.classList.add('pl-l', 'pl-ov'); plGPos(R); return; } c.classList.remove('pl-ov'); c.style.top = ''; } if (typeof NB3 !== 'undefined' && NB3 && document.body.classList.contains('nb3')) { c.style.right = 'auto'; c.style.left = Math.round(R) + 'px'; c.classList.add('pl-l'); } /* Khalid 2026-12-07: pearls always top-left; the right slot = my picture + level (islands) or back (inner pages) */ else { c.style.left = 'auto'; c.style.right = Math.round(R) + 'px'; c.classList.remove('pl-l'); } /* Khalid 2026-12-07 👍: inner pages = back button top-right, pearls top-left */
+  plGPos(R); }
+/* beta (Khalid 2026-12-07 «ما نخلي المحارة هني»): shell button sits bottom-right just above the tab bar */
+function plGPos(R){ const g = document.getElementById('pl-gift'); if (!g || g.hidden) return; if (R == null) R = Math.max(14, window.innerWidth / 2 - 224) + 10;
+  const nv = document.querySelector('.s-nav'), nt = nv && nv.offsetParent ? nv.getBoundingClientRect().top : 0, t = nt > 0 ? nt : window.innerHeight - 18 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0); g.style.left = 'auto'; g.style.right = Math.round(R) + 'px'; g.style.top = Math.round(t - 60 - 12) + 'px'; }
+/* beta (Khalid 2026-12-06, like the gift button in a known Kuwaiti game): round shell button fixed bottom-left above the nav, home tab only; glows when ready, countdown when not */
+function plGift(){ let g = document.getElementById('pl-gift');
+  const on = S.token && PL.bal != null && /^#\/s/.test(location.hash || '#/s') && !document.querySelector('.play') && document.querySelector('.s-nav');
+  if (!on) { if (g) g.hidden = true; return; }
+  if (!g) { g = document.createElement('button'); g.id = 'pl-gift'; g.type = 'button'; g.dataset.act = 'pl-chip'; g.setAttribute('aria-label', 'هديتك اليومية'); document.body.appendChild(g); }
+  g.hidden = false; g.classList.toggle('pl-rdy', !!PL.ready); g.dataset.act = 'pl-gift'; plGPos();
+  if (!g.classList.contains('pl-busy')) g.innerHTML = '<img src="img/mg/chest.webp?v=1" alt="">' + (PL.ready ? '<small class="pl-gl">هديتك</small>' : '<small>' + plLeft() + '</small>');
+  clearTimeout(PL.gt); if (!PL.ready) PL.gt = setTimeout(() => { if (PL.next && new Date(PL.next) <= Date.now()) pearlCheck(); else plGift(); }, 60000); }
+function plLeft(){ const ms = Math.max(0, new Date(PL.next) - Date.now()), h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4), sc = Math.floor(ms % 6e4 / 1e3); return h + ':' + String(m).padStart(2, '0') + ':' + String(sc).padStart(2, '0'); } /* Khalid 2026-12-07: countdown with seconds, ticking */
+function plC(){ const m = document.querySelector('.pl-m'); const bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }
+function shellOpen(){ if (document.querySelector('.pl-m')) return;
+  if (!PL.ready) { modal('<div class="s-avs center pl-m"><div class="pl-wrap pl-shut">' + PL_SHELL + '</div><h3>لؤلؤك: ' + PL.bal + '</h3><p class="sub">محارتك الجاية بعد <b id="pl-cd">' + plLeft() + '</b> ساعة</p><button class="btn soft" data-act="close-modal">تمام</button></div>'); plC();
+    clearInterval(PL.t); PL.t = setInterval(() => { const e = document.getElementById('pl-cd'); if (!e) return clearInterval(PL.t); e.textContent = plLeft(); if (new Date(PL.next) <= Date.now()) { clearInterval(PL.t); pearlCheck(); } }, 30000); return; }
+  modal('<div class="s-avs center pl-m"><p class="pl-k">هديتك اليومية</p><button class="pl-wrap pl-tap" data-act="pl-open" aria-label="افتح المحارة">' + PL_SHELL + '</button><h3 id="pl-h">اضغط المحارة!</h3><p class="sub" id="pl-s">فيها ' + (PL.shell || 50) + ' لؤلؤة</p><button class="btn soft" id="pl-x" data-act="close-modal" style="visibility:hidden">يلا!</button></div>'); plC();
+}
+/* beta (Khalid 2026-12-06 «وقت الفوز اللؤلؤ المكتسب يتحرك الى المحفظة»): pearls fly from the prize box to the counter, which counts up as each lands */
+function plFly(src, from, to){ if (!src || to <= from) { PL.bal = to; return; } PL.fly = true; PL.flyTo = to; PL.bal = from; PL.shown = from; pearlChip();
+  const c = document.getElementById('pl-chip'); if (!c) return; c.classList.add('pl-front'); const b = c.querySelector('b'), ic = c.querySelector('.pl-ic') || c;
+  const n = Math.max(5, Math.min(12, Math.round((to - from) / 12))), s = src.getBoundingClientRect(), sx = s.left + s.width / 2, sy = s.top + s.height / 2; let landed = 0;
+  for (let k = 0; k < n; k++) setTimeout(() => { const e = ic.getBoundingClientRect(), tx = e.left + e.width / 2, ty = e.top + e.height / 2;
+    const im = document.createElement('img'); im.src = 'img/mg/pearl.webp?v=1'; im.className = 'pl-fly'; im.style.left = (sx - 14) + 'px'; im.style.top = (sy - 14) + 'px'; document.body.appendChild(im);
+    const dx = tx - sx, dy = ty - sy, jx = (Math.random() - .5) * 120, jy = -40 - Math.random() * 60;
+    const an = im.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: 'translate(' + (jx) + 'px,' + (jy) + 'px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.7)', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
+    an.onfinish = () => { im.remove(); landed++; const v = landed >= n ? to : Math.round(from + (to - from) * landed / n); if (b) b.textContent = v; PL.bal = v; PL.shown = v;
+      c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); try { FX.play('coin', .5); } catch(e){} }; }, 500 + k * 90); }
+function plFlyEnd(){ if (PL.fly && PL.flyTo != null) PL.bal = PL.flyTo; PL.fly = false; PL.flyTo = null; const c = document.getElementById('pl-chip'); if (c) c.classList.remove('pl-front'); document.querySelectorAll('.pl-fly').forEach(e => e.remove()); }
+/* tap the ready shell: it opens in place and the pearls fly up into the counter (same motion as a win); not ready → the countdown card */
+ACTS['pl-gift'] = async g => { if (!PL.ready) return shellOpen(); if (g.classList.contains('pl-busy')) return; g.classList.add('pl-busy');
+  try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { next: r.next, ready: false });
+    if (r.ok) { g.classList.remove('pl-rdy'); g.classList.add('pl-pop'); const im = g.querySelector('img'); if (im) im.src = 'img/mg/chest-o.webp?v=1'; const d = g.querySelector('.pl-dot'); if (d) d.remove();
+      try { FX.win(false); } catch(e){} plFly(g, from, r.bal); setTimeout(() => { plFlyEnd(); g.classList.remove('pl-pop', 'pl-busy'); pearlChip(); }, 2600); }
+    else { PL.bal = r.bal; g.classList.remove('pl-busy'); pearlChip(); shellOpen(); }
+  } catch(e){ g.classList.remove('pl-busy'); toast('النت ضعيف… جرّب مرة ثانية'); } };
+window.addEventListener('resize', () => setTimeout(() => plGPos(), 120));
+ACTS['pl-chip'] = () => shellOpen();
+ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.classList.add('pl-op');
+  try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { bal: r.bal, next: r.next, ready: false });
+    const h = document.getElementById('pl-h'), s = document.getElementById('pl-s'), x = document.getElementById('pl-x');
+    if (r.ok) { try { FX.win(false); } catch(e){} if (h) h.innerHTML = '+' + r.got + ' ' + PL_ICON; let v = from; const st = Math.max(1, Math.round((r.bal - from) / 25)), t = setInterval(() => { v = Math.min(r.bal, v + st); if (s) s.textContent = 'صار عندك ' + v + ' لؤلؤة'; if (v >= r.bal) clearInterval(t); }, 40); }
+    else { if (h) h.textContent = 'استلمتها قبل'; if (s) s.textContent = 'محارتك الجاية بعد ' + plLeft() + ' ساعة'; }
+    if (x) x.style.visibility = ''; pearlChip();
+  } catch(e){ b.disabled = false; b.classList.remove('pl-op'); toast('النت ضعيف… جرّب مرة ثانية'); } };
+/* beta (Khalid 2026-12-06): Kuwait islands = 3 challenge types x 3, entry fee + prize in pearls, open by player level (overall 1-60). Server sql/pearls_kw.sql (pearl_enter / pearl_settle). Mirrors private.pearl_kw_cfg. */
+/* v1261 (Khalid 2026-12-07): [type, fee, prize, unlock level] */
+const PK = [['speed', 50, 70, 1], ['speed', 100, 150, 4], ['speed', 350, 550, 16], ['grid', 120, 170, 8], ['grid', 250, 400, 19], ['grid', 400, 640, 25], ['split', 300, 450, 13], ['split', 550, 900, 29], ['split', 800, 1200, 36]];
+const PK_T = { speed: '⚡ تحدي السرعة', grid: '⭕ شبكة الجزيرة', split: '⏱️ الدقيقة المقسومة' }, PK_D = ['سهلة', 'متوسطة', 'صعبة'];
+const pkLvl = () => { const h = AR.h || {}; return (h.lvlAll && h.lvlAll.n) || (h.lvl && h.lvl.n) || 1; };
+const pkOpen = i => pkLvl() >= PK[i][3];
+{ const _h = arH; arH = function(h){ h = _h(h); if (h && h.lvlAll) h.lvl = Object.assign({}, h.lvlAll); return h; }; }
+{ const _i = arKwInfo; arKwInfo = function(i){ _i(i); const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const p = PK[i], op = pkOpen(i);
+    const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = PK_T[p[0]] + ' · ' + PK_D[i % 3];
+    nm.querySelector('.kw-inf').innerHTML = '<span class="pk-fee">الدخول ' + PL_ICON + '<b>' + p[1] + '</b></span><span class="pk-win">الفوز ' + PL_ICON + '<b>' + p[2] + '</b></span>';
+    nm.querySelector('.kw-st').innerHTML = '';
+    nm.querySelector('.kw-hint').innerHTML = op ? '' : '🔒 تنفتح عند المستوى <b>' + PK[i][3] + '</b> · مستواك ' + pkLvl();
+    const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.classList.toggle('pk-lk', !op); } }; }
+{ const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('kw') && t.classList.contains('front')) { const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (i >= 0 && !pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]); } return _a(t); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
+{ const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
+    if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) { if (t.dataset) delete t.dataset.paid; return _p(t); }
+    if (!pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]);
+    const p = PK[i], bal = PL.bal != null ? PL.bal : 0, low = bal < p[1];
+    modal('<div class="s-avs center pk-m"><img class="pk-img" src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[i][0]) + '</h3><p class="sub">' + PK_T[p[0]] + ' · ' + PK_D[i % 3] + '</p>' +
+      '<p class="pk-line"><span>التكلفة <b>' + p[1] + '</b>' + PL_ICON + '</span><i></i><span class="w">الجائزة <b>' + p[2] + '</b>' + PL_ICON + '</span></p>' +
+      (low ? '<p class="pk-low">رصيدك ' + bal + ' وما يكفي. افتح محارتك اليومية أو العب جزيرة أرخص.</p><button class="btn pk-go" data-act="close-modal">تمام</button>' : '<button class="btn pk-go" data-act="pk-go" data-i="' + i + '">العب</button><button class="pk-no" data-act="close-modal">مو الحين</button>') + '</div>');
+    const m = document.querySelector('.pk-m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
+ACTS['pk-go'] = async b => { if (b.disabled) return; /* beta 1235e8 (Khalid: grid froze at «3» after one tap charged him twice): one entry at a time, never while a challenge screen is open */ if (document.getElementById('sp-ov') || Date.now() - (PL.going || 0) < 5000) return; PL.going = Date.now(); b.disabled = true; const i = +b.dataset.i;
+  try { const r = await rpc('pearl_enter', { p_token: S.token, p_isl: i });
+    if (!r.ok) { PL.going = 0; b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
+    PL.bal = r.bal; PL.tk = { id: r.ticket, i, prize: r.prize, fee: r.fee }; pearlChip(); closeModals();
+    if (PK[i][0] === 'speed') return spStart(PL.tk);
+    if (PK[i][0] === 'grid' && GD_ON) return gdStart(PL.tk);
+    if (PK[i][0] === 'split' && SM_ON) return smStart(PL.tk);
+    const go = document.querySelector('.ar-go.kwg') || document.createElement('button'); go.classList.add('ar-go'); go.dataset.s = 'isl:' + KW_K[i]; go.dataset.paid = '1'; ACTS['ar-play'](go);
+  } catch(e){ PL.going = 0; b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
+{ const _r = arResult; arResult = function(sm){ const out = _r(sm); const tk = PL.tk, r = AR.r;
+    if (tk && r && r.round && !r.prac && kwIx(r.subject) === tk.i) { PL.tk = null;
+      rpc('pearl_settle', { p_token: S.token, p_ticket: tk.id, p_round: r.round }).then(x => { if (!x || !x.ok) return; PL.bal = x.bal; pearlChip();
+        if (x.got > 0) setTimeout(() => toast((x.status === 'won' ? 'كسبت ' : 'رجعت لك ') + x.got + ' لؤلؤة 🎉'), 1200); }).catch(() => {}); }
+    return out; }; }
+/* beta (Khalid 2026-12-06): «تحدي السرعة» on Kuwait islands 1-3. 10 questions, 60s, one row of 20 circles (mine from the right, opponent's from the left), pearl = right, dark = wrong. Server sql/kw_speed.sql scores and pays. */
+const SP = {};
+const spHost = () => AR_HOST.isl;
+function spDots(){ const me = SP.me, op = SP.op, c = (x, o) => '<i class="' + (x === 1 ? 'ok' : x === 0 ? 'no' : '') + (o ? ' op' : '') + '">' + (x === 1 ? '<img src="img/mg/pearl.webp?v=1" alt="">' : '') + '</i>';
+  return Array.from({ length: 10 }, (_, k) => c(me[k], 0)).join('') + '<b></b>' + Array.from({ length: 10 }, (_, k) => c(op[9 - k], 1)).join(''); }
+function spClk(){ const left = Math.max(0, SP.secs - (performance.now() - SP.t0) / 1000), e = document.getElementById('sp-clk'); if (!e) return left;
+  e.querySelector('b').textContent = Math.ceil(left); e.querySelector('.arc').style.strokeDashoffset = (276.5 * (1 - left / SP.secs)).toFixed(1); e.classList.toggle('hurry', left <= 10); return left; }
+/* beta (Khalid 2026-12-06 «خصم حقيقي انتظار ١٥ ثانية»): look for a real player on the same price card for 15s (rpc kw_seek every 1.5s, sql/kw_live.sql); nobody → the bot (kw_speed_start). Live: both get the same 10 questions and start together, kw_speed_tick every 1s shows his circles, kw_live_finish waits for him. */
+const SP_SEEK = 15;
+const spOpAv = v => /^[bg][1-4]$/.test(v || '') ? 'p' + ((v.charAt(0) === 'g' ? 6 : 0) + +v.charAt(1)) : (v || 'p1');
+const spMe = () => avI((AR.h || {}).avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1');
+/* beta (Khalid 2026-12-07 «توسع النطاق… الخصم الحقيقي لجميع الجزر»): the 15s search is shared by قاروه / فيلكا / بوبيان (kwSeek). The server (sql/kw_live2.sql) widens the level band while waiting: ±5 levels, after 5s ±15, after 10s anyone. */
+async function spStart(tk){ if (!tk) return; const g = ++AR.gen; const r = await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
+  if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
+  kwSeekOff(); spRun(r, tk, g); }
+const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove());
+/* returns the live match, null (nobody → bot) or undefined (left the screen) */
+async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.toBot = false;
+  const ov = document.createElement('div'); ov.className = 'play sp-ov sp-sk'; ov.id = 'sp-ov';
+  ov.innerHTML = '<div class="sp-skw"><div class="sp-skv"><div class="sp-pl"><span class="sp-av">' + spMe() + '</span><small>أنت</small></div><b class="sp-vs">VS</b>' +
+    '<div class="sp-pl op"><span class="sp-av sp-who" id="sp-who"></span><small id="sp-skn">…</small></div></div>' +
+    '<div class="sp-rad"><i></i><i></i><i></i></div><h3 id="sp-skh">ندوّر لك خصم…</h3><p class="sub" id="sp-skp">باقي <b id="sp-sks">' + SP_SEEK + '</b> ثانية، وإذا ما لقينا أحد تلعب مع خصم آلي</p>' +
+    '<button class="btn soft sp-skb" data-act="sp-bot" id="sp-skb" hidden>العب مع خصم آلي الحين</button></div>';
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
+  for (let k = 1; k <= 12; k++) { const im = new Image(); im.src = (avI('p' + k).match(/src="([^"]+)/) || [])[1] || ''; }
+  let f = 0; const who = document.getElementById('sp-who'), spin = setInterval(() => { if (!document.getElementById('sp-who') || SP.seek !== g) return clearInterval(spin); who.innerHTML = avI('p' + (1 + (f++ % 12))); }, 380);
+  const t0 = performance.now(); let r = null;
+  while (!r && SP.seek === g && AR.gen === g) {
+    const el = (performance.now() - t0) / 1000, sk = document.getElementById('sp-sks'); if (sk) sk.textContent = Math.max(0, Math.ceil(SP_SEEK - el));
+    if (el > 7) { const bb = document.getElementById('sp-skb'); if (bb) bb.hidden = false; }
+    if (el >= SP_SEEK || SP.toBot) break;
+    try { const x = await rpc('kw_seek', { p_token: S.token, p_ticket: tk.id }); if (x && x.run) r = x; } catch(e){ if (/used_ticket|bad_ticket|bad_kind/.test(String(e && e.message))) break; }
+    if (!r) await new Promise(z => setTimeout(z, 1500)); }
+  clearInterval(spin); if (SP.seek !== g || AR.gen !== g) return;
+  if (!r) { try { const x = await rpc('kw_leave', { p_token: S.token }); if (x && x.run) r = x; } catch(e){} }
+  SP.seek = 0; if (AR.gen !== g) return;
+  if (r) { const w = document.getElementById('sp-who'), n = document.getElementById('sp-skn'), h = document.getElementById('sp-skh'), p = document.getElementById('sp-skp'), bb = document.getElementById('sp-skb');
+    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('in'); } if (n) n.textContent = (r.opp && r.opp.n) || 'خصمك'; if (h) h.textContent = 'لقينا خصمك!'; if (p) p.textContent = ''; if (bb) bb.hidden = true;
+    ov.classList.add('found'); try { FX.tick(); } catch(e){} await new Promise(z => setTimeout(z, 900)); if (AR.gen !== g) return; }
+  return r || null; }
+ACTS['sp-bot'] = () => { SP.toBot = true; const b = document.getElementById('sp-skb'); if (b) b.disabled = true; };
+async function spRun(r, tk, g, res){ PL.tk = null; SP.toBot = false; SP.seek = 0;
+  const live = !!r.live, go = res ? 0 : performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 2400);
+  Object.assign(SP, { g, run: r.run, q: r.q, k: r.k.map((x, n) => (((x - 7 * (n + 1)) % 4) + 4) % 4), bot: r.bot || [], secs: r.secs || 60, i: 0, me: [], op: [], ans: [], streak: 0, done: false, tk, isl: tk.i, live, odone: false, tb: false, t0: 0 });
+  const ho = spHost(), opA = live ? avI(spOpAv(r.opp && r.opp.av)) : '<img src="' + ho[1] + '" alt="">', opN = live ? ((r.opp && r.opp.n) || 'خصمك') : ho[0];
+  const ov = document.createElement('div'); ov.className = 'play sp-ov'; ov.id = 'sp-ov';
+  ov.innerHTML = '<div class="sp-top"><div class="sp-pl"><span class="sp-av">' + spMe() + '</span><small>أنت</small></div>' +
+    '<div class="sp-clk" id="sp-clk"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="arc"/></svg><div><b>' + SP.secs + '</b><small>ثانية</small></div></div>' +
+    '<div class="sp-pl op' + (live ? ' live' : '') + '"><span class="sp-av">' + opA + '</span><small>' + esc(opN) + '</small></div></div>' +
+    '<div class="sp-row" id="sp-row">' + spDots() + '</div><div class="sp-q" id="sp-q"></div><div class="sp-opts" id="sp-opts"></div><div class="sp-combo" id="sp-combo"></div><div class="sp-cin" id="sp-cin"><b>3</b></div>';
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
+  let last = 0; while (performance.now() < go) { if (AR.gen !== g) return; const n = Math.min(3, Math.ceil((go - performance.now()) / 800)), c = document.querySelector('#sp-cin b'); if (!c) return;
+    if (n !== last) { c.textContent = n; last = n; try { FX.tick(); } catch(e){} } await new Promise(z => setTimeout(z, 50)); }
+  const ci = document.getElementById('sp-cin'); if (ci) ci.remove();
+  SP.t0 = performance.now();
+  /* Khalid 2026-12-07 «وضيف قاروه»: a round left mid-way comes back with the time that is left; answers given so far are kept (LS mc_kwsp) */
+  if (res) { SP.t0 = performance.now() - Math.max(0, res.el) * 1000; SP.ans = res.ans.slice(); SP.me = SP.ans.map((x, n) => x.a === SP.k[n] ? 1 : 0); SP.i = Math.min(10, SP.ans.length); toast('نكمل جولتك…');
+    const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots(); if (SP.i >= 10) { const qe = document.getElementById('sp-q'); if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>'; } else spShow(); }
+  else spShow();
+  SP.snap = { r, tk, at: Date.now() - (performance.now() - SP.t0) }; spSave();
+  SP.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SP.iv);
+    const left = spClk(), el = SP.secs - left; let ch = false;
+    if (live) { if (!SP.tb && performance.now() - (SP.tl || 0) > 1000) spTick(g); }
+    while (SP.op.length < SP.bot.length && (live || SP.bot[SP.op.length].t <= el)) { SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); ch = true; }
+    if (ch) { const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots(); }
+    if (left <= 0 || (SP.me.length >= 10 && (live || SP.op.length >= SP.bot.length))) spEnd(); }, 100); }
+async function spTick(g){ SP.tb = true; SP.tl = performance.now();
+  try { const x = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (AR.gen === g && x && x.o) { SP.bot = x.o; SP.odone = !!x.done; } } catch(e){}
+  SP.tb = false; }
+function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (!q || !qe) return;
+  qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10</small><h2>' + esc(q.b) + '</h2>';
+  oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join(''); SP.lock = false; }
+ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 10) / 100, ok = n === SP.k[SP.i]; /* 1/100 s: a tie in correct answers goes to whoever finished first (sql kw_speed_tiebreak_finish_first) */
+  SP.ans.push({ a: n, t }); SP.me.push(ok ? 1 : 0); spSave(); SP.streak = ok ? SP.streak + 1 : 0; haptic();
+  document.querySelectorAll('#sp-opts button').forEach((x, k) => x.classList.add(k === SP.k[SP.i] ? 'ok' : k === n ? 'no' : 'off'));
+  try { ok ? FX.correct() : FX.wrong(); } catch(e){}
+  const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
+  const cb = document.getElementById('sp-combo'); if (cb) cb.textContent = SP.streak >= 3 ? '🔥 ' + SP.streak + ' صح ورا بعض' : '';
+  setTimeout(() => { if (SP.done) return; SP.i++; if (SP.i >= 10) { const oe = document.getElementById('sp-opts'), qe = document.getElementById('sp-q'); if (oe) oe.innerHTML = ''; if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>'; return; } spShow(); }, ok ? 350 : 650); };
+function spSave(){ try { if (SP.snap) LS.set('mc_kwsp', JSON.stringify({ tok: String(S.token || '').slice(0, 8), r: SP.snap.r, tk: SP.snap.tk, at: SP.snap.at, ans: SP.ans })); } catch(e){} }
+async function spEnd(){ if (SP.done) return; SP.done = true; LS.del('mc_kwsp'); SP.snap = null; clearInterval(SP.iv); const g = SP.g;
+  while (SP.op.length < SP.bot.length && SP.bot[SP.op.length].t <= SP.secs) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0);
+  const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
+  let x = null;
+  if (SP.live) { const qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (oe) oe.innerHTML = ''; if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>';
+    for (let k = 0; k < 60 && AR.gen === g; k++) { let y = null; try { y = await rpc('kw_live_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){}
+      if (y && !y.wait) { x = y; break; }
+      try { const o = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (o && o.o) { SP.bot = o.o; while (SP.op.length < SP.bot.length) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); const rw2 = document.getElementById('sp-row'); if (rw2) rw2.innerHTML = spDots(); } } catch(e){}
+      await new Promise(z => setTimeout(z, 1500)); }
+    if (x) { SP.op = []; const n = x.opp || 0; for (let k = 0; k < SP.bot.length; k++) SP.op.push(SP.bot[k].ok ? 1 : 0); if (SP.op.filter(v => v === 1).length !== n) SP.op = Array.from({ length: Math.max(n, SP.op.length) }, (_, k) => k < n ? 1 : 0); const rw3 = document.getElementById('sp-row'); if (rw3) rw3.innerHTML = spDots(); } }
+  else for (let k = 0; k < 3 && !x; k++) { try { x = await rpc('kw_speed_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){ await new Promise(z => setTimeout(z, 1200)); } }
+  if (AR.gen !== g) return;
+  if (!x) { toast('النت ضعيف… النتيجة تنحسب أول ما يرجع'); return spClose(); }
+  const w = x.result === 'win', d = x.result === 'draw';
+  try { w ? FX.win(false) : FX.meh(); } catch(e){}
+  const ov = document.getElementById('sp-ov'); if (!ov) return;
+  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+function spClose(){ if (SP.seek) { SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {}); } clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); document.querySelectorAll('#sp-ov').forEach(x => x.remove()); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
+/* beta (Khalid 2026-12-07 «مافيه زر خروج… وكتم صوت الموسيقى»): ✕ and music buttons on the speed / grid / split screens. Quitting keeps the entry fee spent; speed sends what was answered so the round still settles for both. */
+const KW_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function kwTools(ov){ if (!ov || ov.querySelector('.kw-tl')) return; ov.insertAdjacentHTML('afterbegin', '<div class="kw-tl"><button class="kw-tb" data-act="kw-quit" aria-label="الخروج من الجولة">' + KW_X + '</button><button class="kw-tb ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button></div>'); }
+ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'), ov = all[all.length - 1]; if (!ov) return; if (all.length > 1) { for (let k = 0; k < all.length - 1; k++) all[k].remove(); } if (ov.querySelector('.sp-res,.gd-res,.sm-res')) return spClose();
+  if (!await ask('اللؤلؤ اللي دخلت فيه ما يرجع، والجولة تنحسب لك بالأسئلة اللي جاوبتها.', { title: 'تطلع من الجولة؟', ok: 'خروج', cancel: 'أكمل', danger: true, safe: true })) return;
+  LS.del('mc_kwr'); LS.del('mc_kwsp'); SP.snap = null; /* he chose to leave: never bring this game back on the next app open */
+  if (GD.live && !GD.done && ov.classList.contains('gd-ov')) rpc('kw_lquit', { p_token: S.token, p_run: GD.run }).then(x => { if (x && x.end && x.end.bal != null) { PL.bal = x.end.bal; pearlChip(); } }).catch(() => {});
+  if (SM.live && !SM.done && ov.classList.contains('sm-ov')) rpc('kw_lquit', { p_token: S.token, p_run: SM.run }).then(x => { if (x && x.end && x.end.bal != null) { PL.bal = x.end.bal; pearlChip(); } }).catch(() => {});
+  const sp = !ov.classList.contains('gd-ov') && !ov.classList.contains('sm-ov') && !ov.classList.contains('sp-sk') && SP.run && !SP.done;
+  if (sp) { const a = { p_token: S.token, p_run: SP.run, p_ans: SP.ans.slice() }; rpc(SP.live ? 'kw_live_finish' : 'kw_speed_finish', a).then(x => { if (x && x.bal != null) { PL.bal = x.bal; pearlChip(); } }).catch(() => {}); }
+  spClose(); };
+ACTS['sp-close'] = () => spClose();
+/* beta (Khalid 2026-12-07 «صلح الجميع»: robot test showed a reload mid-game lost فيلكا / بوبيان): on the next islands screen within 10 min, ask the server for the open game (rpc kw_resume, sql/kw_resume.sql) and continue it where it is; his clock kept running while he was away */
+async function kwResume(){ if (!document.getElementById('sp-ov') && !document.querySelector('.play') && S.token && !S.demo) { let x = null; try { x = JSON.parse(LS.get('mc_kwsp') || 'null'); } catch(e){}
+    if (x && x.r && x.tk && x.tok === String(S.token || '').slice(0, 8)) { const el = (Date.now() - x.at) / 1000; LS.del('mc_kwsp'); if (el < (x.r.secs || 60) + 30) { closeModals(); const g = ++AR.gen; return spRun(x.r, x.tk, g, { el, ans: x.ans || [] }); } } }
+  const t = Number(LS.get('mc_kwr') || 0); if (!t || Date.now() - t > 10 * 60 * 1000) { if (t) LS.del('mc_kwr'); return; }
+  if (KW_RES.on || document.getElementById('sp-ov') || document.querySelector('.play') || !S.token || S.demo) return; KW_RES.on = true;
+  try { const x = await rpc('kw_resume', { p_token: S.token }); if (!x || !x.tk) { LS.del('mc_kwr'); return; } if (document.getElementById('sp-ov')) return;
+    closeModals(); PL.tk = null; if (x.kind === 'grid') gdStart(x.tk, x); else if (x.kind === 'split') smStart(x.tk, x); else LS.del('mc_kwr'); }
+  catch(e){} finally { KW_RES.on = false; } }
+const KW_RES = { on: false };
+{ const _ah = arHome; arHome = async function(){ const o = await _ah.apply(this, arguments); setTimeout(kwResume, 600); return o; }; }
+ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
+/* beta (Khalid 2026-12-06): «شبكة الجزيرة» on Kuwait islands 4-6. 3x3 quiz tic-tac-toe, a Kuwait topic per cell (island picture), turns, each player's own 60s clock (ring round his picture) runs only on his turn.
+   Right = cell is yours, wrong = stays empty and the turn passes. Line of 3 wins, else most cells. Server sql/kw_grid.sql (kw_grid_start / pick / answer) runs the opponent and pays. Markers: GD_MK (طفاحية for me, هلب for him; placeholders until Khalid's art). */
+const GD_ON = true;
+const GD = {}, GD_MK = ['img/mg/gd-o.webp?v=1', 'img/mg/gd-x.webp?v=1'];
+const GD_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const gdLine = (b, p) => GD_L.find(l => l.every(i => b[i] === p));
+const gdT = k => { const j = KW_K.indexOf(k); return j >= 0 ? KW_T[j].replace(/^\S+\s/, '') : ''; };
+const gdSleep = ms => new Promise(z => setTimeout(z, ms));
+function gdRing(cls, img, name, sec){ return '<div class="gd-pl ' + cls + '"><span class="gd-ring"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="40" class="bg"/><circle cx="45" cy="45" r="40" class="arc"/></svg>' + img + '<img class="gd-mk" src="' + GD_MK[cls === 'op' ? 1 : 0] + '" alt=""></span><b>' + sec + '</b><small>' + esc(name) + '</small></div>'; }
+function gdClk(){ const ov = document.getElementById('sp-ov'); if (!ov) return; const now = performance.now();
+  [0, 1].forEach(p => { const run = GD.run0 != null && GD.who === p + 1, left = Math.max(0, GD.c[p] - (run ? Math.max(0, now - GD.run0) / 1000 : 0)), e = ov.querySelector('.gd-pl.' + (p ? 'op' : 'me')); if (!e) return;
+    e.querySelector('b').textContent = Math.ceil(left); e.querySelector('.arc').style.strokeDashoffset = (251.3 * (1 - left / 60)).toFixed(1); e.classList.toggle('on', GD.who === p + 1); e.classList.toggle('hurry', run && left <= 10);
+    if (p === 0 && run && left <= 0 && !GD.busy) gdAnswer(-1); }); }
+function gdDraw(){ const g = document.getElementById('gd-grid'); if (!g) return; const ln = gdLine(GD.b, 1) || gdLine(GD.b, 2) || [];
+  g.innerHTML = GD.b.map((v, i) => '<button class="gd-c' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (GD.pick === i ? ' pick' : '') + (GD.hov === i ? ' hov' : '') + (ln.indexOf(i) >= 0 ? ' win' : '') + '" data-act="gd-c" data-i="' + i + '">' +
+    (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
+function gdTurn(t){ const e = document.getElementById('gd-tn'); if (e) { e.textContent = t; e.classList.toggle('me', GD.who === 1); } const ov = document.getElementById('sp-ov'); if (ov) ov.classList.toggle('gd-my', GD.who === 1 && !GD.asking); }
+/* beta 1235e4 (Khalid «لما الخصم يخسر مو واضح لي انه دوري»): when the turn comes back, the board glows gold and a big «دورك!» pops in the middle with a tick + buzz */
+function gdYour(){ const ov = document.getElementById('sp-ov'), gr = document.getElementById('gd-grid'); if (!ov || !gr) return; const o = ov.querySelector('.gd-yt'); if (o) o.remove();
+  const rc = gr.getBoundingClientRect(); ov.insertAdjacentHTML('beforeend', '<div class="gd-yt" style="position:fixed;left:' + Math.round(rc.left + rc.width / 2) + 'px;top:' + Math.round(rc.top + rc.height / 2) + 'px"><b>دورك!</b><small>اختر مربع</small></div>'); try { FX.tick(); } catch(e){} haptic(); setTimeout(() => { const y = ov.querySelector('.gd-yt'); if (y) y.remove(); }, 1300); }
+async function gdStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs || await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
+  const live = !!(r && r.live);
+  if (!live && !rs) { try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } }
+  if (AR.gen !== g) return; PL.tk = null; kwSeekOff();
+  Object.assign(GD, { g, run: r.run, top: r.top, b: rs && !live ? r.b.map(Number) : [0,0,0,0,0,0,0,0,0], c: rs && !live ? r.c.map(Number) : [60, 60], who: 0, run0: null, busy: true, done: false, pick: -1, hov: -1, tk, live, seen: 0, asking: false }); LS.set('mc_kwr', String(Date.now()));
+  Object.assign(SP, { isl: tk.i, done: false, g });
+  const h = AR.h || {}, ho = live ? [(r.opp && r.opp.n) || 'خصمك', ''] : spHost(), opImg = live ? avI(spOpAv(r.opp && r.opp.av)) : '<img class="av" src="' + ho[1] + '" alt="">';
+  const ov = document.createElement('div'); ov.className = 'play sp-ov gd-ov'; ov.id = 'sp-ov';
+  ov.innerHTML = '<div class="gd-top">' + gdRing('me', avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1'), 'أنت', 60) + '<div class="gd-tw"><span id="gd-tn">' + (r.first === 1 ? 'أنت تبدأ' : 'خصمك يبدأ') + '</span></div>' + gdRing('op', opImg, ho[0], 60) + '</div>' +
+    '<div class="gd-grid" id="gd-grid"></div><div class="gd-qa" id="gd-qa"></div><p class="gd-hint" id="gd-hint">٣ على خط واحد تفوز · وإلا اللي عنده مربعات أكثر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw();
+  if (rs) { const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); toast('نكمل جولتك…'); } else {
+  const go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 3900);
+  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
+  const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(Math.max(0, go - performance.now())); if (AR.gen !== g) return; /* server gives a 4s lead */ }
+  GD.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(GD.iv); gdClk(); }, 100);
+  if (live) { GD.busy = false; r.st.rt = performance.now(); gdApply(r.st, g); return kwPoll(g); } /* busy stayed true when the opponent started → polls were ignored (Khalid 16:57) */
+  if (rs) { GD.who = 1; GD.run0 = performance.now(); GD.busy = false; if (r.q && r.p >= 0) { GD.pick = r.p; gdDraw(); return gdShowQ(r.q); } gdTurn('دورك: اختر مربع'); gdDraw(); return gdYour(); } /* resumed bot game: it is always his turn (the bot moves inside his answer) */
+  await gdBot(r.mv || [], g); if (AR.gen !== g) return; gdAfter(r.turn, null); }
+/* opponent's moves: his clock runs while he "thinks" (t seconds, as the server counted), then the answer shows for 1.2s */
+async function gdBot(mv, g){ for (const m of mv) { if (AR.gen !== g) return; GD.who = 2; GD.run0 = performance.now(); gdTurn('دور خصمك…');
+    if (m.c < 0) { await gdSleep(m.t * 1000); GD.c[1] = 0; GD.run0 = null; gdClk(); continue; }
+    const free = GD.b.map((v, i) => v ? -1 : i).filter(i => i >= 0); let hv = Date.now();
+    while ((performance.now() - GD.run0) / 1000 < m.t - .9) { if (AR.gen !== g) return; GD.hov = free[Math.floor(Math.random() * free.length)]; gdDraw(); await gdSleep(700); }
+    GD.hov = -1; GD.pick = m.c; gdDraw(); await gdSleep(Math.max(0, m.t * 1000 - (performance.now() - GD.run0)));
+    GD.c[1] = Math.max(0, GD.c[1] - m.t); GD.run0 = null; gdClk();
+    if (m.ok) { GD.b[m.c] = 2; try { FX.wrong(); } catch(e){} } else { try { FX.tick(); } catch(e){} }
+    GD.pick = -1; gdDraw(); const c = document.querySelector('#gd-grid .gd-c[data-i="' + m.c + '"]'); if (c) c.classList.add(m.ok ? 'pop' : 'miss');
+    gdTurn(m.ok ? 'خصمك أخذ المربع' : 'خصمك غلط!'); await gdSleep(1200); } GD.hov = -1; }
+function gdAfter(turn, end){ if (GD.done) return; if (end) return gdEnd(end);
+  if (turn === 1 && GD.c[0] > 0) { GD.who = 1; GD.run0 = performance.now(); GD.busy = false; gdTurn('دورك: اختر مربع'); gdDraw(); gdYour(); } }
+ACTS['gd-c'] = async b => { if (GD.busy || GD.asking || GD.who !== 1 || GD.done) return; const i = +b.dataset.i; if (GD.b[i]) return; GD.busy = true; GD.ver = (GD.ver || 0) + 1; GD.pick = i; gdDraw(); haptic(); let q;
+  try { for (let k = 0; ; k++) { try { q = await rpcT(GD.live ? 'kw_lpick' : 'kw_grid_pick', GD.live ? { p_token: S.token, p_run: GD.run, p_cell: i } : { p_token: S.token, p_run: GD.run, p_cell: i }, 6000); break; } catch(e2){ if (k >= 2 || !/timeout|fetch|network|load/i.test((e2 && e2.message) || '')) throw e2; } } /* the server returns the same question when the same cell is asked again (sql/kw_grid_pick_retry.sql) */ } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); if (/picked/.test((e && e.message) || '')) return gdAnswer(-1); /* the first tap did reach the server but its reply was lost: give up this turn so the game never freezes */ return toast('النت ضعيف… اضغط المربع مرة ثانية'); }
+  if (q && q.late) { GD.busy = false; GD.pick = -1; return gdApply(q.st, GD.g); }
+  gdShowQ(q); };
+function gdShowQ(q){ const ov = document.getElementById('sp-ov'); if (!ov || !q) return; ov.classList.add('gd-ask'); gdTurn('جاوب وخذ المربع');
+  document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
+  GD.busy = false; GD.asking = true; GD.ver = (GD.ver || 0) + 1; }
+ACTS['gd-a'] = b => { if (!GD.asking || GD.busy) return; gdAnswer(+b.dataset.n); };
+async function gdAnswer(a){ if (GD.busy || GD.done) return; GD.busy = true; const g = GD.g, el = (performance.now() - GD.run0) / 1000; let r = null;
+  if (GD.live) return gdLAnswer(a, g, el);
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpcT('kw_grid_answer', { p_token: S.token, p_run: GD.run, p_a: a }, 9000); } catch(e){ await gdSleep(900); } }
+  if (AR.gen !== g) return; if (!r) { toast('النت ضعيف… حاول مرة ثانية'); GD.busy = false; return; }
+  GD.c[0] = +r.c[0]; GD.run0 = null; GD.who = 0; gdClk(); GD.asking = false;
+  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off')); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); }
+  await gdSleep(a >= 0 ? 900 : 300); const ov = document.getElementById('sp-ov'); if (ov) ov.classList.remove('gd-ask'); const qa = document.getElementById('gd-qa'); if (qa) qa.innerHTML = '';
+  const c = GD.pick; GD.pick = -1; GD.b = r.b.map(Number);
+  /* the bot's moves were already applied on the server: show the board before them, then play them */
+  const pre = GD.b.slice(); (r.mv || []).forEach(m => { if (m.c >= 0 && m.ok) pre[m.c] = 0; }); const fin = GD.b; GD.b = pre; gdDraw();
+  if (c >= 0) { const e = document.querySelector('#gd-grid .gd-c[data-i="' + c + '"]'); if (e) e.classList.add(r.ok ? 'pop' : 'miss'); }
+  gdTurn(a < 0 ? 'خلص وقتك ⏱️' : r.ok ? 'أخذت المربع!' : 'غلط… المربع باقي فاضي'); await gdSleep(300);
+  await gdBot(r.mv || [], g); if (AR.gen !== g) return; GD.b = fin; gdDraw();
+  if (!r.end && r.turn === 1 && GD.c[0] <= 0) GD.busy = true; gdAfter(r.turn, r.end); }
+async function gdEnd(x){ if (GD.done) return; GD.done = true; LS.del('mc_kwr'); SP.done = true; clearInterval(GD.iv); GD.who = 0; GD.run0 = null; gdClk(); gdDraw();
+  const w = x.result === 'win', d = x.result === 'draw'; await gdSleep(x.line ? 1400 : 500);
+  try { w ? FX.win(false) : FX.meh(); } catch(e){}
+  const ov = document.getElementById('sp-ov'); if (!ov) return;
+  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? 'خصمك طلع من الجولة' : x.line ? (x.line === 1 ? '٣ على خط واحد!' : 'خصمك سوّى خط') : x.me + ' مربعات مقابل ' + x.opp) + '</p>' +
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+  if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+/* beta (Khalid 2026-12-07 «الخصم الحقيقي لجميع الجزر»): live فيلكا / بوبيان against a real player (sql/kw_live2.sql).
+   Both phones poll kw_lpoll every ~0.8s; the server owns the board, clocks and turn (a clock that runs out is applied by whoever polls).
+   GD.ver / SM.ver: bumped by every local action so a poll that left before it is ignored. */
+async function kwPoll(g){ const gd = GD.live && GD.g === g, B = gd ? GD : SM;
+  while (AR.gen === g && !B.done) { const t0 = performance.now(), v = B.ver || 0; let st = null;
+    try { st = await rpcT('kw_lpoll', { p_token: S.token, p_run: B.run, p_seen: B.seen || 0 }, 6000); } catch(e){}
+    if (AR.gen !== g || B.done) return;
+    if (st && (st.end || (!B.busy && !B.asking && (B.ver || 0) === v))) { st.rt = performance.now(); gd ? gdApply(st, g) : smApply(st, g); }
+    await gdSleep(Math.max(150, 800 - (performance.now() - t0))); } }
+const kwNew = (B, st) => { const n = st.n || 0, lg = st.log || [], nw = n > (B.seen || 0) ? lg.slice(Math.max(0, lg.length - (n - (B.seen || 0)))) : []; B.seen = Math.max(B.seen || 0, n); return nw; };
+function gdApply(st, g){ if (!st || GD.done || AR.gen !== g) return; const rt = st.rt || performance.now();
+  kwNew(GD, st).forEach(e => { if (e.s !== 2) { if (!('ok' in e)) gdTurn('خلص وقتك ⏱️'); return; }
+    const c = e.c; if (!('ok' in e)) { gdTurn('خلص وقت خصمك!'); return; }
+    if (e.ok) { try { FX.wrong(); } catch(_){} } else { try { FX.tick(); } catch(_){} }
+    GD.flash = { c, ok: e.ok, t: performance.now() }; gdTurn(e.ok ? 'خصمك أخذ المربع' : 'خصمك غلط!'); GD.tt = performance.now(); });
+  GD.b = (st.b || GD.b).map(Number); GD.c = (st.c || GD.c).map(Number);
+  if (st.end) { GD.who = 0; GD.run0 = null; GD.pick = -1; gdDraw(); gdClk(); return gdEnd(st.end); }
+  const was = GD.who; GD.who = st.turn; GD.run0 = rt - (+st.el || 0) * 1000;
+  if (st.turn === 2) { GD.pick = st.p >= 0 ? st.p : -1; if (performance.now() - (GD.tt || 0) > 1300) gdTurn(st.p >= 0 ? 'خصمك يجاوب…' : 'دور خصمك…'); }
+  else { GD.pick = st.p >= 0 ? st.p : -1;
+    if (st.q && !GD.asking && !GD.busy) gdShowQ(st.q);
+    else if (was !== 1 && !GD.asking) { GD.busy = false; setTimeout(() => { if (GD.who === 1 && !GD.asking && !GD.done) { gdTurn('دورك: اختر مربع'); gdYour(); } }, performance.now() - (GD.tt || 0) > 1300 ? 0 : 1100); } }
+  gdDraw(); const f = GD.flash; if (f && performance.now() - f.t < 900 && f.c >= 0) { const e = document.querySelector('#gd-grid .gd-c[data-i="' + f.c + '"]'); if (e) e.classList.add(f.ok ? 'pop' : 'miss'); } gdClk(); }
+async function gdLAnswer(a, g, el){ let r = null; el = Math.max(0, el || 0); GD.ver = (GD.ver || 0) + 1;
+  if (GD.run0 != null) { GD.c[0] = Math.max(0, GD.c[0] - el); GD.run0 = null; gdClk(); }
+  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'pick' : 'off')); haptic(); }
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpcT('kw_lans', { p_token: S.token, p_run: GD.run, p_a: a, p_el: Math.round(el * 10) / 10 }, 9000); } catch(e){ await gdSleep(900); } }
+  if (AR.gen !== g || GD.done) return;
+  if (!r) { GD.busy = false; GD.run0 = performance.now() - el * 1000; document.querySelectorAll('#gd-qa .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); return toast('النت ضعيف… حاول مرة ثانية'); }
+  const ov = document.getElementById('sp-ov'), qa = document.getElementById('gd-qa'), c = GD.pick;
+  if (r.late) { GD.asking = false; GD.busy = false; GD.pick = -1; if (ov) ov.classList.remove('gd-ask'); if (qa) qa.innerHTML = ''; r.st.rt = performance.now(); return gdApply(r.st, g); }
+  GD.who = 0; GD.asking = false;
+  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); }
+  await gdSleep(a >= 0 ? 900 : 300); if (AR.gen !== g || GD.done) return;
+  if (ov) ov.classList.remove('gd-ask'); if (qa) qa.innerHTML = ''; GD.pick = -1; GD.b = r.st.b.map(Number); gdDraw();
+  if (c >= 0) { const e = document.querySelector('#gd-grid .gd-c[data-i="' + c + '"]'); if (e) e.classList.add(r.ok ? 'pop' : 'miss'); }
+  gdTurn(a < 0 ? 'خلص وقتك ⏱️' : r.ok ? 'أخذت المربع!' : 'غلط… المربع باقي فاضي'); GD.tt = performance.now();
+  GD.seen = Math.max(GD.seen || 0, (r.st.n || 1) - 1); GD.busy = false; r.st.rt = performance.now(); r.st.el = (+r.st.el || 0) + 0; gdApply(r.st, g); }
+function smApply(st, g){ if (!st || SM.done || AR.gen !== g) return; const rt = st.rt || performance.now();
+  kwNew(SM, st).forEach(e => { if (e.s !== 2) { if (!('ok' in e)) smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>'); return; }
+    SM.mt = performance.now();
+    if (!('ok' in e)) return smMid('<div class="sm-wait">خلصت ساعة خصمك!</div>');
+    smDot(1, !!e.ok); if (e.ok) smMid('<div class="sm-wait ok">خصمك جاوب صح</div>'); else { smMid('<div class="sm-wait">خصمك غلط!</div>'); smPen(1); try { FX.tick(); } catch(_){} } });
+  SM.c = (st.c || SM.c).map(Number);
+  if (st.end) { SM.who = 0; SM.run0 = null; smTick(); return smEnd(st.end); }
+  SM.who = st.turn; SM.run0 = rt - (+st.el || 0) * 1000;
+  if (st.turn === 1) { if (st.q && SM.qn !== st.q.n) { SM.qn = st.q.n; const q = st.q, wait = Math.max(0, 1100 - (performance.now() - (SM.mt || 0)));
+      SM.busy = true; setTimeout(() => { if (SM.done || AR.gen !== g || SM.qn !== q.n) return; const r0 = SM.run0; smAsk(q); SM.run0 = r0; SM.ver = (SM.ver || 0) + 1; }, wait); } }
+  else if (performance.now() - (SM.mt || 0) > 1200 && !document.querySelector('#sm-mid .sm-wait.w')) smMid('<div class="sm-wait w"><span><i></i><i></i><i></i></span>خصمك يجاوب…</div>');
+  smTick(); }
+async function smLAnswer(a, g){ let r = null; const el = Math.max(0, SM.el || 0); SM.ver = (SM.ver || 0) + 1;
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpcT('kw_lans', { p_token: S.token, p_run: SM.run, p_a: a, p_el: Math.round(el * 10) / 10 }, 9000); } catch(e){ await gdSleep(900); } }
+  if (AR.gen !== g || SM.done) return;
+  if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); SM.run0 = performance.now() - el * 1000; return toast('النت ضعيف… حاول مرة ثانية'); }
+  if (r.late) { SM.busy = false; r.st.rt = performance.now(); return smApply(r.st, g); }
+  SM.who = 0; SM.c = r.st.c.map(Number); smTick();
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
+  else smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>');
+  SM.mt = performance.now(); SM.seen = Math.max(SM.seen || 0, (r.st.n || 1) - 1); await gdSleep(1000); if (AR.gen !== g || SM.done) return;
+  SM.busy = false; r.st.rt = performance.now() - 1000; smApply(r.st, g); }
+/* beta (Khalid 2026-12-06): «الدقيقة المقسومة» on Kuwait islands 7-9. Chess clock, 30s each, one question per turn, wrong = -5s, first clock at 0 loses. Server sql/kw_split.sql (kw_split_start / kw_split_answer) plays the opponent and pays. */
+const SM_ON = true;
+const SM = {};
+function smCard(cls, img, name){ return '<div class="sm-clk ' + cls + '" id="sm-' + cls + '">' + img + '<div class="n"><small>' + esc(name) + '</small><div class="bar"><i></i></div><div class="sm-pr" id="sm-pr-' + cls + '"></div></div><b>30.0</b></div>'; }
+/* Khalid 15:31: a row of pearls under each name, one per answer (pearl = right, dark circle = wrong), like قاروه; shrinks past 10 */
+function smDot(p, ok){ const e = document.getElementById('sm-pr-' + (p ? 'op' : 'me')); if (!e) return; e.insertAdjacentHTML('beforeend', ok ? '<i class="ok"><img src="img/mg/pearl.webp" alt=""></i>' : '<i class="no"></i>'); e.classList.toggle('many', e.children.length > 10); }
+function smTick(){ const now = performance.now(); [0, 1].forEach(p => { const e = document.getElementById('sm-' + (p ? 'op' : 'me')); if (!e) return; const run = SM.run0 != null && SM.who === p + 1, left = Math.max(0, SM.c[p] - (run ? Math.max(0, now - SM.run0) / 1000 : 0));
+    e.querySelector('b').firstChild.textContent = left.toFixed(1); e.querySelector('.bar i').style.width = (left / 30 * 100).toFixed(1) + '%'; e.classList.toggle('on', SM.who === p + 1); e.classList.toggle('hurry', run && left <= 5);
+    if (p === 0 && run && left <= 0 && !SM.busy) smAnswer(-1); }); }
+function smPen(p){ const e = document.getElementById('sm-' + (p ? 'op' : 'me')); if (!e) return; const t = document.createElement('em'); t.className = 'sm-pen'; t.textContent = '−5'; e.appendChild(t); setTimeout(() => t.remove(), 1300); }
+function smMid(h){ const m = document.getElementById('sm-mid'); if (m) m.innerHTML = h; }
+async function smStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs || await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
+  const live = !!(r && r.live);
+  if (!live && !rs) { try { r = await rpc('kw_split_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } }
+  if (AR.gen !== g) return; PL.tk = null; kwSeekOff();
+  Object.assign(SM, { g, run: r.run, c: rs && !live ? r.c.map(Number) : [30, 30], who: 0, run0: null, busy: true, done: false, tk, live, seen: 0, qn: 0, mt: 0 }); LS.set('mc_kwr', String(Date.now()));
+  Object.assign(SP, { isl: tk.i, done: false, g });
+  const h = AR.h || {}, ho = live ? [(r.opp && r.opp.n) || 'خصمك', ''] : spHost();
+  const ov = document.createElement('div'); ov.className = 'play sp-ov sm-ov'; ov.id = 'sp-ov';
+  ov.innerHTML = smCard('op', live ? '<span class="av">' + avI(spOpAv(r.opp && r.opp.av)) + '</span>' : '<img class="av" src="' + ho[1] + '" alt="">', ho[0]) + '<div class="sm-mid" id="sm-mid"></div>' + smCard('me', '<span class="av">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1') + '</span>', 'أنت') +
+    '<p class="gd-hint">ساعتك تمشي بس في دورك · الغلط ينقص ٥ ثواني · اللي تخلص ساعته أول يخسر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick();
+  if (rs) { const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); toast('نكمل جولتك…'); } else {
+  const go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 3900);
+  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
+  const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(Math.max(0, go - performance.now())); if (AR.gen !== g) return; }
+  SM.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SM.iv); smTick(); }, 100);
+  if (live) { SM.busy = false; r.st.rt = performance.now(); smApply(r.st, g); return kwPoll(g); }
+  if (rs) return smAsk(r.q); /* resumed bot game: his turn, a fresh question, his clock as the server left it */
+  if (r.mv) { await smBot(r.mv, r.c, g); if (AR.gen !== g) return; }
+  if (r.end) return smEnd(r.end); smAsk(r.q); }
+async function smBot(m, c, g){ SM.who = 2; SM.run0 = performance.now(); smMid('<div class="sm-wait"><span><i></i><i></i><i></i></span>خصمك يجاوب…</div>');
+  await gdSleep(m.t * 1000); if (AR.gen !== g) return; SM.run0 = null; SM.c[1] = Math.max(0, SM.c[1] - m.t); smTick();
+  if (!m.out || m.ok != null) { smDot(1, !!m.ok); if (m.ok) { smMid('<div class="sm-wait ok">خصمك جاوب صح</div>'); } else { smMid('<div class="sm-wait">خصمك غلط!</div>'); smPen(1); try { FX.tick(); } catch(e){} } }
+  else smMid('<div class="sm-wait">خلصت ساعة خصمك!</div>');
+  SM.c[1] = +c[1]; smTick(); await gdSleep(1200); }
+function smAsk(q){ if (SM.done || !q) return; SM.who = 1; SM.run0 = performance.now(); SM.busy = false;
+  smMid('<div class="sp-q"><small>السؤال ' + q.n + '</small><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="sm-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>'); }
+ACTS['sm-a'] = b => { if (SM.busy || SM.who !== 1) return; smAnswer(+b.dataset.n); };
+async function smAnswer(a){ if (SM.busy || SM.done) return; SM.busy = true; const g = SM.g; let r = null;
+  /* Khalid 15:27 (بوبيان: result shows seconds after the tap on a weak net): the tap shows at once (chosen answer glows, clock stops) while the server checks */
+  SM.el = 0; if (SM.run0 != null) { SM.el = Math.max(0, performance.now() - SM.run0) / 1000; SM.c[0] = Math.max(0, SM.c[0] - SM.el); SM.run0 = null; smTick(); }
+  if (SM.el == null || SM.el < 0) SM.el = 0;
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'pick' : 'off')); haptic(); try { FX.tick(); } catch(e){} }
+  if (SM.live) return smLAnswer(a, g);
+  for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_split_answer', { p_token: S.token, p_run: SM.run, p_a: a, p_el: SM.el > 0 ? Math.round(SM.el * 100) / 100 : null }) /* Khalid 2026-12-07 «٣ موافق»: the clock stops at the tap, the net isn't counted (sql/kw_split_netfair.sql) */; } catch(e){ await gdSleep(900); } }
+  if (AR.gen !== g) return; if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); SM.run0 = performance.now(); return toast('النت ضعيف… حاول مرة ثانية'); }
+  SM.run0 = null; SM.c[0] = +r.c[0]; SM.who = 0; smTick();
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
+  else smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>');
+  await gdSleep(1100); if (AR.gen !== g) return;
+  if (r.mv) { await smBot(r.mv, r.c, g); if (AR.gen !== g) return; }
+  if (r.end) return smEnd(r.end); smAsk(r.q); }
+async function smEnd(x){ if (SM.done) return; SM.done = true; LS.del('mc_kwr'); SP.done = true; clearInterval(SM.iv); SM.who = 0; SM.run0 = null; smTick();
+  const w = x.result === 'win', d = x.result === 'draw'; await gdSleep(500);
+  try { w ? FX.win(false) : FX.meh(); } catch(e){}
+  const ov = document.getElementById('sp-ov'); if (!ov) return;
+  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? 'خصمك طلع من الجولة' : w ? 'خلصت ساعة خصمك أول' : 'خلصت ساعتك أول') + '</p>' +
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+  if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+/* beta (Khalid «يس» 2026-12-06, preview three-islands-v2): the Kuwait orbit shows 3 islands, one per challenge (speed / grid / split);
+   «العب» opens 3 price cards side by side (PK j*3+k), a locked card is dimmed with «مستوى N». KW3 = KW index of the island shown for each challenge. */
+const KW3 = [0, 7, 8], K3_ON = true;
+/* Khalid 👍 2026-12-06: locked island = its real picture, dimmed, with a gold padlock; on unlock the padlock shakes, opens and flies off and the island lights up (replaces the iron age + host scene here) */
+const K3_LOCK = '<span class="k3-lock" aria-hidden="true"><img class="k3-lc" src="img/mg/lock-c.webp?v=1" alt="" draggable="false"><img class="k3-lo" src="img/mg/lock-o.webp?v=1" alt="" draggable="false"></span>';
+/* unlock sounds, made in the app (no platform): key slides in, two turn clicks, the lock clunks open */
+/* v1253 (Khalid «الصوت القديم طلع»): the unlock clips are fetched here (they were only loaded after a tap, so the first unlock fell back to the synth); the synth is gone */
+const K3_CLIPS = [['lk-in', .95, 1.6], ['lk-turn', 1.6, 1.8]], K3_BUF = {}; /* v1254 (Khalid «الثالث والرابع ما نحتاجهم»): only key-in + turn */
+const k3Load = () => Promise.all(K3_CLIPS.map(([k]) => K3_BUF[k] ? K3_BUF[k] : (K3_BUF[k] = fetch('snd/fx/' + k + '.mp3?v=2').then(r => r.arrayBuffer()).catch(() => null))));
+const k3Snd = () => { try { if (!FX.on()) return; const c = FX.ctx(); if (!c) return; const t0 = c.currentTime;
+  try { MU.duck && MU.duck(.25); setTimeout(() => { MU.duck && MU.duck(1); }, 5200); } catch (e) {}
+  k3Load().then(bs => bs.forEach((ab, i) => { if (!ab) return; const [k, at, vol] = K3_CLIPS[i];
+    (K3_BUF[k + ':d'] ? Promise.resolve(K3_BUF[k + ':d']) : new Promise((ok, no) => c.decodeAudioData(ab.slice(0), ok, no)).then(b => (K3_BUF[k + ':d'] = b))).then(buf => {
+      const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = vol * .12; s.connect(g).connect(c.destination); s.start(Math.max(c.currentTime, t0 + at)); }).catch(() => {}); }));
+} catch (e) {} };
+setTimeout(k3Load, 4000);
+/* beta (Khalid 2026-12-07 «صفي ممكن نخليه جزيرة»): «صفّي» = 4th island on the Kuwait ring, art img/ar/kw/cls.webp (Khalid's ChatGPT render). Front + tap → the class tab (today's round + class ranking).
+   Players without a class see it locked with «انضم لصفك» and tapping asks for the teacher's code (so-join). */
+const K3_CLS = false; /* moved to the worlds screen (WD k:'cls') */
+const k3ClsBtn = () => '<button class="ar-isl kw-i k3-cls' + (S.solo ? ' lk k3lk' : '') + '" data-act="ar-kw" data-i="cls" data-j="3" data-n="صفّي" aria-label="صفّي"><span class="ar-glow"></span><span class="kw-g" style="width:86%;aspect-ratio:436/440"><img class="kw-b" src="img/ar/kw/cls.webp?v=1" alt="" draggable="false" decoding="sync" data-k="kwcls">' + (S.solo ? K3_LOCK : '') + '</span></button>';
+function k3ClsInfo(nm){ nm.querySelector(':scope > b').textContent = 'صفّي'; nm.querySelector('.isl-t').textContent = '🏫 تحدي الصف'; nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
+  const h = S.home || {}; nm.querySelector('.kw-hint').innerHTML = S.solo ? 'انضم لصفك برمز معلمك' : h.played_today ? 'لعبت جولة اليوم ✓' : 'جولة اليوم تنتظرك';
+  const go = document.querySelector('.ar-go.kwg'); if (go) go.classList.add('pk-lk'); }
+function k3ClsGo(){ if (S.solo) return ACTS['so-join'] && ACTS['so-join'](); ACTS['s-tab']({ dataset: { t: 'home' } }); }
+const k3Open = j => pkLvl() >= PK[j * 3][3], k3Hi = () => { let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j; return hi; };
+if (K3_ON) {
+  arKwHtml = function(){ AR.angs = AR.angs || {}; const c = kwCur(AR.h.lvl.n); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
+    const N = K3_CLS ? 4 : 3; if (AR.kwC !== c) { AR.kwC = c; AR.angs.kw = (K3_CLS && !S.solo ? 3 : hi) * 2 * Math.PI / N; }
+    return '<div class="ar-orb kw k3" id="ar-orb"><div class="ar-ring"></div>' + KW3.map((i, j) => { const x = KW[i], op = k3Open(j), age = '', w = x[3] >= x[4] ? 100 : Math.round(x[3] / x[4] * 100);
+      return '<button class="ar-isl kw-i' + (op ? '' : ' lk k3lk') + '" data-act="ar-kw" data-i="' + i + '" data-j="' + j + '" data-n="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '"><span class="ar-glow"></span><span class="kw-g" style="width:' + Math.round(w * .8) + '%;aspect-ratio:' + x[3] + '/' + x[4] + '"><img class="kw-b" src="' + (age ? lkSrc('kw' + (i + 1)) : 'img/ar/kw/i' + (i + 1) + '.webp?v=1') + '" alt="" draggable="false" decoding="sync" data-k="kw' + i + (age ? 'l' : '') + '">' + (age ? '' : KW_FX[i]) + (!op ? K3_LOCK : '') + '</span></button>'; }).join('') + (K3_CLS ? k3ClsBtn() : '') +
+      '</div><div class="ar-onm kw-nm" id="ar-onm"><b></b><small class="isl-t"></small><small class="kw-inf"></small><span class="kw-st"></span><small class="kw-hint"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>'; };
+  arKwInfo = function(j){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; if (j === 3) return k3ClsInfo(nm); const i = KW3[j], op = k3Open(j);
+    nm.querySelector(':scope > b').textContent = KW[i][0]; nm.querySelector('.isl-t').textContent = PK_T[PK[j * 3][0]];
+    nm.querySelector('.kw-inf').innerHTML = ''; nm.querySelector('.kw-st').innerHTML = '';
+    nm.querySelector('.kw-hint').innerHTML = op ? '' : 'تنفتح عند المستوى <b>' + PK[j * 3][3] + '</b> · مستواك ' + pkLvl();
+    const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.dataset.j = j; go.classList.toggle('pk-lk', !op); } };
+  /* a newly opened challenge island: the padlock shakes, opens, flies off, the island lights up */
+  ktPromo = function(){ const h = AR.h; if (!h || S.demo || AR.w !== 'isl') return; if (document.querySelector('.ps-ov,.modal')) return void setTimeout(ktPromo, 1500);
+    const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_k3_' + sid, was = LS.get(k); let hi = 0; for (let j = 0; j < 3; j++) if (k3Open(j)) hi = j;
+    LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi];
+    modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img class="k3-is" src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt=""><i class="k3-glow"></i>' + K3_LOCK.replace('</span>', '<img class="k3-f k3-f1" src="img/mg/lk-f1.webp?v=1" alt=""><img class="k3-f k3-f2" src="img/mg/lk-f2.webp?v=1" alt=""><img class="k3-f k3-f3" src="img/mg/lk-f3.webp?v=1" alt=""><span class="k3-kw"><img class="k3-key" src="img/mg/key.webp?v=1" alt="" draggable="false"></span></span>') + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
+    setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); k3Snd(); setTimeout(() => { haptic && haptic(); }, 2300); setTimeout(() => { try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 3000); }, 500); };
+  { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
+      if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
+      if (j === 3) return k3ClsGo();
+      /* Khalid 2026-12-07: a locked island still opens its card (prices dimmed) so the player sees what's inside */ const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
+  { const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
+      if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) return _p(t);
+      const j = t.dataset.j != null && t.dataset.j !== '' ? +t.dataset.j : Math.floor(i / 3), lkI = !k3Open(j);
+      const bal = PL.bal != null ? PL.bal : 0, isl = KW3[j], pl = '<img src="img/mg/pearl.webp?v=1" alt="">';
+      const cards = [0, 1, 2].map(k => { const pi = j * 3 + k, p = PK[pi], op = pkLvl() >= PK[pi][3], low = op && bal < p[1];
+        return '<div class="k3c' + (op ? '' : ' lk') + '"><span class="k3p">' + pl.repeat(k + 1) + '</span><small>التكلفة</small><b>' + p[1] + '</b><small>الجائزة</small><b class="w">' + p[2] + '</b>' +
+          (op ? (low ? '<button class="k3b low" data-act="k3-low">ما يكفي</button>' : '<button class="k3b" data-act="pk-go" data-i="' + pi + '">العب</button>') : '<span class="k3b">مستوى ' + PK[pi][3] + '</span>') + '</div>'; }).join('');
+      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p>' + (lkI ? '<p class="k3-lkh">🔒 تنفتح عند المستوى <b>' + PK[j * 3][3] + '</b> · مستواك ' + pkLvl() + '</p>' : '') + '<div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
+      const m = document.querySelector('.k3m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
+  ACTS['k3-low'] = () => toast('رصيدك ما يكفي · افتح هديتك اليومية');
+}
+/* Khalid 2026-12-07 (phone turned sideways): the counter + shell kept the old spot, re-place them on resize/rotate */
+{ let rt = 0; const rp = () => { clearTimeout(rt); rt = setTimeout(() => { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); }, 120); }; window.addEventListener('resize', rp); window.addEventListener('orientationchange', rp); }
+/* beta (Khalid 2026-12-07 «خلها تسويقيا حلوة»): a player without a class sees «صفّي» dimmed with the gold padlock; the hint invites him to join, tapping asks for the teacher's code */
+{ const _w = arWdHtml; arWdHtml = function(){ let h = _w.apply(this, arguments); const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
+    const at = h.indexOf('data-i="' + i + '"'); if (at < 0) return h; const st = h.lastIndexOf('<button', at), en = h.indexOf('</button>', at);
+    const b = h.slice(st, en).replace('class="ar-isl wd-i', 'class="ar-isl wd-i cls-lk'), e2 = b.lastIndexOf('</span>');
+    return h.slice(0, st) + b.slice(0, e2) + K3_LOCK + b.slice(e2) + h.slice(en); }; }
+/* beta (Khalid 2026-12-07 «نحذف الجواز… ما نحتاجه خلاص»): no passport button and no island stamp scenes; the host's first welcome stays. */
+if (K3_ON) psBtn = () => '';
+/* beta (Khalid 2026-12-07 «بدون شريط سفلي… انا يضغط على صورته… المراكز والشارات على جانب الصفحة في الوضعين»): no bottom tab bar for students.
+   The islands are the main screen; my picture (top-left, with my level) opens «أنا»; المراكز / شاراتي are big icons on the side (both orientations);
+   other pages get a back button to the islands. The «صفّي» island opens the class page. The old .s-nav stays in the DOM (hidden) so nothing that looks for it breaks. */
+const NB3 = true;
+const NB3_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+/* Khalid 2026-12-07 «نخلي تقدم المستوى فوق، بس صغيره»: the big level card is gone; a small level + thin bar sits beside my picture, tap → level sheet. «تقريري» removed with the card. */
+function nb3Lv(){ const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, n = l.n || 1, pc = n >= 60 ? 100 : l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
+  return '<button class="nb3-lv" data-act="ar-lvs" data-k="isl" aria-label="مستواي"><b>المستوى ' + n + '</b><i><s style="width:' + pc + '%"></s></i></button>'; }
+function nb3Draw(){ if (!NB3) return; let r = document.getElementById('nb3');
+  const on = S.token && S.home && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
+  document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; return; }
+  if (!r) { r = document.createElement('div'); r.id = 'nb3'; document.body.appendChild(r); }
+  const main = S.tab === 'ar', st = S.home.student || {}, av = (AR.h && AR.h.avatar) || st.avatar;
+  const side = [['lb', 'img/ui/side-rank.webp?v=1', 'المراكز'], ['bd', 'img/ui/side-badge.webp?v=1', 'شاراتي']].filter(x => !(S.solo && x[0] === 'bd'));
+  r.hidden = false; r.className = main ? 'main' : 'sub'; document.body.classList.toggle('nb3-main', main);
+  r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '</button>' + nb3Lv() +
+      '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
+    : '<button class="nb3-bk" data-act="s-tab" data-t="' + (S.nbBack || 'ar') + '" aria-label="رجوع">' + NB3_BK + '</button>');
+  plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } }
+/* Khalid 2026-12-07: a page opened from «أنا» (badges / ranking from its pills) goes back to «أنا», not to the islands */
+if (NB3) { const _st = ACTS['s-tab']; ACTS['s-tab'] = function(t){ const k = t && t.dataset && t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; return _st.apply(this, arguments); }; }
+if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, arguments); setTimeout(nb3Draw, 0); return o; };
+  const _pc = pearlChip; pearlChip = function(){ const o = _pc.apply(this, arguments); nb3Draw(); return o; }; }
+/* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
+if (NB3) { const _wi = arWdInfo; arWdInfo = function(i){ const o = _wi.apply(this, arguments); const nm = document.getElementById('ar-onm'); if (nm && nm.classList.contains('wd-nm')) { let d = nm.querySelector('.wd-dots'); if (!d) { d = document.createElement('span'); d.className = 'wd-dots'; nm.appendChild(d); } d.innerHTML = WD.map((x, j) => '<i' + (j === i ? ' class="on"' : '') + '></i>').join(''); } return o; }; }
+/* Khalid 2026-12-07 «يحتاج تضبيط ونزيد عداد الثواني»: the chest sits on the exact line of المراكز / شاراتي (same size, label on the same baseline) and its countdown ticks every second */
+if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
+    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main') || innerWidth > innerHeight) { if (g) g.classList.remove('nb3-al'); return; }
+    const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
+    g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); };
+  setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000); }
+/* Khalid 2026-12-07 «نضيف تروسية زجاجية»: on inner pages a frosted navy bar fades in behind the back button + pearl counter once the page is scrolled, so they never float over the content */
+if (NB3) { const hd = () => { let e = document.getElementById('nb3-hd'); const sub = document.body.classList.contains('nb3') && !document.body.classList.contains('nb3-main');
+    const y = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, ($app && $app.scrollTop) || 0, (() => { const sc = $app && $app.querySelector('.s-pgc'); return sc ? sc.scrollTop : 0; })());
+    if (!e) { if (!sub) return; e = document.createElement('div'); e.id = 'nb3-hd'; document.body.appendChild(e); } e.classList.toggle('on', sub && y > 8); };
+  document.addEventListener('scroll', hd, true); window.addEventListener('hashchange', () => setTimeout(hd, 60)); setInterval(hd, 800); }
+/* Khalid 2026-12-07 «خل النافذة في الوسط سواء في الافقي او العامودي»: the study sheets (grade, subjects, lessons) open centred */
+{ const mc = () => { const b = [...document.querySelectorAll('.modal-back')].pop(); if (b) b.classList.add('mc'); };
+  const _g = stpGSheet, _s = stpSSheet, _l = stpLSheet, _1 = stpL1;
+  stpGSheet = function(){ const o = _g.apply(this, arguments); mc(); return o; }; stpSSheet = function(){ const o = _s.apply(this, arguments); mc(); return o; };
+  stpLSheet = function(){ const o = _l.apply(this, arguments); mc(); return o; }; stpL1 = function(){ const o = _1.apply(this, arguments); mc(); return o; }; }
+/* beta 1235df: a picture that fails to load (dropped connection, bad cached copy) retries once from the network with a fresh address */
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || t.dataset.rt || !t.src || /^(data|blob):/.test(t.src)) return; t.dataset.rt = '1'; setTimeout(() => { t.src = t.src + (t.src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + (Date.now() % 1e6); }, 500); }, true);
+window.addEventListener('hashchange', () => setTimeout(pearlChip, 50));
+new MutationObserver(() => { clearTimeout(PL.mo); PL.mo = setTimeout(pearlChip, 120); }).observe(document.getElementById('app') || document.body, { childList: true });
+/* 2026-12-07 (Khalid «توكل على الله»): secret sign-in from another device without the 6-letter code.
+   Primary (1-5) default = 3 pictures in order, middle/secondary = 4-digit PIN; either can switch. sql/student_secret.sql */
+const SEC_P = ['img/mg/pearl.webp', 'img/mg/chest.webp', 'img/mg/key.webp', 'img/mg/gd-x.webp', 'img/mg/gd-o.webp', 'img/ar/kw/turtle.webp', 'img/ar/kw/gull.webp', 'img/ar/kw/heron.webp', 'img/ar/kw/flamingo.webp'];
+const SEC_EASY = /^(\d)\1{3}$|^(1234|4321|0123|3210|2345|5432|3456|6543|4567|7654|5678|8765|6789|9876|1212|2121|1122|1010|2580|0852|1357|2468)$/;
+const SEC = {};
+/* Khalid 15:23: pictures showed late on a weak net → fetch them early and open the picture screen once they are ready (max 4s) */
+let SEC_PRE = null;
+/* Khalid 15:24: some pictures stayed «?» (weak net) → keep retrying a secret picture up to 4 more times (the global handler does the first retry) */
+document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG' || !t.closest || !t.closest('.sec')) return;
+  if (!t.dataset.sf) { t.dataset.sf = '1'; return; } const n = +(t.dataset.sr || 0); if (n >= 4) return; t.dataset.sr = n + 1;
+  setTimeout(() => { if (document.contains(t)) t.src = t.src.replace(/[?&]r=\d+.*$/, '') + '?r=' + Date.now(); }, 900 * (n + 1)); }, true);
+function secPre(){ if (!SEC_PRE) SEC_PRE = Promise.all(SEC_P.map(u => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = u; }))); return Promise.race([SEC_PRE, new Promise(ok => setTimeout(ok, 4000))]); }
+function secGrade(){ const c = S.home && S.home.class; return c ? (nwGrade(c) || 0) : 0; }
+function secDef(g){ return g >= 6 ? 'pin' : 'pic'; }
+function secVal(){ return SEC.kind === 'pic' ? SEC.sel.join('-') : SEC.sel.join(''); }
+function secNeed(){ return SEC.kind === 'pic' ? 3 : 4; }
+function secOpen(o){ Object.assign(SEC, { sel: [], first: '', err: '', busy: 0 }, o); closeModals(); const el = modal('<div id="sec" class="sec"></div>'); el.classList.add('sec-back'); secDraw(); }
+function secDraw(){ const box = document.getElementById('sec'); if (!box) return;
+  const k = SEC.kind, n = secNeed(), m = SEC.mode, showSel = m === 'set';
+  let t = '', p = '', top = '', foot = '';
+  if (m === 'set') { t = k === 'pic' ? 'اختار ٣ صور سرية' : 'اختار رمزك السري'; p = k === 'pic' ? 'من جهاز ثاني: اكتب رمز صفك، اختار اسمك، واضغط صورك بنفس الترتيب' : 'من جهاز ثاني: اكتب رمز صفك، اختار اسمك، وحط هالأرقام'; }
+  else if (m === 'confirm') { t = 'عيدها عشان نتأكد'; p = k === 'pic' ? 'اضغط نفس الصور بنفس الترتيب' : 'اكتب نفس الأرقام'; }
+  else { top = '<div class="sec-who"><b>' + esc(SEC.name || '') + '</b></div>'; t = k === 'pic' ? 'اختار صورك السرية' : 'اكتب رمزك السري'; p = k === 'pic' ? 'بنفس الترتيب' : ''; }
+  let slots = '';
+  if (k === 'pic' && showSel) slots = '<div class="sec-sl">' + [0, 1, 2].map(i => SEC.sel[i] != null ? '<i class="f"><img src="' + SEC_P[SEC.sel[i]] + '" alt=""><b>' + (i + 1) + '</b></i>' : '<i><span>' + (i + 1) + '</span></i>').join('') + '</div>';
+  else if (k === 'pin') slots = '<div class="sec-pins">' + [0, 1, 2, 3].map(i => '<i class="' + (i < SEC.sel.length ? 'f' : '') + '">' + (i < SEC.sel.length ? (showSel ? SEC.sel[i] : '●') : '') + '</i>').join('') + '</div>';
+  else slots = '<div class="sec-dots">' + [0, 1, 2].map(i => '<i class="' + (i < SEC.sel.length ? 'f' : '') + '"></i>').join('') + '</div>';
+  const pad = k === 'pic'
+    ? '<div class="sec-gr">' + SEC_P.map((s, i) => { const at = showSel ? SEC.sel.indexOf(i) : -1; return '<button type="button" class="' + (at >= 0 ? 'on' : '') + '" data-act="sec-p" data-i="' + i + '"><img src="' + s + '" alt="" draggable="false">' + (at >= 0 ? '<b>' + (at + 1) + '</b>' : '') + '</button>'; }).join('') + '</div>'
+    : '<div class="sec-kp">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'x'].map(d => d === '' ? '<span></span>' : '<button type="button" class="' + (d === 'x' ? 'g' : '') + '" data-act="sec-k" data-d="' + d + '"' + (d === 'x' ? ' aria-label="امسح"' : '') + '>' + (d === 'x' ? '⌫' : '٠١٢٣٤٥٦٧٨٩'[+d]) + '</button>').join('') + '</div>';
+  if (m === 'set') foot = (k === 'pic' ? '<button class="btn" data-act="sec-next"' + (SEC.sel.length < n ? ' disabled' : '') + '>التالي</button>' : '') +
+      '<button class="link sec-l" data-act="sec-sw">' + (k === 'pic' ? 'أبي أرقام بدال الصور' : 'أبي صور بدال الأرقام') + '</button>' + (SEC.from === 'me' ? '<button class="link sec-l" data-act="close-modal">إلغاء</button>' : '<button class="link sec-l" data-act="sec-later">بعدين</button>');
+  else if (m === 'confirm') foot = '<button class="link sec-l" data-act="sec-again">نسيت؟ اختار من جديد</button>';
+  else foot = '<button class="link sec-l" data-act="sec-code">عندي الرمز الخاص (٦ خانات)</button><p class="sub center sec-f">نسيت ' + (k === 'pic' ? 'صورك' : 'رمزك') + '؟ ' + (JN.step === 'closed' ? 'اطلب رمزك الخاص من معلمك' : 'اطلب من معلمك يضغط على اسمك ← «فك الجهاز»') + '</p>';
+  box.innerHTML = top + '<h3>' + t + '</h3>' + (p ? '<p class="sub center">' + p + '</p>' : '') + slots + pad +
+    (m === 'set' && k === 'pic' ? '<div class="sec-tip">لا تقول صورك لأحد، حتى أصحابك</div>' : m === 'set' ? '<div class="sec-tip">لا تختار ١٢٣٤ ولا سنة ميلادك</div>' : '') +
+    (SEC.err ? '<div class="err" role="alert">' + esc(SEC.err) + '</div>' : '') + foot; }
+function secTap(v){ if (SEC.busy) return; const n = secNeed();
+  if (v === 'x') { SEC.sel.pop(); SEC.err = ''; return secDraw(); }
+  if (SEC.sel.length >= n) return;
+  SEC.sel.push(v); SEC.err = ''; haptic(); secDraw();
+  if (SEC.sel.length < n) return;
+  if (SEC.mode === 'set') { if (SEC.kind === 'pin') setTimeout(() => ACTS['sec-next'](), 180); return; }
+  setTimeout(SEC.mode === 'confirm' ? secSave : secLoginGo, 180); }
+ACTS['sec-p'] = t => { const i = +t.dataset.i; if (SEC.mode === 'set' && SEC.sel.indexOf(i) >= 0) { SEC.sel = SEC.sel.filter(x => x !== i); SEC.err = ''; return secDraw(); } secTap(i); };
+ACTS['sec-k'] = t => secTap(t.dataset.d);
+ACTS['sec-next'] = () => { if (SEC.sel.length < secNeed()) return;
+  if (SEC.kind === 'pin' && SEC_EASY.test(secVal())) { SEC.sel = []; SEC.err = 'هذا الرمز سهل ينعرف، اختار غيره'; return secDraw(); }
+  SEC.first = secVal(); SEC.sel = []; SEC.mode = 'confirm'; secDraw(); };
+ACTS['sec-again'] = () => { SEC.sel = []; SEC.first = ''; SEC.err = ''; SEC.mode = 'set'; secDraw(); };
+ACTS['sec-sw'] = async () => { SEC.kind = SEC.kind === 'pic' ? 'pin' : 'pic'; if (SEC.kind === 'pic') await secPre(); ACTS['sec-again'](); };
+ACTS['sec-later'] = () => { LS.set('mc_sec_l_' + S.token, String(Date.now())); closeModals(); };
+async function secSave(){ if (secVal() !== SEC.first) { SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = 'ما تطابقت. اختار من جديد'; return secDraw(); }
+  SEC.busy = 1;
+  try { await rpc('student_secret_set', { p_token: S.token, p_kind: SEC.kind, p_secret: SEC.first }); SEC.busy = 0; closeModals(); LS.del('mc_sec_l_' + S.token);
+    if (S.sec) S.sec.kind = SEC.kind; toast(SEC.kind === 'pic' ? 'حفظنا صورك ✓ من جهاز ثاني: رمز صفك ثم اسمك ثم صورك' : 'حفظنا رمزك ✓ من جهاز ثاني: رمز صفك ثم اسمك ثم رمزك');
+  } catch(e){ SEC.busy = 0; SEC.sel = []; SEC.first = ''; SEC.mode = 'set'; SEC.err = /easy_pin/.test(e.message || '') ? 'هذا الرمز سهل ينعرف، اختار غيره' : errMsg(e); secDraw(); } }
+async function secLoginGo(){ SEC.busy = 1;
+  try { const r = await rpc('student_secret_login', { p_join: JN.code, p_student: SEC.sid, p_secret: secVal() });
+    closeModals(); profAdd({ token: r.token, name: r.student.name, cls: r.class && r.class.name, code: r.code }); history.replaceState(null, '', '#/s'); loadHome();
+  } catch(e){ SEC.busy = 0; SEC.sel = []; const m = String(e.message || ''), w = m.match(/secret_wrong:(\d+)/), l = m.match(/secret_locked:(\d+)/);
+    SEC.err = w ? 'غلط. باقي لك ' + w[1] + (+w[1] > 2 ? ' محاولات' : ' محاولة') : l ? 'انقفل الدخول ' + l[1] + ' دقيقة. جرّب بعدين أو اطلب من معلمك' : errMsg(e);
+    const b = document.getElementById('sec'); if (b) { b.classList.remove('shk'); void b.offsetWidth; b.classList.add('shk'); } secDraw(); } }
+ACTS['sec-code'] = () => { closeModals(); jnLockCode(); };
+/* first time after joining (and once for existing students): choose the secret; a later tap on «بعدين» asks again after a day */
+async function secCheck(){ if (navigator.webdriver) return; /* automated tests: no setup popup */ if (S.token && !S.solo && !(S.sec && S.sec.kind)) secPre(); if (!S.token || S.demo || S.solo || !S.home || !S.home.class || S.secChk === S.token) return; S.secChk = S.token;
+  let r; try { r = await rpc('student_secret_info', { p_token: S.token }); } catch(e){ return; } S.sec = r;
+  const busy = () => document.querySelector('.modal-back, #sp-ov, .play') || S.home.in_progress_attempt || S.resuming;
+  if (busy()) return;
+  const g = secGrade();
+  if (!r.kind) { const l = +LS.get('mc_sec_l_' + S.token) || 0; if (Date.now() - l < 864e5) return; const kd = secDef(g); if (kd === 'pic') { await secPre(); if (busy()) return; } return secOpen({ mode: 'set', kind: secDef(g), from: 'home' }); }
+  if (r.kind === 'pic' && g >= 6 && !r.asked_mid) { rpc('student_secret_asked', { p_token: S.token }).catch(() => {});
+    modal('<h3 class="sheet-t">صرت في المتوسط 🎉</h3><p class="so-sub">تبي تغيّر صورك السرية لرمز من ٤ أرقام؟</p><button class="btn" data-act="sec-mid">غيّرها لأرقام</button><button class="btn ghost" data-act="close-modal">لا، خلها صور</button>'); } }
+ACTS['sec-mid'] = () => secOpen({ mode: 'set', kind: 'pin', from: 'me' });
+ACTS['sec-me'] = async () => { let r = S.sec; if (!r) { try { r = S.sec = await rpc('student_secret_info', { p_token: S.token }); } catch(e){ return toast(errMsg(e)); } }
+  secOpen({ mode: 'set', kind: r && r.kind || secDef(secGrade()), from: 'me' }); };
+async function secLogin(n, kind){ if (kind === 'pic') await secPre(); secOpen({ mode: 'login', kind, sid: n.id, name: n.name, from: 'login' }); }
 
 })();
 /* edit-student form: highlight the chosen chip */
@@ -9364,7 +10759,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   try {
     if (/[?&]dbg=1/.test(location.search)) sessionStorage.setItem('mc_dbg', '1');
     /* v867: inside the app there is no address bar — tap the logo 5 times quickly to turn the probe on (again to turn it off) */
-    { let n = 0, t0 = 0; document.addEventListener('pointerdown', e => { const h = document.querySelector('#app .lg-rays'); if (!h) return; const r = h.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) return; const t = Date.now(); if (t - t0 > 2500) n = 0; if (!n) t0 = t; if (++n >= 5) { n = 0; /* v869: pointerdown + hit box (logo images ignore taps) */ sessionStorage.setItem('mc_dbg', sessionStorage.getItem('mc_dbg') === '1' ? '0' : '1'); location.reload(); } }); }
+    { let n = 0, t0 = 0; document.addEventListener('pointerdown', e => { /* v1262: also the name / title on «أنا» */ if (![...document.querySelectorAll('#app .lg-rays, #app .so-meh > b, #app .me-tt')].some(h => { const r = h.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom && e.clientX >= r.left && e.clientX <= r.right; })) return; const t = Date.now(); if (t - t0 > 2500) n = 0; if (!n) t0 = t; if (++n >= 5) { n = 0; /* v869: pointerdown + hit box (logo images ignore taps) */ sessionStorage.setItem('mc_dbg', sessionStorage.getItem('mc_dbg') === '1' ? '0' : '1'); location.reload(); } }); }
     if (sessionStorage.getItem('mc_dbg') !== '1') return;
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:6px;top:90px;z-index:99999;background:rgba(0,0,0,.85);color:#0f0;font:11px/1.35 monospace;padding:6px 8px;border-radius:8px;max-width:92vw;white-space:pre-wrap;direction:ltr;text-align:left';
@@ -9378,7 +10773,8 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
         'inner ' + innerWidth + 'x' + innerHeight + ' client ' + de.clientWidth + 'x' + de.clientHeight,
         'vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' s' + vv.scale.toFixed(2) + ' top ' + Math.round(vv.offsetTop) : '-'),
         'vh ' + unit('vh') + ' dvh ' + unit('dvh') + ' svh ' + unit('svh') + ' lvh ' + unit('lvh'),
-        'safe t' + env('top') + ' b' + env('bottom'),
+        'safe t' + env('top') + ' b' + env('bottom') + ' l' + env('left') + ' r' + env('right') + ' or ' + ((screen.orientation || {}).type || orientation),
+        (() => { const ap = document.getElementById('app'), br = document.body.getBoundingClientRect(), vv2 = window.visualViewport; return 'lbx ' + de.classList.contains('lbx') + ' --lbr ' + de.style.getPropertyValue('--lbr') + ' sx ' + (window.__lbST ? 'shim ' : '') + Math.round(window.scrollX) + ' vvL ' + (vv2 ? Math.round(vv2.offsetLeft) + '/' + Math.round(vv2.pageLeft) : '-') + ' body ' + Math.round(br.left) + '..' + Math.round(br.right) + ' app sL ' + (ap ? Math.round(ap.scrollLeft) : '-') + ' de sL ' + Math.round(de.scrollLeft) + ' bd sL ' + Math.round(document.body.scrollLeft); })(),
         'doc scrollW ' + de.scrollWidth + ' scrollH ' + de.scrollHeight + ' bodyH ' + document.body.offsetHeight,
         'html bg ' + getComputedStyle(de).backgroundColor + ' body bg ' + getComputedStyle(document.body).backgroundColor,
         'first ' + (k ? String(k.className).slice(0, 40) + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' w' + Math.round(r.width) : '-'),
@@ -9388,3 +10784,66 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     box.addEventListener('click', run); document.body.appendChild(box); setInterval(run, 1500); run();
   } catch (e) {}
 })();
+/* v1111 (Khalid, iPhone Fold / iPad: unfolding or resizing left the page zoomed and pushed right): when the width changes, reset the zoom and the sideways scroll */
+(() => { let w0 = innerWidth; const fix = () => { if (Math.abs(innerWidth - w0) < 2) return; w0 = innerWidth; const m = document.querySelector('meta[name=viewport]'); if (m) { const c = m.content; m.content = c.replace('initial-scale=1', 'initial-scale=1.0001'); requestAnimationFrame(() => { m.content = c; }); }
+  if (scrollX) scrollTo(0, scrollY); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; };
+  addEventListener('resize', () => setTimeout(fix, 60)); addEventListener('orientationchange', () => setTimeout(fix, 250)); if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (visualViewport.scale > 1.01) { w0 = -1; fix(); } }); })();
+
+/* v1266 (Khalid, iPhone Duo outer screen: the phone's clock strip sits on the right, safe-area right 84px). Dropping viewport-fit=cover (v1263-5) works in Safari but the store app's web view ignores it (capacitor contentInset never).
+   So the page does it itself: in PORTRAIT with a side safe area, html.lbx — body becomes a fixed box that stops before the strip (its transform keeps fixed overlays inside it), #app scrolls inside it, the strip is black.
+   innerWidth / scrollY / scrollTo map to that box so layout code sees the narrower page. Re-checked on fold/rotate. localStorage mc_lbx_force=<px> fakes it for tests. */
+(() => { try { const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
+  const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
+  const PR = ['innerWidth', 'scrollY', 'pageYOffset'];
+  const shim = on => { try {
+      if (on) { if (W.__lbST) return; W.__lbST = W.scrollTo; W.__lbSB = W.scrollBy;
+        Object.defineProperty(W, 'innerWidth', { configurable: true, get: () => B().clientWidth });
+        Object.defineProperty(W, 'scrollY', { configurable: true, get: () => (A() || {}).scrollTop || 0 });
+        Object.defineProperty(W, 'pageYOffset', { configurable: true, get: () => (A() || {}).scrollTop || 0 });
+        W.scrollTo = function(x, y){ const a = A(); if (!a) return; if (x && typeof x === 'object') a.scrollTo(x); else a.scrollTo(x || 0, y || 0); };
+        W.scrollBy = function(x, y){ const a = A(); if (!a) return; if (x && typeof x === 'object') a.scrollBy(x); else a.scrollBy(x || 0, y || 0); };
+      } else if (W.__lbST) { PR.forEach(n => { try { delete W[n]; } catch (e) {} }); W.scrollTo = W.__lbST; W.scrollBy = W.__lbSB; delete W.__lbST; delete W.__lbSB; }
+    } catch (e) {} };
+  let off = 0;
+  const run = () => { const on0 = de.classList.contains('lbx'), real = on0 ? B().clientWidth + (parseFloat(de.style.getPropertyValue('--lbr')) || 0) + (parseFloat(de.style.getPropertyValue('--lbl')) || 0) : innerWidth;
+    let f = 0; try { f = parseFloat(localStorage.getItem('mc_lbx_force') || '') || 0; } catch (e) {}
+    let r = f || env('right'); const l = f ? 0 : env('left'), dk = 'mc_lbx_' + Math.round(real) + 'x' + Math.round(innerHeight);
+    /* v1270: after unfold → fold, iOS may stop reporting the strip; this device+size had it before → keep using it */
+    try { if (r > 20 && !f) localStorage.setItem(dk, String(r)); else if (r <= 20 && l <= 20 && real <= 560) r = parseFloat(localStorage.getItem(dk) || '') || r; } catch (e) {}
+    const on = innerHeight > real && Math.max(r, l) > 20 && real <= 560;
+    /* v1267 (Khalid «زبطت مرة ورجعت»): checked again all the time; it only switches off after 3 reads in a row say so (iOS can report 0 for a moment on resume) */
+    if (on) { off = 0; de.style.setProperty('--lbr', r + 'px'); de.style.setProperty('--lbl', l + 'px'); } else if (on0 && real <= 560 && ++off < 3) return;
+    if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
+  /* v1272 (Khalid: opening the app on the Duo outer screen, iOS hands the page the unfolded landscape size until a fold/unfold) → nudge the viewport a few times after launch / resume so WebKit measures again */
+  const nudge = () => { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const c = m.content; m.content = c.replace('initial-scale=1', 'initial-scale=1.0001'); requestAnimationFrame(() => { m.content = c; setTimeout(run, 120); }); };
+  [400, 1200, 2500].forEach(t => setTimeout(nudge, t)); document.addEventListener('visibilitychange', () => { if (!document.hidden) [300, 1200].forEach(t => setTimeout(nudge, t)); });
+  setTimeout(run, 50); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
+  /* v1268: the page slid sideways on the outer screen → snap any sideways scroll back */
+  /* v1271 (Khalid «الحركة من الخط الفاصل»): a drag that starts on the line between the page and the strip, or on the strip, is swallowed */
+  { let blk = false; const edge = e => { if (!de.classList.contains('lbx')) return false; const t = e.touches ? e.touches[0] : e; if (!t) return false; return t.clientX >= B().getBoundingClientRect().right - 8 || t.clientX < B().getBoundingClientRect().left + 2; };
+    const stop = e => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
+    ['touchstart', 'pointerdown', 'mousedown'].forEach(n => document.addEventListener(n, e => { if (n === 'touchstart' || !blk) blk = edge(e); if (blk) stop(e); }, { capture: true, passive: false }));
+    ['touchmove', 'pointermove'].forEach(n => document.addEventListener(n, e => { if (blk) stop(e); }, { capture: true, passive: false }));
+    ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (blk) { stop(e); if (/end|cancel|up/.test(n) && (!e.touches || !e.touches.length)) setTimeout(() => { blk = false; }, 0); } }, { capture: true, passive: false })); }
+  addEventListener('scroll', () => { if (de.classList.contains('lbx') && (W.scrollX || W.pageXOffset || (W.visualViewport && W.visualViewport.pageLeft)) && W.__lbST) W.__lbST.call(W, 0, 0); }); /* v1269: edge drag panned the whole window (scrollTo is mapped to #app, so use the real one) */
+  document.addEventListener('scroll', e => { if (!de.classList.contains('lbx')) return; [e.target && e.target.nodeType === 1 ? e.target : null, A(), B(), de].forEach(x => { if (x && x.scrollLeft) x.scrollLeft = 0; }); }, true);
+  document.addEventListener('visibilitychange', () => setTimeout(run, 300)); addEventListener('pageshow', () => setTimeout(run, 300)); setInterval(run, 1500);
+} catch (e) {} })();
+
+/* v1173 SKY: twinkling stars + meteors behind student screens (Khalid). Stars sit in the upper sky, each with its own speed and delay. */
+(function SKY(){ try {
+  const sky = document.createElement('div'); sky.id = 'sky'; sky.setAttribute('aria-hidden', 'true'); const R = (a, b) => a + Math.random() * (b - a);
+  let h = ''; for (let n = 0; n < 46; n++) { const big = n < 9, top = Math.pow(Math.random(), 1.4) * 62, s = big ? R(2, 3) : R(1, 1.8);
+    h += '<i class="' + (big ? (n % 3 ? 'b' : 'g') : '') + '" style="left:' + R(1, 99).toFixed(1) + '%;top:' + top.toFixed(1) + '%;width:' + s.toFixed(1) + 'px;height:' + s.toFixed(1) + 'px;--d:' + R(2.2, 6.5).toFixed(2) + 's;--w:-' + R(0, 6).toFixed(2) + 's;--lo:' + R(.12, .45).toFixed(2) + '"></i>'; }
+  sky.innerHTML = h; document.body.appendChild(sky);
+  const met = () => { if (!document.hidden && !document.body.classList.contains('wide') && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+      const m = document.createElement('b'), d = R(.9, 1.5); m.style.cssText = 'left:' + R(35, 105).toFixed(0) + '%;top:' + R(2, 32).toFixed(0) + '%;--a:' + R(-38, -22).toFixed(0) + 'deg;--l:' + R(34, 58).toFixed(0) + 'vmax;--d:' + d.toFixed(2) + 's';
+      sky.appendChild(m); setTimeout(() => m.remove(), d * 1000 + 100); }
+    setTimeout(met, R(6000, 14000)); };
+  setTimeout(met, 2500);
+} catch(e){} })();
+/* beta badge: shows only off the live domain (e.g. beat60s-beta.pages.dev) */
+(() => { try { const h = location.hostname; if (h === 'beat60s.com' || h === 'www.beat60s.com' || h === 'localhost' || h === '127.0.0.1' || !h) return;
+  const b = document.createElement('div'); b.id = 'beta-badge'; b.textContent = 'نسخة تجريبية';
+  b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transition:opacity .6s;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
+  document.body.appendChild(b); document.title = 'تجريبي · ' + document.title; setTimeout(() => { b.style.opacity = '0'; }, 4000); } catch(e){} })();

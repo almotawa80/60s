@@ -1,5 +1,8 @@
 const { test, expect } = require('@playwright/test');
 const { STUDENT, STUDENT2, CLASS, watchErrors, clearPopups, playRound } = require('./helpers');
+// beta (no bottom tab bar for students, 2026-12-07): the app lands on the islands; the old tab bar stays in the page hidden, so tabs are opened through it
+const signedIn = async page => { await page.waitForFunction(() => document.querySelector('#nb3:not([hidden])') || (document.querySelector('.s-nav') && document.querySelector('.s-nav').offsetParent), null, { timeout: 30000 }); };
+const tab = async (page, t) => { await page.evaluate(t => { const b = document.querySelector('.s-nav [data-t="' + t + '"]'); if (b) b.click(); }, t); await page.waitForTimeout(1500); };
 
 
 test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف النتيجة والتبويبات', async ({ page }) => {
@@ -8,8 +11,9 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
   await page.locator('[data-act="sl-code"]').click(); // v673: code boxes open from «عندي رمز من معلمي»
   await expect(page.locator('#code')).toBeVisible();
   await page.locator('#code').fill(STUDENT.code);
-  await expect(page.locator('.s-nav')).toBeVisible();
+  await signedIn(page);
   await clearPopups(page);
+  await tab(page, 'home'); await clearPopups(page);
   await expect(page.locator('#app')).toContainText(CLASS.name);
 
   // practice round (no points, always available)
@@ -20,15 +24,15 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
 
   // back home, then every tab renders something
   await page.goto('/index.html#/s'); await page.reload();
-  await expect(page.locator('.s-nav')).toBeVisible();
+  await signedIn(page);
   await clearPopups(page);
-  await page.locator('.s-nav [data-t="lb"]').click();
+  await tab(page, 'lb');
   await expect(page.locator('#app')).toContainText('روبوت');
   await clearPopups(page);
-  await page.locator('.s-nav [data-t="bd"]').click();
+  await tab(page, 'bd');
   await expect(page.locator('.bg2').first()).toBeVisible();
   await clearPopups(page);
-  await page.locator('.s-nav [data-t="me"]').click();
+  await tab(page, 'me');
   await expect(page.locator('.s-me')).toContainText(STUDENT.name);
 
   // «تقريري»
@@ -36,10 +40,9 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
   await expect(page.locator('.rp2-hero')).toBeVisible();
   await page.locator('.rp2-top .s-back').click();
 
-  // character picker: 3 tabs, switching works
+  // character picker: sailors grid shows
   await page.locator('[data-act="s-av"]').click();
-  await expect(page.locator('.av2-tabs button')).toHaveCount(await page.locator('.av2-tabs button').count());
-  await page.locator('.av2-tabs [data-k="t"]').click(); /* v718 removed the animals tab; v728 added «ألقابي» (9 per gender) */
+  /* one sailors page since v758: no tab row any more */
   await expect(page.locator('#av2-grid .s-avg button').first()).toBeVisible();
   await page.locator('[data-act="close-modal"]').first().click();
   w.check();
@@ -48,18 +51,20 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
 test('الطالب: جولة اليوم الرسمية (إذا ما لعب اليوم) وتنحسب له', async ({ page }) => {
   const w = watchErrors(page);
   await page.goto('/index.html#/c/' + STUDENT2.code);
-  await expect(page.locator('.s-nav')).toBeVisible();
+  await signedIn(page);
   await clearPopups(page);
+  await tab(page, 'home'); await clearPopups(page);
   const play = page.locator('[data-act="s-start"][data-kind="official"]');
   if (await play.count()) {
     await play.first().click();
     await playRound(page);
     await expect(page.locator('#bigpts, .res-h').first()).toBeVisible();
     await page.goto('/index.html#/s'); await page.reload();
-    await expect(page.locator('.s-nav')).toBeVisible();
+    await signedIn(page);
     await clearPopups(page);
   }
   // after an official round today the big «العب» button is gone until tomorrow
+  await tab(page, 'home'); await clearPopups(page);
   await expect(page.locator('.sp-play')).toHaveCount(0);
   w.check();
 });

@@ -3,24 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>تحدي الستين · مسابقة صفك اليومية</title>
+<title>تحدي الستين · مسابقة صفك اليومية</title><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?i=15"><link rel="apple-touch-icon" href="/apple-touch-icon.png?i=15">
 <meta name="description" content="مسابقة يومية لصفك في دقيقة وحدة: أسئلة من المنهج، نقاط وترتيب، ومجاني للمعلم.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#00132D">
 <meta name="apple-itunes-app" content="app-id=6837764184">
 <meta property="og:title" content="تحدي الستين">
 <meta property="og:description" content="مسابقة صفك اليومية في دقيقة وحدة.">
 <meta property="og:image" content="https://beat60s.com/icon-512.png">
-<link rel="icon" href="icon-192.png?i=11">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?i=11">
 <link rel="stylesheet" href="fonts.css?v=548">
 <style>
 /* Layout: one column. Rays hero with the logo, then a phone you can play, then the teacher's three steps, then one call to action. */
 :root{
   color-scheme:dark;
-  --bg:#000; --card:#1C1C1E; --tile:#2C2C2E; --line:#3A3A3C;
-  --ink:#fff; --soft:#C7C7CC; --red:#C8102E; --red-d:#8E0B21; --ray:#D7102A;
-  --gold:#F5B72B; --ok:#34C759; --no:#FF453A;
-  --o0:#E0202E; --o1:#2F7BF6; --o2:#F5B72B; --o3:#34C759;
+  --bg:#061038; --card:#0E2256; --tile:#17336F; --line:#23437E;
+  --ink:#fff; --soft:#A9BEDF; --red:#2766C6; --red-d:#1B427D; --ray:rgba(124,196,255,.10);
+  --gold:#FFD15C; --ok:#5BE38A; --no:#6E86B5;
+  --o0:#7CC4FF; --o1:#2F7BF6; --o2:#F5B72B; --o3:#34C759;
   --font:'Cairo',-apple-system,system-ui,'Segoe UI',Tahoma,sans-serif;
 }
 *{box-sizing:border-box}
@@ -33,12 +31,14 @@ button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 .hero{position:relative;overflow:hidden;text-align:center}
+.hero{background:radial-gradient(ellipse at 50% 30%,#1B3F8F 0,#0C2862 45%,var(--bg) 85%)}
 .hero::before{content:"";position:absolute;inset:-20% -40%;
-  background:repeating-conic-gradient(from 0deg at 50% 38%,var(--ray) 0 7deg,#140205 7deg 15deg);
+  background:repeating-conic-gradient(from 0deg at 50% 30%,var(--ray) 0 6deg,transparent 6deg 15deg);
   -webkit-mask-image:radial-gradient(closest-side at 50% 38%,#000 0,rgba(0,0,0,.55) 45%,transparent 100%);
-  mask-image:radial-gradient(closest-side at 50% 38%,#000 0,rgba(0,0,0,.55) 45%,transparent 100%);opacity:.9}
+  mask-image:radial-gradient(closest-side at 50% 30%,#000 0,rgba(0,0,0,.55) 45%,transparent 100%);opacity:1}
 .hero .wrap{position:relative;padding-block:36px 44px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.logo{width:min(300px,70vw);height:auto;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+.logo{width:min(560px,108vw);height:auto;margin:-30px 0 -40px}
+.wm{width:min(340px,80vw);height:auto;margin-top:-6px}
 .kick{color:var(--gold);font-weight:900;font-size:18px}
 h1{font-size:clamp(34px,7vw,56px);text-shadow:0 3px 0 rgba(0,0,0,.7)}
 .lead{max-width:30em;color:var(--ink);font-weight:700;font-size:clamp(17px,2.6vw,20px);text-shadow:0 2px 0 rgba(0,0,0,.7)}
@@ -49,7 +49,7 @@ footer .ios{margin:14px auto 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border:0;border-radius:16px;
   background:var(--red);color:#fff;font-weight:900;font-size:18px;text-decoration:none;box-shadow:0 5px 0 var(--red-d)}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red-d)}
-.btn.dark{background:var(--tile);box-shadow:0 5px 0 #151516}
+.btn.dark{background:var(--tile);color:#fff;box-shadow:0 5px 0 #06203A}
 
 section{padding-block:44px}
 .sec-h{text-align:center;margin-bottom:22px}
@@ -72,9 +72,9 @@ section{padding-block:44px}
 .hello small{display:block;color:var(--soft);font-size:14px;font-weight:700}
 .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
 .play{width:168px;height:168px;border-radius:50%;border:0;background:var(--red);color:#fff;font-weight:900;font-size:30px;line-height:1.2;
-  box-shadow:0 8px 0 var(--red-d),0 0 0 10px rgba(200,16,46,.22)}
+  box-shadow:0 8px 0 var(--red-d),0 0 0 10px rgba(124,196,255,.22)}
 .play small{display:block;font-size:14px;font-weight:700}
-.play:active{transform:translateY(4px);box-shadow:0 4px 0 var(--red-d),0 0 0 10px rgba(200,16,46,.22)}
+.play:active{transform:translateY(4px);box-shadow:0 4px 0 var(--red-d),0 0 0 10px rgba(124,196,255,.22)}
 .hint{color:var(--soft);font-weight:700;font-size:15px}
 /* countdown */
 .count{font-size:120px;font-weight:900;line-height:1}
@@ -105,15 +105,13 @@ section{padding-block:44px}
 .row.me{outline:2px solid var(--gold)}
 
 /* ---- teacher ---- */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;counter-reset:s}
+.steps{display:grid;grid-template-columns:1fr;gap:14px;counter-reset:s}
+@media (min-width:600px){.steps{grid-template-columns:1fr 1fr}}@media (min-width:1000px){.steps{grid-template-columns:repeat(4,1fr)}}
 .step{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:6px}
 .step::before{counter-increment:s;content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--gold);color:#000;font-weight:900;font-size:20px;display:grid;place-items:center}
 .step h3{font-size:20px;font-weight:900}
 .step p{color:var(--soft);font-weight:600}
-.today{margin:18px auto 0;max-width:420px;background:var(--card);border-radius:22px;padding:18px;text-align:center}
-.today small{color:var(--soft);font-weight:700}
-.today .big{font-size:34px;font-weight:900}
-.today .bar{margin-top:8px} .today .bar i{background:var(--ok);width:75%}
+.step::before{color:#061038}
 .end{text-align:center;padding-block:36px 56px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .end p{color:var(--soft);font-weight:700}
 .soon{color:var(--soft);font-size:15px;font-weight:700}
@@ -125,53 +123,91 @@ section{padding-block:44px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .phone{aspect-ratio:390/800;width:auto;height:min(697px,calc(100vh - 28px));height:min(697px,calc(100svh - 28px));max-width:100%;scroll-margin-top:14px}
-.phone iframe{position:absolute;top:0;left:0;width:390px;height:800px;border:0;transform-origin:0 0;background:#000}
-.login{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:99px;background:rgba(28,28,30,.85);border:1.5px solid var(--line);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
+.ph-ld{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:linear-gradient(180deg,#061038,#134E90);transition:opacity .4s;z-index:2}
+.ph-ld img{width:46%;animation:phP 1.4s ease-in-out infinite}
+.ph-ld i{width:34px;height:34px;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:#F5B72B;animation:phS .8s linear infinite}
+.ph-ld.off{opacity:0;pointer-events:none}
+@keyframes phP{50%{transform:scale(1.06)}}@keyframes phS{to{transform:rotate(360deg)}}
+.phone iframe{position:absolute;top:0;left:0;width:390px;height:800px;border:0;transform-origin:0 0;background:var(--bg)}
+.login{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));display:inline-flex;align-items:center;min-height:42px;padding:0 20px;border-radius:99px;background:rgba(14,34,86,.85);border:1.5px solid var(--line);color:#fff;font-weight:800;font-size:16px;text-decoration:none}
 .hero .wrap{padding-top:64px}
 .legal{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin-top:18px;font-size:15px;font-weight:700}
 .legal a{color:var(--soft)}
+
+/* v1211 story card */
+.story{padding-block:8px 8px}
+.st-card{display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:24px;background:linear-gradient(180deg,#0E2256,#0B1D4D);border:1px solid rgba(124,196,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.45);text-decoration:none;color:var(--ink)}
+.st-card img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.st-b{padding:16px 20px 20px;display:flex;flex-direction:column;gap:6px;text-align:right}
+.st-k{color:var(--gold);font-weight:900;font-size:15px}
+.st-b h2{font-size:clamp(26px,5vw,34px);color:#fff}
+.st-b p{color:var(--soft);font-weight:700}
+.st-go{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:14px;background:linear-gradient(#FFE18B,#F5BD48);color:#211a0d;font-weight:900}
+@media (min-width:820px){.st-card{grid-template-columns:1.2fr 1fr;align-items:center}.st-b{padding:28px}}
+
+/* v1211 welcome hero art */
+.topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1000px;margin:0 auto;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.tb-logo{height:40px;width:auto}
+.hero .topbar .login{position:static}
+.hero::before{display:none}
+.hero{background:var(--bg)}
+.art{position:relative;max-width:1200px;margin:0 auto}
+.art img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;object-position:44% 60%}
+.art::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(180deg,transparent,var(--bg));pointer-events:none}
+.hero .wrap{padding-top:4px!important;padding-bottom:40px;gap:12px}
+.kick{margin-top:-2px}
+.store{display:inline-flex;margin-top:4px}.store img{display:block;height:54px;width:auto}
+@media (min-width:700px){.art img{aspect-ratio:16/9;object-position:center}.art{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}.tb-logo{height:48px}}
 </style>
 </head>
 <body style="margin:0">
-<header class="hero"><a class="login" href="https://beat60s.com">دخول</a><div class="wrap">
-  <img class="logo" alt="شعار تحدي الستين: ساعة إيقاف ذهبية بين رقم 6 وحرف s" src="about-logo.webp" width="520" height="380">
-  <div class="kick">تحدي الستين</div>
-  <h1>مسابقة صفك اليومية في دقيقة وحدة</h1>
-  <p class="lead">أسئلة من المنهج، جولة كل يوم، وترتيب يخلي الطلاب يتسابقون على المذاكرة.</p>
+<header class="hero">
+  <div class="topbar"><img class="tb-logo" alt="تحدي الستين" src="img/wordmark2.webp" width="1000" height="276"><a class="login" href="https://beat60s.com">دخول</a></div>
+  <div class="art"><img alt="النوخذة والولد على البوم يأشرون على فنار الساعة الذهبي وجزر الكويت حولهم" src="img/welcome-hero.webp?v=1" width="1664" height="936" fetchpriority="high"></div>
+  <div class="wrap">
+  <h1>دقيقة وحدة… وتبدأ المغامرة</h1>
+  <p class="kick">مسابقة صفك اليومية من المنهج</p>
+  <p class="lead">جولة كل يوم وترتيب يخلي الطلاب يتسابقون على المذاكرة. ومعها جزر وعوالم تتحدى فيها الكل.</p>
   <div class="cta">
-    <a class="btn" href="#phone">جرّب جولة الحين</a>
+    <a class="btn" href="#phone">جرّب جولة</a>
   </div>
-  <a class="ios" href="https://apps.apple.com/app/id6837764184" aria-label="حمّل تحدي الستين من App Store"><svg viewBox="0 0 384 512" aria-hidden="true"><path fill="currentColor" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg><span><small>حمّله من</small><b>App Store</b></span></a>
+  <a class="store" href="https://beat60s.com/ios" aria-label="نزّل تحدي الستين من App Store"><img src="img/app-store-badge.png" alt="Download on the App Store" width="200" height="60"></a>
 </div></header>
 
+<section class="story"><div class="wrap">
+  <a class="st-card" href="story/"><img src="story/art/island.webp" alt="النوخذة والولد على البوم وجدامهم فنار الساعة يضوّي" width="1086" height="724" loading="lazy">
+    <div class="st-b"><span class="st-k">حكاية تفاعلية</span><h2>الفنار طفى!</h2><p>اركب البوم مع النوخذة، زيح الضباب، وجاوب سؤال الفنار عشان يرجع ضوّه.</p><span class="st-go">اقرا الحكاية</span></div></a>
+</div></section>
+
 <section id="demo"><div class="wrap">
-  <div class="sec-h"><h2>جرّبها بنفسك</h2><p>هذا التطبيق نفسه، مو صور. اضغط «العب» وشوف.</p></div>
+  <div class="sec-h"><h2>جرّبها بنفسك</h2><p>هذا التطبيق نفسه، مو صور. ادخل جزر الكويت والعب جولة.</p></div>
   <div class="demo">
-    <div class="tip"><b>جولة تجريبية</b><span>4 أسئلة، 15 ثانية لكل سؤال، وكل ما جاوبت أسرع زادت نقاطك.</span></div>
-    <div class="phone" id="phone"><iframe id="appf" title="جولة تجريبية من تطبيق تحدي الستين" src="./#/p/mid" loading="lazy" scrolling="no"></iframe></div>
+    <div class="tip"><b>جزر الكويت</b><span>اضغط على الجزيرة، وتلعب 3 أسئلة ضد شيخ النواخذة، ٢٠ ثانية لكل سؤال.</span></div>
+    <div class="phone" id="phone"><iframe id="appf" title="جزر الكويت من تطبيق تحدي الستين" src="./#/p/kw" scrolling="no"></iframe><div class="ph-ld" id="phld"><img src="img/intro-a.webp?v=2" alt=""><i></i></div></div>
     <div></div>
   </div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="sec-h"><h2>للمعلم: ثلاث خطوات وتبدأ</h2><p>مجاني للمعلم، وما ياخذ من حصتك شي.</p></div>
+  <div class="sec-h"><h2>للمعلم: أربع خطوات وتبدأ</h2><p>مجاني للمعلم، وما ياخذ من حصتك شي.</p></div>
   <div class="steps">
     <div class="step"><h3>سوّ صفك</h3><p>اكتب أسماء طلابك أو صوّر الكشف، وشاركهم رمز الصف.</p></div>
     <div class="step"><h3>اختر الدروس</h3><p>أسئلة جاهزة من المنهج، أو ضيف أسئلتك من صورة أو ملف.</p></div>
-    <div class="step"><h3>تابع بنظرة</h3><p>تشوف مين لعب اليوم ومين باقي، وتذكّرهم بضغطة.</p></div>
+    <div class="step"><h3>تابع المشاركة</h3><p>تشوف مين لعب اليوم ومين باقي، وتذكّرهم بضغطة.</p></div>
+    <div class="step"><h3>شوف النتائج</h3><p>تقرير لكل طالب ولكل درس، و«فنار الصف» يبين لك الدرس الصعب وتنشر لهم تدريب عليه بضغطة.</p></div>
   </div>
-  <div class="today"><small>لعبوا اليوم</small><div class="big">9 من 12</div><div class="bar"><i></i></div></div>
 </div></section>
 
 <footer class="wrap end">
   <h2>خل صفك يتحدى الدقيقة</h2>
-  <p>يشتغل من المتصفح على أي جهاز، أو حمّل التطبيق للآيفون والآيباد.</p>
+  <p>حمّل التطبيق للآيفون والآيباد. والطالب اللي عنده رمز صف من معلمه يقدر يدخل من أي متصفح.</p>
   <a class="btn" href="https://beat60s.com">ابدأ مجاناً</a>
-  <nav class="legal"><a href="privacy.html">الخصوصية</a><a href="terms.html">الشروط والأحكام</a><a href="privacy.html#support">الدعم</a></nav>
+  <nav class="legal"><a href="privacy.html">الخصوصية</a><a href="terms.html">الشروط والأحكام</a></nav>
 </footer>
 
 <script>(function(){var p=document.getElementById('phone'),f=document.getElementById('appf');
-function fit(){f.style.transform='scale('+(p.clientWidth/390)+')'}
+/* the loader covers the phone until the app has drawn the worlds */var ld=document.getElementById('phld');function hide(){if(ld)ld.classList.add('off')}var tries=0;(function chk(){try{var d=f.contentDocument;if(d&&d.getElementById('ar-orb')){var im=d.querySelector('#ar-orb .front img');if(!im||im.complete||tries>12)return setTimeout(hide,150)}}catch(e){return f.addEventListener('load',hide)}if(++tries<60)setTimeout(chk,250);else hide()})();
+function fit(){var s=p.clientWidth/390;f.style.transform='scale('+s+')';f.style.height=Math.ceil(p.clientHeight/s)+'px'}
 fit();window.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(p)})();
 /* keep the page where the visitor left it: the app inside the frame must not move this page while it loads */
 (function(){try{history.scrollRestoration='manual'}catch(e){}

@@ -1,0 +1,2 @@
+-- v1261 (Khalid 2026-12-07): new Kuwait card fees/prizes/unlock levels. APPLIED as migration pearl_kw_cfg_prices_v2.
+-- qaruh 50/70 L1, awha 100/150 L4, maradim 350/550 L16 | kubbar 120/170 L8, umnaml 250/400 L19, miskan 400/640 L25 | warba 300/450 L13, failaka 550/900 L29, bubiyan 800/1200 L36
