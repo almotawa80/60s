@@ -10690,3 +10690,6 @@ html.lbx body{overflow:clip!important;touch-action:pan-y}
 /* v1269: edge drag on the outer screen panned the page */
 html.lbx,html.lbx body{overscroll-behavior:none;touch-action:pan-y}
 html.lbx #app{overscroll-behavior-x:none}
+
+/* v1273: app builds 1.3+ (UA Beat60sApp/2+) show the same boy art + name in the native launch screen, so the web intro starts fully visible (no fade-in blink) */
+html body #intro.nat .in-art,html body #intro.nat .in-wm{animation:none!important;opacity:1!important}
