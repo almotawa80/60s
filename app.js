@@ -9804,7 +9804,7 @@ document.addEventListener('touchstart', e => {
   const t = e.touches[0], row = e.target.closest('.sw-main');
   const rw = row ? row.parentElement : null;
   const page = !row && canSwipeBack() && !hScrollable(e.target);
-  G = { x: t.clientX, y: t.clientY, t0: Date.now(), row, page, edge: !row && !page && t.clientX > innerWidth - 28, dx: 0, lock: null,
+  G = { x: t.clientX, y: t.clientY, t0: Date.now(), row, page, edge: !row && !page && t.clientX > innerWidth - 28 && !(e.target && e.target.closest && e.target.closest('button,a,[data-act],input,textarea')), dx: 0, lock: null,
     base: row ? (Number(row.dataset.off) || 0) : 0,
     wr: rw ? rw.querySelector('.sw-r').offsetWidth + 22 : 0, wl: rw && rw.querySelector('.sw-l').offsetWidth ? rw.querySelector('.sw-l').offsetWidth + 22 : 0 };
   if (!row) document.querySelectorAll('.sw-main.open').forEach(r => { if (!e.target.closest('.sw-act')) { r.classList.remove('open'); r.style.transform = ''; r.dataset.off = 0; } });
@@ -9835,6 +9835,9 @@ document.addEventListener('touchmove', e => {
     G.els.forEach(el => { el.style.transform = `translateX(${x}px)`; });
     G.L.firstChild.style.transform = `translateX(${G.W * .3 * (1 - p)}px)`; G.L.style.setProperty('--dim', String(.12 * (1 - p)));
   } else if (G.edge) {
+    /* v1277: only a clearly sideways drag moves the page (a tap or an up/down drag near the right edge shook the whole page, Khalid's Duo video) */
+    const dyE = Math.abs(dy);
+    if (Math.abs(dx) < 12 || Math.abs(dx) < dyE * 1.5) return;
     e.preventDefault();
     document.body.style.transform = `translateX(${Math.min(0, dx) * 0.35}px)`;
   }
