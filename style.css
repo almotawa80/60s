@@ -10704,3 +10704,26 @@ html body .st-ill img{width:100vw!important;max-width:560px!important;aspect-rat
 html body:not(.wide) .modal-x{background:#0C2862;color:#fff}
 /* v1282 (Khalid, pinned on the character picker: «سو لهم محاذاة»): 4 characters = 2 × 2 centred, not 3 + 1 */
 html body .av2 .s-avg:is(.s-avf,.s-avt2):has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:250px;margin-inline:auto;gap:16px 26px;justify-items:center}
+/* v1274 level-up (Khalid's ChatGPT badge) */
+html body .s-lvlm.lu2{padding-top:0;overflow:visible}
+.lu2 .lu-top{position:relative;width:250px;height:250px;margin:-70px auto 4px}
+html body:not(#a):not(#b) .modal:has(.lu2){overflow:visible!important;margin-top:70px!important}
+.lu2 .lu-rays{position:absolute;inset:-40px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,107,.32) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 66%);mask:radial-gradient(circle,#000 22%,transparent 66%);animation:luSpin 40s linear infinite,luFade .8s .3s both}
+.lu2 .lu-bd{position:absolute;inset:0;animation:luPop .75s cubic-bezier(.2,1.6,.4,1) both}
+.lu2 .lu-bd img{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
+.lu2 .lu-n{position:absolute;left:0;right:0;top:53.3%;transform:translateY(-50%);font-size:82px;font-weight:900;line-height:1;color:#FFE07A;text-shadow:0 4px 0 #7a5208,0 0 22px rgba(255,214,107,.55);font-variant-numeric:tabular-nums}
+.lu2 .lu-n{opacity:0}
+.lu2 .lu-n.bump{opacity:1;animation:luBump .45s ease-out both}
+.lu2 .lu-rb{position:absolute;left:22%;right:22%;top:76.5%;font-style:normal;font-weight:900;font-size:19px;color:#5a3600;text-shadow:0 1px 0 rgba(255,240,190,.7)}
+.lu2 .lu-sp{position:absolute;left:50%;top:50%;width:0;height:0}
+.lu2 .lu-sp i{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:radial-gradient(circle,#FFF6C8,#F2B632 60%,transparent 70%);opacity:0;animation:luSpark 1s var(--t) .55s ease-out both}
+.lu2 h3{margin:2px 0 2px;font-size:24px;font-weight:900}
+.lu2 .lu-nx{display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,.06);text-align:right;font-size:14px;line-height:1.5}
+.lu2 .lu-nx img{width:44px;height:44px;object-fit:contain;flex:none}
+.lu2 .lu-nx b{color:#F5C451}
+@keyframes luPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes luSpin{to{transform:rotate(360deg)}}
+@keyframes luFade{from{opacity:0}}
+@keyframes luBump{0%{transform:translateY(-50%) scale(.4);opacity:0}60%{transform:translateY(-50%) scale(1.25);opacity:1;color:#fff}100%{transform:translateY(-50%) scale(1)}}
+@keyframes luSpark{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--d) - 70px)) scale(1)}}
+@media (prefers-reduced-motion:reduce){.lu2 .lu-rays,.lu2 .lu-bd,.lu2 .lu-sp i{animation:none}}
