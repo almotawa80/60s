@@ -588,15 +588,24 @@ const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV
 const HG_SVG = '<svg class="sp-hg" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h24M12 43h24M15 5c0 10 9 13 9 19s-9 9-9 19M33 5c0 10-9 13-9 19s9 9 9 19" fill="none" stroke="#F5C451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 39c1.5-3.5 3.5-5 5-5s3.5 1.5 5 5z" fill="#F5C451"/></svg>';
 function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
+/* v1274 level-up: Khalid's ChatGPT badge (img/mg/lvl-badge.webp), the number counts up from the old level, rays + gold sparks, next Kuwait unlock */
+function lvlUpNext(n){ try { let b = null; PK.forEach((p, i) => { if (p[3] > n && (!b || p[3] < b[1])) b = [i, p[3]]; }); if (!b) return ''; const isl = KW[[0, 0, 0, 7, 7, 7, 8, 8, 8][b[0]]][0], left = b[1] - n;
+    return '<div class="lu-nx"><img src="img/ar/kw/i' + ([0, 0, 0, 7, 7, 7, 8, 8, 8][b[0]] + 1) + '.webp?v=1" alt=""><span>' + (left === 1 ? 'باقي <b>مستوى واحد</b>' : 'باقي <b>' + left + ' مستويات</b>') + ' ويفتح لك تحدي جديد في <b>' + esc(isl) + '</b></span></div>'; } catch (e) { return ''; } }
+function lvlUpShow(n, was){ FX.win(false);
+  modal('<div class="s-avs center s-lvlm lu2"><div class="lu-top"><i class="lu-rays"></i><span class="lu-bd"><img src="img/mg/lvl-badge.webp?v=1" alt=""><b class="lu-n">' + n + '</b><em class="lu-rb">مستوى جديد</em></span>' +
+    '<span class="lu-sp">' + Array.from({ length: 14 }, (_, k) => '<i style="--a:' + (k * 360 / 14) + 'deg;--d:' + (60 + (k % 3) * 22) + 'px;--t:' + (k % 4) * .06 + 's"></i>').join('') + '</span></div>' +
+    '<h3>كفو! وصلت المستوى ' + n + '</h3><p class="sub">كمّل وتوصل أبعد</p>' + lvlUpNext(n) + shBtn('level', { n, d: 'المستوى ' + n }) + '<button class="btn soft" data-act="close-modal">يلا نكمل</button></div>');
+  /* v1274b: the number is the new level from the start (Khalid: «4» above «وصلت المستوى 5» looked wrong); it lands with a bump after the badge pops */
+  setTimeout(() => { const b = document.querySelector('.lu2 .lu-n'); if (b) b.classList.add('bump'); }, 650); }
 function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
   if (el) { el.hidden = false; el.textContent = '⚡ مستوى ' + L.n; }
   const k = 'mc_lvl_' + (S.home && S.home.student.id || ''), was = Number(LS.get(k) || 0);
-  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'المستوى ' + L.n }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
+  if (was && L.n > was) popQ(2, () => lvlUpShow(L.n, was)); /* v1274: ChatGPT gold badge, number counts up (Khalid «ما يحسس بالانجاز») */
   LS.set(k, String(L.n));
 }
 ACTS['s-lvl'] = () => { const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
-  modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>مستوى ' + L.n + ' · ' + L.name + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
+  modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>المستوى ' + L.n + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
 /* v175 daily reminder at 4 PM (web push, sql/push.sql + edge function «push») */
 /* v318 App Store wrapper (mobile/, UA Beat60sApp): no web push / add-to-home prompts inside the native app */
 const isApp = () => /Beat60sApp/.test(navigator.userAgent);
@@ -10614,8 +10623,8 @@ if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, argum
 /* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
 if (NB3) { const _wi = arWdInfo; arWdInfo = function(i){ const o = _wi.apply(this, arguments); const nm = document.getElementById('ar-onm'); if (nm && nm.classList.contains('wd-nm')) { let d = nm.querySelector('.wd-dots'); if (!d) { d = document.createElement('span'); d.className = 'wd-dots'; nm.appendChild(d); } d.innerHTML = WD.map((x, j) => '<i' + (j === i ? ' class="on"' : '') + '></i>').join(''); } return o; }; }
 /* Khalid 2026-12-07 «يحتاج تضبيط ونزيد عداد الثواني»: the chest sits on the exact line of المراكز / شاراتي (same size, label on the same baseline) and its countdown ticks every second */
-if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
-    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main') || innerWidth > innerHeight) { if (g) g.classList.remove('nb3-al'); return; }
+if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); { const sd = document.querySelector('#nb3:not([hidden]) .nb3-side'), pc = document.getElementById('pl-chip'); if (sd) { const pr = pc && !pc.hidden && innerWidth > innerHeight ? (pc.querySelector('.pl-ic') || pc).getBoundingClientRect() : null; sd.style.left = pr && pr.width ? Math.round(pr.left) + 'px' : ''; } } const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
+    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main')) { if (g) g.classList.remove('nb3-al'); return; }
     const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
     g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); };
   setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000); }
