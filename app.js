@@ -592,7 +592,7 @@ function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
   if (el) { el.hidden = false; el.textContent = '⚡ مستوى ' + L.n; }
   const k = 'mc_lvl_' + (S.home && S.home.student.id || ''), was = Number(LS.get(k) || 0);
-  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">صرت «' + L.name + '». كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'صار «' + L.name + '»' }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
+  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'المستوى ' + L.n }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
   LS.set(k, String(L.n));
 }
 ACTS['s-lvl'] = () => { const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
@@ -5886,7 +5886,7 @@ ACTS['s-snd'] = t => { const s = Object.values(CL.students).flat().find(x => x.i
     (sh ? `<button class="st1-o" data-act="s-share" data-id="${s.id}"><span class="e">${ic('share')}</span><b>مشاركة</b></button>` : '') +
     `<button class="st1-o" data-act="copy" data-v="${esc(sCodeMsg(s))}"><span class="e">${ic('copy')}</span><b>نسخ</b></button>`;
   t.replaceWith(d); };
-ACTS['s-share'] = async t => { const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
+ACTS['s-share'] = async t => { /* v1273: student share buttons (level/star…) have no data-id → the student card share, not the teacher one (this override broke «شارك إنجازك») */ if (!t.dataset.id) return shareCard(t.dataset.k, { n: t.dataset.n, d: t.dataset.d, p: t.dataset.p === '1' }); const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
   try { await navigator.share({ text: sCodeMsg(s) }); } catch(e){ if (!(e && e.name === 'AbortError')) { try { await navigator.clipboard.writeText(sCodeMsg(s)); toast('تم النسخ'); } catch(_){ copyBox(sCodeMsg(s)); } } } };
 /* v528 (Khalid «نفذ ١ ٣»): sharing codes for a class with no challenge warns, never blocks */
 ACTS['snd-new'] = () => { closeModals(); go('#/t/new'); };
