@@ -10850,3 +10850,29 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   const b = document.createElement('div'); b.id = 'beta-badge'; b.textContent = 'نسخة تجريبية';
   b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transition:opacity .6s;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
   document.body.appendChild(b); document.title = 'تجريبي · ' + document.title; setTimeout(() => { b.style.opacity = '0'; }, 4000); } catch(e){} })();
+
+/* v1278 (Khalid, iPhone Duo outer screen, app 1.3 from Xcode: the whole page still jumps sideways on a touch). Measuring tool, app 1.3+ only (the store app is 1.2):
+   while a finger is down and for 0.6s after, reads every sideways number the page can see, and sends the widest swing to the feedback table.
+   If all of them stay still while the page visibly moves, the movement is outside the page (native). Remove once the cause is fixed. */
+(() => { try {
+  if (!/Beat60sApp\/([3-9]|\d\d)/.test(navigator.userAgent)) return;
+  const cfg = window.APP_CONFIG, de = document.documentElement, vv = window.visualViewport;
+  const read = () => { const b = document.body.getBoundingClientRect(), a = document.getElementById('app').getBoundingClientRect();
+    return { sx: window.scrollX, dsl: de.scrollLeft, bsl: document.body.scrollLeft, vol: vv ? vv.offsetLeft : 0, vpl: vv ? vv.pageLeft : 0, vw: vv ? vv.width : 0, vs: vv ? vv.scale : 1, iw: window.innerWidth, cw: de.clientWidth, bl: b.left, bw: b.width, al: a.left, aw: a.width }; };
+  let on = 0, until = 0, lo = null, hi = null, n = 0, taps = 0, sent = 0, ev = { rs: 0, vr: 0, vsc: 0, sc: 0 }, pts = [];
+  const tick = () => { const r = read(); n++; for (const k in r) { if (lo[k] === undefined || r[k] < lo[k]) lo[k] = r[k]; if (hi[k] === undefined || r[k] > hi[k]) hi[k] = r[k]; }
+    if (on || Date.now() < until) requestAnimationFrame(tick); else done(); };
+  const done = () => { const sw = {}; let mv = 0; for (const k in lo) { const d = Math.round((hi[k] - lo[k]) * 10) / 10; if (d) { sw[k] = d; mv = 1; } }
+    pts.push(sw); lo = null;
+    if (sent >= 4 || !(taps === 6 || taps === 20 || (mv && taps > 2))) return;
+    if (mv && sent && taps !== 20) { if (done.mv) return; done.mv = 1; }
+    sent++;
+    const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
+    const body = '⚙️ duo-probe ' + JSON.stringify({ v: (document.querySelector('script[src*="app.js"]') || {}).src, taps, frames: n, ev, now: read(), sw: pts.slice(-12), safe: [env('top'), env('right'), env('bottom'), env('left')], scr: [screen.width, screen.height], cls: de.className, bt: document.body.style.transform, mv: document.querySelector('meta[name=viewport]').content }) + '\n' + navigator.userAgent;
+    fetch(cfg.SUPABASE_URL + '/rest/v1/feedback', { method: 'POST', headers: { apikey: cfg.SUPABASE_KEY, Authorization: 'Bearer ' + cfg.SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ body }) }).catch(() => {}); };
+  addEventListener('touchstart', () => { taps++; on = 1; if (!lo) { lo = {}; hi = {}; requestAnimationFrame(tick); } }, { passive: true, capture: true });
+  const up = () => { on = 0; until = Date.now() + 600; };
+  addEventListener('touchend', up, { passive: true, capture: true }); addEventListener('touchcancel', up, { passive: true, capture: true });
+  addEventListener('resize', () => { ev.rs++; }); addEventListener('scroll', () => { ev.sc++; }, { passive: true });
+  if (vv) { vv.addEventListener('resize', () => { ev.vr++; }); vv.addEventListener('scroll', () => { ev.vsc++; }); }
+} catch(e){} })();
