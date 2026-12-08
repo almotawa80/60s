@@ -10739,3 +10739,6 @@ html body:not(.wide) .err{background:rgba(245,197,66,.12);color:#F5D98A;border:1
 #gd-tt{display:block;margin:5px auto 0;width:max-content;font:800 12px/1.6 Cairo,sans-serif;font-style:normal;color:#BFD4F5;background:#0E1938;border:1px solid rgba(124,196,255,.16);border-radius:999px;padding:0 10px;font-variant-numeric:tabular-nums}
 #gd-tt[hidden]{display:none}
 #gd-tt.hurry{color:#F5C542;border-color:rgba(245,197,66,.5)}
+
+/* v1286 (Khalid «المحارة مرتفعة مو بمحاذاة صورة الملف»): pearl counter centred on the same line as my picture (picture centre = safe + 32) */
+body.nb3 #pl-chip:not(.pl-ov){top:calc(env(safe-area-inset-top,0px) + 16px)}
