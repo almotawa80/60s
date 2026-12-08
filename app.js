@@ -10774,6 +10774,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
         'vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' s' + vv.scale.toFixed(2) + ' top ' + Math.round(vv.offsetTop) : '-'),
         'vh ' + unit('vh') + ' dvh ' + unit('dvh') + ' svh ' + unit('svh') + ' lvh ' + unit('lvh'),
         'safe t' + env('top') + ' b' + env('bottom') + ' l' + env('left') + ' r' + env('right') + ' or ' + ((screen.orientation || {}).type || orientation),
+        (() => { const ap = document.getElementById('app'), br = document.body.getBoundingClientRect(), vv2 = window.visualViewport; return 'lbx ' + de.classList.contains('lbx') + ' --lbr ' + de.style.getPropertyValue('--lbr') + ' sx ' + (window.__lbST ? 'shim ' : '') + Math.round(window.scrollX) + ' vvL ' + (vv2 ? Math.round(vv2.offsetLeft) + '/' + Math.round(vv2.pageLeft) : '-') + ' body ' + Math.round(br.left) + '..' + Math.round(br.right) + ' app sL ' + (ap ? Math.round(ap.scrollLeft) : '-') + ' de sL ' + Math.round(de.scrollLeft) + ' bd sL ' + Math.round(document.body.scrollLeft); })(),
         'doc scrollW ' + de.scrollWidth + ' scrollH ' + de.scrollHeight + ' bodyH ' + document.body.offsetHeight,
         'html bg ' + getComputedStyle(de).backgroundColor + ' body bg ' + getComputedStyle(document.body).backgroundColor,
         'first ' + (k ? String(k.className).slice(0, 40) + ' ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' w' + Math.round(r.width) : '-'),
@@ -10806,7 +10807,10 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
   let off = 0;
   const run = () => { const on0 = de.classList.contains('lbx'), real = on0 ? B().clientWidth + (parseFloat(de.style.getPropertyValue('--lbr')) || 0) + (parseFloat(de.style.getPropertyValue('--lbl')) || 0) : innerWidth;
     let f = 0; try { f = parseFloat(localStorage.getItem('mc_lbx_force') || '') || 0; } catch (e) {}
-    const r = f || env('right'), l = f ? 0 : env('left'), on = innerHeight > real && Math.max(r, l) > 20 && real <= 560;
+    let r = f || env('right'); const l = f ? 0 : env('left'), dk = 'mc_lbx_' + Math.round(real) + 'x' + Math.round(innerHeight);
+    /* v1270: after unfold → fold, iOS may stop reporting the strip; this device+size had it before → keep using it */
+    try { if (r > 20 && !f) localStorage.setItem(dk, String(r)); else if (r <= 20 && l <= 20 && real <= 560) r = parseFloat(localStorage.getItem(dk) || '') || r; } catch (e) {}
+    const on = innerHeight > real && Math.max(r, l) > 20 && real <= 560;
     /* v1267 (Khalid «زبطت مرة ورجعت»): checked again all the time; it only switches off after 3 reads in a row say so (iOS can report 0 for a moment on resume) */
     if (on) { off = 0; de.style.setProperty('--lbr', r + 'px'); de.style.setProperty('--lbl', l + 'px'); } else if (on0 && real <= 560 && ++off < 3) return;
     if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
