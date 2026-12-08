@@ -10814,6 +10814,9 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     /* v1267 (Khalid «زبطت مرة ورجعت»): checked again all the time; it only switches off after 3 reads in a row say so (iOS can report 0 for a moment on resume) */
     if (on) { off = 0; de.style.setProperty('--lbr', r + 'px'); de.style.setProperty('--lbl', l + 'px'); } else if (on0 && real <= 560 && ++off < 3) return;
     if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
+  /* v1272 (Khalid: opening the app on the Duo outer screen, iOS hands the page the unfolded landscape size until a fold/unfold) → nudge the viewport a few times after launch / resume so WebKit measures again */
+  const nudge = () => { const m = document.querySelector('meta[name=viewport]'); if (!m) return; const c = m.content; m.content = c.replace('initial-scale=1', 'initial-scale=1.0001'); requestAnimationFrame(() => { m.content = c; setTimeout(run, 120); }); };
+  [400, 1200, 2500].forEach(t => setTimeout(nudge, t)); document.addEventListener('visibilitychange', () => { if (!document.hidden) [300, 1200].forEach(t => setTimeout(nudge, t)); });
   setTimeout(run, 50); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
   /* v1268: the page slid sideways on the outer screen → snap any sideways scroll back */
   /* v1271 (Khalid «الحركة من الخط الفاصل»): a drag that starts on the line between the page and the strip, or on the strip, is swallowed */
