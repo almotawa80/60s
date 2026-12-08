@@ -10816,6 +10816,12 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
     if (on !== on0) { de.classList.toggle('lbx', on); shim(on); dispatchEvent(new Event('resize')); } };
   setTimeout(run, 50); addEventListener('resize', () => setTimeout(run, 200)); addEventListener('orientationchange', () => setTimeout(run, 300));
   /* v1268: the page slid sideways on the outer screen → snap any sideways scroll back */
+  /* v1271 (Khalid «الحركة من الخط الفاصل»): a drag that starts on the line between the page and the strip, or on the strip, is swallowed */
+  { let blk = false; const edge = e => { if (!de.classList.contains('lbx')) return false; const t = e.touches ? e.touches[0] : e; if (!t) return false; return t.clientX >= B().getBoundingClientRect().right - 8 || t.clientX < B().getBoundingClientRect().left + 2; };
+    const stop = e => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
+    ['touchstart', 'pointerdown', 'mousedown'].forEach(n => document.addEventListener(n, e => { if (n === 'touchstart' || !blk) blk = edge(e); if (blk) stop(e); }, { capture: true, passive: false }));
+    ['touchmove', 'pointermove'].forEach(n => document.addEventListener(n, e => { if (blk) stop(e); }, { capture: true, passive: false }));
+    ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => { if (blk) { stop(e); if (/end|cancel|up/.test(n) && (!e.touches || !e.touches.length)) setTimeout(() => { blk = false; }, 0); } }, { capture: true, passive: false })); }
   addEventListener('scroll', () => { if (de.classList.contains('lbx') && (W.scrollX || W.pageXOffset || (W.visualViewport && W.visualViewport.pageLeft)) && W.__lbST) W.__lbST.call(W, 0, 0); }); /* v1269: edge drag panned the whole window (scrollTo is mapped to #app, so use the real one) */
   document.addEventListener('scroll', e => { if (!de.classList.contains('lbx')) return; [e.target && e.target.nodeType === 1 ? e.target : null, A(), B(), de].forEach(x => { if (x && x.scrollLeft) x.scrollLeft = 0; }); }, true);
   document.addEventListener('visibilitychange', () => setTimeout(run, 300)); addEventListener('pageshow', () => setTimeout(run, 300)); setInterval(run, 1500);
