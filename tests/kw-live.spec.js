@@ -61,7 +61,7 @@ const pairOk = (a, b) => (a === 'فزت!' && b === 'خسرت') || (a === 'خسر
 
 async function match(A, B, card, kind, label, hooks) {
   const ba = await bal(A), bb = await bal(B);
-  const fee = [50, 100, 150, 120, 250, 400, 300, 500, 800][card];
+  const fee = [50, 100, 350, 120, 250, 400, 300, 550, 800][card];
   if (ba < fee || bb < fee) { test.info().annotations.push({ type: 'skipped', description: label + ': رصيد ما يكفي (' + ba + ' / ' + bb + ')' }); log(label, 'skip, balances', ba, bb); return null; }
   log(label, 'start, balances', ba, bb);
   A.calls.length = 0; B.calls.length = 0;
@@ -83,7 +83,7 @@ async function match(A, B, card, kind, label, hooks) {
   expect(ra.res && rb.res, label + ': both reached the result card').toBeTruthy();
   expect.soft(pairOk(ra.res, rb.res), label + ': results match (' + ra.res + ' / ' + rb.res + ')').toBe(true);
   // pearls: loser paid the fee only, winner got the prize, draw = fee back
-  const prize = [70, 150, 250, 150, 400, 650, 450, 800, 1300][card];
+  const prize = [70, 150, 550, 170, 400, 640, 450, 900, 1200][card]; // pearl_kw_cfg_prices_v2 (v1261)
   const exp = r => r === 'فزت!' ? prize - fee : r === 'تعادل' ? 0 : -fee;
   expect.soft([aa - ba, ab - bb], label + ': pearl changes').toEqual([exp(ra.res), exp(rb.res)]);
   // back to the islands for the next one
