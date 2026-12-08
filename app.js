@@ -1861,7 +1861,8 @@ ACTS['ar-play'] = async t => {
   /* v631 (Khalid ✓ preview): radar shows other characters blinking, the subject island, a small seconds pill, same-size buttons */
   { const im = wdSrc(s), pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
     const blips = pool.map((x, i) => { const a = Math.random() * 6.283, rr = 41 + Math.random() * 6; return '<span class="ar-blip" style="left:' + (50 + Math.cos(a) * rr).toFixed(1) + '%;top:' + (50 + Math.sin(a) * rr).toFixed(1) + '%;animation-delay:' + (i * .7).toFixed(1) + 's">' + avI(x) + '</span>'; }).join('');
-    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' || kwIx(s) >= 0 ? '<img class="ar-fisl ar-fkw" src="img/ar/kw/i' + ((kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)) + 1) + '.webp?v=1" alt="" draggable="false" style="aspect-ratio:' + KW_AR[kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)] + '">' /* v898: the island's box is sized before the picture loads, so the radar no longer jumps up 70px */ /* v730 (Khalid): the search screen shows your Kuwait island, not the old subject islands */ : im ? '<img class="ar-fisl" src="' + im + '" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n) + (AR_T[s] || kwIx(s) >= 0 ? ' · ' + esc(AR_T[s] || KW_T[kwIx(s)]) : '')) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة الكبير</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
+    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '<span class="ar-blip ar-cyc" id="ar-cyc"></span></div>' + (s === '*' || kwIx(s) >= 0 ? '<img class="ar-fisl ar-fkw" src="img/ar/kw/i' + ((kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)) + 1) + '.webp?v=1" alt="" draggable="false" style="aspect-ratio:' + KW_AR[kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)] + '">' /* v898: the island's box is sized before the picture loads, so the radar no longer jumps up 70px */ /* v730 (Khalid): the search screen shows your Kuwait island, not the old subject islands */ : im ? '<img class="ar-fisl" src="' + im + '" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n) + (AR_T[s] || kwIx(s) >= 0 ? ' · ' + esc(AR_T[s] || KW_T[kwIx(s)]) : '')) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة الكبير</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
+  { let f = Math.floor(Math.random() * 12); const cy = setInterval(() => { const c = document.getElementById('ar-cyc'); if (!c || AR.gen !== g) return clearInterval(cy); c.innerHTML = avI('p' + (1 + (f++ % 12))); }, 380); } /* v1287: the changing opponent picture, same as the Kuwait islands search */
   AR.now = false;
   try {
     /* v647 (Khalid): the search takes 5 seconds, then starts by itself (live opponent, else a real student's recorded round, else a bot); the round is only created once it ends, so cancelling costs nothing */
@@ -1934,7 +1935,7 @@ ACTS['ar-prac'] = async t => {
 }
 /* v631: found → the opponent locks on the radar for a moment */
 function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && AR.r.opp; if (!rad || !o) return Promise.resolve();
-  rad.classList.add('found'); const el = document.createElement('span'); el.className = 'ar-blip lock'; el.innerHTML = arAv(o.avatar, o.name, '', o.av); rad.appendChild(el);
+  rad.classList.add('found'); { const c = document.getElementById('ar-cyc'); if (c) c.remove(); } const el = document.createElement('span'); el.className = 'ar-blip lock'; el.innerHTML = arAv(o.avatar, o.name, '', o.av); rad.appendChild(el);
   const hh = document.getElementById('ar-fh'); if (hh) hh.innerHTML = 'لقينا خصمك: <b>' + esc(o.name || '') + '</b>';
   ['ar-fp', 'ar-fpl', 'ar-fnow', 'ar-fcx'].forEach(k => { const x = document.getElementById(k); if (x) { x.style.visibility = 'hidden'; x.style.pointerEvents = 'none'; } });
   return new Promise(res => setTimeout(res, AR.gen === g ? 1100 : 0)); }
@@ -10227,10 +10228,12 @@ const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x
 /* returns the live match, null (nobody → bot) or undefined (left the screen) */
 async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.toBot = false;
   const ov = document.createElement('div'); ov.className = 'play sp-ov sp-sk'; ov.id = 'sp-ov';
-  ov.innerHTML = '<div class="sp-skw"><div class="sp-skv"><div class="sp-pl"><span class="sp-av">' + spMe() + '</span><small>أنت</small></div><b class="sp-vs">VS</b>' +
-    '<div class="sp-pl op"><span class="sp-av sp-who" id="sp-who"></span><small id="sp-skn">…</small></div></div>' +
-    '<div class="sp-rad"><i></i><i></i><i></i></div><h3 id="sp-skh">ندوّر لك خصم…</h3><p class="sub" id="sp-skp">باقي <b id="sp-sks">' + SP_SEEK + '</b> ثانية، وإذا ما لقينا أحد تلعب مع خصم آلي</p>' +
-    '<button class="btn soft sp-skb" data-act="sp-bot" id="sp-skb" hidden>العب مع خصم آلي الحين</button></div>';
+  /* v1287 (Khalid «شاشات المواجهة مختلفة من لعبة إلى لعبة… نوحدها» + «عاجبني الصورة لما تتغير تدور على خصم»): same radar search screen as the curricula, with the changing opponent picture on the ring */
+  { const kj = Math.max(0, Math.min(2, Math.floor((tk.i || 0) / 3))), ki = KW3[kj], pk = PK[tk.i] || PK[0];
+    ov.innerHTML = '<div class="sh pvx ar-find ar-fd kw-fd"><div class="ar-rad2" id="kw-rad"><i></i><i></i><span class="sweep"></span><span class="ar-av ar-me">' + spMe() + '</span><span class="ar-blip ar-cyc" id="sp-who"></span></div>' +
+      '<img class="ar-fisl ar-fkw" src="img/ar/kw/i' + (ki + 1) + '.webp?v=1" alt="" draggable="false" style="aspect-ratio:' + KW_AR[ki] + '"><p class="ar-fsub">' + esc(KW[ki][0]) + ' · ' + esc(String(PK_T[pk[0]] || '').replace(/^\S+\s/, '')) + '</p>' +
+      '<h2 id="sp-skh">ندوّر لك خصم…</h2><p class="kw-fp" id="sp-skp">باقي <b id="sp-sks">' + SP_SEEK + '</b> ثانية، وإذا ما لقينا أحد تلعب مع خصم آلي</p>' +
+      '<button class="ar-fb ar-fnow" data-act="sp-bot" id="sp-skb" hidden>العب مع خصم آلي الحين</button></div>'; }
   document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
   for (let k = 1; k <= 12; k++) { const im = new Image(); im.src = (avI('p' + k).match(/src="([^"]+)/) || [])[1] || ''; }
   let f = 0; const who = document.getElementById('sp-who'), spin = setInterval(() => { if (!document.getElementById('sp-who') || SP.seek !== g) return clearInterval(spin); who.innerHTML = avI('p' + (1 + (f++ % 12))); }, 380);
@@ -10245,7 +10248,7 @@ async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.toBot = false;
   if (!r) { try { const x = await rpc('kw_leave', { p_token: S.token }); if (x && x.run) r = x; } catch(e){} }
   SP.seek = 0; if (AR.gen !== g) return;
   if (r) { const w = document.getElementById('sp-who'), n = document.getElementById('sp-skn'), h = document.getElementById('sp-skh'), p = document.getElementById('sp-skp'), bb = document.getElementById('sp-skb');
-    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('in'); } if (n) n.textContent = (r.opp && r.opp.n) || 'خصمك'; if (h) h.textContent = 'لقينا خصمك!'; if (p) p.textContent = ''; if (bb) bb.hidden = true;
+    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('lock'); } { const rd = document.getElementById('kw-rad'); if (rd) rd.classList.add('found'); } if (h) h.innerHTML = 'لقينا خصمك: <b>' + esc((r.opp && r.opp.n) || 'خصمك') + '</b>'; if (p) p.style.visibility = 'hidden'; if (bb) bb.style.visibility = 'hidden';
     ov.classList.add('found'); try { FX.tick(); } catch(e){} await new Promise(z => setTimeout(z, 900)); if (AR.gen !== g) return; }
   return r || null; }
 ACTS['sp-bot'] = () => { SP.toBot = true; const b = document.getElementById('sp-skb'); if (b) b.disabled = true; };

@@ -10742,3 +10742,23 @@ html body:not(.wide) .err{background:rgba(245,197,66,.12);color:#F5D98A;border:1
 
 /* v1286 (Khalid «المحارة مرتفعة مو بمحاذاة صورة الملف»): pearl counter centred on the same line as my picture (picture centre = safe + 32) */
 body.nb3 #pl-chip:not(.pl-ov){top:calc(env(safe-area-inset-top,0px) + 16px)}
+
+/* v1287 (Khalid): one opponent-search screen for every game: radar + the changing opponent picture on the ring */
+.ar-blip.ar-cyc{left:84%;top:22%;width:72px;height:72px;margin:-36px 0 0 -36px;opacity:.85;transform:none;animation:none;border:2px solid rgba(124,196,255,.6);background:#16336E;z-index:4;box-shadow:0 4px 14px rgba(6,16,56,.5)}
+.ar-blip.ar-cyc.lock{width:84px;height:84px;margin:-42px 0 0 -42px;opacity:1;overflow:hidden;background:#16336E;border:3px solid #F5C542;box-shadow:0 0 0 6px rgba(245,197,66,.18),0 0 30px rgba(245,197,66,.6);animation:arLockIn .45s cubic-bezier(.2,1.5,.4,1) forwards}
+.ar-rad2.found .ar-blip.ar-cyc.lock{display:block}
+.sp-ov.sp-sk{padding:0}.sp-ov .kw-fd{width:100%;min-height:100%;background:transparent!important}
+.sp-ov .kw-fd .ar-me{position:absolute;display:block;padding:0}
+.sp-ov .kw-fd .ar-me img,.sp-ov .kw-fd .ar-me .avi{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.sp-ov .kw-fd .kw-fp{margin:-2px 0 0;font-size:13px;color:#A9BEDF;max-width:300px}.sp-ov .kw-fd .kw-fp b{color:#F5C542;font-size:15px}
+.sp-ov .kw-fd .ar-fnow{margin-top:8px}
+.sp-ov .kw-fd .ar-fnow,html body .ar-find .ar-fnow{background:#2766C6!important;box-shadow:0 5px 0 #0C2862!important;border:0!important}
+.sp-ov .kw-fd .ar-fnow[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+html body .sh.pvx.ar-find.ar-fd:not(.kw-fd){position:relative;z-index:0}
+html body .sh.pvx.ar-find.ar-fd:not(.kw-fd)::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,#16336E 0%,#061038 60%)}
+/* v1287: Khalid's golden compass art is the search disc (rings hidden, sweep stays on its navy face) */
+html body .ar-find .ar-rad2{margin-top:26px}
+html body .ar-find .ar-rad2::before{content:"";position:absolute;left:-10%;bottom:-10%;width:120%;aspect-ratio:660/724;background:url(img/ar/compass.webp?v=1) center/100% 100% no-repeat;filter:drop-shadow(0 10px 18px rgba(3,8,30,.55));pointer-events:none}
+html body .ar-find .ar-rad2>i{display:none!important}
+html body .ar-find .ar-rad2 .sweep{inset:3%;background:conic-gradient(from 0deg,rgba(124,196,255,.45),rgba(124,196,255,0) 70deg,transparent)!important}
+html body .ar-find .ar-rad2 .ar-me{box-shadow:0 0 0 3px #F5C542,0 0 22px rgba(245,197,66,.35)!important}
