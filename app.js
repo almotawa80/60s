@@ -1374,7 +1374,7 @@ function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw
    the player's grade (asked once for solo players); قارات العالم + المجموعة الشمسية show «قريباً» until their questions are wired.
    Each world has a moving part that circles it while it is in front (boat, pencil, plane, rocket). */
 const WD = [
-  { k: 'isl', n: 'جزر الكويت', d: 'ثلاث تحديات وأسئلة منوعة', mv: 'boat', c: '#39C7CF', open: 1 },
+  { k: 'isl', n: 'جزر الكويت', d: 'ثلاث تحديات وأسئلة منوعة', mv: 'boat', c: '#7CC4FF', open: 1 },
   { k: 'cur', n: 'مناهج الكويت', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
   { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, soon: 1, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
   { k: 'sol', n: 'مجرّة المنوعات', d: 'ألغاز ومشاهير وكرتون وجسم الإنسان وفضاء', mv: 'rocket', c: '#FFB340', open: 0, soon: 1, isl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] },
@@ -1982,7 +1982,7 @@ function arQ(){
   const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'), qi = document.querySelector('#ar-qimg.blur'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
     if (sec !== shown) { shown = sec; num.textContent = arD(sec); if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } } /* v876 (Khalid): clock sound only in the last 5 seconds; the world music fills the rest */ /* v869 (Khalid «صوت عداد الوقت ما يظهر في بعض الجزر»): the clock ticks softly every second, not only in the last 5 (20/15 s islands were silent until the answer); a memory game's show phase keeps its own ticks */
-    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FFD54A' : left <= 5 ? '#F0AD38' : '#39C7CF'; void h; box.classList.toggle('crit', left > 0 && left <= 2); /* v1184: no red; the last 2s pulse in gold */ box.style.setProperty('--hc', tc); fg.style.setProperty('background', tc, 'important'); fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'aa', 'important'); }
+    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FFD54A' : left <= 5 ? '#F0AD38' : '#7CC4FF'; void h; box.classList.toggle('crit', left > 0 && left <= 2); /* v1184: no red; the last 2s pulse in gold */ box.style.setProperty('--hc', tc); fg.style.setProperty('background', tc, 'important'); fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'aa', 'important'); }
     if (left <= 0) { AR.tm = null; if (!AR.lock) { AR.lock = true; MG.end = null; MG.tap = null; arSubmit(null); } return; }
     requestAnimationFrame(tick); };
   tick();
