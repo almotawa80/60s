@@ -588,15 +588,24 @@ const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV
 const HG_SVG = '<svg class="sp-hg" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h24M12 43h24M15 5c0 10 9 13 9 19s-9 9-9 19M33 5c0 10-9 13-9 19s9 9 9 19" fill="none" stroke="#F5C451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 39c1.5-3.5 3.5-5 5-5s3.5 1.5 5 5z" fill="#F5C451"/></svg>';
 function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
+/* v1274 level-up: Khalid's ChatGPT badge (img/mg/lvl-badge.webp), the number counts up from the old level, rays + gold sparks, next Kuwait unlock */
+function lvlUpNext(n){ try { let b = null; PK.forEach((p, i) => { if (p[3] > n && (!b || p[3] < b[1])) b = [i, p[3]]; }); if (!b) return ''; const isl = KW[[0, 0, 0, 7, 7, 7, 8, 8, 8][b[0]]][0], left = b[1] - n;
+    return '<div class="lu-nx"><img src="img/ar/kw/i' + ([0, 0, 0, 7, 7, 7, 8, 8, 8][b[0]] + 1) + '.webp?v=1" alt=""><span>' + (left === 1 ? 'باقي <b>مستوى واحد</b>' : 'باقي <b>' + left + ' مستويات</b>') + ' ويفتح لك تحدي جديد في <b>' + esc(isl) + '</b></span></div>'; } catch (e) { return ''; } }
+function lvlUpShow(n, was){ FX.win(false);
+  modal('<div class="s-avs center s-lvlm lu2"><div class="lu-top"><i class="lu-rays"></i><span class="lu-bd"><img src="img/mg/lvl-badge.webp?v=1" alt=""><b class="lu-n">' + n + '</b><em class="lu-rb">مستوى جديد</em></span>' +
+    '<span class="lu-sp">' + Array.from({ length: 14 }, (_, k) => '<i style="--a:' + (k * 360 / 14) + 'deg;--d:' + (60 + (k % 3) * 22) + 'px;--t:' + (k % 4) * .06 + 's"></i>').join('') + '</span></div>' +
+    '<h3>كفو! وصلت المستوى ' + n + '</h3><p class="sub">كمّل وتوصل أبعد</p>' + lvlUpNext(n) + shBtn('level', { n, d: 'المستوى ' + n }) + '<button class="btn soft" data-act="close-modal">يلا نكمل</button></div>');
+  /* v1274b: the number is the new level from the start (Khalid: «4» above «وصلت المستوى 5» looked wrong); it lands with a bump after the badge pops */
+  setTimeout(() => { const b = document.querySelector('.lu2 .lu-n'); if (b) b.classList.add('bump'); }, 650); }
 function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
   if (el) { el.hidden = false; el.textContent = '⚡ مستوى ' + L.n; }
   const k = 'mc_lvl_' + (S.home && S.home.student.id || ''), was = Number(LS.get(k) || 0);
-  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">صرت «' + L.name + '». كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'صار «' + L.name + '»' }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
+  if (was && L.n > was) popQ(2, () => lvlUpShow(L.n, was)); /* v1274: ChatGPT gold badge, number counts up (Khalid «ما يحسس بالانجاز») */
   LS.set(k, String(L.n));
 }
 ACTS['s-lvl'] = () => { const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
-  modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>مستوى ' + L.n + ' · ' + L.name + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
+  modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>المستوى ' + L.n + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
 /* v175 daily reminder at 4 PM (web push, sql/push.sql + edge function «push») */
 /* v318 App Store wrapper (mobile/, UA Beat60sApp): no web push / add-to-home prompts inside the native app */
 const isApp = () => /Beat60sApp/.test(navigator.userAgent);
@@ -918,7 +927,7 @@ function bgWin(won){
   document.body.appendChild(w);
   const stk = w.querySelector('.bg2-stk');
   stk.innerHTML = left.map(([b, l]) => '<div class="bg2-c"><small>كسبت شارة جديدة!</small><div class="bg2-glow">' + b.i + (b.t.length > 1 ? '<span class="bg2-lv ' + BG_LV[l - 1][0] + '">' + BG_LV[l - 1][1] + '</span>' : '') + '</div><h3>' + b.n + '</h3><p>' + b.d + '</p></div>').reverse().join('');
-  const conf = () => { const cs = ['#39C7CF', '#F5B72B', '#2B6390', '#7FD6DC', '#fff']; for (let i = 0; i < 36; i++) { const d = document.createElement('i'); d.className = 'bg2-cf'; d.style.left = Math.random() * 100 + '%'; d.style.background = cs[i % 5]; d.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; d.style.animationDelay = Math.random() * .4 + 's'; w.appendChild(d); setTimeout(() => d.remove(), 3500); } };
+  const conf = () => { const cs = ['#7CC4FF', '#F5B72B', '#2766C6', '#A9BEDF', '#fff']; for (let i = 0; i < 36; i++) { const d = document.createElement('i'); d.className = 'bg2-cf'; d.style.left = Math.random() * 100 + '%'; d.style.background = cs[i % 5]; d.style.animationDuration = (1.6 + Math.random() * 1.4) + 's'; d.style.animationDelay = Math.random() * .4 + 's'; w.appendChild(d); setTimeout(() => d.remove(), 3500); } };
   const draw = () => { const cs = [...stk.children];
     cs.forEach((c, i) => { const d = cs.length - 1 - i; c.style.transition = 'transform .55s cubic-bezier(.2,.9,.3,1.15),opacity .4s'; c.style.transform = 'translateY(' + (-d * 34) + 'px) scale(' + (1 - d * .08) + ')'; c.style.zIndex = 10 - d; c.style.opacity = d > 2 ? 0 : 1; });
     w.querySelector('.bg2-dots').innerHTML = won.length > 1 ? won.map((_, i) => '<i class="' + (i === won.length - left.length ? 'on' : '') + '"></i>').join('') : '';
@@ -1374,7 +1383,7 @@ function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw
    the player's grade (asked once for solo players); قارات العالم + المجموعة الشمسية show «قريباً» until their questions are wired.
    Each world has a moving part that circles it while it is in front (boat, pencil, plane, rocket). */
 const WD = [
-  { k: 'isl', n: 'جزر الكويت', d: 'ثلاث تحديات وأسئلة منوعة', mv: 'boat', c: '#39C7CF', open: 1 },
+  { k: 'isl', n: 'جزر الكويت', d: 'ثلاث تحديات وأسئلة منوعة', mv: 'boat', c: '#7CC4FF', open: 1 },
   { k: 'cur', n: 'مناهج الكويت', d: 'أسئلة كتابك المدرسي', mv: 'pen', c: '#F5B72B', open: 1 },
   { k: 'cont', n: 'قارات العالم', d: 'دول وعواصم وأعلام وخرايط', mv: 'plane', c: '#30D158', open: 0, soon: 1, isl: ['asia', 'africa', 'europe', 'americas', 'oceania'] },
   { k: 'sol', n: 'مجرّة المنوعات', d: 'ألغاز ومشاهير وكرتون وجسم الإنسان وفضاء', mv: 'rocket', c: '#FFB340', open: 0, soon: 1, isl: ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'] },
@@ -1982,7 +1991,7 @@ function arQ(){
   const st = AR.tm = {}; let end = performance.now() + r.secs * 1000; st.add = s => { end += s * 1000; }; const num = document.getElementById('tnum'), fg = document.getElementById('tfg'), box = document.getElementById('timer'), qi = document.querySelector('#ar-qimg.blur'); let shown = -1;
   const tick = () => { if (AR.tm !== st || AR.gen !== g) return; const left = Math.max(0, (end - performance.now()) / 1000), sec = Math.ceil(left), tot = Math.max(r.secs, left);
     if (sec !== shown) { shown = sec; num.textContent = arD(sec); if (sec <= 5 && sec > 0) { box.classList.add('hurry'); FX.tick && FX.tick(); } } /* v876 (Khalid): clock sound only in the last 5 seconds; the world music fills the rest */ /* v869 (Khalid «صوت عداد الوقت ما يظهر في بعض الجزر»): the clock ticks softly every second, not only in the last 5 (20/15 s islands were silent until the answer); a memory game's show phase keeps its own ticks */
-    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FFD54A' : left <= 5 ? '#F0AD38' : '#39C7CF'; void h; box.classList.toggle('crit', left > 0 && left <= 2); /* v1184: no red; the last 2s pulse in gold */ box.style.setProperty('--hc', tc); fg.style.setProperty('background', tc, 'important'); fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'aa', 'important'); }
+    { const fr = Math.max(0, Math.min(1, left / tot)), h = Math.round(120 * fr); if (qi) qi.style.filter = 'blur(' + (18 * fr).toFixed(1) + 'px)'; fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FFD54A' : left <= 5 ? '#F0AD38' : '#7CC4FF'; void h; box.classList.toggle('crit', left > 0 && left <= 2); /* v1184: no red; the last 2s pulse in gold */ box.style.setProperty('--hc', tc); fg.style.setProperty('background', tc, 'important'); fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'aa', 'important'); }
     if (left <= 0) { AR.tm = null; if (!AR.lock) { AR.lock = true; MG.end = null; MG.tap = null; arSubmit(null); } return; }
     requestAnimationFrame(tick); };
   tick();
@@ -2973,12 +2982,12 @@ function runTimer(secs, tot){
       }
     }
     if (last && left <= 5) fill.style.transform = `scale(${Math.min(1, (5 - left) / 5)})`;
-    if (fg.tagName === 'circle') { fg.style.strokeDashoffset = String(301.6 * (1 - left / total)); fg.style.stroke = left <= 5 ? '#E5484D' : ''; }
+    if (fg.tagName === 'circle') { fg.style.strokeDashoffset = String(301.6 * (1 - left / total)); fg.style.stroke = left <= 5 ? '#F0AD38' : ''; }
     else {
       const fr = Math.max(0, Math.min(1, left / total)), h = Math.round(120 * fr); /* green → yellow → red */
-      fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); box.style.setProperty('--hc', `hsl(${h},78%,46%)`);
-      fg.style.setProperty('background', `linear-gradient(hsl(${h},85%,58%),hsl(${h},85%,42%))`, 'important');
-      fg.style.setProperty('box-shadow', `0 0 10px hsla(${h},90%,55%,.7)`, 'important');
+      fg.style.width = fr * 100 + '%'; fg.classList.toggle('hurry', left <= 5); box.style.setProperty('--p', fr.toFixed(3)); const tc = left <= 2 ? '#FFD54A' : left <= 5 ? '#F0AD38' : '#7CC4FF'; /* v1284: royal, same as the curricula round (was green → red) */ box.style.setProperty('--hc', tc);
+      fg.style.setProperty('background', tc, 'important');
+      fg.style.setProperty('box-shadow', '0 0 10px ' + tc + 'B3', 'important');
     }
     if (left <= 0) { stopTimer(); document.body.classList.remove('danger'); if (!S.locked) { S.locked = true; submit(null); } return; }
     state.raf = requestAnimationFrame(tick);
@@ -4480,7 +4489,7 @@ try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'ch
    Until the page font loads (or with no internet) the words show as Unicode text in the KFGQPC Hafs font (fonts/UthmanicHafs.woff2). */
 const QA_RE = /\[\[(\d{1,3}):(\d{1,3})(?::(\d{1,2})(?:-(\d{1,2}))?)?\]\]/g, QA_SKIP = 'textarea,input,script,style,[contenteditable]';
 const QF = {};
-function qaData(){ if (window.QD) return Promise.resolve(); if (!QF.js) QF.js = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'quran.js?v=1'; e.onload = ok; e.onerror = () => { QF.js = null; no(); }; document.head.appendChild(e); }); return QF.js; }
+function qaData(){ if (window.QD) return Promise.resolve(); if (!QF.js) QF.js = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'quran.js?v=2'; e.onload = ok; e.onerror = () => { QF.js = null; no(); }; document.head.appendChild(e); }); return QF.js; }
 function qaFont(pg){ if (!QF[pg]) { try { const f = new FontFace('qcf' + pg, 'url(https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p' + pg + '.woff2)'); QF[pg] = f.load().then(x => { document.fonts.add(x); return true; }, () => { QF[pg] = null; return false; }); } catch(_){ return Promise.resolve(false); } } return QF[pg]; }
 function qaGlyphs(d){ const out = []; let c = parseInt(d[1], 16); const lens = String(d[2]).split('!')[0]; const ex = String(d[2]).split('!')[1];
   if (ex) { const a = ex.split('.').map(h => String.fromCodePoint(parseInt(h, 16))); let k = 0; for (const n of lens) { out.push(a.slice(k, k + +n).join('')); k += +n; } return out; }
@@ -4488,8 +4497,9 @@ function qaGlyphs(d){ const out = []; let c = parseInt(d[1], 16); const lens = S
 const qaNum = n => String(n).replace(/\d/g, x => '٠١٢٣٤٥٦٧٨٩'[x]);
 function qaSpan(m, s, a, i, j){ const d = window.QD && QD[s + ':' + a]; const e = document.createElement('span'); e.className = 'qa';
   if (!d) { e.textContent = m; return e; }
-  const words = d[3].split(' '), g = qaGlyphs(d), whole = !i, from = whole ? 0 : +i - 1, to = whole ? words.length - 1 : (j ? +j : +i) - 1;
+  const words = d[3].split(' '), g = d[0] ? qaGlyphs(d) : [], whole = !i, from = whole ? 0 : +i - 1, to = whole ? words.length - 1 : (j ? +j : +i) - 1;
   e.textContent = words.slice(from, to + 1).join(' ') + (whole ? ' ' + qaNum(a) : '');
+  if (!d[0]) return e; /* v1281: ayat with no QCF page data (primary juz 30) show the mushaf text in the KFGQPC Uthmanic Hafs font only */
   e.dataset.g = g.slice(from, to + 1).join(' ') + (whole ? ' ' + g[g.length - 1] : ''); e.dataset.p = d[0];
   qaFont(d[0]).then(ok => { if (ok && e.isConnected !== false) { e.textContent = e.dataset.g; e.style.fontFamily = 'qcf' + d[0] + ',hafs'; e.classList.add('qcf'); } });
   return e; }
@@ -4501,8 +4511,9 @@ function qaSwap(root){
     const f = document.createDocumentFragment(); let last = 0; QA_RE.lastIndex = 0; let m;
     while ((m = QA_RE.exec(v))) { if (m.index > last) f.appendChild(document.createTextNode(v.slice(last, m.index))); f.appendChild(qaSpan(m[0], m[1], m[2], m[3], m[4])); last = m.index + m[0].length; }
     if (last < v.length) f.appendChild(document.createTextNode(v.slice(last)));
+    const qcf = [...f.childNodes].some(n => n.dataset && n.dataset.p);
     t.replaceWith(f);
-    const box = p.closest('.qbox'); if (box && !box.querySelector('.qa-src')) { const c = document.createElement('small'); c.className = 'qa-src'; c.textContent = 'Quran fonts provided by Quran Foundation'; box.appendChild(c); } });
+    const box = p.closest('.qbox'); if (qcf && box && !box.querySelector('.qa-src')) { const c = document.createElement('small'); c.className = 'qa-src'; c.textContent = 'Quran fonts provided by Quran Foundation'; box.appendChild(c); } });
 }
 try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') qaSwap(m.target); else m.addedNodes.forEach(qaSwap); })); const go = () => { qaSwap(document.body); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }; if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); } catch(_){}
 
@@ -5886,7 +5897,7 @@ ACTS['s-snd'] = t => { const s = Object.values(CL.students).flat().find(x => x.i
     (sh ? `<button class="st1-o" data-act="s-share" data-id="${s.id}"><span class="e">${ic('share')}</span><b>مشاركة</b></button>` : '') +
     `<button class="st1-o" data-act="copy" data-v="${esc(sCodeMsg(s))}"><span class="e">${ic('copy')}</span><b>نسخ</b></button>`;
   t.replaceWith(d); };
-ACTS['s-share'] = async t => { const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
+ACTS['s-share'] = async t => { /* v1273: student share buttons (level/star…) have no data-id → the student card share, not the teacher one (this override broke «شارك إنجازك») */ if (!t.dataset.id) return shareCard(t.dataset.k, { n: t.dataset.n, d: t.dataset.d, p: t.dataset.p === '1' }); const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
   try { await navigator.share({ text: sCodeMsg(s) }); } catch(e){ if (!(e && e.name === 'AbortError')) { try { await navigator.clipboard.writeText(sCodeMsg(s)); toast('تم النسخ'); } catch(_){ copyBox(sCodeMsg(s)); } } } };
 /* v528 (Khalid «نفذ ١ ٣»): sharing codes for a class with no challenge warns, never blocks */
 ACTS['snd-new'] = () => { closeModals(); go('#/t/new'); };
@@ -9804,7 +9815,7 @@ document.addEventListener('touchstart', e => {
   const t = e.touches[0], row = e.target.closest('.sw-main');
   const rw = row ? row.parentElement : null;
   const page = !row && canSwipeBack() && !hScrollable(e.target);
-  G = { x: t.clientX, y: t.clientY, t0: Date.now(), row, page, edge: !row && !page && t.clientX > innerWidth - 28, dx: 0, lock: null,
+  G = { x: t.clientX, y: t.clientY, t0: Date.now(), row, page, edge: !row && !page && t.clientX > innerWidth - 28 && !(e.target && e.target.closest && e.target.closest('button,a,[data-act],input,textarea')), dx: 0, lock: null,
     base: row ? (Number(row.dataset.off) || 0) : 0,
     wr: rw ? rw.querySelector('.sw-r').offsetWidth + 22 : 0, wl: rw && rw.querySelector('.sw-l').offsetWidth ? rw.querySelector('.sw-l').offsetWidth + 22 : 0 };
   if (!row) document.querySelectorAll('.sw-main.open').forEach(r => { if (!e.target.closest('.sw-act')) { r.classList.remove('open'); r.style.transform = ''; r.dataset.off = 0; } });
@@ -9835,6 +9846,9 @@ document.addEventListener('touchmove', e => {
     G.els.forEach(el => { el.style.transform = `translateX(${x}px)`; });
     G.L.firstChild.style.transform = `translateX(${G.W * .3 * (1 - p)}px)`; G.L.style.setProperty('--dim', String(.12 * (1 - p)));
   } else if (G.edge) {
+    /* v1277: only a clearly sideways drag moves the page (a tap or an up/down drag near the right edge shook the whole page, Khalid's Duo video) */
+    const dyE = Math.abs(dy);
+    if (Math.abs(dx) < 12 || Math.abs(dx) < dyE * 1.5) return;
     e.preventDefault();
     document.body.style.transform = `translateX(${Math.min(0, dx) * 0.35}px)`;
   }
@@ -10329,7 +10343,11 @@ function gdRing(cls, img, name, sec){ return '<div class="gd-pl ' + cls + '"><sp
 function gdClk(){ const ov = document.getElementById('sp-ov'); if (!ov) return; const now = performance.now();
   [0, 1].forEach(p => { const run = GD.run0 != null && GD.who === p + 1, left = Math.max(0, GD.c[p] - (run ? Math.max(0, now - GD.run0) / 1000 : 0)), e = ov.querySelector('.gd-pl.' + (p ? 'op' : 'me')); if (!e) return;
     e.querySelector('b').textContent = Math.ceil(left); e.querySelector('.arc').style.strokeDashoffset = (251.3 * (1 - left / 60)).toFixed(1); e.classList.toggle('on', GD.who === p + 1); e.classList.toggle('hurry', run && left <= 10);
-    if (p === 0 && run && left <= 0 && !GD.busy) gdAnswer(-1); }); }
+    if (p === 0 && run && left <= 0 && !GD.busy) gdAnswer(-1); });
+  /* Khalid 2026-12-08 «١٥ ثانية للدور + خسارة بعد مرتين» (live only, sql/kw_grid_turn_limit.sql): 15 s to pick a cell, 20 s to answer */
+  const tt = document.getElementById('gd-tt'); if (tt) { const on = GD.live && !GD.done && GD.run0 != null && GD.pick < 0 && !GD.asking && (GD.who === 1 || GD.who === 2), l = on ? Math.max(0, Math.ceil(15 - Math.max(0, now - GD.run0) / 1000)) : 0;
+    tt.hidden = !on; if (on) { tt.textContent = '⏱ ' + l; tt.classList.toggle('hurry', l <= 5); } }
+  if (GD.live && GD.asking && !GD.busy && GD.qt && now - GD.qt > 20000) gdAnswer(-2); }
 function gdDraw(){ const g = document.getElementById('gd-grid'); if (!g) return; const ln = gdLine(GD.b, 1) || gdLine(GD.b, 2) || [];
   g.innerHTML = GD.b.map((v, i) => '<button class="gd-c' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (GD.pick === i ? ' pick' : '') + (GD.hov === i ? ' hov' : '') + (ln.indexOf(i) >= 0 ? ' win' : '') + '" data-act="gd-c" data-i="' + i + '">' +
     (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
@@ -10341,11 +10359,11 @@ async function gdStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs 
   const live = !!(r && r.live);
   if (!live && !rs) { try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } }
   if (AR.gen !== g) return; PL.tk = null; kwSeekOff();
-  Object.assign(GD, { g, run: r.run, top: r.top, b: rs && !live ? r.b.map(Number) : [0,0,0,0,0,0,0,0,0], c: rs && !live ? r.c.map(Number) : [60, 60], who: 0, run0: null, busy: true, done: false, pick: -1, hov: -1, tk, live, seen: 0, asking: false }); LS.set('mc_kwr', String(Date.now()));
+  Object.assign(GD, { g, run: r.run, top: r.top, b: rs && !live ? r.b.map(Number) : [0,0,0,0,0,0,0,0,0], c: rs && !live ? r.c.map(Number) : [60, 60], who: 0, run0: null, busy: true, done: false, idq: 0, qt: 0, pick: -1, hov: -1, tk, live, seen: 0, asking: false }); LS.set('mc_kwr', String(Date.now()));
   Object.assign(SP, { isl: tk.i, done: false, g });
   const h = AR.h || {}, ho = live ? [(r.opp && r.opp.n) || 'خصمك', ''] : spHost(), opImg = live ? avI(spOpAv(r.opp && r.opp.av)) : '<img class="av" src="' + ho[1] + '" alt="">';
   const ov = document.createElement('div'); ov.className = 'play sp-ov gd-ov'; ov.id = 'sp-ov';
-  ov.innerHTML = '<div class="gd-top">' + gdRing('me', avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1'), 'أنت', 60) + '<div class="gd-tw"><span id="gd-tn">' + (r.first === 1 ? 'أنت تبدأ' : 'خصمك يبدأ') + '</span></div>' + gdRing('op', opImg, ho[0], 60) + '</div>' +
+  ov.innerHTML = '<div class="gd-top">' + gdRing('me', avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1'), 'أنت', 60) + '<div class="gd-tw"><span id="gd-tn">' + (r.first === 1 ? 'أنت تبدأ' : 'خصمك يبدأ') + '</span><i id="gd-tt" hidden></i></div>' + gdRing('op', opImg, ho[0], 60) + '</div>' +
     '<div class="gd-grid" id="gd-grid"></div><div class="gd-qa" id="gd-qa"></div><p class="gd-hint" id="gd-hint">٣ على خط واحد تفوز · وإلا اللي عنده مربعات أكثر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
   document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw();
   if (rs) { const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); toast('نكمل جولتك…'); } else {
@@ -10374,7 +10392,7 @@ ACTS['gd-c'] = async b => { if (GD.busy || GD.asking || GD.who !== 1 || GD.done)
   gdShowQ(q); };
 function gdShowQ(q){ const ov = document.getElementById('sp-ov'); if (!ov || !q) return; ov.classList.add('gd-ask'); gdTurn('جاوب وخذ المربع');
   document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
-  GD.busy = false; GD.asking = true; GD.ver = (GD.ver || 0) + 1; }
+  GD.busy = false; GD.asking = true; GD.qt = performance.now(); GD.ver = (GD.ver || 0) + 1; }
 ACTS['gd-a'] = b => { if (!GD.asking || GD.busy) return; gdAnswer(+b.dataset.n); };
 async function gdAnswer(a){ if (GD.busy || GD.done) return; GD.busy = true; const g = GD.g, el = (performance.now() - GD.run0) / 1000; let r = null;
   if (GD.live) return gdLAnswer(a, g, el);
@@ -10394,7 +10412,7 @@ async function gdEnd(x){ if (GD.done) return; GD.done = true; LS.del('mc_kwr'); 
   const w = x.result === 'win', d = x.result === 'draw'; await gdSleep(x.line ? 1400 : 500);
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
-  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? 'خصمك طلع من الجولة' : x.line ? (x.line === 1 ? '٣ على خط واحد!' : 'خصمك سوّى خط') : x.me + ' مربعات مقابل ' + x.opp) + '</p>' +
+  ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? (GD.idq === 2 ? 'خصمك ما لعب دورين ورا بعض' : 'خصمك طلع من الجولة') : x.quit === 1 && GD.idq === 1 ? 'ما لعبت دورين ورا بعض' : x.line ? (x.line === 1 ? '٣ على خط واحد!' : 'خصمك سوّى خط') : x.me + ' مربعات مقابل ' + x.opp) + '</p>' +
     (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
     '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
@@ -10409,7 +10427,8 @@ async function kwPoll(g){ const gd = GD.live && GD.g === g, B = gd ? GD : SM;
     await gdSleep(Math.max(150, 800 - (performance.now() - t0))); } }
 const kwNew = (B, st) => { const n = st.n || 0, lg = st.log || [], nw = n > (B.seen || 0) ? lg.slice(Math.max(0, lg.length - (n - (B.seen || 0)))) : []; B.seen = Math.max(B.seen || 0, n); return nw; };
 function gdApply(st, g){ if (!st || GD.done || AR.gen !== g) return; const rt = st.rt || performance.now();
-  kwNew(GD, st).forEach(e => { if (e.s !== 2) { if (!('ok' in e)) gdTurn('خلص وقتك ⏱️'); return; }
+  kwNew(GD, st).forEach(e => { if (e.idle) { if (e.idle >= 2) GD.idq = e.s; gdTurn(e.s !== 2 ? (e.idle >= 2 ? 'ما لعبت دورين ورا بعض' : 'راح دورك! عندك ١٥ ثانية تختار') : (e.idle >= 2 ? 'خصمك ما لعب دورين ورا بعض' : 'خصمك ما اختار… الدور لك')); GD.tt = performance.now(); return; }
+    if (e.s !== 2) { if (!('ok' in e)) gdTurn('خلص وقتك ⏱️'); return; }
     const c = e.c; if (!('ok' in e)) { gdTurn('خلص وقت خصمك!'); return; }
     if (e.ok) { try { FX.wrong(); } catch(_){} } else { try { FX.tick(); } catch(_){} }
     GD.flash = { c, ok: e.ok, t: performance.now() }; gdTurn(e.ok ? 'خصمك أخذ المربع' : 'خصمك غلط!'); GD.tt = performance.now(); });
@@ -10434,7 +10453,7 @@ async function gdLAnswer(a, g, el){ let r = null; el = Math.max(0, el || 0); GD.
   await gdSleep(a >= 0 ? 900 : 300); if (AR.gen !== g || GD.done) return;
   if (ov) ov.classList.remove('gd-ask'); if (qa) qa.innerHTML = ''; GD.pick = -1; GD.b = r.st.b.map(Number); gdDraw();
   if (c >= 0) { const e = document.querySelector('#gd-grid .gd-c[data-i="' + c + '"]'); if (e) e.classList.add(r.ok ? 'pop' : 'miss'); }
-  gdTurn(a < 0 ? 'خلص وقتك ⏱️' : r.ok ? 'أخذت المربع!' : 'غلط… المربع باقي فاضي'); GD.tt = performance.now();
+  gdTurn(a === -2 ? 'خلص وقت السؤال ⏱️' : a < 0 ? 'خلص وقتك ⏱️' : r.ok ? 'أخذت المربع!' : 'غلط… المربع باقي فاضي'); GD.tt = performance.now();
   GD.seen = Math.max(GD.seen || 0, (r.st.n || 1) - 1); GD.busy = false; r.st.rt = performance.now(); r.st.el = (+r.st.el || 0) + 0; gdApply(r.st, g); }
 function smApply(st, g){ if (!st || SM.done || AR.gen !== g) return; const rt = st.rt || performance.now();
   kwNew(SM, st).forEach(e => { if (e.s !== 2) { if (!('ok' in e)) smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>'); return; }
@@ -10611,8 +10630,8 @@ if (NB3) { const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, argum
 /* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
 if (NB3) { const _wi = arWdInfo; arWdInfo = function(i){ const o = _wi.apply(this, arguments); const nm = document.getElementById('ar-onm'); if (nm && nm.classList.contains('wd-nm')) { let d = nm.querySelector('.wd-dots'); if (!d) { d = document.createElement('span'); d.className = 'wd-dots'; nm.appendChild(d); } d.innerHTML = WD.map((x, j) => '<i' + (j === i ? ' class="on"' : '') + '></i>').join(''); } return o; }; }
 /* Khalid 2026-12-07 «يحتاج تضبيط ونزيد عداد الثواني»: the chest sits on the exact line of المراكز / شاراتي (same size, label on the same baseline) and its countdown ticks every second */
-if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
-    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main') || innerWidth > innerHeight) { if (g) g.classList.remove('nb3-al'); return; }
+if (NB3) { const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); { const sd = document.querySelector('#nb3:not([hidden]) .nb3-side'), pc = document.getElementById('pl-chip'); if (sd) { const pr = pc && !pc.hidden && innerWidth > innerHeight ? (pc.querySelector('.pl-ic') || pc).getBoundingClientRect() : null; sd.style.left = pr && pr.width ? Math.round(pr.left) + 'px' : ''; } } const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
+    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main')) { if (g) g.classList.remove('nb3-al'); return; }
     const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
     g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); };
   setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000); }
@@ -10792,7 +10811,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 /* v1266 (Khalid, iPhone Duo outer screen: the phone's clock strip sits on the right, safe-area right 84px). Dropping viewport-fit=cover (v1263-5) works in Safari but the store app's web view ignores it (capacitor contentInset never).
    So the page does it itself: in PORTRAIT with a side safe area, html.lbx — body becomes a fixed box that stops before the strip (its transform keeps fixed overlays inside it), #app scrolls inside it, the strip is black.
    innerWidth / scrollY / scrollTo map to that box so layout code sees the narrower page. Re-checked on fold/rotate. localStorage mc_lbx_force=<px> fakes it for tests. */
-(() => { try { const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
+(() => { try { if (/Beat60sApp\/([3-9]|\d\d)/.test(navigator.userAgent)) return; /* v1276: app 1.3+ keeps the web view off the strip natively (Beat60sSafeSides); doing it here too cut the page twice */ const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
   const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
   const PR = ['innerWidth', 'scrollY', 'pageYOffset'];
   const shim = on => { try {
@@ -10845,5 +10864,5 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 /* beta badge: shows only off the live domain (e.g. beat60s-beta.pages.dev) */
 (() => { try { const h = location.hostname; if (h === 'beat60s.com' || h === 'www.beat60s.com' || h === 'localhost' || h === '127.0.0.1' || !h) return;
   const b = document.createElement('div'); b.id = 'beta-badge'; b.textContent = 'نسخة تجريبية';
-  b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transition:opacity .6s;transform:translateX(-50%);z-index:99999;background:#0B1729;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
+  b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transition:opacity .6s;transform:translateX(-50%);z-index:99999;background:#061038;color:#F5C542;border:1px solid #F5C542;border-radius:999px;padding:2px 12px;font:700 12px Cairo,sans-serif;pointer-events:none;opacity:.92';
   document.body.appendChild(b); document.title = 'تجريبي · ' + document.title; setTimeout(() => { b.style.opacity = '0'; }, 4000); } catch(e){} })();
