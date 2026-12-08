@@ -7287,7 +7287,7 @@ html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z):not(:has(#mg)){position
 html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z) .pv-panel>.qbox{height:132px!important;min-height:132px!important;max-height:132px!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z) .pv-panel>.qbox.has-img{height:236px!important;min-height:236px!important;max-height:236px!important;justify-content:flex-start}
 html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z) .pv-panel>.qbox.has-img .ar-qimg{height:160px!important;max-height:160px!important;width:auto;max-width:100%;object-fit:contain;flex:none}
-html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z) .pv-panel>.qbox span{display:block;max-width:100%}
+html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z) .pv-panel>.qbox>span{display:block;max-width:100%}
 html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z) .opts.kc{grid-auto-rows:92px!important}
 html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z) .opts .opt{height:92px!important;min-height:92px!important;max-height:92px!important;box-sizing:border-box;overflow:hidden}
 html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z):not(:has(#mg)) .ar-hp{position:absolute!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important;transform:translateX(-50%);margin:0!important;z-index:4}
