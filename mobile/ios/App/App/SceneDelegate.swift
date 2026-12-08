@@ -10,7 +10,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = Beat60sViewController()
+        window?.rootViewController = Beat60sSafeSides(child: Beat60sViewController())
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
@@ -23,6 +23,33 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
     }
+}
+
+/* الشاشة الخارجية في الآيفون Duo فيها شريط الساعة على اليمين (منطقة آمنة ٨٤ نقطة).
+   الصفحة تنحط داخل الحدود الآمنة يمين ويسار (مثل الألعاب الثانية)، والباقي أسود.
+   فوق وتحت تبقى كاملة عشان الصفحة نفسها تتعامل مع النوتش وشريط الهوم. */
+class Beat60sSafeSides: UIViewController {
+    let child: UIViewController
+    init(child: UIViewController) { self.child = child; super.init(nibName: nil, bundle: nil) }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        addChild(child)
+        child.view.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(child.view)
+        NSLayoutConstraint.activate([
+            child.view.topAnchor.constraint(equalTo: view.topAnchor),
+            child.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            child.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            child.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
+        ])
+        child.didMove(toParent: self)
+    }
+    override var childForStatusBarStyle: UIViewController? { child }
+    override var childForStatusBarHidden: UIViewController? { child }
+    override var childForHomeIndicatorAutoHidden: UIViewController? { child }
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { child.supportedInterfaceOrientations }
 }
 
 /* بلا مؤشر تمرير جانبي، وخلفية سوداء بدل الوميض الأبيض عند الفتح */

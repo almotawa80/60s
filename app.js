@@ -592,7 +592,7 @@ function lvlShow(xp){
   if (xp == null) return; const L = lvlOf(xp), el = document.getElementById('lvl');
   if (el) { el.hidden = false; el.textContent = '⚡ مستوى ' + L.n; }
   const k = 'mc_lvl_' + (S.home && S.home.student.id || ''), was = Number(LS.get(k) || 0);
-  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">صرت «' + L.name + '». كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'صار «' + L.name + '»' }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
+  if (was && L.n > was) popQ(2, () => { FX.win(false); modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>وصلت مستوى ' + L.n + '!</h3><p class="sub">كمّل وتوصل أبعد 🚀</p>' + shBtn('level', { n: L.n, d: 'المستوى ' + L.n }) + '<button class="btn soft" data-act="close-modal">يلا!</button></div>'); });
   LS.set(k, String(L.n));
 }
 ACTS['s-lvl'] = () => { const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
@@ -5886,7 +5886,7 @@ ACTS['s-snd'] = t => { const s = Object.values(CL.students).flat().find(x => x.i
     (sh ? `<button class="st1-o" data-act="s-share" data-id="${s.id}"><span class="e">${ic('share')}</span><b>مشاركة</b></button>` : '') +
     `<button class="st1-o" data-act="copy" data-v="${esc(sCodeMsg(s))}"><span class="e">${ic('copy')}</span><b>نسخ</b></button>`;
   t.replaceWith(d); };
-ACTS['s-share'] = async t => { const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
+ACTS['s-share'] = async t => { /* v1273: student share buttons (level/star…) have no data-id → the student card share, not the teacher one (this override broke «شارك إنجازك») */ if (!t.dataset.id) return shareCard(t.dataset.k, { n: t.dataset.n, d: t.dataset.d, p: t.dataset.p === '1' }); const s = Object.values(CL.students).flat().find(x => x.id === t.dataset.id); if (!s) return;
   try { await navigator.share({ text: sCodeMsg(s) }); } catch(e){ if (!(e && e.name === 'AbortError')) { try { await navigator.clipboard.writeText(sCodeMsg(s)); toast('تم النسخ'); } catch(_){ copyBox(sCodeMsg(s)); } } } };
 /* v528 (Khalid «نفذ ١ ٣»): sharing codes for a class with no challenge warns, never blocks */
 ACTS['snd-new'] = () => { closeModals(); go('#/t/new'); };
@@ -9804,7 +9804,7 @@ document.addEventListener('touchstart', e => {
   const t = e.touches[0], row = e.target.closest('.sw-main');
   const rw = row ? row.parentElement : null;
   const page = !row && canSwipeBack() && !hScrollable(e.target);
-  G = { x: t.clientX, y: t.clientY, t0: Date.now(), row, page, edge: !row && !page && t.clientX > innerWidth - 28, dx: 0, lock: null,
+  G = { x: t.clientX, y: t.clientY, t0: Date.now(), row, page, edge: !row && !page && t.clientX > innerWidth - 28 && !(e.target && e.target.closest && e.target.closest('button,a,[data-act],input,textarea')), dx: 0, lock: null,
     base: row ? (Number(row.dataset.off) || 0) : 0,
     wr: rw ? rw.querySelector('.sw-r').offsetWidth + 22 : 0, wl: rw && rw.querySelector('.sw-l').offsetWidth ? rw.querySelector('.sw-l').offsetWidth + 22 : 0 };
   if (!row) document.querySelectorAll('.sw-main.open').forEach(r => { if (!e.target.closest('.sw-act')) { r.classList.remove('open'); r.style.transform = ''; r.dataset.off = 0; } });
@@ -9835,6 +9835,9 @@ document.addEventListener('touchmove', e => {
     G.els.forEach(el => { el.style.transform = `translateX(${x}px)`; });
     G.L.firstChild.style.transform = `translateX(${G.W * .3 * (1 - p)}px)`; G.L.style.setProperty('--dim', String(.12 * (1 - p)));
   } else if (G.edge) {
+    /* v1277: only a clearly sideways drag moves the page (a tap or an up/down drag near the right edge shook the whole page, Khalid's Duo video) */
+    const dyE = Math.abs(dy);
+    if (Math.abs(dx) < 12 || Math.abs(dx) < dyE * 1.5) return;
     e.preventDefault();
     document.body.style.transform = `translateX(${Math.min(0, dx) * 0.35}px)`;
   }
@@ -10792,7 +10795,7 @@ document.addEventListener('change', e => { const i = e.target; if (!i.closest ||
 /* v1266 (Khalid, iPhone Duo outer screen: the phone's clock strip sits on the right, safe-area right 84px). Dropping viewport-fit=cover (v1263-5) works in Safari but the store app's web view ignores it (capacitor contentInset never).
    So the page does it itself: in PORTRAIT with a side safe area, html.lbx — body becomes a fixed box that stops before the strip (its transform keeps fixed overlays inside it), #app scrolls inside it, the strip is black.
    innerWidth / scrollY / scrollTo map to that box so layout code sees the narrower page. Re-checked on fold/rotate. localStorage mc_lbx_force=<px> fakes it for tests. */
-(() => { try { const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
+(() => { try { if (/Beat60sApp\/([3-9]|\d\d)/.test(navigator.userAgent)) return; /* v1276: app 1.3+ keeps the web view off the strip natively (Beat60sSafeSides); doing it here too cut the page twice */ const de = document.documentElement, W = window, B = () => document.body, A = () => document.getElementById('app');
   const env = s => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-top:env(safe-area-inset-' + s + ')'; document.body.appendChild(d); const h = parseFloat(getComputedStyle(d).paddingTop) || 0; d.remove(); return h; };
   const PR = ['innerWidth', 'scrollY', 'pageYOffset'];
   const shim = on => { try {
