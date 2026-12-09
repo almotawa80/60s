@@ -2890,7 +2890,7 @@ function shLink(){ return location.origin + location.pathname + '#/w'; }
 async function shDraw(kind, a){
   const [icn, t1, t2] = SHK[kind](a || {}), me = shMe(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'system-ui', f = (w, s) => w + ' ' + s + 'px ' + F;
-  const bg = await shImg('img/st/share-bg.webp?v=1');
+  const bg = await shImg('img/st/share-bg.webp?v=2');
   if (bg) x.drawImage(bg, 0, 0, W, H); else cvSea(x, W, H);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   x.fillStyle = '#0C2862'; x.beginPath(); x.arc(W / 2, 165, 105, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5C542'; x.stroke();
