@@ -1,0 +1,11 @@
+name: codecheck
+on:
+  push:
+    branches: [beta]
+    paths: ['app.js', 'style.css', 'index.html', 'tools/**', '.github/workflows/codecheck.yml']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/codecheck.py
