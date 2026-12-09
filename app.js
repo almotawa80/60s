@@ -2014,21 +2014,21 @@ const HP_D = { fanar: 'يشيل جوابين غلط، ويبقى لك جوابي
 /* v742 (Khalid): the lighthouse opens after 3 rounds, the rest by island */
 function hpOpen(){ const h = AR.h || {}, isl = h.lvl ? kwCur(h.lvl.n) + 1 : 1; return HP.filter(x => x[3] <= isl && (x[0] !== 'fanar' || (h.games || 0) >= 3)); }
 /* v742 (Khalid): a newly opened help is explained in a bubble above its button before the clock starts; ✕ or 6 s closes it and the round begins */
-function hpTip(begin){ const h = AR.h, r = AR.r; if (!h || S.demo || r.help) return false; const sid = (S.home && S.home.student && S.home.student.id) || 'me', k = 'mc_hp_' + sid, seen = (LS.get(k) || '').split(',').filter(Boolean);
+/* v1289 (Khalid: the bubble covered the answers while the clock ran): a newly opened help only glows with a «جديد» tag in the round;
+   its explanation shows on the result screen after the round (hpNewCard). Seen = shown on a result screen or used. */
+function hpSeenK(){ return 'mc_hp_' + ((S.home && S.home.student && S.home.student.id) || 'me'); }
+function hpSeen(){ return (LS.get(hpSeenK()) || '').split(',').filter(Boolean); }
+function hpMark(k){ const s = hpSeen(); if (s.indexOf(k) < 0) LS.set(hpSeenK(), s.concat(k).join(',')); }
+function hpTip(begin){ const h = AR.h, r = AR.r; AR.hpNew = null; if (!h || S.demo || !r || r.help) return false; const seen = hpSeen();
   const x = hpOpen().find(y => seen.indexOf(y[0]) < 0 && document.querySelector('#ar-hp [data-k="' + y[0] + '"]')); if (!x) return false;
-  LS.set(k, seen.concat(x[0]).join(',')); const btn = document.querySelector('#ar-hp [data-k="' + x[0] + '"]'), opts = $app.querySelector('.opts,.mg');
-  if (opts) opts.classList.add('hp-wait'); btn.classList.add('hp-glow');
-  const tip = document.createElement('div'); tip.className = 'hp-tip'; tip.innerHTML = '<button class="hp-tx" aria-label="إغلاق">' + ic('x') + '</button><b>' + (seen.length ? 'مساعدة جديدة: ' : '') + x[1] + '</b><p>' + HP_D[x[0]] + '</p><small>تقدر تستخدم مساعدة وحدة بكل جولة</small><i class="hp-bar"></i>';
-  document.body.appendChild(tip); const tw = Math.min(300, innerWidth - 24); tip.style.width = tw + 'px';
-  const place = () => { if (!tip.isConnected) return; const br = btn.getBoundingClientRect(); tip.style.left = Math.max(12, Math.min(innerWidth - tw - 12, br.left + br.width / 2 - tw / 2)) + 'px'; tip.style.bottom = (innerHeight - br.top + 16) + 'px'; tip.style.setProperty('--ax', (br.left + br.width / 2 - parseFloat(tip.style.left)) + 'px'); };
-  place(); requestAnimationFrame(place); setTimeout(place, 250); setTimeout(place, 700); /* the round settles (fonts, fitOpts) after the tip is shown: keep it glued to its button */
-  let done = false; const end = () => { if (done) return; done = true; tip.remove(); btn.classList.remove('hp-glow'); if (opts) opts.classList.remove('hp-wait'); begin(); };
-  tip.querySelector('.hp-tx').onclick = end; setTimeout(end, 6000); return true; }
+  AR.hpNew = x; const btn = document.querySelector('#ar-hp [data-k="' + x[0] + '"]'); btn.classList.add('hp-glow', 'hp-new'); return false; }
+function hpNewCard(){ const x = AR.hpNew; AR.hpNew = null; if (!x) return ''; hpMark(x[0]);
+  return '<div class="ar-hpn"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><div><b>مساعدة جديدة: ' + x[1] + '</b><p>' + HP_D[x[0]] + '</p><small>تقدر تستخدم مساعدة وحدة بكل جولة</small></div></div>'; }
 function arHpHtml(isGame){ const r = AR.r, a = hpOpen().filter(x => !(isGame && x[0] === 'fanar'));
   if (!a.length) return '';
   return '<div class="ar-hp" id="ar-hp">' + a.map(x => { const used = r.help && r.help.k === x[0], off = !!r.help;
     return '<button class="' + (used ? 'used' : '') + '" data-act="ar-hp" data-k="' + x[0] + '"' + (off ? ' disabled' : '') + ' aria-label="' + x[1] + ': ' + x[2] + '"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><small>' + x[1] + '</small></button>'; }).join('') + '</div>'; }
-ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = r && r.pos; if (!r || r.help || AR.lock || r.hpBusy) return;
+ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = r && r.pos; if (!r || r.help || AR.lock || r.hpBusy) return; if (AR.hpNew && AR.hpNew[0] === k) { hpMark(k); AR.hpNew = null; t.classList.remove('hp-new'); }
   const x = HP.find(y => y[0] === k); r.hpBusy = true; document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = true; });
   try { const res = await rpc('arena_help', { p_token: S.token, p_round: r.round, p_kind: k });
     if (AR.gen !== g || AR.r !== r || r.pos !== pos) return; r.help = { k, pos }; t.classList.add('used'); toast(x[1] + ': ' + x[2]);
@@ -2119,7 +2119,7 @@ function arResult(sm){
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    (r.rk0 ? '<div class="ar-rk" id="ar-rk"></div>' : '') + rvBtn(r) + /* v919 (Khalid «الأزرار توو مچ»): one red «جولة ثانية», a small row for تحدَّ ربعك / ستوري, and «رجوع» as plain text */ '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    hpNewCard() + (r.rk0 ? '<div class="ar-rk" id="ar-rk"></div>' : '') + rvBtn(r) + /* v919 (Khalid «الأزرار توو مچ»): one red «جولة ثانية», a small row for تحدَّ ربعك / ستوري, and «رجوع» as plain text */ '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
