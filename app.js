@@ -54,7 +54,7 @@ function errMsg(e){
   return 'حدث خطأ، حاول مرة أخرى';
 }
 
-const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=1" alt="" draggable="false"><p>نطالع الجزر… لحظة 🔭</p></div>';
+const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=2" alt="" draggable="false"><p>نطالع الجزر… لحظة 🔭</p></div>';
 
 function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
   return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
@@ -220,7 +220,7 @@ function studentLogin(){
   setTheme(th);
   document.body.classList.remove('wide');
   $app.innerHTML = '<div class="sh sl sl-red pv-' + th + '">' +
-    '<div class="hero sl-hero sl-art"><img class="sl-art-i" src="img/st/hero.webp?v=1" decoding="sync" alt="" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
+    '<div class="hero sl-hero sl-art"><img class="sl-art-i" src="img/st/hero.webp?v=3" decoding="sync" alt="" draggable="false"><img class="lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين" draggable="false"></div>' +
     '<div class="pad col">' + profPicker() +
 
     '<div class="col sl1 sl2">' + (profs().length ? '<b class="sl1-q">لاعب جديد؟</b>' : '') +
@@ -514,7 +514,7 @@ function renderHomeP(){
   if (sh.saved && !S.demo) { const k = 'mc_saved_' + (h.student.id || ''); if (LS.get(k) !== sh.saved) { LS.set(k, sh.saved); setTimeout(() => toast('🛡 درعك حمى سلسلتك!'), 600); } }
   let mid;
 
-  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo"><img class="sp-dd" src="img/st/daydone.webp?v=1" alt="" draggable="false"></div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
+  if (h.played_today) mid = '<div class="sp-done sp-one"><div class="sp-emo" id="bx-emo"><img class="sp-dd" src="img/st/daydone.webp?v=2" alt="" draggable="false"></div><b id="bx-h">أحسنت! حياك باجر</b>' + (up ? '<div class="s-up">' + up + '</div>' : '') +
     '<div class="sp-cd"><small>الجولة الجاية بعد</small><b id="cd">' + cdText() + '</b></div><div id="bx-act" class="sp-slot" hidden></div>' +
     '<button class="sp-prac" data-act="s-start" data-kind="practice"><span class="sp-pi">' + ic('refresh') + '</span>تدرّب بدون نقاط</button></div>';
   else {
@@ -839,7 +839,7 @@ function honorHtml(b){
     (pod.length ? '<div class="honor-l">' + pod.map((x, i) => '<div><span>' + ['🥇', '🥈', '🥉'][i] + '</span><b>' + esc(x.name) + '</b><small>' + x.pts + ' نقطة</small></div>').join('') + '</div><small class="honor-f">الأعلى نقاطاً في مرحلة جمع النقاط</small>' : '') + '</div>';
 }
 
-const bgImg = n => '<img class="bg2-img no-si" src="img/bdg/' + n + '.webp?v=1" alt="" draggable="false">';
+const bgImg = n => '<img class="bg2-img no-si" src="img/bdg/' + n + '.webp?v=2" alt="" draggable="false">';
 const BG2 = [
   { k: 'fast', i: bgImg('stopwatch'), n: 'السريع', d: 'إجابة صحيحة في أقل من 3 ثوانٍ', t: [1, 10, 50], u: 'إجابة' },
   { k: 'first', i: bgImg('compass'), n: 'أول جولة', d: 'أنهيت أول جولة رسمية', t: [1], u: 'جولة' },
@@ -1075,7 +1075,7 @@ function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' |
 
 const ISL_FX = { soc: ['<i class="glb"><i></i></i>', '<span class="flg" style="left:23.33%;top:10.48%;width:24.76%;height:25.71%"><b style="--i:0"></b><b style="--i:1"></b><b style="--i:2"></b><b style="--i:3"></b><b style="--i:4"></b><b style="--i:5"></b><b style="--i:6"></b><b style="--i:7"></b><b style="--i:8"></b><b style="--i:9"></b><b style="--i:10"></b><b style="--i:11"></b><b style="--i:12"></b><b style="--i:13"></b><b style="--i:14"></b><b style="--i:15"></b><b style="--i:16"></b><b style="--i:17"></b><b style="--i:18"></b><b style="--i:19"></b></span>'], isl: ['', '<img class="fx-pt fx-palm" src="img/ar/isl-palm.webp?v=2" alt="" draggable="false" style="left:9.0%;top:30.5%;width:19.0%"><img class="fx-pt fx-palm fx-palm2" src="img/ar/isl-palm2.webp?v=2" alt="" draggable="false" style="left:75.7%;top:38.1%;width:17.1%"><i class="fx-nur" style="left:35.7%;top:40.5%;width:35.7%;height:23.8%"></i><img class="fx-pt fx-dome" src="img/ar/isl-dome.webp?v=1" alt="" draggable="false" style="left:28.1%;top:13.8%;width:29.0%"><i class="fx-tw" style="left:24%;top:12%"></i><i class="fx-tw" style="left:58%;top:22%"></i><i class="fx-tw" style="left:40%;top:6%"></i><img class="fx-moon" src="img/ar/isl-moon.webp?v=1" alt="" draggable="false">'],
   ara: ['', '<img class="fx-dad" src="img/ar/ara-dad.webp?v=1" alt="" draggable="false"><img class="fx-quill" src="img/ar/ara-quill.webp?v=1" alt="" draggable="false">'],
-  mth: ['', ['plus', 'times', 'eq'].map(k => '<img class="fx-m fx-' + k + '" src="img/ar/mth-' + k + '.webp?v=1" alt="" draggable="false">').join('')],
+  mth: ['', ['plus', 'times', 'eq'].map(k => '<img class="fx-m fx-' + k + '" src="img/ar/mth-' + k + '.webp?v=2" alt="" draggable="false">').join('')],
   gen: ['', '<img class="fx-pt fx-brain" src="img/ar/gen-brain.webp?v=2" alt="" draggable="false" style="left:16.7%;top:14.3%;width:57.1%"><img class="fx-bolt" src="img/ar/gen-bolt.webp?v=1" alt="" draggable="false"><img class="fx-bulb" src="img/ar/gen-bulb.webp?v=1" alt="" draggable="false">'],
   eng: ['', '<i class="fx-clk" style="left:71.67%;top:33.33%;width:7.14%"><b></b><b></b></i><img class="fx-bub" src="img/ar/eng-bub.webp?v=1" alt="" draggable="false">'],
 
@@ -1313,7 +1313,7 @@ const WXS_B = ['jupiter', 'neptune', 'earth', 'mercury', 'venus', 'mars', 'satur
 
 const wxR = (a, cx, cy, rx, ry, d) => { const m = 'radial-gradient(ellipse ' + rx + '% ' + ry + '% at ' + cx + '% ' + cy + '%,#000 82%,transparent 100%)'; return '<i class="wxs-d wxr wxr-' + a + '" style="-webkit-mask:' + m + ';mask:' + m + '"><b style="transform-origin:' + cx + '% ' + cy + '%' + (d ? ';animation-delay:' + d + 's' : '') + '"></b></i>'; };
 const wxG = (a, x, y, w, c, d) => '<i class="wxs-o wxg wxg-' + a + '" style="left:' + x + '%;top:' + y + '%;width:' + w + '%;--c:' + c + (d ? ';animation-delay:' + d + 's' : '') + '"></i>';
-const wxQ = (k, c, d) => { const m = WXSP[k]; return '<i class="wxs wxs-' + c + '" style="left:' + m[0] + '%;top:' + m[1] + '%;width:' + m[2] + '%;aspect-ratio:' + m[3] + '/' + m[4] + (d ? ';animation-delay:' + d + 's' : '') + '"><img src="img/ar/w/m-' + k + '.webp?v=1" alt="" draggable="false"></i>'; };
+const wxQ = (k, c, d) => { const m = WXSP[k]; return '<i class="wxs wxs-' + c + '" style="left:' + m[0] + '%;top:' + m[1] + '%;width:' + m[2] + '%;aspect-ratio:' + m[3] + '/' + m[4] + (d ? ';animation-delay:' + d + 's' : '') + '"><img src="img/ar/w/m-' + k + '.webp?v=2" alt="" draggable="false"></i>'; };
 const wxD = c => '<i class="wxs-d wxs-' + c + '"><b></b></i>';
 const wxO = (c, st) => '<i class="wxs-o wxs-' + c + '"' + (st ? ' style="' + st + '"' : '') + '></i>';
 const wxSm = (x, y, d) => wxT(x, y, d).replace('class="fx-tw"', 'class="fx-tw wxs-sm"');
@@ -1372,7 +1372,7 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
+  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 
   const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
@@ -1724,7 +1724,7 @@ ACTS['ar-play'] = async t => {
 
   { const im = wdSrc(s), pool = ['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12'].filter(x => x !== h.avatar && AV_IMG[x]).sort(() => Math.random() - .5).slice(0, 5);
     const blips = pool.map((x, i) => { const a = Math.random() * 6.283, rr = 41 + Math.random() * 6; return '<span class="ar-blip" style="left:' + (50 + Math.cos(a) * rr).toFixed(1) + '%;top:' + (50 + Math.sin(a) * rr).toFixed(1) + '%;animation-delay:' + (i * .7).toFixed(1) + 's">' + avI(x) + '</span>'; }).join('');
-    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' || kwIx(s) >= 0 ? '<img class="ar-fisl ar-fkw" src="img/ar/kw/i' + ((kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)) + 1) + '.webp?v=1" alt="" draggable="false" style="aspect-ratio:' + KW_AR[kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)] + '">'     : im ? '<img class="ar-fisl" src="' + im + '" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n) + (AR_T[s] || kwIx(s) >= 0 ? ' · ' + esc(AR_T[s] || KW_T[kwIx(s)]) : '')) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة الكبير</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
+    $app.innerHTML = '<div class="sh pvx ar-find ar-fd"><div class="ar-rad2" id="ar-rad"><i></i><i></i><span class="sweep"></span>' + arAv(h.avatar, h.nick, 'ar-me', h.av) + blips + '</div>' + (s === '*' || kwIx(s) >= 0 ? '<img class="ar-fisl ar-fkw" src="img/ar/kw/i' + ((kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)) + 1) + '.webp?v=2" alt="" draggable="false" style="aspect-ratio:' + KW_AR[kwIx(s) >= 0 ? kwIx(s) : kwCur(h.lvl.n)] + '">'     : im ? '<img class="ar-fisl" src="' + im + '" alt="" draggable="false">' : '') + '<p class="ar-fsub" id="ar-fsub">' + (s === '*' ? '' : esc(arSubj(s).n) + (AR_T[s] || kwIx(s) >= 0 ? ' · ' + esc(AR_T[s] || KW_T[kwIx(s)]) : '')) + '</p><h2 id="ar-fh">ندوّر لك خصم…</h2><p id="ar-fp">قريب من مستواك</p><span class="ar-fpill" id="ar-fpl"><i></i><b id="ar-fs">0</b> ث</span><button class="ar-fb ar-fnow" id="ar-fnow" data-act="ar-now" hidden><img src="img/ic/94.png" alt="" draggable="false">العب مع النوخذة الكبير</button><button class="ar-fb ar-fcx" id="ar-fcx" data-act="ar-cancel">إلغاء</button></div>'; }
   AR.now = false;
   try {
 
@@ -1772,7 +1772,7 @@ function arVs(g){
   $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
     '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot ? '<small>' + (o.boss ? '👑 المواجهة الأخيرة' : 'مضيف ' + (WT_NAME[o.hk] || 'الجزر')) + '</small>' : '') + '</div>'   +
-    '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=1" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '')   + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
+    '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=2" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '')   + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
       n.innerHTML = '<span class="cd">' + c + '</span>'; FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
@@ -1844,11 +1844,11 @@ function hpTip(begin){ const h = AR.h, r = AR.r; AR.hpNew = null; if (!h || S.de
   const x = hpOpen().find(y => seen.indexOf(y[0]) < 0 && document.querySelector('#ar-hp [data-k="' + y[0] + '"]')); if (!x) return false;
   AR.hpNew = x; const btn = document.querySelector('#ar-hp [data-k="' + x[0] + '"]'); btn.classList.add('hp-glow', 'hp-new'); return false; }
 function hpNewCard(){ const x = AR.hpNew; AR.hpNew = null; if (!x) return ''; hpMark(x[0]);
-  return '<div class="ar-hpn"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><div><b>مساعدة جديدة: ' + x[1] + '</b><p>' + HP_D[x[0]] + '</p><small>تقدر تستخدم مساعدة وحدة بكل جولة</small></div></div>'; }
+  return '<div class="ar-hpn"><img src="img/ar/hp-' + x[0] + '.webp?v=2" alt="" draggable="false"><div><b>مساعدة جديدة: ' + x[1] + '</b><p>' + HP_D[x[0]] + '</p><small>تقدر تستخدم مساعدة وحدة بكل جولة</small></div></div>'; }
 function arHpHtml(isGame){ const r = AR.r, a = hpOpen().filter(x => !(isGame && x[0] === 'fanar'));
   if (!a.length) return '';
   return '<div class="ar-hp" id="ar-hp">' + a.map(x => { const used = r.help && r.help.k === x[0], off = !!r.help;
-    return '<button class="' + (used ? 'used' : '') + '" data-act="ar-hp" data-k="' + x[0] + '"' + (off ? ' disabled' : '') + ' aria-label="' + x[1] + ': ' + x[2] + '"><img src="img/ar/hp-' + x[0] + '.webp?v=1" alt="" draggable="false"><small>' + x[1] + '</small></button>'; }).join('') + '</div>'; }
+    return '<button class="' + (used ? 'used' : '') + '" data-act="ar-hp" data-k="' + x[0] + '"' + (off ? ' disabled' : '') + ' aria-label="' + x[1] + ': ' + x[2] + '"><img src="img/ar/hp-' + x[0] + '.webp?v=2" alt="" draggable="false"><small>' + x[1] + '</small></button>'; }).join('') + '</div>'; }
 ACTS['ar-hp'] = async t => { const r = AR.r, g = AR.gen, k = t.dataset.k, pos = r && r.pos; if (!r || r.help || AR.lock || r.hpBusy) return; if (AR.hpNew && AR.hpNew[0] === k) { hpMark(k); AR.hpNew = null; t.classList.remove('hp-new'); }
   const x = HP.find(y => y[0] === k); r.hpBusy = true; document.querySelectorAll('#ar-hp button').forEach(b => { b.disabled = true; });
   try { const res = await rpc('arena_help', { p_token: S.token, p_round: r.round, p_kind: k });
@@ -1928,13 +1928,13 @@ function arResult(sm){
       '<div class="sr2-chip">' + (sb ? '<img src="' + sb + '" alt="">' : '') + esc((r.subject ? arSubj(r.subject).n : '') + (st.g ? ' · ' + ST_GN[st.g] : '') + ' · ' + stLesTxt(st.l || [])) + '</div>' +
       '<div class="sr2-b">' + rvBtn(r) + '<button class="btn" data-act="st-again">جولة ثانية</button><button class="btn ghost" data-act="cws-ls" data-s="' + esc(st.s || '') + '">غيّر الدروس</button><button class="sr2-bk" data-act="s-tab" data-t="ar">‹ رجوع للمناهج</button></div></div></div>';
     if (me === n && n && FX.win) FX.win(); else FX.meh && FX.meh(); return; }
-  if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=1" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
+  if (r.prac || sm.prac) { $app.innerHTML = '<div class="sh pvx ar-res ar-pres"><div class="ar-rhero"><img class="ar-rico" src="img/ar/rs-' + (sm.me === r.nq ? 'trophy' : 'medal') + '.webp?v=2" alt="" draggable="false">' + (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + (sm.me === r.nq ? 'كلها صح!' : sm.me + ' من ' + r.nq + ' صح') + '</h1></div></div>' +
       '<p class="ar-vsbot">' + (r.study ? 'مذاكرة · بدون نقاط' : 'تدريب بدون نقاط') + '</p>' +
       rvBtn(r) + (r.study ? '<button class="btn" data-act="st-again">جولة ثانية</button><button class="btn ghost" data-act="cws-ls" data-s="' + esc(AR.st ? AR.st.s : '') + '">غيّر الدرس</button><div class="ar-rb2" style="display:flex;justify-content:center"><button class="ar-back" data-act="s-tab" data-t="ar">رجوع للمناهج</button></div>' : '<button class="btn" data-act="ar-play" data-s="*">العب ضد خصم</button><button class="btn ghost" data-act="s-tab" data-t="ar">رجوع للحلبة</button>') + '</div>';
     FX.meh && FX.meh(); return; }
   const head = { win: 'فزت!', draw: 'تعادل!', lose: 'قربت!' }[sm.result], hk = { win: 'trophy', draw: 'draw', lose: 'medal' }[sm.result] || 'medal';
 
-  const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=1" alt="" draggable="false">' +
+  const hero = '<div class="ar-rhero ' + esc(sm.result) + '">' + '<img class="ar-rico" src="img/ar/rs-' + hk + '.webp?v=2" alt="" draggable="false">' +
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   document.body.classList.remove('ar-lock');
   $app.innerHTML = '<div class="sh pvx ar-res ar-res2">' + arTugHtml() +   (hero && '') +
@@ -2633,7 +2633,7 @@ const mgSleep = ms => new Promise(r => setTimeout(r, ms));
 const mgPick = (n, k) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
 const mgGrid = (n, cells) => '<div class="mg-grid" style="--n:' + n + '">' + Array.from({ length: cells || n * n }, (_, i) => '<button type="button" class="mg-c" data-act="mg-c" data-c="' + i + '" aria-label="مربع ' + (i + 1) + '"></button>').join('') + '</div>';
 
-const MG_G = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], mgI = k => '<img class="mg-ic" src="img/mg/g' + k + '.webp?v=1" alt="" draggable="false">';
+const MG_G = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], mgI = k => '<img class="mg-ic" src="img/mg/g' + k + '.webp?v=2" alt="" draggable="false">';
 const mgGear = k => mgPick(MG_G.length, k).map(i => MG_G[i]);
 function mgSay(t){ const e = $app.querySelector('.qbox > span'); if (e) e.textContent = t; }
 function mgEnd(ok){ if (S.locked) return; if (MG.end) { const f = MG.end; MG.end = null; MG.tap = null; return f(ok); } S.locked = true; MG.tap = null; stopTimer(); submit(ok ? 0 : 1); }
@@ -2890,7 +2890,7 @@ async function showResult(sm){
   const th = document.body.dataset.theme || 'mid';
   const me = shMe(), word = perfect ? 'ممتاز!' : cc * 2 >= qn ? 'زين!' : 'حاول بكرة';
   $app.innerHTML = '<div class="sh pvx">' +
-    '<div class="result rs3 ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="rs3-art"><img src="img/st/' + (cc * 2 >= qn ? 'win' : 'lose') + '.webp?v=1" alt="" draggable="false"></div><div class="rs3-av">' + (me.img ? '<img src="' + me.img + '" alt="" draggable="false">' : '<span>' + esc(me.av) + '</span>') + '</div>' +
+    '<div class="result rs3 ' + (win ? 'is-win' : lose ? 'is-lose' : '') + '"><div class="rs3-art"><img src="img/st/' + (cc * 2 >= qn ? 'win' : 'lose') + '.webp?v=2" alt="" draggable="false"></div><div class="rs3-av">' + (me.img ? '<img src="' + me.img + '" alt="" draggable="false">' : '<span>' + esc(me.av) + '</span>') + '</div>' +
     '<h2 class="center res-h rs3-h">' + word + '</h2>' +
     (sm ? '<p class="center rs3-ok">جاوبت صح على <b>' + (sm.correct_count || 0) + ' من ' + qn + '</b>' + (sm.kind === 'practice' ? ' · تدريب' : sm.kind === 'knockout' ? ' · مواجهة التصفيات' : '') + '</p>' : '') +
     (sm && sm.kind === 'knockout' ? '<p class="center sub">تُحسم المواجهة بعدد الإجابات الصحيحة ثم السرعة، وتظهر النتيجة في الرئيسية عندما ينهي منافسك.</p>' : '') +
@@ -2916,7 +2916,7 @@ function shLink(){ return location.origin + location.pathname + '#/w'; }
 async function shDraw(kind, a){
   const [icn, t1, t2] = SHK[kind](a || {}), me = shMe(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const x = c.getContext('2d'), F = getComputedStyle(document.body).fontFamily || 'system-ui', f = (w, s) => w + ' ' + s + 'px ' + F;
-  const bg = await shImg('img/st/share-bg.webp?v=1');
+  const bg = await shImg('img/st/share-bg.webp?v=2');
   if (bg) x.drawImage(bg, 0, 0, W, H); else cvSea(x, W, H);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   x.fillStyle = '#0C2862'; x.beginPath(); x.arc(W / 2, 165, 105, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#F5C542'; x.stroke();
@@ -3330,7 +3330,7 @@ function authFormHtml(){
 function teacherAuth(){
   document.body.classList.remove('ar-lock');
   $app.innerHTML = `
-  <div class="ta"><div class="hero ta-art"><img class="ta-art-i" src="img/st/hero-t.webp?v=1" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
+  <div class="ta"><div class="hero ta-art"><img class="ta-art-i" src="img/st/hero-t.webp?v=3" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
