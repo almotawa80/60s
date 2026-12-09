@@ -10751,3 +10751,11 @@ body.nb3 #pl-chip:not(.pl-ov){top:calc(env(safe-area-inset-top,0px) + 16px)}
 .ar-hpn b{display:block;color:#F5B72B;font-size:16px;font-weight:900;margin-bottom:2px}
 .ar-hpn p{margin:0;color:#E6EEF5;font-size:14px;font-weight:700;line-height:1.5}
 .ar-hpn small{display:block;color:#9AA3B5;font-size:12px;margin-top:2px}
+/* v1290 (Khalid «سوها»): wrong pick is clear without red: dark navy + ✕ badge + small shake; correct stays gold, the rest fade */
+@keyframes optShake{0%,100%{translate:0}20%{translate:-7px}40%{translate:6px}60%{translate:-4px}80%{translate:3px}}
+html body:not(#a):not(#b) .play.pv.pvx.ar-round.ar-round .opts .opt.bad,html body:not(#a):not(#b) .play.pv.pvx.ar-round.ar-round .opts.kc .opt:nth-child(n).bad{background:#0B1838!important;color:#8FA6CC!important;box-shadow:0 5px 0 #050C22,inset 0 0 0 2px rgba(143,166,204,.55)!important;opacity:1!important;animation:optShake .45s ease-out}
+html body:not(#a):not(#b) .play.pv.pvx.ar-round.ar-round .opts .opt.bad .txt,html body:not(#a):not(#b) .play.pv.pvx.ar-round.ar-round .opts .opt.bad .qa{color:#8FA6CC!important}
+html body:not(#a):not(#b) .play.pv.pvx.ar-round.ar-round .opts .opt.bad .opt-mk{display:grid!important;place-items:center;top:8px!important;left:8px!important;width:28px!important;height:28px!important;border-radius:50%!important;background:#E6EEF5!important;color:#0B1838!important;font-size:18px!important;font-weight:900!important;line-height:1!important;box-shadow:0 2px 6px rgba(0,0,0,.45)!important;z-index:4!important}
+html body:not(#a):not(#b) .sp-opts button{position:relative}
+html body:not(#a):not(#b) .sp-opts button.no{opacity:1!important;background:#0B1838!important;color:#8FA6CC!important;box-shadow:0 5px 0 #050C22,inset 0 0 0 2px rgba(143,166,204,.55)!important;animation:optShake .45s ease-out}
+html body:not(#a):not(#b) .sp-opts button.no::after{content:"✕";position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:#E6EEF5;color:#0B1838;font-size:17px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
