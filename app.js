@@ -4811,8 +4811,8 @@ function renderWizard(){
       how = `<div class="field"><label for="w-self">أسماء الصفوف <small class="muted">صف في كل سطر. نعطيك رابطاً لكل صف يسجّل منه الطلبة أسماءهم ويحصلون على رموزهم.</small></label><textarea class="input" id="w-self" rows="4" placeholder="السادس / أ&#10;السادس / ب">${esc(W.self)}</textarea></div>`;
     }
     body = `<h2 class="w-h">الصف والطلبة</h2>
-      <div class="field"><label>المرحلة الدراسية</label><div class="picks picks2">${STAGES.map(x => `<button class="pick ${W.stage === x[0] ? 'on' : ''}" data-act="w-stage" data-v="${x[0]}"><span class="pick-ic">${ic(x[4])}</span><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div></div>
-      <div class="field"><label>طريقة إضافة الطلبة</label><div class="picks">${METHODS.map(x => `<button class="pick wide ${W.method === x[0] ? 'on' : ''}" data-act="w-method" data-v="${x[0]}"><span class="pick-ic">${ic(x[3])}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></button>`).join('')}</div></div>
+      <div class="field"><label>المرحلة الدراسية</label><div class="picks picks2">${STAGES.map(x => `<button class="wpick ${W.stage === x[0] ? 'on' : ''}" data-act="w-stage" data-v="${x[0]}"><span class="pick-ic">${ic(x[4])}</span><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div></div>
+      <div class="field"><label>طريقة إضافة الطلبة</label><div class="picks">${METHODS.map(x => `<button class="wpick wide ${W.method === x[0] ? 'on' : ''}" data-act="w-method" data-v="${x[0]}"><span class="pick-ic">${ic(x[3])}</span><div><b>${x[1]}</b><small>${x[2]}</small></div></button>`).join('')}</div></div>
       ${how}`;
     ok = !!W.stage && !!W.method && (W.method !== 'file' || !!W.multi);
   } else {
@@ -5620,7 +5620,7 @@ const NC = {};
 function ncName(){ if (NC.custom) return NC.custom; return cnameOf(NC.stage, NC.grade, NC.sec); }
 function ncHtml(){
   const st = NC_ST.find(x => x[0] === NC.stage), last = (T.settings || {}).lastStage, sts = stOpts(NC_ST);
-  const chip = (act, v, label, on, big) => `<button type="button" class="nc2-c${big ? ' big' : ''}${on ? ' on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
+  const chip = (act, v, label, on, big) => `<button type="button" class="nc2-c${big ? ' nc2-big' : ''}${on ? ' on' : ''}" data-act="${act}" data-v="${v}">${label}</button>`;
   const name = ncName(), mix = SG('def_gender') === 'mix';
   const gd = `<div class="nc2-s"><div class="nc2-l">الطلبة</div><div class="nc2-g3">${[['m', 'بنين'], ['f', 'بنات'], ['mix', 'مختلط']].map(x => chip('nc2-gd', x[0], x[1], x[0] === NC.g, 1)).join('')}</div></div>`;
   return `<div class="nc2"><h3>صف جديد</h3>
