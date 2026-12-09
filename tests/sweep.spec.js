@@ -28,9 +28,10 @@ async function snap(page, name, all) {
   await page.setViewportSize(VP.p); await page.waitForTimeout(300);
 }
 const sig = page => page.evaluate(() => {
-  const m = [...document.querySelectorAll('.modal-back, .modal, .sheet, #sp-ov, .bg2-back')].filter(e => e.offsetParent || getComputedStyle(e).position === 'fixed').map(e => e.id || e.className.split(' ')[0]).join('+');
-  const a = document.querySelector('#app > *'); const S = window.S || {};
-  return [location.hash.replace(/[A-Z0-9]{6}$/, ''), S.tab || '', a ? a.className.split(' ').slice(0, 2).join('.') : '', m].join('|');
+  const m = [...document.querySelectorAll('.modal-back, #sp-ov, .bg2-back')].length;
+  const acts = [...new Set([...document.querySelectorAll('[data-act]')].filter(b => { const r = b.getBoundingClientRect(); return r.width && r.height; }).map(b => b.dataset.act))].sort().join(',');
+  let h = 0; for (let i = 0; i < acts.length; i++) h = (h * 31 + acts.charCodeAt(i)) | 0;
+  return location.hash.replace(/[A-Z0-9]{6}$/, '') + '|' + m + '|' + (h >>> 0).toString(36);
 }).catch(() => 'x');
 const buttons = page => page.evaluate(skip => {
   const re = new RegExp(skip); const out = [], seen = new Set();
@@ -72,7 +73,7 @@ test('sweep: student', async ({ page }) => {
   const root = await sig(page); const seen = new Set([root]);
   await snap(page, 'home', true);
   const queue = [[]]; let clicks = 0; const t0 = Date.now();
-  while (queue.length && clicks < 260 && Date.now() - t0 < 1200000) {
+  while (queue.length && clicks < 420 && Date.now() - t0 < 1500000) {
     const path = queue.shift();
     await home(); let ok = true;
     for (const d of path) { ok = await press(page, d); await page.waitForTimeout(1400); if (!ok) break; }
@@ -80,13 +81,13 @@ test('sweep: student', async ({ page }) => {
     const here = await sig(page); cur = here;
     const bs = await buttons(page);
     for (const d of bs) {
-      if (clicks >= 260) break;
+      if (clicks >= 420) break;
       const before = await sig(page); if (before !== here) { await home(); for (const p of path) { await press(page, p); await page.waitForTimeout(1400); } }
       clicks++; cur = here + ' > ' + d.ds.act;
       if (!(await press(page, d))) continue;
       await page.waitForTimeout(1500);
       const s = await sig(page);
-      if (!seen.has(s)) { seen.add(s); const name = [...path, d].map(x => x.ds.act + (x.ds.t || x.ds.i || x.ds.k || '')).join('~'); console.log('[sweep] new screen', name, '=>', s); await snap(page, name, path.length === 0); if (path.length < 2) queue.push([...path, d]); }
+      if (!seen.has(s)) { seen.add(s); const name = [...path, d].map(x => x.ds.act + (x.ds.t || x.ds.i || x.ds.k || '')).join('~'); console.log('[sweep] new screen', name, '=>', s); await snap(page, name, path.length === 0); if (path.length < 3) queue.push([...path, d]); }
       if ((await sig(page)) !== here) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(300); }
     }
   }
