@@ -8,7 +8,7 @@ const { test } = require('@playwright/test');
 const fs = require('fs'), zlib = require('zlib');
 const { STUDENT, CLASS, clearPopups } = require('./helpers');
 
-test.describe.configure({ retries: 0, mode: 'serial' });
+test.describe.configure({ retries: 0 });
 test.skip(!process.env.SWEEP, 'sweep runs only with SWEEP=1');
 test.setTimeout(1800000);
 
@@ -63,7 +63,8 @@ test('sweep: student', async ({ page }) => {
   await page.coverage.startCSSCoverage({ resetOnNavigation: false });
   await page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousFunctions: false });
   const home = async () => {
-    await page.goto('/index.html#/c/' + STUDENT.code); await page.reload();
+    await page.goto('/index.html#/s'); await page.reload(); await page.waitForTimeout(2500);
+    if (await page.locator('[data-act="sl-code"]').count()) { await page.locator('[data-act="sl-code"]').click(); await page.locator('#code').fill(STUDENT.code); }
     await page.waitForFunction(() => document.querySelector('#nb3:not([hidden])') || document.querySelector('.s-nav'), null, { timeout: 30000 });
     await clearPopups(page); await page.waitForTimeout(1500);
   };
