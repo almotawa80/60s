@@ -54,7 +54,7 @@ function errMsg(e){
   return 'حدث خطأ، حاول مرة أخرى';
 }
 
-const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=1" alt="" draggable="false"><p>نطالع الجزر… لحظة 🔭</p></div>';
+const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=2" alt="" draggable="false"><p>نطالع الجزر… لحظة 🔭</p></div>';
 
 function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
   return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
