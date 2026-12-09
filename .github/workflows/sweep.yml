@@ -1,0 +1,28 @@
+name: sweep
+# Code-cleanup safety net: presses every safe button on the student side, visits the teacher pages,
+# prints screenshots (SHOT), JS errors (JSERR) and CSS/JS coverage (COV) into the log. Beta branch only.
+on:
+  push:
+    branches: [beta]
+    paths: ['tests/sweep-run.txt', 'tests/sweep.spec.js', '.github/workflows/sweep.yml']
+  workflow_dispatch:
+concurrency: { group: sweep, cancel-in-progress: false }
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test sweep.spec.js --trace off --reporter=list
+        env:
+          SWEEP: '1'
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASS: ${{ secrets.E2E_PASS }}
+      - name: print screenshots (base64) into the log
+        if: always()
+        run: for f in shots/*.jpg; do [ -f "$f" ] || continue; echo "SHOT $(basename $f) $(base64 -w0 $f)"; done
