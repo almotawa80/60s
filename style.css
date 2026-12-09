@@ -3371,7 +3371,7 @@ body:not(.dark) .nw-set1{background:#fff;border-color:rgba(0,0,0,.1)}
 .lvs-q{background:#1C1C1E;border-radius:18px;padding:16px;font-size:20px;font-weight:800;line-height:1.55}
 .lvs-o{display:flex;flex-direction:column;gap:10px}
 .lvs-o button{border:0;border-radius:16px;background:#2C2C2E;color:#fff;font:inherit;font-size:18px;font-weight:700;min-height:60px;padding:10px 14px;text-align:start;display:flex;gap:10px;align-items:center}
-.lvs-o button b{color:#F5B82E}.lvs-o button.pick{outline:3px solid #F5B82E}.lvs-o button:disabled:not(.pick){opacity:.5}
+.lvs-o button b{color:#F5B82E}.lvs-o button.sel{outline:3px solid #F5B82E}.lvs-o button:disabled:not(.sel){opacity:.5}
 .lvs-wait{text-align:center;color:#C7C7CC;font-weight:700}
 .lvs-mid{margin:auto;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}.lvs-mid .e{font-size:72px}.lvs-mid b{font-size:26px}.lvs-mid small{color:#C7C7CC;font-size:16px}
 .lvs-back{margin-top:16px;min-height:52px;padding:0 36px;border:0;border-radius:16px;background:#C8102E;box-shadow:0 5px 0 #8E0B21;color:#fff;font:inherit;font-size:18px;font-weight:800}
@@ -9496,7 +9496,7 @@ html body .modal input.jn-code:focus{border-color:#7CC4FF!important;box-shadow:0
 .sec .err{background:rgba(232,184,74,.1);color:#F5D27A;font-size:14px;padding:8px 12px}
 .sec-gr,.sec-kp{max-width:330px}
 @media (max-height:600px){.sec{gap:6px}.sec .sub:not(.sec-f),.sec-tip{display:none}.sec-gr button{height:48px}.sec-gr,.sec-kp{max-width:300px;padding:8px;gap:6px}.sec-kp button{height:40px;font-size:22px}.sec-sl i{width:44px;height:44px}.sec-sl img{width:34px;height:34px}.sec-pins i{width:40px;height:44px}.sec h3{font-size:18px}.sec-back .modal{padding:14px 16px 12px}}
-.sp-opts button.pick{outline:3px solid #E8B84A;outline-offset:-3px;animation:smPick .7s ease-in-out infinite alternate}@keyframes smPick{to{box-shadow:0 0 0 6px rgba(232,184,74,.18)}}
+.sp-opts button.sel{outline:3px solid #E8B84A;outline-offset:-3px;animation:smPick .7s ease-in-out infinite alternate}@keyframes smPick{to{box-shadow:0 0 0 6px rgba(232,184,74,.18)}}
 
 .sm-pr{display:flex;gap:4px;min-height:18px;align-items:center;flex-wrap:nowrap;overflow:hidden}
 .sm-pr i{border-radius:50%;flex:none;display:block;animation:smDotIn .35s ease-out}
