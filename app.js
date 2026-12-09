@@ -1561,9 +1561,12 @@ ACTS['cw-rep-t'] = t => cwRepShow(+t.dataset.d);
 function arCurDraw(){ const h = AR.h; let subs = (h.subjects || []).filter(x => AR_SHOW.indexOf(x.s) >= 0 && x.s !== 'عامة'); if (stOn() && stpG()) subs = AR_SHOW.filter(x => x !== 'عامة').map(x => (h.subjects || []).find(y => y.s === x) || { s: x }); /* study mode: subjects of the chosen grade, any stage */
   if (stOn()) { const sel = stpSubs(), f = subs.filter(x => sel.indexOf(x.s) >= 0); if (f.length) subs = f; else AR.stpCap = 1; /* Khalid 2026-12-07 «زحمة»: nothing picked in «موادي» → the orbit shows at most 8 subjects (AR_SHOW order); the student adds others from «موادي» */
     /* v1178 (Khalid «اخترت صف ابتدائي وفيه مواد فيزيا او كيميا… شنو السيناريو؟»): with a grade chosen, only subjects that have lessons in that grade show; otherwise physics for a grade-1 child played the nearest grade (10th). Subject info loads once, then the world redraws. */
-    const g = stpG(); if (g) { const miss = subs.filter(x => !ST.info[x.s]); if (miss.length && !AR.stpL && !(AR.stpF && Date.now() - AR.stpF < 8000)) { AR.stpL = 1; AR.stpF = 0; Promise.all(miss.map(x => stInfo(x.s).catch(() => { AR.stpF = Date.now(); return null; }))).then(() => { AR.stpL = 0; if (AR.w === 'cur' && document.querySelector('.ar-cw')) arCurDraw(); if (AR.stpF) setTimeout(() => { if (AR.w === 'cur' && document.querySelector('.ar-cw')) arCurDraw(); }, 8500); }); }
+  }
+  { /* v1295 (Khalid «للحين المواد كلها تطلع»): the grade filter also applies outside study mode (a class whose name has no grade sends every stage's subjects) */
+    const g = (stOn() || !h.grade) ? stpG() : 0; if (g) { const miss = subs.filter(x => !ST.info[x.s]); if (miss.length && !AR.stpL && !(AR.stpF && Date.now() - AR.stpF < 8000)) { AR.stpL = 1; AR.stpF = 0; Promise.all(miss.map(x => stInfo(x.s).catch(() => { AR.stpF = Date.now(); return null; }))).then(() => { AR.stpL = 0; if (AR.w === 'cur' && document.querySelector('.ar-cw')) arCurDraw(); if (AR.stpF) setTimeout(() => { if (AR.w === 'cur' && document.querySelector('.ar-cw')) arCurDraw(); }, 8500); }); }
       /* v1293 (Khalid «مختار الصف الأول تطلع لي كل المناهج»): a subject shows only once its info says it has lessons in the chosen grade; before, one failed info call (AR.stpF) left every subject on the orbit for good */
-      subs = subs.filter(x => ST.info[x.s] && stpLes(x.s, g).length); }
+      subs = subs.filter(x => ST.info[x.s] && stpLes(x.s, g).length); } }
+  if (stOn()) {
     if (AR.stpCap && !stpSubs().length) { subs = subs.slice().sort((a, b) => AR_SHOW.indexOf(a.s) - AR_SHOW.indexOf(b.s)).slice(0, 8); } AR.stpCap = 0; }
   const chip = ''; /* beta 1235e1 (Khalid «شنو هذا؟»): the old grade chip did nothing and covered the title; the study pill below picks the grade */
   sPage('ar', '<div class="ar ar-cw">' + wdTop('مناهج الكويت', chip) + cwMeHtml(h) +
