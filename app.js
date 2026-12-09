@@ -1244,6 +1244,7 @@ function arRX(o, k){ const w = (innerWidth < 760) ? Math.min(innerWidth, 560) : 
 function arFit(){ const o = document.getElementById('ar-orb'); if (!o || !/\b(kw|wd|sb)\b/.test(o.className)) return; document.body.classList.add('ar-lock'); window.scrollTo(0, 0); if (document.documentElement.classList.contains('embed')) $app.scrollTop = 0;
   const nm = document.getElementById('ar-onm'), ar = o.closest('.ar') || o.parentElement; o.style.transition = 'none'; if (nm) nm.style.transition = 'none';   o.style.height = ''; o.style.removeProperty('margin-top'); if (nm) nm.style.removeProperty('margin-top'); AR.k = 1; const an = (o.getAnimations ? o.getAnimations() : []).filter(x => { try { return isFinite(x.effect.getComputedTiming().endTime); } catch (e) { return false; } }).map(x => [x, x.currentTime]); an.forEach(x => { try { x[0].finish(); } catch (e) {} });
 
+  if (!document.querySelector('#nb3:not([hidden]) .nb3-side')) nb3Draw(); /* the bottom row must exist before measuring, or the islands jump when it appears */
   const nav = document.querySelector('.s-nav'), nr = nav && nav.getBoundingClientRect(), lap = innerWidth >= 760, bot = (nr && nr.height ? nr.top : ((() => { const sd = innerHeight > innerWidth && document.querySelector('#nb3:not([hidden]) .nb3-side'), r = sd && sd.getBoundingClientRect(); return r && r.height ? r.top + 2 : innerHeight - 90; })())) - (lap ? 12 : 8), shortH = innerHeight < 780, nmH = nm ? (() => { let t = nm.scrollHeight; for (let e = nm.nextElementSibling; e; e = e.nextElementSibling) { const cs = getComputedStyle(e); if (cs.position === 'static' && cs.display !== 'none') t += e.offsetHeight + (parseFloat(cs.marginTop) || 0); } if ((!lap)) return Math.max(124, Math.min(170, t + 14));   return lap ? Math.max(44, Math.min(101, t + 14)) : Math.max(/\b(wd|k3)\b/.test(o.className) || ar.classList.contains('ar-cw') ? (shortH ? 44 : 101) : 150, Math.min(170, t + 14)); })() : 101,       nameTop = bot - nmH,   GAP = 14, sh = innerHeight < 600 && !!ar.querySelector('.ar-me'); ar.classList.toggle('ar-short', sh);   const wh0 = (lap || ar.classList.contains('ar-cw')) && !ar.querySelector('.ci-top') && [...ar.querySelectorAll('.wd-h,.wd-top,.ar-me,.kw-mix:not(.cw-st)')].filter(e => e.offsetHeight && getComputedStyle(e).display !== 'none'), top = (!lap) ? Math.max(0, ar.getBoundingClientRect().top) + 120   : (/\bwd\b/.test(o.className)) ? Math.max(0, ar.getBoundingClientRect().top) + 84   : wh0 && wh0.length ? Math.max.apply(null, wh0.map(e => e.getBoundingClientRect().bottom)) + 6 : ar.getBoundingClientRect().top + (sh ? 152 : 200);
   const k = ((innerWidth > innerHeight) && innerHeight < 700 ? .82 : 1)   * Math.max(.5, Math.min((innerHeight > innerWidth) ? 1.85 : lap || innerWidth >= 600 ? 2.1 : /\bwd\b/.test(o.className) ? ((innerHeight > innerWidth) ? 1.85 : 1.8) : ar.classList.contains('ar-cw') ? 1.8 : 1.6, (nameTop - GAP - top) / (lap && innerHeight < 760 ? 215 : 260)));
   o.style.height = Math.round(320 * k) + 'px'; AR.k = k;
@@ -2502,7 +2503,7 @@ const QA = (() => {
   async function read(q, opts){ if (src) { try { src.stop(); } catch(e){} src = null; } const g = ++gen, e = get(q.body); if (off() || !au(e) || !FX.ctx()) return false;
 
     if (FX.ctx().state !== 'running') { try { FX.ctx().resume(); } catch(x){} for (let i = 0; i < 20 && FX.ctx().state !== 'running'; i++) await new Promise(r => setTimeout(r, 100)); if (g !== gen || FX.ctx().state !== 'running') return false; }
-    MU.duck && MU.duck(.25); const ids = q.options.map(o => { const x = get(o); return au(x) ? x[1] : null; });
+    MU.duck && MU.duck(.25); const ids = q.options.map(o => { const x = get(o); return au(x) ? x[1] : null; }); if (ids.some(i => !i)) ids.fill(null); /* all answers read, or none */
     buf(e[1]); ids.forEach(i => i && buf(i));
     if (!await say(e[1], g)) { if (g === gen) MU.duck && MU.duck(1); return false; }
     for (let i = 0; i < ids.length; i++) { if (g !== gen) return false; if (!ids[i]) continue; const b = opts && opts[i]; if (b) b.classList.add('rd'); await new Promise(r => setTimeout(r, 250)); await say(ids[i], g); if (b) b.classList.remove('rd'); }
@@ -4754,7 +4755,7 @@ function liveStudent(id){
     if (s.status === 'lobby') h += `<div class="lvs-mid"><div class="e">✅</div><b>دخلت!</b><small>ننتظر المعلم يبدأ… (${s.players} دخلوا)</small></div>`;
     else if (s.status === 'q') {
       const left = Math.max(0, s.secs * 1000 - (Date.now() + off - Date.parse(s.q_at))), pct = Math.round(left / (s.secs * 1000) * 100);
-      h += `<div class="lvs-bar"><i style="width:${pct}%"></i></div><div class="lvs-q">${esc(s.q.body)}</div><div class="lvs-o">${s.q.options.map((o, i) => `<button class="${s.choice === i ? 'pick' : ''}" data-i="${i}" ${s.choice != null ? 'disabled' : ''}><b>${L[i]}</b> ${esc(o)}</button>`).join('')}</div>${s.choice != null ? '<div class="lvs-wait">انحفظ جوابك ✓ ننتظر الباقي…</div>' : ''}`;
+      h += `<div class="lvs-bar"><i style="width:${pct}%"></i></div><div class="lvs-q">${esc(s.q.body)}</div><div class="lvs-o">${s.q.options.map((o, i) => `<button class="${s.choice === i ? 'sel' : ''}" data-i="${i}" ${s.choice != null ? 'disabled' : ''}><b>${L[i]}</b> ${esc(o)}</button>`).join('')}</div>${s.choice != null ? '<div class="lvs-wait">انحفظ جوابك ✓ ننتظر الباقي…</div>' : ''}`;
     } else if (s.status === 'reveal') h += `<div class="lvs-mid"><div class="e">${s.choice == null ? '⏱' : s.ok ? '🎉' : '💪'}</div><b>${s.choice == null ? 'انتهى الوقت' : s.ok ? 'صح! +' + s.got + ' نقطة' : 'غلط'}</b><small>الجواب: ${esc(s.q.options[s.c])}</small></div>`;
     else h += `<div class="lvs-mid"><div class="e">${s.rank === 1 ? '🥇' : s.rank === 2 ? '🥈' : s.rank === 3 ? '🥉' : '🎮'}</div><b>المركز ${s.rank} من ${s.players}</b><small>${s.pts} نقطة · للمتعة بس</small><button class="lvs-back" data-lv="back">رجوع</button></div>`;
     const k = s.status + s.qi + (s.choice == null ? 'n' : s.choice) + s.pts + s.rank + s.players;
@@ -9665,14 +9666,14 @@ function gdApply(st, g){ if (!st || GD.done || AR.gen !== g) return; const rt = 
   gdDraw(); const f = GD.flash; if (f && performance.now() - f.t < 900 && f.c >= 0) { const e = document.querySelector('#gd-grid .gd-c[data-i="' + f.c + '"]'); if (e) e.classList.add(f.ok ? 'pop' : 'miss'); } gdClk(); }
 async function gdLAnswer(a, g, el){ let r = null; el = Math.max(0, el || 0); GD.ver = (GD.ver || 0) + 1;
   if (GD.run0 != null) { GD.c[0] = Math.max(0, GD.c[0] - el); GD.run0 = null; gdClk(); }
-  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'pick' : 'off')); haptic(); }
+  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'sel' : 'off')); haptic(); }
   for (let k = 0; k < 3 && !r; k++) { try { r = await rpcT('kw_lans', { p_token: S.token, p_run: GD.run, p_a: a, p_el: Math.round(el * 10) / 10 }, 9000); } catch(e){ await gdSleep(900); } }
   if (AR.gen !== g || GD.done) return;
-  if (!r) { GD.busy = false; GD.run0 = performance.now() - el * 1000; document.querySelectorAll('#gd-qa .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); return toast('النت ضعيف… حاول مرة ثانية'); }
+  if (!r) { GD.busy = false; GD.run0 = performance.now() - el * 1000; document.querySelectorAll('#gd-qa .sp-opts button').forEach(x => x.classList.remove('sel', 'off')); return toast('النت ضعيف… حاول مرة ثانية'); }
   const ov = document.getElementById('sp-ov'), qa = document.getElementById('gd-qa'), c = GD.pick;
   if (r.late) { GD.asking = false; GD.busy = false; GD.pick = -1; if (ov) ov.classList.remove('gd-ask'); if (qa) qa.innerHTML = ''; r.st.rt = performance.now(); return gdApply(r.st, g); }
   GD.who = 0; GD.asking = false;
-  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); }
+  if (a >= 0) { document.querySelectorAll('#gd-qa .sp-opts button').forEach((x, k) => { x.classList.remove('sel', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); }
   await gdSleep(a >= 0 ? 900 : 300); if (AR.gen !== g || GD.done) return;
   if (ov) ov.classList.remove('gd-ask'); if (qa) qa.innerHTML = ''; GD.pick = -1; GD.b = r.st.b.map(Number); gdDraw();
   if (c >= 0) { const e = document.querySelector('#gd-grid .gd-c[data-i="' + c + '"]'); if (e) e.classList.add(r.ok ? 'pop' : 'miss'); }
@@ -9693,10 +9694,10 @@ function smApply(st, g){ if (!st || SM.done || AR.gen !== g) return; const rt = 
 async function smLAnswer(a, g){ let r = null; const el = Math.max(0, SM.el || 0); SM.ver = (SM.ver || 0) + 1;
   for (let k = 0; k < 3 && !r; k++) { try { r = await rpcT('kw_lans', { p_token: S.token, p_run: SM.run, p_a: a, p_el: Math.round(el * 10) / 10 }, 9000); } catch(e){ await gdSleep(900); } }
   if (AR.gen !== g || SM.done) return;
-  if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); SM.run0 = performance.now() - el * 1000; return toast('النت ضعيف… حاول مرة ثانية'); }
+  if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('sel', 'off')); SM.run0 = performance.now() - el * 1000; return toast('النت ضعيف… حاول مرة ثانية'); }
   if (r.late) { SM.busy = false; r.st.rt = performance.now(); return smApply(r.st, g); }
   SM.who = 0; SM.c = r.st.c.map(Number); smTick();
-  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('sel', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
   else smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>');
   SM.mt = performance.now(); SM.seen = Math.max(SM.seen || 0, (r.st.n || 1) - 1); await gdSleep(1000); if (AR.gen !== g || SM.done) return;
   SM.busy = false; r.st.rt = performance.now() - 1000; smApply(r.st, g); }
@@ -9742,12 +9743,12 @@ async function smAnswer(a){ if (SM.busy || SM.done) return; SM.busy = true; cons
 
   SM.el = 0; if (SM.run0 != null) { SM.el = Math.max(0, performance.now() - SM.run0) / 1000; SM.c[0] = Math.max(0, SM.c[0] - SM.el); SM.run0 = null; smTick(); }
   if (SM.el == null || SM.el < 0) SM.el = 0;
-  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'pick' : 'off')); haptic(); try { FX.tick(); } catch(e){} }
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => x.classList.add(k === a ? 'sel' : 'off')); haptic(); try { FX.tick(); } catch(e){} }
   if (SM.live) return smLAnswer(a, g);
   for (let k = 0; k < 3 && !r; k++) { try { r = await rpc('kw_split_answer', { p_token: S.token, p_run: SM.run, p_a: a, p_el: SM.el > 0 ? Math.round(SM.el * 100) / 100 : null })  ; } catch(e){ await gdSleep(900); } }
-  if (AR.gen !== g) return; if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('pick', 'off')); SM.run0 = performance.now(); return toast('النت ضعيف… حاول مرة ثانية'); }
+  if (AR.gen !== g) return; if (!r) { SM.busy = false; document.querySelectorAll('#sm-mid .sp-opts button').forEach(x => x.classList.remove('sel', 'off')); SM.run0 = performance.now(); return toast('النت ضعيف… حاول مرة ثانية'); }
   SM.run0 = null; SM.c[0] = +r.c[0]; SM.who = 0; smTick();
-  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('pick', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
+  if (a >= 0) { document.querySelectorAll('#sm-mid .sp-opts button').forEach((x, k) => { x.classList.remove('sel', 'off'); x.classList.add(k === r.key ? 'ok' : k === a ? 'no' : 'off'); }); try { r.ok ? FX.correct() : FX.wrong(); } catch(e){} haptic(); smDot(0, r.ok); if (!r.ok) smPen(0); }
   else smMid('<div class="sm-wait">خلصت ساعتك ⏱️</div>');
   await gdSleep(1100); if (AR.gen !== g) return;
   if (r.mv) { await smBot(r.mv, r.c, g); if (AR.gen !== g) return; }
