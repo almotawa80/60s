@@ -10839,3 +10839,10 @@ html body:not(#a):not(#b):not(#c):not(#d) .sp-ov .kw-tb[data-act="kw-quit"]{back
 html body:not(#a):not(#b):not(#c):not(#d) .sp-ov .kw-tb.ar-mu{background:#0C2862!important;border:2px solid rgba(124,196,255,.45)!important;box-shadow:0 4px 0 #0B1F2E,0 8px 14px rgba(0,0,0,.35)!important;color:#7CC4FF!important}
 /* v1293 (Khalid «المحار تبدا يسار بعدين تصير يمين»): no pearl chip from the opponent search to the end of the round */
 html body:has(#app .ar-find) #pl-chip:not(.pl-front),html body:has(#app .ar-pres) #pl-chip:not(.pl-front),html body:has(#app .ar-vs2) #pl-chip:not(.pl-front){display:none!important}
+/* v1293 (Khalid «ليش السماعة والخروج مرة فوق ومرة تحت»): Kuwait challenges put exit bottom-left + sound bottom-right, like island rounds */
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov .kw-tl{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important;left:0!important;right:0!important;width:min(100vw,520px)!important;margin:0 auto!important;box-sizing:border-box!important;padding:0 16px!important;display:flex!important;flex-direction:row!important;justify-content:space-between!important;direction:ltr!important;pointer-events:none!important;z-index:6!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov .kw-tl>*{pointer-events:auto!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important}
+@media (max-height:720px){html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov{gap:8px!important;padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 66px)!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov.gd-ov.gd-ask .gd-grid{max-width:104px!important;gap:3px!important;padding:4px!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov .kw-tl{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important}}
