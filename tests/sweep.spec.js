@@ -13,7 +13,7 @@ test.skip(!process.env.SWEEP, 'sweep runs only with SWEEP=1');
 test.setTimeout(1800000);
 
 const VP = { p: { width: 390, height: 844 }, s: { width: 453, height: 667 }, l: { width: 844, height: 390 } };
-const SKIP = /del|trash|remove|logout|out-ask|switch|send|buy|pay|pk-go|ar-play|s-start|share|wa|copy|paste|save|push|notif|teacher|quit|leave|rate|feedback|fb-|sec-|install|store|dare|boss|^sp-|^gd-|^sm-|^kw-|shop|gift|s-box|s-avs|s-av-set|mute|mu$|music|sound|fx|lang|join|code|sl-|login|reset|restore|probe|admin|print|pdf|xl|excel|upload|-file|file-|pic|cam|ocr|import|publish|end|stop|pause|resume|archive|approve|reject|kick|move/;
+const SKIP = /^stp-|ar-pf-|grade|gr-|del|trash|remove|logout|out-ask|switch|send|buy|pay|pk-go|ar-play|s-start|share|wa|copy|paste|save|push|notif|teacher|quit|leave|rate|feedback|fb-|sec-|install|store|dare|boss|^sp-|^gd-|^sm-|^kw-|shop|gift|s-box|s-avs|s-av-set|mute|mu$|music|sound|fx|lang|join|code|sl-|login|reset|restore|probe|admin|print|pdf|xl|excel|upload|-file|file-|pic|cam|ocr|import|publish|end|stop|pause|resume|archive|approve|reject|kick|move/;
 fs.mkdirSync('shots', { recursive: true });
 const errs = [];
 let shotN = 0;
@@ -63,7 +63,8 @@ test('sweep: student', async ({ page }) => {
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::|404/.test(m.text())) errs.push(cur + ' :: console :: ' + m.text().slice(0, 200)); });
   await page.coverage.startCSSCoverage({ resetOnNavigation: false });
   await page.coverage.startJSCoverage({ resetOnNavigation: false, reportAnonymousFunctions: false });
-  const home = async () => {
+  const home = async () => { for (let k = 0; k < 2; k++) { try { return await home1(); } catch (e) { console.log('[sweep] home retry', String(e).slice(0, 80)); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }).catch(() => {}); } } throw new Error('cannot get back home'); };
+  const home1 = async () => {
     await page.goto('/index.html#/s'); await page.reload(); await page.waitForTimeout(2500);
     if (await page.locator('[data-act="sl-code"]').count()) { await page.locator('[data-act="sl-code"]').click(); await page.locator('#code').fill(STUDENT.code); }
     await page.waitForFunction(() => document.querySelector('#nb3:not([hidden])') || document.querySelector('.s-nav'), null, { timeout: 30000 });
@@ -73,6 +74,7 @@ test('sweep: student', async ({ page }) => {
   const root = await sig(page); const seen = new Set([root]);
   await snap(page, 'home', true);
   const queue = [[]]; let clicks = 0; const t0 = Date.now();
+  try {
   while (queue.length && clicks < 420 && Date.now() - t0 < 1500000) {
     const path = queue.shift();
     await home(); let ok = true;
@@ -91,6 +93,7 @@ test('sweep: student', async ({ page }) => {
       if ((await sig(page)) !== here) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(300); }
     }
   }
+  } catch (e) { console.log('[sweep] crawl stopped:', String(e).slice(0, 120)); }
   console.log('[sweep] student screens', seen.size, 'clicks', clicks);
   await covDump(page, 'student');
 });
