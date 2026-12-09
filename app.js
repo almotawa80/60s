@@ -3330,7 +3330,7 @@ function authFormHtml(){
 function teacherAuth(){
   document.body.classList.remove('ar-lock');
   $app.innerHTML = `
-  <div class="ta"><div class="hero ta-art"><img class="ta-art-i" src="img/st/hero-t.webp?v=1" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
+  <div class="ta"><div class="hero ta-art"><img class="ta-art-i" src="img/st/hero-t.webp?v=2" decoding="sync" alt="" draggable="false"><img class="ta-wm lg-wm" src="img/wordmark2.webp?v=1" decoding="sync" alt="تحدي الستين، منصة تحديات تعليمية" draggable="false"></div>
   <div class="pad col">${authFormHtml()}
   <button class="ta-stu" data-act="go-student">🎒 أنت طالب؟ <b>ادخل برمزك</b></button>
   ${isStandalone() ? '' : '<a class="ta-about" href="about.html">تعرّف على تحدي الستين ‹</a>'}</div></div>`;
