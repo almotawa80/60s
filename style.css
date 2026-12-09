@@ -10742,3 +10742,12 @@ html body:not(.wide) .err{background:rgba(245,197,66,.12);color:#F5D98A;border:1
 
 /* v1286 (Khalid «المحارة مرتفعة مو بمحاذاة صورة الملف»): pearl counter centred on the same line as my picture (picture centre = safe + 32) */
 body.nb3 #pl-chip:not(.pl-ov){top:calc(env(safe-area-inset-top,0px) + 16px)}
+
+/* v1289 new help: «جديد» tag in the round, explanation card on the result screen */
+.ar-hp button.hp-new{position:relative;overflow:visible}
+.ar-hp button.hp-new::after{content:"جديد";position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#F5B72B;color:#121D3C;font-size:11px;font-weight:900;line-height:1;padding:3px 8px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ar-hpn{display:flex;align-items:center;gap:12px;margin:12px auto 4px;max-width:360px;padding:12px 14px;border-radius:18px;background:var(--n1,#12204A);border:1.5px solid var(--tl,#6EC1FF);text-align:start;box-sizing:border-box;width:100%}
+.ar-hpn img{width:56px;height:56px;object-fit:contain;flex:none}
+.ar-hpn b{display:block;color:#F5B72B;font-size:16px;font-weight:900;margin-bottom:2px}
+.ar-hpn p{margin:0;color:#E6EEF5;font-size:14px;font-weight:700;line-height:1.5}
+.ar-hpn small{display:block;color:#9AA3B5;font-size:12px;margin-top:2px}
