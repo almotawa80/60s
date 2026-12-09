@@ -252,10 +252,6 @@ function studentLogin(){
 /* Khalid 2026-12-07: «عندي رمز» in the solo sheets must open the code boxes straight away, not drop back to the first screen */
 ACTS['so-code'] = () => { closeModals(); if (!$app.querySelector('.sl-code')) ACTS['so-back0'](); setTimeout(() => { const b = $app.querySelector('.sl-hc'); if (b) ACTS['sl-code'](b); }, 60); };
 ACTS['sl-code'] = t => { const c = $app.querySelector('.sl-code'), i = document.getElementById('code'); if (!c) return; c.hidden = false; t.hidden = true; if (i) i.focus(); };
-ACTS['s-paste'] = async () => {
-  try { const t = await navigator.clipboard.readText(); if (!t) return toast('لا يوجد رمز منسوخ'); S.fill(t); }
-  catch(e){ const v = await ask('الصق الرمز هنا', { input: '', placeholder: 'الرمز', dir: 'ltr', ok: 'دخول', danger: false }); if (v) S.fill(v); }
-};
 ACTS['go-teacher'] = () => { location.hash = '#/t'; };
 ACTS['go-student'] = () => { location.hash = '#/s'; };
 ACTS['s-login'] = async () => {
@@ -308,14 +304,11 @@ ACTS['solo-go'] = async t => { if (NAT() && !S.gcFind) { S.gcFind = 1;
   if (!l) return ACTS['solo-new']();
   if (isApp()) return ACTS['solo-cont'](); /* v987 (Khalid): in the app the last player continues straight away; switching player stays in settings */
   modal('<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>، بنفس مستواه ونقاطه.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); };
-ACTS['gc-cont'] = t => { closeModals(); profAdd({ token: t.dataset.t, name: t.dataset.n, cls: '', code: t.dataset.c, solo: true }); loadHome(); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
-ACTS['so-g'] = t => { if (SO.g !== t.dataset.v || !SO.nk) { SO.g = t.dataset.v; SO.av = SO.g === 'g' ? 'sg1' : 'sb1'; SO.nk = ''; soRoll(); } soStep(2); };
 ACTS['so-av'] = t => { SO.av = t.dataset.v; SO.g = SO.av[1] === 'g' ? 'g' : 'b'; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
 ACTS['so-gr'] = t => { SO.gr = +t.dataset.v; $app.querySelectorAll('.so-gr').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(3), 220); };
 ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
-ACTS['so-nm'] = t => { SO.nk = t.dataset.v; $app.querySelectorAll('.so-nm').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('so-nk'); if (b) b.innerHTML = esc(SO.nk) + ' <i>###</i>'; };
 ACTS['so-go'] = async t => { if (t.disabled || !SO.av) return; t.disabled = true; const lbl = t.textContent; t.textContent = 'لحظة…';
   try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d || null, p_nick: 'beat', p_device: devId(), p_grade: SO.gr || null });
     if (r && r._err === 'not_kw') return soNotKw();
@@ -354,15 +347,7 @@ function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.
     stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
     '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div></div>'); }
 ACTS['so-join'] = async () => { const v = await ask('اكتب رمز الصف اللي عطاك إياه معلمك', { title: 'عندك رمز صف؟', input: '', placeholder: 'ABC123', ok: 'التالي' }); if (v == null) return; const c = normCode(String(v)).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.length < 4) return toast('اكتب الرمز كامل'); location.hash = '#/j/' + c; };
-ACTS['so-grch'] = () => { const m = (S.home && S.home.me) || {};
-  modal('<h3 class="sheet-t">أنت في أي صف؟</h3><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (m.grade === x[0] ? ' on' : '') + '" data-act="so-grset" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>'); };
-ACTS['so-dch'] = () => { const m = (S.home && S.home.me) || {};
-  modal('<h3 class="sheet-t">منطقتك التعليمية</h3><p class="so-sub">تنافس أبطال منطقتك في المراكز</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (m.district === d ? ' on' : '') + '" data-act="so-dset" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div>'); };
-ACTS['so-dset'] = async t => { const d = t.dataset.v; try { await rpc('solo_set_district', { p_token: S.token, p_district: d }); if (S.home && S.home.me) S.home.me.district = d; closeModals(); AR.h = null; soloMe(); toast('تم ✓'); } catch(e){ toast(errMsg(e)); } };
-ACTS['so-grset'] = async t => { const g = +t.dataset.v; try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals(); AR.h = null; soloMe(); toast('تم ✓'); } catch(e){ toast(errMsg(e)); } };
 /* after the first round: show the personal code once (it is the only way back to this account) */
-function soloCodeAfter(){ const m = S.home && S.home.me; if (!m || !LS.get('mc_solo_new_' + m.id)) return; LS.del('mc_solo_new_' + m.id);
-  setTimeout(() => modal('<h3 class="sheet-t">🔑 هذا مفتاح حسابك</h3><p class="so-sub">مستواك ونقاطك محفوظة فيه. لو غيّرت جوالك أو مسحت التطبيق، تكتبه وترجع بنفس مستواك.</p><div class="so-code" dir="ltr">' + esc(m.code) + '</div><p class="so-sub">صوّر الشاشة أو انسخه واحفظه بالملاحظات.</p><button class="btn" data-act="copy" data-v="' + esc(m.code) + '">📋 انسخه واحفظه</button><button class="btn ghost" data-act="close-modal">تم</button>'), 1800); }
 /* several students on one device: «مين يلعب؟» */
 function profs(){ try { return JSON.parse(LS.get('mc_profiles') || '[]').filter(p => p && p.token); } catch(e){ return []; } }
 function profSave(a){ LS.set('mc_profiles', JSON.stringify(a.slice(0, 8))); }
@@ -942,7 +927,6 @@ function bgWin(won){
   draw(); conf();
   w.addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; if (b.dataset.w === 'share') { const cur = left[0]; if (cur) shareCard('badge', { n: cur[0].n, d: cur[0].d, i: cur[0].i }); return; } w.remove(); if (b.dataset.w === 'see') ACTS['s-tab']({ dataset: { t: 'bd' } }); });
 }
-ACTS['bg2-try'] = () => { const bs = bgVals(); bgWin([[bs[0], 1], [bs[2], 1], [bs[1], 1]]); };
 /* student bottom bar (v106): home · ranking · badges · me. Not shown during a round (the round replaces the page). */
 const S_TABS = ['home', 'lb', 'ar', 'bd', 'me'];
 function lensMove(nav, i){ const l = nav && nav.querySelector('.lens'); if (!l) return; const cur = nav.dataset.cur != null ? nav.dataset.cur : String(l.style.getPropertyValue('--i')).trim(); nav.dataset.cur = String(i);
@@ -1032,52 +1016,6 @@ const AR_AV={
  g4:{k:'bow',bg:'#30D158',sk:'a',m:'grin',c:'#3a2418',cl:'#fff'}
 };
 let AR_UID=0;
-function arFace(id){
-  const a=AR_AV[id], u='arc'+(++AR_UID), [sk,sk2]=AR_SK[a.sk], cov=a.k==='ghutra'||a.k==='shmagh'||a.k==='hijab';
-  const rays=Array.from({length:8},(_,i)=>`<path d="M50 50L${(50+90*Math.cos(i*Math.PI/4-.16)).toFixed(1)} ${(50+90*Math.sin(i*Math.PI/4-.16)).toFixed(1)}L${(50+90*Math.cos(i*Math.PI/4+.16)).toFixed(1)} ${(50+90*Math.sin(i*Math.PI/4+.16)).toFixed(1)}z" fill="#fff" opacity=".09"/>`).join('');
-  const mouth={smile:'<path d="M42 62q8 7 16 0" stroke="#3a2015" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
-    grin:'<path d="M41 60h18a9 9 0 0 1-18 0z" fill="#3a2015"/><path d="M43 60h14v3.200H43z" fill="#fff"/>',
-    smirk:'<path d="M43 63q9 4 15-3" stroke="#3a2015" stroke-width="2.6" fill="none" stroke-linecap="round"/>'}[a.m];
-  const rx=cov?17.500:21;
-  const face=`<ellipse cx="50" cy="51" rx="${rx}" ry="21" fill="${sk}"/>
-    <ellipse cx="38.500" cy="58" rx="4.200" ry="3" fill="#ff7b7b" opacity=".35"/><ellipse cx="61.500" cy="58" rx="4.200" ry="3" fill="#ff7b7b" opacity=".35"/>
-    <ellipse cx="42" cy="49" rx="4.200" ry="5" fill="#fff"/><ellipse cx="58" cy="49" rx="4.200" ry="5" fill="#fff"/>
-    <circle cx="42.800" cy="49.800" r="2.900" fill="#2b1810"/><circle cx="58.800" cy="49.800" r="2.900" fill="#2b1810"/>
-    <circle cx="43.800" cy="48.600" r="1" fill="#fff"/><circle cx="59.800" cy="48.600" r="1" fill="#fff"/>
-    <path d="M37.500 42.500q4.500-3 9-.800M53.500 41.700q4.500-2.200 9 .800" stroke="#3a2015" stroke-width="2.200" fill="none" stroke-linecap="round"/>
-    ${a.m==='smirk'?'':''}${mouth}
-    ${a.gl?'<g fill="none" stroke="#1b1b1f" stroke-width="2.200"><circle cx="42" cy="49.500" r="6.800"/><circle cx="58" cy="49.500" r="6.800"/><path d="M48.800 49h2.400"/></g>':''}`;
-  const neck=`<rect x="44" y="66" width="12" height="12" rx="4" fill="${sk2}"/>`;
-  const body=c=>`<path d="M16 104c0-18 14-28 34-28s34 10 34 28z" fill="${c}"/><path d="M42 77q8 8 16 0" stroke="rgba(0,0,0,.18)" stroke-width="2.500" fill="none" stroke-linecap="round"/>`;
-  const ears=`<circle cx="29.500" cy="52" r="4.500" fill="${sk2}"/><circle cx="70.500" cy="52" r="4.500" fill="${sk2}"/>`;
-  let g='';
-  if(a.k==='ghutra'||a.k==='shmagh'){
-    const f=a.k==='shmagh'?`url(#p${u})`:'#fff', sh=a.k==='shmagh'?'rgba(120,10,25,.35)':'#d9dbe3';
-    g=`${a.k==='shmagh'?`<defs><pattern id="p${u}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fff"/><rect width="3.500" height="3.500" fill="#d2283f"/><rect x="3.500" y="3.500" width="3.500" height="3.500" fill="#d2283f"/></pattern></defs>`:''}
-      <path d="M23 50C21 16 79 16 77 50L86 100H14z" fill="${f}"/>
-      <path d="M26 60L20 98M74 60l6 38" stroke="${sh}" stroke-width="2.500" stroke-linecap="round"/>
-      ${body('#fff')}${neck}${face}
-      <path d="M30.500 44C31 26 69 26 69.500 44 58 37.500 42 37.500 30.500 44z" fill="${f}"/>
-      <path d="M27 36.500q23-13 46 0" stroke="#15151a" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M29.500 30q20.500-11.500 41 0" stroke="#15151a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  }
-  if(a.k==='cap') g=`${body(a.cl)}${neck}${ears}<path d="M29 48C27 34 36 28 50 28s23 6 21 20z" fill="#2a1d16"/>${face}
-      <path d="M28 44C28 22 72 22 72 44 58 39 42 39 28 44z" fill="${a.c}"/><path d="M28 44c14-5 30-5 44 0" stroke="rgba(0,0,0,.2)" stroke-width="2" fill="none"/>
-      <path d="M20 45.500c2-5 16-6.500 34-3.500l-1 5.500c-12-1.500-24-1-33 2.500z" fill="${a.c}"/><path d="M20 45.500c9-3.500 21-4 33-2.500" stroke="rgba(0,0,0,.25)" stroke-width="2" fill="none"/>
-      <circle cx="50" cy="26" r="2.600" fill="#fff"/>`;
-  if(a.k==='hair') g=`${body(a.cl)}${neck}${ears}${face}
-      <path d="M28 47C24 30 34 23 41 26c1-5 8-7 12-3 6-4 14 0 14 5 6 1 9 10 5 19-3-7-8-11-13-10-4 1-7-2-9-4-3 5-9 4-12 5-5 2-8 5-10 9z" fill="${a.c}"/>`;
-  if(a.k==='hijab') g=`<path d="M21 52C19 16 81 16 79 52c0 18 6 32 10 48H11c4-16 10-30 10-48z" fill="${a.c}"/>
-      <path d="M30 70c6 8 14 11 20 11s14-3 20-11" stroke="${a.c2}" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M26 82q24 12 48 0" stroke="${a.c2}" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".7"/>
-      ${face}
-      <path d="M32 44C33 28 67 28 68 44 58 36.500 42 36.500 32 44z" fill="${a.c2}"/>
-      <path d="M31 46C31 24 69 24 69 46" stroke="${a.c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-  if(a.k==='bow') g=`<path d="M25 52C22 22 78 22 75 52l5 36H20z" fill="${a.c}"/>${body(a.cl)}${neck}${ears}${face}
-      <path d="M28 49C26 30 40 24 50 26c12-3 24 5 22 23-5-9-13-13-22-13s-17 4-22 13z" fill="${a.c}"/>
-      <path d="M64 26l-10-6v12zM64 26l10-6v12z" fill="#F5B72B"/><circle cx="64" cy="26" r="3.400" fill="#ffd96b"/>`;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="${u}"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#${u})"><rect width="100" height="100" fill="${a.bg}"/>${rays}${g}</g></svg>`;
-}
 const AR_EM={
  laugh:'<circle cx="20" cy="20" r="18" fill="#F5B72B"/><path d="M10 16q4-5 7 0M23 16q4-5 7 0" stroke="#3b2500" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M10 22h20a10 10 0 0 1-20 0z" fill="#3b2500"/><path d="M14 28q6-4 12 0a10 10 0 0 1-12 0z" fill="#ff6b81"/>',
  cry:'<circle cx="20" cy="20" r="18" fill="#F5B72B"/><path d="M10 15l6 2M30 15l-6 2" stroke="#3b2500" stroke-width="2.5" stroke-linecap="round"/><path d="M14 30q6-6 12 0" stroke="#3b2500" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M12 19c-3 5-3 9 0 9s3-4 0-9zM28 19c-3 5-3 9 0 9s3-4 0-9z" fill="#4db8ff"/>',
@@ -1100,7 +1038,6 @@ function arAv(av, name, cls, dr){ if (dr && String(dr).indexOf('bot') === 0) ret
   if (/^[bg][1-4]$/.test(dr || '') && !AV_IMG[av]) av = 'p' + ((dr.charAt(0) === 'g' ? 6 : 0) + +dr.charAt(1));
   return '<span class="ar-av' + (cls ? ' ' + cls : '') + '">' + (av ? avI(av) : esc(String(name || '؟').trim().charAt(0))) + '</span>'; }
 /* «لقبك وشكلك»: the nickname is rolled from fixed word lists (never typed), the look is one of eight drawn characters */
-function arRoll(g, not){ const pk = a => a[Math.floor(Math.random() * a.length)]; let n; do { n = pk(AR_W[g]) + ' ' + pk(AR_W.x); } while (n === not); return n; }
 function arPfHtml(){ const f = AR.pf;
   return '<h3>صورتك</h3>' + (f.fix ? '' : '<div class="ar-pfg">' + [['b', 'ولد'], ['g', 'بنت']].map(x => '<button class="' + (f.g === x[0] ? 'on' : '') + '" data-act="ar-pf-g" data-g="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>') +
     '<button class="ar-pfp" data-act="ar-pf-pic">' + arAv((AR.h || {}).avatar, f.nick, '', f.av) + '<span>غيّر صورتك</span></button>' +
@@ -1112,8 +1049,6 @@ function arProfile(){ const h = AR.h || {}, st = (S.home && S.home.student) || {
   closeModals(); modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); }
 ACTS['ar-pf'] = () => { if (AR.h && !S.demo) arProfile(); };
 ACTS['ar-pf-g'] = t => { const f = AR.pf, g = t.dataset.g; if (!f || f.g === g) return; f.g = g; f.av = g + f.av.charAt(1); arPfDraw(); };
-ACTS['ar-pf-av'] = t => { if (!AR.pf) return; AR.pf.av = t.dataset.v; arPfDraw(); };
-ACTS['ar-pf-roll'] = () => { const f = AR.pf; if (!f) return; f.nick = arRoll(f.g, f.nick); arPfDraw(); FX.tick && FX.tick(); };
 ACTS['ar-pf-save'] = async t => { const f = AR.pf; if (!f || t.disabled) return; t.disabled = true;
   try { const pr = await rpc('arena_profile', { p_token: S.token, p_nick: f.nick, p_av: f.av }); if (AR.h) { AR.h.nick = (pr && pr.nick) || AR.h.nick; AR.h.av = f.av; AR.h.setup = false; } closeModals(); if (S.tab === 'ar') arDraw(); }
   catch(e){ t.disabled = false; toast(errMsg(e)); } };
@@ -1138,18 +1073,6 @@ ACTS['ar-emo'] = t => { const r = AR.r; if (!r || !(r.emoN > 0)) return; r.emoN-
   if (r.emoN <= 0) document.querySelectorAll('#ar-emo button[data-k]').forEach(b => { b.disabled = true; });
   rpc('arena_emote', { p_token: S.token, p_round: r.round, p_k: t.dataset.k, p_t: AR.lock ? 0.5 : Math.round((performance.now() - (AR.q0 || 0)) / 100) / 10 }).catch(() => {}); };
 /* the dial: 60 ticks = 60 levels, the red hand is where you are; gates mark where 4 and 6 questions open */
-function arDial(l){
-  const C = 118, lvl = l.n; let t = '';
-  for (let i = 1; i <= 60; i++) { const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 97 : 101, r2 = 112;
-    const col = i < lvl ? (i <= 10 ? '#D08B4A' : i <= 30 ? '#C9CED6' : '#F5B72B') : i === lvl ? '#fff' : '#2A2A2E';
-    t += '<line' + (i === lvl ? ' class="ar-cur"' : '') + ' x1="' + (C + r1 * Math.sin(a)).toFixed(1) + '" y1="' + (C - r1 * Math.cos(a)).toFixed(1) + '" x2="' + (C + r2 * Math.sin(a)).toFixed(1) + '" y2="' + (C - r2 * Math.cos(a)).toFixed(1) + '" stroke="' + col + '" stroke-width="' + (i === lvl ? 5 : big ? 4 : 3) + '" stroke-linecap="round"/>'; }
-  const gate = (i, txt) => { const a = i * 6 * Math.PI / 180, x = (C + 84 * Math.sin(a)).toFixed(1), y = C - 84 * Math.cos(a), open = lvl >= i;
-    return '<circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="10" fill="' + (open ? '#F5B72B' : '#1C1608') + '" stroke="#F5B72B" stroke-width="1.5"/><text x="' + x + '" y="' + (y + 4.5).toFixed(1) + '" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="900" font-size="13" fill="' + (open ? '#3B2500' : '#F5B72B') + '">' + txt + '</text>'; };
-  const R = 62, L = 2 * Math.PI * R, p = Math.min(1, l.into / l.need);
-  return '<svg class="ar-dial-svg" viewBox="0 0 236 236" aria-hidden="true"><circle cx="118" cy="118" r="116" fill="#0C0C0D" stroke="#1D1D20" stroke-width="2"/>' + t + gate(11, '4') + gate(31, '6') +
-    '<circle cx="118" cy="118" r="62" fill="none" stroke="#232326" stroke-width="6"/><circle cx="118" cy="118" r="62" fill="none" stroke="#F5B72B" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (L * p).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 118 118)"/>' +
-    '<g class="ar-hand" style="transform:rotate(' + (lvl * 6) + 'deg)"><line x1="118" y1="52" x2="118" y2="24" stroke="#C8102E" stroke-width="5" stroke-linecap="round"/><circle cx="118" cy="24" r="4.5" fill="#C8102E"/></g></svg>';
-}
 async function arHome(){
   if (document.getElementById('sp-ov')) return; /* beta 1235e8: a Kuwait challenge is on screen; redrawing the islands would bump AR.gen and freeze its countdown */
   S.tab = 'ar'; const g = ++AR.gen; clearTimeout(AR.ot); AR.tm = null;
@@ -1276,10 +1199,6 @@ const AV_TT = { sb1: 'بولولوة', sb2: 'معصّب', sb3: 'سراي', sb4: 
 function avCur(){ const st = (S.home && S.home.student) || {}, a = st.avatar || (AR.h && (AR.h.avatar || AR.h.av)) || ''; return AV_OLD[a] || a; }
 function avTitle(a){ return AV_TT[a == null ? avCur() : (AV_OLD[a] || a)] || ''; }
 function wtTitle(k){ return avTitle(); }
-function wtTitleOld(k){ const g = ktG(), h = AR.h || {};
-  if (!WT[k]) { const n = h.lvl && h.lvl.n; return n ? KT[g][kwCur(n)][0] : ''; }
-  const w = (typeof WD !== 'undefined' && WD.find(x => x.k === k)) || null, n = w && w.isl ? w.isl.length : 6, pts = +((h.wpts || {})[k]) || 0;
-  const f = Math.min(1, Math.floor(pts / WX_ST) / (n * WX_PER)); return WT[k][g][Math.min(5, Math.floor(f * 6))]; }
 function ktG(){ const st = (S.home && S.home.student) || {}; return st.gender === 'f' ? 'g' : st.gender === 'm' ? 'b' : (AR.h && AR.h.av || 'b').charAt(0) === 'g' ? 'g' : 'b'; }
 function ktImg(g, i){ return 'img/ar/tt/' + g + (i + 1) + '.webp?v=' + (g === 'b' ? (i < 2 ? 3 : 2) : 1); } /* v759 تباب ↔ قلاف swapped (Khalid) */
 function ktPage(){ const n = AR.h.lvl.n, c = kwCur(n), g = ktG(), L = KT[g], x = L[c], nx = L[c + 1], fin = n > 60, left = KW[c][2] - n + 1;
@@ -1300,7 +1219,6 @@ function ktPromo(){ const h = AR.h; if (!h || !h.lvl || S.demo || AR.w !== 'isl'
   const pop = () => { haptic && haptic(); FX.confetti && FX.confetti(2500);
     modal('<div class="tt-up"><h3>انفتحت جزيرة جديدة 🎉</h3>' + (lkBreakHtml('img/ar/kw/i' + (c + 1) + '.webp?v=1', 'kw' + (c + 1)) || '<img src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt="">') + '<b>' + esc(KW[c][0]) + '</b><small>الجزيرة ' + (c + 1) + ' من 9</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>'); };
   const age = lkAge('kw' + (c + 1)); if (age === 'stone' || ((age === 'ice' || age === 'bronze' || age === 'iron') && LK_AT['kw' + (c + 1)])) return void lkUnlock(c, pop, age === 'stone' ? '' : age); pop(); }
-ACTS['ar-kw'] = t => ACTS['ar-isl'](t); /* v836: Kuwait islands play by tap too */
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
 /* v831 (Khalid): no play button on island screens; tap a side island to turn it to the front, tap the front island to play */
@@ -1587,7 +1505,6 @@ function stSet(s, c){ LS.set('mc_st_' + s, JSON.stringify(c)); }
 function stGrades(s){ const i = ST.info[s]; return i ? i.g.filter(x => x.n >= 4).map(x => x.g) : []; }
 function stCur(s){ const c = stGet(s), i = ST.info[s], gs = stGrades(s); let g = c.g; if (i && gs.indexOf(g) < 0) { const me = i.me || 7; g = gs.slice().sort((a, b) => Math.abs(a - me) - Math.abs(b - me) || a - b)[0]; } if (!g) g = (i && i.me) || (AR.h && AR.h.grade) || 7;
   const les = i ? ((i.g.find(x => x.g === g) || { l: [] }).l.filter(x => x.n >= 4).map(x => x.l)) : null; const l = (c.g === g ? c.l || [] : []).filter(x => !les || les.indexOf(x) >= 0); return { g, l }; }
-function stSegHtml(){ const on = stOn(); return '<div class="cw-seg" role="tablist"><button data-act="cws-mode" data-v="0" class="' + (on ? '' : 'on') + '">تحدي</button><button data-act="cws-mode" data-v="1" class="' + (on ? 'on' : '') + '">مذاكرة</button></div>'; }
 function stLine(){ const nm = document.getElementById('ar-onm'); if (!nm) return; let el = nm.querySelector('.cw-sl'); const go = document.querySelector('.ar-go.sb'), s = go && go.dataset.s;
   if (!stOn() || !s) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('div'); el.className = 'cw-sl'; nm.appendChild(el); ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'mousedown', 'mousemove', 'mouseup'].forEach(k => el.addEventListener(k, e => e.stopPropagation(), { passive: true })); } /* v1117: taps on this line never turn the islands */
@@ -1596,16 +1513,10 @@ function stLine(){ const nm = document.getElementById('ar-onm'); if (!nm) return
   if (!ST.info[s]) stInfo(s).then(() => stLine(), () => {}); }
 async function stInfo(s){ if (!ST.info[s]) ST.info[s] = await rpc('arena_study_info', { p_token: S.token, p_subject: s }); return ST.info[s]; }
 function stSegPlace(){ const sg = document.querySelector('.ar-cw .cw-seg'), c = document.querySelector('.ar-cw .cw-me'); if (sg && c) sg.style.top = (c.offsetTop + c.offsetHeight + 10) + 'px'; }
-ACTS['cws-mode'] = t => { LS.set('mc_st_on', t.dataset.v === '1' ? '1' : '0'); document.querySelectorAll('.cw-seg button').forEach(b => b.classList.toggle('on', b === t)); stLine(); haptic && haptic(); };
 /* v1117 (Khalid 👍): grade = a pill that lists only the grades this subject has; each subject keeps its own grade */
-ACTS['cws-gr'] = async () => { const s = (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; try { await stInfo(s); } catch (e) { return toast(errMsg(e)); }
-  const gs = stGrades(s), c = stCur(s); if (!gs.length) return toast('قريباً'); ST.s = s;
-  modal('<div class="wd-gr st-sh"><h3>' + esc(arSubj(s).n) + ' · أي صف؟</h3><div class="wd-g4">' + gs.map(g => '<button class="wd-gb' + (g === c.g ? ' on' : '') + '" data-act="cws-gp" data-v="' + g + '"><b>' + g + '</b>' + ST_GN[g] + '</button>').join('') + '</div></div>'); };
-ACTS['cws-gp'] = t => { const s = ST.s, g = +t.dataset.v; stSet(s, { g, l: (stGet(s).g === g ? stGet(s).l : []) || [] }); closeModals(); stLine(); };
 /* v1119 (Khalid «نفذ» on /mnt/project-files/previews/study-v4.png): one window: grade circles (only this subject's grades), «كل الدروس» + lesson tiles with ✓ (many), one «يلا نذاكر · N دروس». */
 /* v1120 (Khalid «عرض الصفوف وايد أرقام»): only the grades of the chosen grade's stage show; «⋯» opens the rest */
 const stStg = g => g <= 5 ? 0 : g <= 9 ? 1 : 2;
-ACTS['cws-allg'] = () => { ST.allG = true; stSheet(); };
 /* v1121 (Khalid «الأرقام مو مفهومة»): stage tabs ابتدائي/متوسط/ثانوي, then that stage's grades by name */
 ACTS['cws-stg'] = t => { const k = +t.dataset.v, gs = stGrades(ST.s).filter(g => stStg(g) === k), me = (ST.info[ST.s] || {}).me; if (!gs.length || stStg(ST.g) === k) return; ST.g = gs.indexOf(me) >= 0 ? me : gs[0]; ST.sel = []; stSave(); stSheet(); };
 function stLesTxt(l){ const n = (l || []).length; return !n ? 'كل الدروس' : n === 1 ? (l[0].length > 14 ? l[0].slice(0, 13) + '…' : l[0]) : n === 2 ? 'درسين' : n + ' دروس'; }
@@ -1616,14 +1527,10 @@ function stSheet(){ const s = ST.s, i = ST.info[s], gs = stGrades(s), gi = i.g.f
     '<div class="st-tl"><button class="wd-gb all' + (ST.sel.length ? '' : ' on') + '" data-act="cws-t" data-i="-1">كل الدروس</button>' + les.map((x, k) => '<button class="wd-gb' + (ST.sel.indexOf(x) >= 0 ? ' on' : '') + '" data-act="cws-t" data-i="' + k + '">' + esc(x) + '</button>').join('') + '</div>' +
     '<button class="btn" data-act="cws-go">يلا نذاكر · ' + esc(ST.sel.length ? stLesTxt(ST.sel) : 'كل الدروس') + '</button></div>';
   const m = document.querySelector('.modal-back .st-sh'); if (m) { const sc = (m.querySelector('.st-tl') || {}).scrollTop || 0; m.outerHTML = html; const t2 = document.querySelector('.modal-back .st-tl'); if (t2) t2.scrollTop = sc; } else modal(html); }
-ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return; ST.s = s;
-  try { await stInfo(s); } catch (e) { return toast(errMsg(e)); } if (!stGrades(s).length) return toast('أسئلة هالمادة تنضاف قريب'); const c = stCur(s); ST.g = c.g; ST.sel = c.l.slice(); ST.allG = false; stSheet(); };
 ACTS['cws-g'] = t => { const g = +t.dataset.v; if (g === ST.g) return; ST.g = g; ST.sel = []; ST.allG = false; stSave(); stSheet(); };
 ACTS['cws-t'] = t => { const i = +t.dataset.i; if (i < 0) ST.sel = []; else { const x = ST.les[i], k = ST.sel.indexOf(x); if (k >= 0) ST.sel.splice(k, 1); else ST.sel.push(x); if (ST.sel.length === ST.les.length) ST.sel = []; } stSave(); stSheet(); };
 function stSave(){ if (!ST.s || !ST.g) return; stSet(ST.s, { g: ST.g, l: ST.sel.slice() }); try { stLine(); } catch (e) {} } /* v1124 Khalid: every tick saves, ✕ keeps the choice */
 ACTS['cws-go'] = () => { const s = ST.s, c = { g: ST.g, l: ST.sel.slice() }; stSet(s, c); stLine(); stPlay(s, c.g, c.l); };
-ACTS['st-open'] = t => ACTS['cws-ls'](t);
-ACTS['st-lp'] = t => { const s = ST.s, c = stCur(s), i = +t.dataset.i, l = i < 0 ? [] : [ST.les[i]]; stSet(s, { g: c.g, l }); stLine(); stPlay(s, c.g, l); };
 ACTS['st-again'] = () => { const c = AR.st; if (c) stPlay(c.s, c.g, c.l); };
 async function stPlay(s, gr, les){
   if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen; AR.lastS = s; AR.st = { s, g: gr, l: les }; stopTimer(); closeModals();
@@ -1640,7 +1547,6 @@ async function stPlay(s, gr, les){
 function stpG(){ const h = typeof AR !== 'undefined' && AR.h; return (h && h.grade) || +LS.get('mc_st_g') || 0; }
 function stpSubs(){ try { return JSON.parse(LS.get('mc_st_subs') || '[]') || []; } catch (e) { return []; } }
 function stNT(){ return LS.get('mc_st_nt') === '1'; }
-function stBarHtml(){ return stOn() ? '<div class="cw-seg cw-stb"><button class="on" data-act="stp-me">📖 وضع المذاكرة شغّال · غيّر</button></div>' : ''; }
 ACTS['stp-me'] = () => ACTS['s-tab']({ dataset: { t: 'me' } });
 async function stpLoad(){ if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); const all = AR_SHOW.filter(x => x !== 'عامة'); /* Khalid 2026-12-07 «اخترت صف ١٢ … ٥ مواد»: arena_home lists only the student's own stage; study may pick any grade, so every curricula subject is checked */
   await Promise.all(all.map(s => stInfo(s).catch(() => null))); return all; }
@@ -1698,15 +1604,8 @@ function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (w.k === 'cls') retu
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
   if (el) el.classList.add('zoom'); a.classList.add('wd-out'); haptic && haptic(); setTimeout(go, 420); }
 ACTS['ar-wd'] = t => { if (!t.classList.contains('front')) { const o = document.getElementById('ar-orb'); if (o) o.__to = +t.dataset.i; return; } arWdGo(+t.dataset.i, t); }; /* v822: tapping a side world turns it to the front */
-ACTS['ar-wgo'] = () => arWdGo(AR.wf || 0);
 ACTS['ar-wback'] = () => { const a = document.querySelector('.ar'), go = () => { AR.w = null; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-back'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(); a.classList.add('wd-leave'); setTimeout(go, 300); };
-function arGradeAsk(){ modal('<div class="wd-gr"><h3>أنت في أي صف؟</h3><p class="muted">نسألك مرة وحدة، والأسئلة تجيك من منهج صفك</p><div class="wd-g4">' + [6, 7, 8, 9].map(g => '<button class="wd-gb' + (AR.h && AR.h.grade === g ? ' on' : '') + '" data-act="ar-grset" data-v="' + g + '"><b>' + g + '</b>' + ['السادس', 'السابع', 'الثامن', 'التاسع'][g - 6] + '</button>').join('') + '</div></div>'); }
-ACTS['ar-grade'] = () => arGradeAsk();
-ACTS['ar-grset'] = async t => { const g = +t.dataset.v; t.disabled = true;
-  try { await rpc('solo_set_grade', { p_token: S.token, p_grade: g }); if (S.home && S.home.me) S.home.me.grade = g; closeModals();
-    AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); AR.w = 'cur'; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); }
-  catch(e){ t.disabled = false; toast(errMsg(e)); } };
 function arDraw(){ if (!AR.w) return arWdDraw(); if (AR.w === 'cur') return arCurDraw(); const w = WD.find(x => x.k === AR.w); if (w && w.isl) { if (wdOpen(w)) return arWxDraw(w); AR.w = null; return arWdDraw(); } return arKwDraw(); }
 /* v898 (Khalid «موافق عليه», preview https://claude.ai/artifact/KZpM7SNEjD7hxfjb27DUrA): «جواز السفر» + the host as storyteller.
    Each world (not المناهج) has a passport page of island stamps. The first time you enter a world its host welcomes you once;
@@ -1895,37 +1794,7 @@ ACTS['ar-play'] = async t => {
 };
 /* v648 (Khalid «نفذ ونجرب»): one «العب» for everyone (one queue); while searching the islands spin, and once matched
    they slow down and stop on the subject the server chose (day island weighted, ×2 points) */
-function arSpinList(){ const on = ((AR.h && AR.h.subjects) || []).map(x => x.s).filter(x => AR_SHOW.indexOf(x) >= 0 && AR_IMG[x]); return on.length ? on : AR_SHOW.filter(x => AR_IMG[x]); }
-function arSpinHtml(){ const l = arSpinList(); return '<div class="ar-sorb" id="ar-sorb">' + l.map(x => '<span class="ar-sisl" data-s="' + esc(x) + '"><img src="img/ar/' + AR_IMG[x] + '.webp?v=2" alt="" draggable="false">' + '</span>').join('') + '</div>'; }
-function arSpinRun(){ const o = document.getElementById('ar-sorb'); if (!o) return; const els = [].slice.call(o.children), n = els.length, SP = AR.sp = { ang: 0, v: .0045, to: null, fi: -1 };
-  let last = performance.now();
-  const place = () => { const RX = Math.min(118, o.offsetWidth * .36), RY = 30; let best = -2, bi = 0;
-    els.forEach((e, i) => { const a = SP.ang + i * 2 * Math.PI / n, y = Math.cos(a), d = (y + 1) / 2;
-      e.style.transform = 'translate(' + (Math.sin(a) * RX).toFixed(1) + 'px,' + (y * RY).toFixed(1) + 'px) scale(' + (.42 + .58 * d).toFixed(3) + ')'; e.style.zIndex = Math.round(d * 100); e.style.opacity = (.35 + .65 * d).toFixed(2); if (y > best) { best = y; bi = i; } });
-    if (SP.fi !== bi) { SP.fi = bi; FX.tick && SP.to && FX.tick(false); } };
-  const tick = t => { if (!o.isConnected || AR.sp !== SP) return; const dt = Math.min(50, t - last); last = t;
-    if (SP.to) { const u = Math.min(1, (t - SP.to.t0) / SP.to.T); SP.ang = SP.to.a0 + SP.to.D * (1 - Math.pow(1 - u, 3)); if (u >= 1) { place(); return SP.to.done(); } } else SP.ang += SP.v * dt;
-    place(); requestAnimationFrame(tick); };
-  place(); requestAnimationFrame(tick); }
-function arSpinTo(g, subj){ const SP = AR.sp, o = document.getElementById('ar-sorb'); if (!SP || !o) return Promise.resolve();
-  const els = [].slice.call(o.children), n = els.length, i = Math.max(0, els.findIndex(e => e.dataset.s === subj)), P = 2 * Math.PI;
-  let aT = -i * P / n; const min = SP.ang + P * 1.25; while (aT < min) aT += P;
-  const D = aT - SP.ang, T = Math.max(1400, Math.min(3200, 3 * D / SP.v));
-  return new Promise(res => { SP.to = { a0: SP.ang, D, T, t0: performance.now(), done: () => {
-    els[i].classList.add('win'); o.classList.add('done'); haptic();
-    const fs = document.getElementById('ar-fsub'); if (fs) fs.innerHTML = esc(arSubj(subj).n);
-    setTimeout(res, AR.gen === g ? 900 : 0); } }; });
-}
 /* v648: tap an island = practice that subject, no opponent, no points */
-ACTS['ar-prac'] = async t => {
-  if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, s = t.dataset.s; stopTimer(); closeModals();
-  try { const r = await rpc('arena_start', { p_token: S.token, p_subject: 'prac:' + s }); if (AR.gen !== g) return;
-    r.opp = Object.assign({}, r.opp, { ans: [], emo: [] });
-    AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 0, q: r.question, prac: true, live: false });
-    haptic(); arQ();
-  } catch(e){ if (AR.gen === g) { toast(errMsg(e)); arHome(); } }
-  finally { AR.busy = false; }
-};
 /* v649 (Khalid): leaving the app mid-round. Arena: away more than 30s ends the round with no points (like «خروج»);
    shorter and the clock keeps running. Practice just carries on. Class round: the clock never stops; if a question ran out
    while away, say so on return. */
@@ -1962,8 +1831,6 @@ function arScore(){ const r = AR.r, m = r.me.filter(Boolean).length, o = r.op.fi
 function arCrown(s){ return s.m > s.o ? 25 : s.o > s.m ? 75 : 50; }
 function arPW(s){ const n = (AR.r && AR.r.nq) || 1; return Math.max(0, Math.min(1, .5 + (s.m - s.o) / (2 * n))); }
 /* v732 (Khalid): the points bar is a sea; the boat sails toward the opponent while you lead */
-function arPens(s){ const w = arPW(s); return '<div class="ar-sea"><i class="fl op"></i><i class="fl me"></i><span class="wv"></span><img class="bt" id="ar-boat" src="img/ar/boom.webp?v=1" alt="" draggable="false" style="--w:' + w.toFixed(3) + '"></div>'; }
-function arPensOld(s){ const w = arPW(s); return '<div class="ar-pens"><div class="pn op" id="ar-po" style="--w:' + (1 - w).toFixed(3) + '"><i class="t"></i><i class="b"></i><i class="h"></i></div><div class="pn me" id="ar-pm" style="--w:' + w.toFixed(3) + '"><i class="h"></i><i class="b"></i><i class="t"></i></div></div>'; }
 function arTug(){ { const md = document.getElementById('ar-md'), od = document.getElementById('ar-od'); if (md) md.innerHTML = arDots(AR.r.me); if (od) od.innerHTML = arDots(AR.r.op); const a = document.getElementById('ar-m'), b = document.getElementById('ar-o'), s0 = arScore(); if (md && a && b) { a.textContent = s0.m; b.textContent = s0.o; return; } } const s = arScore(), w = arPW(s), bt = document.getElementById('ar-boat'); if (bt) { bt.style.setProperty('--w', w.toFixed(3)); document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; return; } const pm = document.getElementById('ar-pm'), po = document.getElementById('ar-po'); if (!pm || !po) return; const win = w > .5 ? pm : w < .5 ? po : null, lose = w > .5 ? po : w < .5 ? pm : null; pm.style.setProperty('--w', w.toFixed(3)); po.style.setProperty('--w', (1 - w).toFixed(3)); if (lose) { lose.classList.remove('snap'); void lose.offsetWidth; lose.classList.add('snap'); }
   const cr = document.getElementById('ar-crown'); if (cr) cr.style.right = arCrown(s) + '%';
   document.getElementById('ar-m').textContent = s.m; document.getElementById('ar-o').textContent = s.o; }
@@ -2139,28 +2006,11 @@ function cvRing(x, im, cx, cy, r){ const g = x.createRadialGradient(cx, cy - r *
   x.save(); x.shadowColor = 'rgba(245,183,43,.5)'; x.shadowBlur = 50; x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.restore();
   if (im) { x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); const w = r * 1.85, h = w * im.height / im.width; x.drawImage(im, cx - w / 2, cy + r - h + 4, w, h); x.restore(); }
   x.lineWidth = r * .075; x.strokeStyle = '#F5B72B'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke(); }
-function cvPill(x, t, cx, cy, size, bg, sh){ x.font = '900 ' + size + 'px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const w = x.measureText(t).width + size * 2.4, h = size * 1.7;
-  const rr = (yy, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(cx - w / 2, yy - h / 2, w, h, h / 2); x.fill(); }; if (sh) rr(cy + size * .18, sh); rr(cy, bg); x.fillStyle = '#fff'; x.fillText(t, cx, cy + 2); }
 function cvSea(x, W, H){ const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#061038'); g.addColorStop(.55, '#0E2256'); g.addColorStop(1, '#16336E'); x.fillStyle = g; x.fillRect(0, 0, W, H); } /* v766: Night Sea behind every shared image */
 function cvBg(x, W, H, cy){ cvSea(x, W, H); const g = x.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .7); g.addColorStop(0, 'rgba(124,196,255,.16)'); g.addColorStop(1, 'rgba(124,196,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
 function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.width; x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 24; x.shadowOffsetY = 8; x.drawImage(im, cx - w / 2, y, w, h); x.restore(); return y + h; } /* v1232 (Khalid «صاير في خلفية زرقاء»): img/logo-cut.webp is the 60s logo cut out (transparent), no dark box behind it */
 function cvWm(x, wm, cx, y, w){ if (!wm) return y; const h = w * wm.height / wm.width; x.drawImage(wm, cx - w / 2, y, w, h); return y + h; }
 function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
-async function arStoryCanvas(){ const a = AR.last || {}, m = arMeInfo(), W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, wm, isl, ch, gull] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg('img/wordmark2.webp?v=1'), shImg('img/ar/kw/i' + (m.k + 1) + '.webp?v=1'), shImg(m.ch), shImg('img/ar/kw/gull.webp?v=1')]);
-  cvBg(x, W, H, 760); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
-  cvWm(x, wm, W / 2, cvLogo(x, lg, W / 2, 70, 340) + 14, 260);
-  if (gull) { x.save(); x.translate(290, 0); x.scale(-1, 1); x.drawImage(gull, 0, 400, 170, 170 * gull.height / gull.width); x.restore(); }
-  if (isl) { const w = 620, h = w * isl.height / isl.width; x.save(); x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 60; x.shadowOffsetY = 40; x.drawImage(isl, W / 2 - w / 2, 1100 - h, w, h); x.restore(); }
-  cvRing(x, ch, W - 280, 480, 150);
-  cvTxt(x, m.nick, W / 2, 1190, 900, 70, '#fff');
-  cvTxt(x, a.result === 'win' ? 'فزت ' + a.me + ' من ' + a.nq + ' ⚡' : a.me + ' من ' + a.nq + ' صح ⚡', W / 2, 1300, 900, 104, '#F5B72B', W - 80);
-  const chips = ['🏝 ' + m.isl + ' · ' + (m.k + 1) + ' من 9'].concat(a.t ? ['⏱ ' + a.t + ' ثانية'] : []);
-  x.font = '800 38px ' + (getComputedStyle(document.body).fontFamily || 'system-ui'); const ws = chips.map(t => x.measureText(t).width + 60), tot = ws.reduce((p, q) => p + q, 0) + 16 * (chips.length - 1); let cx = W / 2 + tot / 2;
-  chips.forEach((t, i) => { const w = ws[i]; x.fillStyle = '#0E2256'; x.beginPath(); x.roundRect(cx - w, 1400, w, 64, 32); x.fill(); x.strokeStyle = 'rgba(124,196,255,.28)'; x.lineWidth = 2; x.stroke(); x.fillStyle = '#fff'; x.fillText(t, cx - w / 2, 1433); cx -= w + 16; });
-  cvTxt(x, 'تقدر تغلبني؟', W / 2, 1640, 900, 76, '#fff');
-  x.direction = 'ltr'; cvPill(x, location.host || 'beat60s.com', W / 2, 1770, 56, '#2766C6', '#17396B');
-  return c; }
 async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const [lg, ch, boom, wm] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(m.ch), null, shImg('img/wordmark2.webp?v=1')]); /* v1232 (Khalid «الشعار مو مضبوط»): same logo + wordmark as the class poster, clear of the top edge */
   cvBg(x, W, H, 540); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
@@ -2176,7 +2026,6 @@ async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = 
 async function arShareCanvas(c, text, name){ const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = blob && new File([blob], name, { type: 'image/png' });
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
   modal('<div class="sh-mo center"><img class="sh-img" src="' + c.toDataURL('image/png') + '" alt=""><p class="sub">اضغط على الصورة مطوّلاً واحفظها</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text) + '">💬 أرسل بالواتساب</a><button class="btn ghost" data-act="copy" data-v="' + esc(text) + '">📋 نسخ الرسالة</button></div>'); }
-ACTS['ar-story'] = async () => { try { const c = await arStoryCanvas(); await arShareCanvas(c, 'تقدر تغلبني؟ 🔥\n' + location.origin + location.pathname, 'beat60s.png'); } catch(e){ toast(errMsg(e)); } };
 ACTS['ar-dare'] = async t => { const a = AR.last; if (!a || !a.round || DARE.busy) return; DARE.busy = true; if (t) t.disabled = true;
   try { const d = await rpc('arena_dare_create', { p_token: S.token, p_round: a.round }); d.t = d.t || a.t;
     const c = await arInviteCanvas(d), msg = nkT(d.nick) + ' يتحداك ⚔️ جاب ' + d.me + ' من ' + d.nq + ' في دقيقة، تقدر تغلبه؟ نفس الأسئلة 👇\n' + dareUrl(d.code);
@@ -2214,8 +2063,6 @@ const CH = {};
 const chMedal = k => ['🥇', '🥈', '🥉'][k - 1] || '';
 function chImg(r){ const f = r.avatar && AV_IMG[r.avatar]; return f ? 'av/' + f + '.webp' : ktImg(r.gender === 'f' ? 'g' : 'b', kwCur(r.lvl || 1)); }
 function chMon(d){ try { const a = new Date(d + 'T12:00:00'); return 'شهر ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][a.getMonth()] + ' ' + a.getFullYear(); } catch(e){ return ''; } }
-function chWeek(d){ try { const a = new Date(d + 'T12:00:00'), b = new Date(a.getTime() + 6 * 864e5), m = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  return a.getDate() + (a.getMonth() === b.getMonth() ? '' : ' ' + m[a.getMonth()]) + ' – ' + b.getDate() + ' ' + m[b.getMonth()]; } catch(e){ return ''; } }
 function chWhere(c){ return c.district ? 'منطقة ' + c.district : 'الكويت'; }
 async function champsGet(area){ const k = area || 'mine'; if (CH[k] && Date.now() - CH[k].at < 3e5) return CH[k].d; const d = await rpc('arena_champs', { p_token: S.token, p_area: k }); CH[k] = { d, at: Date.now() }; return d; }
 async function champsInto(tk){ let c; try { c = await champsGet('month'); } catch(e){ return; }
@@ -2282,7 +2129,6 @@ function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null 
   o += '<div class="s-me-pl"><button data-act="s-tab" data-t="bd">' + (st ? 'سلسلتك ' + meDays(st) : 'ابدأ سلسلتك اليوم') + '</button>' +
     (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
   return o; }
-ACTS['s-me-play'] = async () => { await renderHome(); const b = $app.querySelector('[data-act="s-start"][data-kind="official"]:not([disabled])'); if (b) ACTS['s-start'](b); };
 ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
@@ -2347,7 +2193,6 @@ ACTS['s-push-tab'] = async t => {
   LS.set('mc_push', '0'); const i = t.querySelector('i'); if (i) i.textContent = '🔕'; const w = t.querySelector('.sw'); if (w) w.classList.remove('on'); toast('وقفت الإشعارات');
 };
 ACTS['s-sound-tab'] = t => { const on = FX.toggle(); const w = t.querySelector('.sw'); if (w) w.classList.toggle('on', on); };
-ACTS['s-badges'] = () => modal('<div class="bg2-mod">' + badgesHtml() + '<button class="btn soft" style="margin-top:14px" data-act="close-modal">إغلاق</button></div>');
 ACTS['s-rename'] = async () => {
   const v = await ask('اكتب اسمك الثلاثي', { input: S.home.student.name, ok: 'حفظ', danger: false }); if (v == null) return;
   try { const r = await rpc('student_rename', { p_token: S.token, p_name: v }); S.home.student.name = r.name; closeModals(); renderHome(); bellBadge(); toast('تم تعديل اسمك'); } catch(e){ toast(errMsg(e)); }
@@ -2357,19 +2202,6 @@ function startCountdown(){ clearInterval(S.cdT); const el = document.getElementB
 /* a teacher signed in on this device (supabase auth token in storage) */
 function hasTeacher(){ try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)); } catch(e){ return false; } }
 ACTS['s-to-teacher'] = () => { closeModals(); location.hash = '#/t/home'; };
-ACTS['s-menu'] = () => {
-  const m = LS.get('mc_mode') || 'auto';
-  modal('<div class="sheet"><div class="sheet-list">' +
-    '<button class="sheet-i" data-act="s-profile">' + ic('user') + '<span>ملفي</span></button>' +
-    '<button class="sheet-i" data-act="s-sound-row">' + ic(FX.on() ? 'sound' : 'mute') + '<span>المؤثرات: ' + (FX.on() ? 'مفعّلة' : 'مكتومة') + '</span></button>' +
-    '<button class="sheet-i" data-act="s-music-row">' + ic(MU.on() ? 'sound' : 'mute') + '<span>الموسيقى: ' + (MU.on() ? 'مفعّلة' : 'مكتومة') + '</span></button>' +
-    '<button class="sheet-i" data-act="s-switch">' + ic('users') + '<span>غيّر اللاعب</span></button>' +
-    (hasTeacher() ? '<button class="sheet-i" data-act="s-to-teacher">' + ic('back') + '<span>رجوع لحساب المعلم</span></button>' : '') +
-    '</div><div class="sheet-list"><button class="sheet-i danger" data-act="s-logout-ask">' + ic('logout') + '<span>تسجيل الخروج</span></button></div>' +
-    '<button class="sheet-i sheet-cancel" data-act="close-modal">إغلاق</button></div>');
-};
-ACTS['s-sound-row'] = t => { const on = FX.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute') + '<span>المؤثرات: ' + (on ? 'مفعّلة' : 'مكتومة') + '</span>'; };
-ACTS['s-music-row'] = t => { const on = MU.toggle(); t.innerHTML = ic(on ? 'sound' : 'mute') + '<span>الموسيقى: ' + (on ? 'مفعّلة' : 'مكتومة') + '</span>'; };
 ACTS['s-music-tab'] = t => { const on = MU.toggle(); const w = t.querySelector('.sw'); if (w) w.classList.toggle('on', on); };
 ACTS['s-del-me'] = async () => {
   if (S.demo) return toast('هذا تجريبي');
@@ -2402,7 +2234,6 @@ ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avat
   if (!S.daily && !S.demo) { try { S.daily = await rpc('student_daily', { p_token: S.token }); } catch(e){} }
   if (!AR.h && !S.demo) { try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); } catch(e){} }
   modal(avHtml(false)); };
-ACTS['s-avlk'] = t => { toast('توصل جزيرة ' + KW[+t.dataset.i][0] + ' وتنفتح لك 🔒'); haptic(); };
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); haptic(); };
 /* first time a student opens the app: one skippable screen to pick a character, then straight to «العب» */
@@ -2425,16 +2256,6 @@ ACTS['s-profile'] = () => { closeModals();
     (h.rank && h.total_points ? '<div class="r"><span>ترتيبي</span><b>' + h.rank + ' من ' + h.class.size + '</b></div>' : '') + '</div>' +
     (S.prefs && S.prefs.rename ? '<button class="btn soft" data-act="s-rename">' + ic('edit') + ' تعديل اسمي</button>' : '') +
     '</div></div>');
-};
-ACTS['s-leaders'] = async () => {
-  if (S.demo) return toast('المتصدرون يظهرون في التحدي الفعلي');
-  const m = modal('<h3>المتصدرون</h3><div class="spin"></div>');
-  try {
-    const res = await rpc('class_leaderboard', { p_token: S.token });
-    const hidden = res && res.hidden, hp = !!(res && res.hide_pts), rows = res && res.rows ? res.rows : res;
-    m.querySelector('.modal').classList.add('lbx-m');
-    m.querySelector('.modal').innerHTML = leadersHtml(rows, hidden, hp);
-  } catch(e){ m.remove(); toast(errMsg(e)); }
 };
 
 function lbZero(n, me){ const f = S.home && S.home.student && S.home.student.gender === 'f', v = f ? 'ما لعبن بعد' : 'ما لعبوا بعد'; /* v1091: no «و0 آخرون», feminine for girls */
@@ -2833,18 +2654,6 @@ function showQuestion(st){
   if (qr) QA.read(q, [...$app.querySelectorAll('.opts .opt')]); /* v1143 (Khalid «والوقت يبدأ مع الصوت»): the clock runs while the question is read; a tap answers at once */
 }
 /* v1137: read the question, then start the clock (server restarts it via attempt_ready); answers wait until the reading ends */
-async function qaRead(st){
-  const gen = S.gen, box = document.getElementById('timer'), num = document.getElementById('tnum');
-  if (box) box.classList.add('qa-wait'); /* v1142 (Khalid «اي»): answers stay open while reading; a tap stops the voice */ if (num) num.textContent = Math.round(st.secs || 15);
-  const t0 = performance.now(), ok = await QA.read(st.question, [...$app.querySelectorAll('.opts .opt')]);
-  if (S.gen !== gen || S.locked) return;
-  let left = Math.max(1, st.seconds_left - (performance.now() - t0) / 1000);
-  if (ok && !S.demo) { try { const r = await rpc('attempt_ready', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position }); if (r && r.ok) left = Number(r.seconds_left) || left; } catch(e){} }
-  else if (ok) left = st.secs || left;
-  if (S.gen !== gen || S.locked) return;
-  st.qaDone = true; if (box) box.classList.remove('qa-wait');
-  runTimer(left, st.secs);
-}
 const qaCur = () => document.querySelector('.ar-x') ? (AR.tm && AR.r && AR.r.q) : (S.timer && S.cur && S.cur.question);
 ACTS['qa-tg'] = t => { const was = QA.off(); LS.set('mc_qa_off', was ? '0' : '1'); QA.stop(); t.outerHTML = QA.tgHtml(); toast(was ? 'القراءة شغّالة' : 'القراءة موقفة'); if (was) { const q = qaCur(); if (q) QA.read(q, [...$app.querySelectorAll('.opts .opt')]); } };
 ACTS['qa-q'] = () => { const q = qaCur(); const e = q && QA.get(q.body); if (QA.au(e)) QA.say1(e[1]); };
@@ -3166,7 +2975,6 @@ async function shareCard(kind, a){
   const src = c.toDataURL('image/png');
   modal('<div class="sh-mo center"><h3>📤 شارك إنجازك</h3><img class="sh-img" src="' + src + '" alt=""><p class="sub">اضغط على الصورة مطوّلاً واحفظها، أو أرسل الرابط</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(text + '\n' + url) + '">💬 واتساب</a></div>');
 }
-ACTS['s-share'] = t => shareCard(t.dataset.k, { n: t.dataset.n, d: t.dataset.d, p: t.dataset.p === '1' });
 
 /* ======================================================
    CERTIFICATES (v718, Khalid): top 3 of a finished class challenge get a landscape certificate (canvas → PNG),
@@ -3342,7 +3150,6 @@ function ntSheet(){ const seen = ntSeen(), isNew = x => seen.indexOf(x.k) < 0, a
   ntBadge(); }
 ACTS['t-bell'] = async () => { NT.sel = null; NT.f = 'all'; ntSheet(); await ntLoad(); if (document.querySelector('.nt-sheet')) ntSheet(); };
 ACTS['nt-del'] = t => { haptic(); ntHide([t.dataset.k]); ntSheet(); toast('انحذف الإشعار'); };
-ACTS['nt-clear'] = () => { ntHide(NT.items.map(x => x.k)); ntSheet(); };
 ACTS['nt-go'] = t => { ntMark([t.dataset.k], true); closeModals(); go(t.dataset.h); };
 ACTS['nt-f'] = t => { NT.f = t.dataset.f; ntSheet(); };
 ACTS['nt-rdall'] = () => { haptic(); ntMark(NT.items.map(x => x.k), true); ntSheet(); };
@@ -3868,7 +3675,6 @@ async function admBankPg(cu, les){
       : '<div class="ad-empty"><b>📚</b><p>ما فيه مواد بهالمرحلة بعد</p></div>'; }
   view('البنك', `<div class="ad-btot"><b>${nf(tot)}</b><span>سؤال في البنك</span></div>${chips}${body}`, 'admin/bank');
 }
-ACTS['adm-bgr'] = t => { ADM.bgr = ADM.bgr || {}; ADM.bgr[ADM.bst || 'middle'] = +t.dataset.v; NS.keepY = scrollY; admBankPg(); };
 ACTS['adm-bst'] = t => { ADM.bst = t.dataset.v; admBankPg(); };
 async function admBankCuPg(c, les){
   if (!c) return go('#/t/admin/bank');
@@ -4350,7 +4156,6 @@ async function obStart(demo){
   obStep(2); /* v368 (Khalid): 3 screens = subjects → grade+section → class code; stage comes from the grade */
 }
 const obQn = () => OB.hasCls ? 1 : 2;
-function obGrades(){ return [...OB.st].map(v => OB_STAGES.indexOf(v)).filter(i => i >= 0).sort().flatMap(i => NC_ST[i][2].map((g, k) => ({ st: NC_ST[i][0], g, l: NC_ST[i][0] === 'university' ? 'السنة ' + UNI_Y[k] : GRADES[g - 1] }))); }
 function obStep(n){
   OB.n = n; let el = document.getElementById('ob'); if (!el) { el = document.createElement('div'); el.id = 'ob'; document.body.appendChild(el); }
   const Q = obQn(), tile = (on, v, e, act) => `<button class="ob-t${on ? ' on' : ''}" data-act="${act || 'ob-pick'}" data-v="${esc(v)}">${e ? `<span class="e">${e}</span>` : ''}<b>${esc(v)}</b></button>`;
@@ -4402,15 +4207,12 @@ function obAns(){
 }
 ACTS['ob-pick'] = t => { const v = t.dataset.v, set = OB.n === 1 ? OB.st : OB.sj; set.has(v) ? set.delete(v) : set.add(v); haptic(); obStep(OB.n); };
 ACTS['ob-next'] = () => obAns();
-ACTS['ob-more'] = () => { OB.more = true; obStep(2); };
 ACTS['ob-other'] = async () => { const v = await ask('اكتب اسم المادة', { title: 'مادة ثانية', input: '', placeholder: 'مثلاً: القرآن الكريم', ok: 'أضف', danger: false });
   const x = (v || '').trim().slice(0, 40); if (!x) return; OB.sj.add(x); obStep(2); };
 ACTS['ob-sg'] = t => { OB.g = OB.g === t.dataset.v ? '' : t.dataset.v; haptic(); obStep(3); };
 ACTS['ob-gst'] = t => { OB.gst = t.dataset.st; haptic(); obStep(3); };
 ACTS['ob-gr1'] = t => { const st = t.dataset.st, g = +t.dataset.g, i = OB.grs.findIndex(x => x.st === st && x.g === g); if (i >= 0) OB.grs.splice(i, 1); else OB.grs.push({ st, g, l: t.dataset.l }); OB.st = new Set(OB.grs.map(x => OB_STAGES[NC_ST.findIndex(y => y[0] === x.st)])); haptic(); obStep(3); };
-ACTS['ob-sec1'] = t => { OB.sec = OB.sec === t.dataset.v ? null : t.dataset.v; haptic(); obStep(3); };
 ACTS['ob-back'] = () => { if (OB.n > 2) { OB.edit = false; OB.redo = false; obStep(OB.n - 1); } };
-ACTS['ob-gr'] = t => { const g = obGrades()[+t.dataset.k]; if (!g) return; const i = OB.grs.findIndex(x => x.st === g.st && x.g === g.g); i >= 0 ? OB.grs.splice(i, 1) : OB.grs.push(g); haptic(); obStep(3); };
 ACTS['ob-sec'] = t => { const v = t.dataset.v || ''; if (!v) return obAns(); OB.secs.has(v) ? OB.secs.delete(v) : OB.secs.add(v); haptic(); obStep(4); };
 ACTS['ob-row'] = t => { const k = +t.dataset.q; OB.edit = k !== 1; OB.redo = k === 1; obStep(k); };
 ACTS['ob-grx'] = t => { if (OB.grs.length <= 1) return toast('لازم صف واحد على الأقل'); OB.grs.splice(+t.dataset.k, 1); haptic(); obStep(5); };
@@ -4449,7 +4251,6 @@ ACTS['ob-demo'] = () => obStart(true);
 function tRoyal(){ document.documentElement.classList.toggle('t-royal', location.hash.indexOf('#/t') === 0 || document.body.classList.contains('wide')); }
 /* v1199 (Khalid: old colours after reopening the app): the app opens without #/t and the router swaps the address without a hashchange, so also follow body.wide */
 tRoyal(); window.addEventListener('hashchange', tRoyal); try { new MutationObserver(tRoyal).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch(e){}
-ACTS['adm-royal'] = () => { if (LS.get('mc_t_royal')) LS.del ? LS.del('mc_t_royal') : localStorage.removeItem('mc_t_royal'); else LS.set('mc_t_royal', '1'); tRoyal(); const v = document.querySelector('[data-act="adm-royal"] .set-val, [data-act="adm-royal"] .val'); if (v) v.textContent = LS.get('mc_t_royal') ? 'شغّال' : 'طافي'; toast(LS.get('mc_t_royal') ? 'اللون الجديد شغّال على جهازك' : 'رجع اللون القديم'); };
 ACTS['ob-cardx'] = async () => { await saveSettings({ obCard: 1 }); rerender(); };
 /* ---- «تحدي جديد»: who → subject → how long → ready (one question per screen) ---- */
 const NW = { step: 1, cls: [], multi: false, cu: null, subj: '', days: 5, made: null, poll: null, startOff: 0, koQ: 0 };
@@ -4717,7 +4518,6 @@ ACTS['nw-cls-pick'] = async t => { const id = t.dataset.id; NW.clsTouched = true
 ACTS['nw-ph'] = t => { NW.phones = t.dataset.v === '1'; nwRender(); };
 ACTS['nw-mode'] = t => { const b = t.dataset.b === '1'; if (NW.board === b) return; NW.board = b; NW.days = b ? 0 : 5; NW.multi = false; NW.more = false;
   if (b) { NW.cls = NW.cls.slice(0, 1); NW.step = NW.cls.length ? 2 : 1; } else { NW.skip1 = false; NW.step = NW.classes.length ? 2 : 1; } /* v967: daily = one screen */ { const h = b ? '#/t/new/board' : '#/t/new'; if (location.hash !== h) { try { history.replaceState(null, '', h); NS.cur = h; } catch(e){} } } nwRender(); };
-ACTS['nw-multi'] = () => { NW.multi = true; NW.cls = []; nwRender(); };
 ACTS['nw-next'] = () => { if (NW.cls.length) { NW.step = 2; nwRender(); } };
 const NW_GEN = [['general', SI(21), 'ثقافة عامة'], ['quick', SI(22), 'سرعة بديهة'], ['memory', SI(23), 'ذاكرة']];
 function nwName(k){ const o = NW_GEN.find(x => x[0] === k); if (o) return o[2]; const cu = CU.list.find(x => x.id === k); return cu ? String(cu.subject).replace(/^(اللغة|التربية) /, '') : ''; }
@@ -4751,7 +4551,6 @@ function bdOpts2(){ const c = (NW.classes || []).find(x => x.id === NW.cls[0]) |
 /* v1054 (Khalid «ليش بالوقت؟ المعلم يختار العدد»): the teacher picks questions per team; the time under each is an estimate (~1 min a question) */
 function bdMin(n){ const m = Math.max(1, Math.round(n * BD.T * 0.67)); return 'تقريباً ' + (m === 1 ? 'دقيقة' : m === 2 ? 'دقيقتين' : m + (m <= 10 ? ' دقايق' : ' دقيقة')); }
 ACTS['bd-set-nq'] = t => { BD.nq = Number(t.dataset.v); nwRender(); };
-ACTS['bd-set-len'] = t => { BD.len = Number(t.dataset.v); BD.rn = BD_LEN[BD.len].rn; nwRender(); };
 const nwSelApply = () => { const sel = NW.sel || [], cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; return sel; };
@@ -4811,9 +4610,6 @@ ACTS['nw-pk'] = t => { const cu = t.dataset.cu; if (!CU.list.find(x => x.id === 
 ACTS['nw-pk-t'] = async t => { const l = (NW.pkLs || [])[+t.dataset.i]; if (l == null) return; const qs = q4LesQs(NW.pkCu, l); if (!qs.length) return;
   const on = !qs.some(q4On); haptic(); q4Fast(qs, on, () => nwPkSheet(NW.pkCu)); };
 ACTS['nw-pk-done'] = () => { closeModals(); nwRender(); };
-async function nwLesLoad(cu){ if (CFL[cu]) return;
-  const r = await sb.from('questions').select('lesson').eq('curriculum_id', cu).eq('status', 'approved').not('lesson', 'is', null).order('created_at').limit(5000);
-  const cnt = {}, order = []; (r.data || []).forEach(q => { if (!cnt[q.lesson]) order.push(q.lesson); cnt[q.lesson] = (cnt[q.lesson] || 0) + 1; }); CFL[cu] = order.map(l => [l, cnt[l]]); }
 const nwLesOn = cu => new Set(nwLesGet(cu) || (CFL[cu] || []).map(x => x[0]));
 function nwLesSheet(cu){ const ls = CFL[cu] || [], on = nwLesOn(cu), all = on.size === ls.length;
   return `<div class="aw-sheet nw-ls"><div class="nw-ls-h"><h3>أي دروس شرحت${(NW.sel || []).filter(k => !NW_GEN.some(o => o[0] === k)).length > 1 ? ' في ' + esc(nwName(cu)) : ''}؟</h3><button type="button" class="nw-ls-all" data-act="nw-les-all" data-cu="${cu}">${all ? 'إلغاء الكل' : 'الكل'}</button></div>
@@ -4827,8 +4623,6 @@ function nwLesSet(cu, set){ const ls = CFL[cu] || []; NW.les = NW.les || {}; NW.
     const d = m.querySelector('[data-act="nw-les-done"]'); if (d) d.disabled = !on.size; }
   const v = document.querySelector('[data-act="nw-les"][data-cu="' + cu + '"] .nw-v'), n = NW.les[cu] ? NW.les[cu].length : 0; if (v) v.textContent = n ? n + ' من ' + ls.length : 'كلها (' + ls.length + ')'; }
 /* lessons saved on the challenge: null if every chosen subject is «all», else the union (all lessons for untouched subjects) */
-function nwLesSave(cus){ const parts = cus.map(cu => nwLesGet(cu)); if (!parts.some(Boolean)) return null;
-  return [...new Set(cus.flatMap((cu, i) => parts[i] || (CFL[cu] || []).map(x => x[0])))]; }
 ACTS['nw-les'] = t => modal(nwLesSheet(t.dataset.cu));
 ACTS['nw-les-all'] = t => { const cu = t.dataset.cu, ls = CFL[cu] || [], on = nwLesOn(cu); nwLesSet(cu, on.size === ls.length ? new Set() : new Set(ls.map(x => x[0]))); };
 ACTS['nw-les-t'] = t => { if (NW.lpLong) { NW.lpLong = false; return; } const cu = t.dataset.cu, l = (CFL[cu] || [])[Number(t.dataset.i)]; if (!l) return; const on = nwLesOn(cu); on.has(l[0]) ? on.delete(l[0]) : on.add(l[0]); nwLesSet(cu, on); };
@@ -4846,8 +4640,6 @@ const nwDiffTxt = () => { const k = NW.diff || (T.settings || {}).difficulty || 
 function nwEndTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24); return 'من ' + (NW.startOff ? fmtDay(st) : 'اليوم') + ' لين ' + fmtDay(sp.end_date); }
 function nwSumTxt(){ const pz = NW.prizes && NW.prizes.some(Boolean); return [nwStartTxt() === 'اليوم' ? 'يبدأ اليوم' : 'يبدأ ' + nwStartTxt(), nwDiffTxt(), pz ? 'فيه جائزة' : 'بدون جائزة'].join(' · '); }
 ACTS['nw-more'] = () => { NW.more = !NW.more; nwRender(); if (NW.more && !NW.board) { const e = document.querySelector('.nw-sum1'); if (e) window.scrollBy({ top: e.getBoundingClientRect().top - 90, behavior: 'smooth' }); } };
-function nwSpanTxt(){ const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, 24);
-  return 'من ' + fmtDay(st) + ' إلى ' + fmtDay(sp.end_date) + (NW.koQ ? ' · آخر ' + Math.ceil(Math.log2(NW.koQ)) + ' أيام مواجهات' : ''); }
 ACTS['nw-opt'] = t => { const k = t.dataset.k; if (!(NW.ceF && document.body.contains(NW.ceF))) { NW.fixSt = null; NW.ceF = null; } /* v1080: closing the edit calendar with ✕ left the old challenge's start locked in the next new challenge */
   if (k === 'start') { NW.calM = nwStart().slice(0, 7); NW.pickEnd = false; return modal(`<div class="aw-sheet nw-cal-s"><h3>مدة التحدي</h3><div id="nw-cal">${nwCal()}</div>
     <label class="cf3-r nw-dt${NW.open ? ' on' : ''}"><span class="grow">⏰ وقت فتح الجولة<small>${NW.open ? 'كل جولة ٢٤ ساعة من هالوقت' : 'الحين: مفتوحة طول اليوم'}</small></span><span class="ot-w"><em>${NW.open ? esc(openTxt(NW.open)) : 'اختر الوقت'}</em><input type="time" step="900" value="${NW.open || ''}" data-change="nw-time" aria-label="وقت فتح الجولة"></span></label>${NW.open ? '<button type="button" class="link nw-open-x" data-act="nw-open-x">خلها طول اليوم</button>' : ''}
@@ -4884,7 +4676,6 @@ ACTS['ce-cal-ok'] = () => { const f = NW.ceF; NW.pickEnd = false;
   if (f && NW.days) { const st = nwStart(), sp = cfSpan(st, NW.days, NW.koQ, Number(f.round_window_hours.value)); f.start_date.value = st; f.points_end_date.value = sp.points_end_date; f.end_date.value = sp.end_date; }
   NW.fixSt = null; NW.ceF = null; NW.startOff = 0; NW.startDate = null; closeModals(); cfUpdate(); };
 ACTS['nw-cal-ok'] = () => { NW.pickEnd = false; closeModals(); nwRender(); };
-ACTS['nw-date'] = t => { const v = t.value; if (!v) return; NW.startDate = v < todayKW() ? todayKW() : v; NW.startOff = -1; closeModals(); nwRender(); };
 /* v1079 (Farah's iPad showed «9:42» in an empty time field: iOS paints the current time into an empty <input type=time>, so it looked like the round opens at 9:42). The edit form now shows «طول اليوم» over a transparent picker, like the new-challenge sheet. */
 ACTS['ce-time'] = t => { const tm = String(t.value || '').slice(0, 5), w = t.closest('.ot-w'), e = w && w.querySelector('em'); if (e) e.textContent = tm ? openTxt(tm) : 'طول اليوم'; const x = t.closest('.cf3') && t.closest('.cf3').querySelector('.ce-time-x'); if (x) x.hidden = !tm; };
 ACTS['ce-time-x'] = t => { const g = t.closest('.cf3'), i = g && g.querySelector('input[name=open_at]'); if (!i) return; i.value = ''; ACTS['ce-time'](i); };
@@ -4893,18 +4684,9 @@ ACTS['nw-open-x'] = t => { NW.open = null; if (document.getElementById('nw-cal')
 ACTS['nw-set'] = t => { const [k, v] = t.dataset.v.split(':');
   if (k === 'start') NW.startOff = Number(v); else if (k === 'diff') NW.diff = v; else if (k === 'ko') NW.koQ = Number(v);
   closeModals(); nwRender(); };
-ACTS['nw-ko'] = () => { if (NW.koQ) { NW.koQ = 0; nwRender(); } else ACTS['nw-opt']({ dataset: { k: 'ko' } }); };
 ACTS['nw-mysubj'] = () => { NW.allSubj = false; const el = document.getElementById('ce-subj'); if (el) { el.innerHTML = ceTiles(); return; } nwRender(); };
 ACTS['nw-allsubj'] = () => { NW.allSubj = true; const el = document.getElementById('ce-subj'); if (el) { el.innerHTML = ceTiles(); return; } nwRender(); };
 ACTS['nw-days'] = t => { NW.days = Number(t.dataset.d); nwRender(); };
-ACTS['nw-cls'] = async f => {
-  const name = f.n.value.replace(/\s+/g, ' ').trim(), stg = (f.querySelector('[name=st]:checked') || f.querySelector('[name=st]') || {}).value || defStage(f.n.value);
-  if (name.length < 2) return toast('اكتب اسم الصف');
-  const style = stg === 'primary' ? 'kids' : stg === 'university' ? 'uni' : 'mid';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, stage: stg, style, gender: schG(), grade: clsGr(name, stg) }).select().single();
-  if (error) return toast(errMsg(error));
-  learnStage(stg); NW.classes = [data]; NW.cls = [data.id]; NW.step = 2; NW.skip1 = false; nwRender();
-};
 ACTS['nw-start'] = async t => {
   if (NW.saving) return; NW.saving = true; t.setAttribute('aria-busy', 'true'); t.textContent = 'لحظة…';
   let endedIds = [];
@@ -4958,7 +4740,6 @@ function tJoin(){
 ACTS['t-join'] = f => { const v = normCode(f.code.value); if (v.length < 4) return toast('اكتب الرمز كامل'); location.hash = '#/j/' + encodeURIComponent(v); };
 /* ---- v409 «لعب مباشر في الصف»: the board shows the question, students answer on their phones (fun only) ---- */
 const LV = { tm: null, off: 0, revFor: -1, busy: false };
-function lvQ(q){ return q.body; }
 async function liveQs(){
   const sel = 'id,body,options,correct_index,curriculum_id,lesson,payload,qtype,status';
   const cus = NW.cus || (NW.cu ? [NW.cu] : []), gts = NW.gtypes || [];
@@ -5082,8 +4863,6 @@ function liveStudent(id){
     if (b.dataset.i !== undefined) { try { await rpc('live_answer', { p_token: S.token, p_game: id, p_choice: +b.dataset.i }); haptic(); } catch(x){ toast('ما وصلت إجابتك، اضغطها مرة ثانية'); } }
   });
 }
-ACTS['h-retry'] = t => { t.setAttribute('aria-busy', 'true'); t.textContent = 'جارٍ التحميل…'; tHome().catch(e => { toast('ما زال التحميل متعذّراً. تأكد من الاتصال'); t.removeAttribute('aria-busy'); t.textContent = 'إعادة المحاولة'; }); };
-ACTS['h-res-idle'] = t => { RS.sort = 'idle'; RS.q = ''; location.hash = '#/t/results/' + t.dataset.c; };
 
 /* ---- quick-start wizard ---- */
 const STAGES = [['primary', 'ابتدائي', 'الصفوف 1–5', 'kids', 'star'], ['middle', 'متوسط', 'الصفوف 6–9', 'mid', 'layers'], ['secondary', 'ثانوي', 'الصفوف 10–12', 'mid', 'chart']];
@@ -5214,15 +4993,6 @@ ACTS['w-finish'] = async t => {
 ACTS['w-done'] = () => go('#/t/home');
 
 /* ---- classes ---- */
-function styleCards(sel){
-  return `<div class="style-cards">${['kids', 'mid', 'uni'].map(k => `<button type="button" class="style-card ${k === sel ? 'on' : ''}" data-act="pick-style" data-style="${k}"><div class="sw" style="background:${STYLE_SW[k]}"></div>${STYLE_AR[k]}</button>`).join('')}</div>`;
-}
-ACTS['pick-style'] = t => {
-  t.parentElement.querySelectorAll('.style-card').forEach(b => b.classList.remove('on'));
-  t.classList.add('on');
-  const hid = t.closest('form') && t.closest('form').querySelector('[name=style]');
-  if (hid) hid.value = t.dataset.style;
-};
 const CL = { classes: [], archived: [], byId: {}, students: {}, comps: {}, stat: {}, q: {}, sort: {}, sent: new Set(), open: new Set(), tab: 'classes' };
 async function tClasses(pre){
   const [c, s, k] = await Promise.all([
@@ -5418,9 +5188,6 @@ ACTS['ch-reset'] = async t => { const n = t.dataset.n || '';
     toast('تم ✓ ' + n + ' يقدر يلعب جولة اليوم من جديد'); chRe();
   } catch(e){ toast(errMsg(e)); } };
 ACTS['ch-wa'] = t => { let ph = (t.dataset.ph || '').replace(/[^0-9]/g, ''); if (ph.length === 8) ph = '965' + ph; else if (ph.startsWith('00')) ph = ph.slice(2); closeModals(); window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t.dataset.v), '_blank'); };
-ACTS['ch-more'] = () => { const ks = chComps(), c = ks[0]; if (!c) return; const g = c.group_id || c.id;
-  const O = [c.paused_at ? ['cp-resume', '▶️', 'استئناف', `data-g="${g}"`] : ['cp-pause', '⏸', 'إيقاف مؤقت', `data-g="${g}"`], ['cp-end', '🏁', 'إنهاء', `data-g="${g}"`]];
-  modal(`<div class="st1"><div class="st1-h"><b>${esc(c.title || 'التحدي')}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div><div class="st1-opts">${O.map(o => `<button class="st1-o" data-act="ch-run" data-a="${o[0]}" ${o[3]}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div></div>`); };
 ACTS['ch-run'] = t => { closeModals(); const a = t.dataset.a; setTimeout(() => ACTS[a](t), 30); };
 ACTS['ch-code'] = async () => { const cls = [...new Set(chComps().map(k => k.class_id))].map(i => CL.byId[i]).filter(Boolean); if (!cls.length) return;
   const one = cls.length === 1; if (one && !cls[0].self_join) return go('#/t/class/' + cls[0].id);
@@ -5430,7 +5197,6 @@ ACTS['ch-code'] = async () => { const cls = [...new Set(chComps().map(k => k.cla
   modal(`<div class="chc"><h3>${one ? 'رمز الدخول' : 'كل صف له رمزه'}</h3>${one ? '' : '<p class="sub">الطالب يدخل برمز صفه ويشوف أسماء صفه بس</p>'}${cls.map(c => { const m = esc(stpMsg(c)); return `<div class="chc-b${one ? ' one' : ''}" data-cid="${c.id}"><div class="chc-h"><b>${esc(c.name)}</b><span dir="ltr">${esc(fmtCode(c.join_code || ''))}</span></div><div class="chc-a"><button class="chc-wa" data-act="c-share-wa" data-v="${m}">💬 واتساب</button><button data-act="copy" data-v="${m}">📋 نسخ</button><button data-act="c-joinshow">📺 عرض</button></div></div>`; }).join('')}</div>`); };
 ACTS['ch-det'] = () => { const k = chComps()[0]; if (k) go('#/t/results/' + k.class_id); };
 ACTS['ch-edit'] = t => { closeModals(); ACTS['cp-edit']({ dataset: { g: t.dataset.g } }); };
-ACTS['c-tab'] = t => { T.compEdit = null; go('#/t/' + t.dataset.t); };
 /* v498 classes grouped by grade (Khalid): «السادس» together, «السابع» together; headers only when there is more than one grade */
 const clsGrade = n => { const t = String(n || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
   for (const i of [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]) { const w = GRADES[i].replace(/^ال/, ''); if (new RegExp('(^|[\\s/\\-])(ال)?' + w.replace('أ', '[أا]') + '(?![\\u0621-\\u064A])').test(t) && !(i < 2 && /عشر/.test(t))) return i + 1; }
@@ -5720,11 +5486,6 @@ function sheet(title, items){
 }
 /* v246 (Khalid screenshots): classes ⋯ = squares like the class ⋯ */
 const sqO = (a, e, l, x) => `<button class="st1-o${x ? ' ' + x : ''}" data-act="${a.indexOf(':') === 0 ? a.slice(1) : 'm-run'}" data-a="${a}"><span>${e}</span>${l}</button>`;
-ACTS['c-more'] = () => modal(`<div class="aw-sheet"><h3>الصفوف</h3><div class="st1-opts">${sqO(':c-xl', '📤', 'إضافة من Excel')}${sqO('c-select', '☑️', 'تحديد صفوف')}${sqO('c-del-all', '🗑️', 'حذف الصفوف', 'dng')}</div></div>`);
-ACTS['c-xl'] = () => { closeModals(); setTimeout(() => modal(`<div class="aw-sheet xl2"><h3>إضافة صفوف من Excel</h3>
-  <div class="xl2-s"><b>1</b><span class="grow">نزّل النموذج<small>فيه أعمدة: الاسم، الصف…</small></span><button class="btn sm soft" data-act="t-multi-sample">نزّله</button></div>
-  <div class="xl2-s"><b>2</b><span class="grow">اكتب فيه أسماء طلابك وصفوفهم</span></div>
-  <div class="xl2-s"><b>3</b><span class="grow">ارفعه هنا</span><button class="btn sm" data-act="m-run" data-a="t-multi-up">ارفع الملف</button></div></div>`), 30); };
 /* v120: class ⋯ = six squares, like the student card */
 ACTS['c-cmore'] = (t, anc) => { const c = ctx(t); if (!c) return;
   /* v431 (Khalid «روعة», preview Q7miVvGYf8QU397b55ZUP2): iOS-style context menu instead of the squares sheet */
@@ -5749,7 +5510,6 @@ ACTS['c-cmore'] = (t, anc) => { const c = ctx(t); if (!c) return;
 ACTS['m-run'] = t => { closeModals(); const a2 = t.dataset.a; const fake = document.querySelector(`[data-cid="${t.dataset.cid}"]`) || t; setTimeout(() => ACTS[a2](fake.querySelector ? (fake.querySelector('.cls-head') || fake) : fake), 30); };
 ACTS['c-pick'] = t => { const id = t.dataset.id; CL.sel.ids.has(id) ? CL.sel.ids.delete(id) : CL.sel.ids.add(id); haptic(); const y = scrollY; renderClasses(); scrollTo(0, y); };
 ACTS['c-select'] = () => { CL.sel = { type: 'classes', ids: new Set() }; renderClasses(); };
-ACTS['s-select'] = t => { const c = ctx(t); CL.open.add(c.id); CL.sel = { type: 'students', cid: c.id, ids: new Set() }; renderClasses(); };
 ACTS['sel-cancel'] = () => { CL.sel = null; renderClasses(); };
 ACTS['sel-all'] = () => {
   const all = CL.sel.type === 'classes' ? CL.classes.map(c => c.id) : (CL.students[CL.sel.cid] || []).map(s => s.id);
@@ -5788,17 +5548,7 @@ ACTS['sel-export'] = async () => { await XL();
   const ws = XLSX.utils.aoa_to_sheet([['الاسم', 'رقم الطالب', 'الرمز']].concat(st.map(s => [s.name, s.student_no, s.code]))), wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'الرموز'); XLSX.writeFile(wb, 'رموز-محددة.xlsx');
 };
-ACTS['c-export-all'] = async () => { await XL();
-  const wb = XLSX.utils.book_new();
-  CL.classes.forEach((c, i) => { const ws = XLSX.utils.aoa_to_sheet([['الاسم', 'رقم الطالب', 'الرمز']].concat((CL.students[c.id] || []).map(s => [s.name, s.student_no, s.code]))); XLSX.utils.book_append_sheet(wb, ws, ((i + 1) + '-' + c.name).replace(/[\\\/?*\[\]:]/g, '-').slice(0, 30)); });
-  XLSX.writeFile(wb, 'رموز-كل-الصفوف.xlsx');
-};
 ACTS['c-toggle'] = t => { const id = t.closest('[data-cid]').dataset.cid; if (CL.sel && CL.sel.type === 'classes') { CL.sel.ids.has(id) ? CL.sel.ids.delete(id) : CL.sel.ids.add(id); return renderClasses(); } CL.open.has(id) ? CL.open.delete(id) : CL.open.add(id); renderClasses(); };
-ACTS['c-all'] = () => { if (CL.open.size) CL.open.clear(); else CL.classes.forEach(c => CL.open.add(c.id)); renderClasses(); };
-ACTS['c-eye'] = t => {
-  const sp = t.querySelector('span'), on = t.classList.toggle('shown');
-  sp.textContent = on ? t.dataset.code : '••••••';
-};
 ACTS['s-approve'] = async t => {
   const id = t.dataset.id, { error } = await sb.from('students').update({ approved: true }).eq('id', id); if (error) return toast(errMsg(error));
   for (const k in CL.students) (CL.students[k] || []).forEach(x => { if (x.id === id) x.approved = true; }); NBX.p = Math.max(0, NBX.p - 1); nbCls(); NB_T = 0;
@@ -5836,9 +5586,6 @@ ACTS['s-go'] = t => { const c = ctx(t), id = t.dataset.id, s = id && (CL.student
     if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return;
     const b = document.querySelectorAll('.st1-nav [data-act="s-go"]')[dx > 0 ? 1 : 0]; if (b && !b.disabled) ACTS['s-go'](b); }, { passive: true });
 })();
-ACTS['s-more'] = t => { const c = ctx(t), id = t.dataset.id, s = (CL.students[c.id] || []).find(x => x.id === id); if (!s) return; closeModals();
-  const A = `data-id="${id}" data-cid="${c.id}"`;
-  setTimeout(() => modal(`<div class="st1" data-cid="${c.id}"><div class="st1-h"><b>${esc(s.name)}</b><button class="icon-btn st1-x" data-act="close-modal" aria-label="إغلاق">${ic('x')}</button></div><div class="st1-opts">${[['s-edit', '✏️', 'تعديل الاسم'], ['s-msg', '✉️', 'رسالة'], ['t-regen', '🔄', 'رمز جديد'], ['t-del-student', '🗑️', 'حذف']].map(o => `<button class="st1-o" data-act="${o[0]}" ${A}><span class="e">${o[1]}</span><b>${o[2]}</b></button>`).join('')}</div></div>`), 30); };
 ACTS['s-edit'] = t => {
   const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (!s) return;
   closeModals();
@@ -5864,12 +5611,6 @@ ACTS['s-edit-save'] = async f => {
   closeModals(); toast('تم الحفظ'); await tClasses();
 };
 let ST_PARENT = null;
-ACTS['s-parent'] = () => {
-  if (!ST_PARENT) return;
-  let ph = (ST_PARENT.phone || '').replace(/[^0-9]/g, '');
-  if (ph.length === 8) ph = '965' + ph; else if (ph.startsWith('00')) ph = ph.slice(2);
-  window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(ST_PARENT.msg), '_blank');
-};
 /* v489 someone joined with this student's name: sign out every device, drop the rounds played since, new code */
 ACTS['nm-fix'] = async t => { const c = ctx(t), s = (CL.students[c.id] || []).find(x => x.id === t.dataset.id); if (!s) return; closeModals();
   let i = {}; try { i = await rpc('teacher_name_info', { p_student: s.id }) || {}; } catch(e){ return toast(/function|schema cache/i.test(e.message || '') ? 'تحتاج تشغيل ملف name_claim.sql أول' : errMsg(e)); }
@@ -5932,7 +5673,6 @@ ACTS['c-archive'] = async t => { const c = ctx(t);
   if (!await ask(`أرشفة «${c.name}»؟ يختفي من القوائم وتبقى نتائجه، وتقدر تسترجعه من أسفل صفحة الصفوف.`, { ok: 'أرشفة' })) return;
   const { error } = await sb.from('classes').update({ archived: true }).eq('id', c.id); if (error) return toast(errMsg(error));
   closeModals(); CL.open.delete(c.id); toast('تمت الأرشفة'); await tClasses(); };
-ACTS['c-unarchive'] = async t => { const { error } = await sb.from('classes').update({ archived: false, deleted_at: null }).eq('id', t.dataset.id); if (error) return toast(errMsg(error)); toast('تم الاسترجاع'); await tClasses(); };
 function nextGradeName(n){
   const o = ORD.find(x => n.includes(x[0])); if (o) return o[1] >= 12 ? null : n.replace(o[0], GRADES[o[1]]);
   const m = String(n).match(/[0-9٠-٩]+/); if (!m) return null; /* v252: digits like 7G → 8G */
@@ -5953,22 +5693,9 @@ ACTS['c-joinshow'] = async t => { const c = ctx(t); if (!c || !c.self_join) retu
 /* v1084 (Khalid «ابدا»): «حذف» a class = archive for 30 days (deleted_at), then the server deletes it and its students stay as players without a class with all their progress (trigger class_detach_students) */
 async function clsTrash(ids){ const { error } = await sb.from('classes').update({ archived: true, deleted_at: new Date().toISOString() }).in('id', ids); if (error) { toast(errMsg(error)); return false; } return true; }
 const TRASH_TXT = 'يروح للأرشيف، وتقدر ترجعه خلال ٣٠ يوم. والطلاب ما يخسرون تقدمهم أبداً.';
-ACTS['c-del-all'] = async () => {
-  const n = CL.classes.length, st = Object.values(CL.students).reduce((x, s) => x + s.length, 0);
-  const v = await ask(`حذف ${n} صف و${st} طالب/ـة؟ ${TRASH_TXT}\nللتأكيد اكتب كلمة: حذف`, { title: 'حذف جميع الصفوف', input: '', placeholder: 'حذف', require: 'حذف', ok: 'حذف الكل' });
-  if ((v || '').trim() !== 'حذف') return v === null ? null : toast('لم يتم الحذف');
-  if (!await clsTrash(CL.classes.map(c => c.id))) return;
-  CL.open.clear(); toast('تم حذف جميع الصفوف'); await tClasses();
-};
 ACTS['c-rename'] = async f => {
   const { error } = await sb.from('classes').update({ name: f.name.value.trim() }).eq('id', f.dataset.cid);
   if (error) return toast(errMsg(error)); const c = CL.byId[f.dataset.cid]; if (c) c.name = f.name.value.trim(); if (document.activeElement) document.activeElement.blur(); toast('تم الحفظ'); await tClasses();
-};
-ACTS['c-style'] = async t => {
-  const c = ctx(t);
-  const { error } = await sb.from('classes').update({ style: t.dataset.style }).eq('id', c.id);
-  if (error) return toast(errMsg(error));
-  c.style = t.dataset.style; t.parentElement.querySelectorAll('.style-card').forEach(b => b.classList.toggle('on', b === t)); toast('تم تغيير النمط');
 };
 ACTS['c-del'] = async t => {
   const c = ctx(t);
@@ -6034,7 +5761,6 @@ ACTS['nc2-stu'] = t => { NC.stu = t.dataset.v; ncRender(); };
 ACTS['nc2-gd'] = t => { NC.g = t.dataset.v; ncRender(); };
 document.addEventListener('change', e => { if (e.target.name !== 'start_date') return; const f = e.target.form, b = f && f.querySelector('.cf2-go'); if (b && /ابدأ التحدي|جدولة التحدي/.test(b.textContent)) b.textContent = e.target.value > todayKW() ? 'جدولة التحدي' : 'ابدأ التحدي'; });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nc2-det')) NC.det = e.target.open; }, true);
-ACTS['nc2-edit'] = () => { NC.editing = true; ncRender(); };
 ACTS['nc2-all'] = () => { NC.allSt = true; ncRender(); };
 ACTS['nc2-save'] = async t => {
   const inp = document.getElementById('nc2-in'); if (inp) NC.custom = inp.value.replace(/\s+/g, ' ').trim();
@@ -6061,29 +5787,8 @@ async function ncCreate(name, t){
   closeModals(); CL.open.add(data.id); CL.tab = 'classes';
   return data;
 }
-ACTS['nc-name'] = t => { const f = t.closest('form'); const sec = (f.querySelector('.nc-secs .on') || {}).dataset; f.name.value = f.g.value ? f.g.value + (sec && sec.v ? ' / ' + sec.v : '') : f.name.value; };
-ACTS['nc-sec'] = t => { const on = t.classList.contains('on'); t.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('on')); if (!on) t.classList.add('on'); const f = t.closest('form'); if (f.g.value) ACTS['nc-name'](f.g); else if (!on) f.name.value = (f.name.value.split('/')[0].trim() ? f.name.value.split('/')[0].trim() + ' / ' : '') + t.dataset.v; };
-ACTS['nc-m'] = t => { const f = t.closest('form'); f.m.value = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); f.querySelectorAll('.nc-p').forEach(p => p.classList.toggle('hide', p.dataset.m !== t.dataset.v)); };
-ACTS['t-save-class'] = async f => {
-  const name = f.name.value.trim(); if (name.length < 2) return toast('اكتب اسم الصف');
-  if (CL.classes.some(c => c.name.trim() === name)) return toast('يوجد صف بنفس الاسم');
-  const g = (f.querySelector('[name=gender]:checked') || {}).value || null, m = f.m.value;
-  let rows = [];
-  if (m === 'paste') rows = parsePaste(f.names.value);
-  if (m === 'file') { const file = f.file.files[0]; if (!file) return toast('اختر ملف الأسماء'); try { rows = parseStudents(await readRows(file)); } catch(e){ return toast('تعذّرت قراءة الملف'); } }
-  if (g === 'm' || g === 'f') rows.forEach(r => { if (!r.gender) r.gender = g; });
-  const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
-  const { data, error } = await sb.from('classes').insert({ teacher_id: T.user.id, name, style: 'mid', gender: g, grade: clsGr(name, defStage(name)) }).select().single();
-  if (error) { btn.disabled = false; btn.textContent = 'إنشاء الصف'; return toast(errMsg(error)); }
-  let added = 0;
-  try { for (let i = 0; i < rows.length; i += 150) { const r = await rpc('add_students', { p_class: data.id, p_rows: rows.slice(i, i + 150) }); added += r.added.length; } } catch(e){ toast(errMsg(e)); }
-  if (m === 'link') { try { await rpc('set_self_join', { p_class: data.id, p_on: true }); } catch(e){} }
-  closeModals(); CL.open.add(data.id); CL.flash = { cid: data.id, n: added, link: m === 'link' }; CL.tab = 'classes';
-  if (NWRET.on) { NWRET.on = false; if (location.hash === '#/t/new') tNew(); else location.hash = '#/t/new'; } else if (location.hash !== '#/t/classes') location.hash = '#/t/classes'; else await tClasses();
-};
 
 /* ---- multi-class upload ---- */
-ACTS['t-multi-up'] = () => document.getElementById('mxl').click();
 ACTS['t-multi-sample'] = async () => { await XL();
   const ws = XLSX.utils.aoa_to_sheet([['الاسم', 'رقم الطالب', 'الصف', 'الهاتف', 'الجنس'], ['سارة العتيبي', '1001', 'السادس / أ', '99999999', 'طالبة'], ['ليان الزامل', '1002', 'السادس / أ', '', 'طالبة'], ['نور الحربي', '2001', 'السادس / ب', '', 'طالب']]);
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'الطلبة'); XLSX.writeFile(wb, 'نموذج-الصفوف.xlsx');
@@ -6151,7 +5856,6 @@ ACTS['t-multi-confirm'] = async t => {
 
 /* ---- class helpers ---- */
 async function tClass(id){ CL.tab = 'classes'; CL.cur = id || null; if (id) CL.last = id; if (!id) return location.replace('#/t/classes'); await tClasses(); }
-ACTS['t-upload'] = t => { ctx(t); document.getElementById('xl').click(); };
 function joinLink(code){ return code ? location.origin + location.pathname + '#/j/' + code : ''; }
 ACTS['copy'] = async t => {
   try { await navigator.clipboard.writeText(t.dataset.v); toast('تم النسخ'); }
@@ -6216,16 +5920,6 @@ ACTS['t-confirm-upload'] = async t => {
     CL.open.add(CK.cls.id); await tClasses();
   } catch(e){ closeModals(); toast(errMsg(e)); }
 };
-ACTS['t-add-one'] = t => ACTS['t-add-students'](t);
-ACTS['t-add-students'] = t => { const c = ctx(t); const m = t.dataset.m || 'paste';
-  modal(`<div class="col as" data-cid="${c.id}"><h3>إضافة طلبة · ${esc(c.name)}</h3><div class="tabs as-tabs">${[['paste', 'لصق قائمة'], ['one', 'طالب واحد'], ['file', 'ملف Excel']].map(x => `<button type="button" class="${x[0] === m ? 'on' : ''}" data-act="as-tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-    <form class="col as-p ${m === 'paste' ? '' : 'hide'}" data-m="paste" data-form="t-save-paste"><textarea class="input paste-ta" name="names" rows="8" placeholder="اسم الطالب في كل سطر&#10;ويمكن إضافة الرقم بعد فاصلة:&#10;سارة العتيبي، 1001"></textarea><div class="paste-info"></div><button class="btn" type="submit">إضافة</button></form>
-    <form class="col as-p ${m === 'one' ? '' : 'hide'}" data-m="one" data-form="t-save-one"><div class="field"><label for="o-n">الاسم</label><input class="input" id="o-n" name="name"></div>
-      <div class="row"><div class="field grow"><label for="o-no">رقم الطالب</label><input class="input" id="o-no" name="no" dir="ltr" inputmode="numeric"></div><div class="field grow"><label for="o-ph">الهاتف (اختياري)</label><input class="input" id="o-ph" name="ph" type="tel" dir="ltr" placeholder="99999999"></div></div>
-      <div class="field"><label>الجنس</label>${genderSeg('g', c.gender === 'm' || c.gender === 'f' ? c.gender : '', [['m', 'طالب'], ['f', 'طالبة'], ['', 'غير محدد']])}</div><button class="btn" type="submit">إضافة</button></form>
-    <div class="col as-p ${m === 'file' ? '' : 'hide'}" data-m="file"><p class="sub">العمود الأول الاسم، والثاني رقم الطالب، ويمكن إضافة الهاتف والجنس. تشوف معاينة قبل الحفظ.</p><button class="btn" data-act="t-upload">${ic('upload')} اختيار الملف</button><button class="btn soft" data-act="t-sample-students">${ic('download')} تنزيل نموذج</button></div></div>`);
-};
-ACTS['as-tab'] = t => { const w = t.closest('.as'); t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); w.querySelectorAll('.as-p').forEach(p => p.classList.toggle('hide', p.dataset.m !== t.dataset.v)); };
 async function addRows(rows){
   const g = CK.cls.gender; if (g === 'm' || g === 'f') rows.forEach(r => { if (!r.gender) r.gender = g; });
   let added = 0, skipped = 0;
@@ -6238,14 +5932,6 @@ ACTS['t-save-paste'] = async f => {
   const btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الإضافة…';
   try { const r = await addRows(rows); closeModals(); toast(`أُضيف ${r.added}` + (r.skipped ? ` وتم تخطي ${r.skipped} مكرر` : '')); CL.open.add(CK.cls.id); await tClasses(); }
   catch(e){ btn.disabled = false; btn.textContent = 'إضافة'; toast(errMsg(e)); }
-};
-ACTS['t-save-one'] = async f => {
-  if (f.name.value.trim().length < 2) return toast('اكتب الاسم');
-  try {
-    const r = await rpc('add_students', { p_class: CK.cls.id, p_rows: [{ name: f.name.value, student_no: f.no.value, phone: normPhone(f.ph.value), gender: (f.querySelector('[name=g]:checked') || {}).value || '' }] });
-    if (!r.added.length) return toast('الرقم موجود مسبقاً في الصف');
-    toast('تمت الإضافة، أضف التالي'); f.reset(); f.name.focus(); CL.open.add(CK.cls.id); tClasses();
-  } catch(e){ toast(errMsg(e)); }
 };
 ACTS['t-regen'] = async t => { ctx(t); closeModals();
   if (!await ask('إنشاء رمز جديد؟ سيتوقف الرمز القديم عن العمل.')) return;
@@ -6480,11 +6166,6 @@ ACTS['t-print-codes'] = async t => { ctx(t);
 
 /* ---- competitions (one place, many classes) ---- */
 const CC = { sel: new Set(), qtypes: [], subject: 'عام' };
-function compGroups(){
-  const g = {};
-  (CL.allComps || []).forEach(c => { (g[c.group_id] = g[c.group_id] || []).push(c); });
-  return Object.values(g);
-}
 function compsPanel(){
   if (T.compEdit) return compForm();
   /* v119: active challenges live on the home page; this page is only the past ones */
@@ -6554,12 +6235,6 @@ ACTS['cp-resume'] = async t => {
     }
     toast('رجع التحدي، والمواعيد تأخرت بعدد أيام الإيقاف'); await tClasses();
   } catch(e){ toast(errMsg(e)); }
-};
-ACTS['t-remind'] = t => {
-  const s = (T.homeStats || []).find(x => x.c.id === t.dataset.c); if (!s) return;
-  const left = s.rs.filter(r => !r.played_today).map(r => r.name);
-  const msg = `تذكير من «تحدي الستين» ⏱️\nجولة اليوم ما زالت مفتوحة لصف ${s.c.name} حتى منتصف الليل.\nلم يلعب بعد (${left.length}): ${left.join('، ')}\nادخلوا من هنا: ${location.origin + location.pathname}`;
-  open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
 };
 ACTS['cp-new'] = async () => {
   if (!CL.classes.length) return toast('أضف صفاً أولاً');
@@ -6769,7 +6444,6 @@ ACTS['cp-try'] = async t => {
     t.removeAttribute('aria-busy'); themePreview(cls.style || k.style || 'mid');
   } catch(e){ t.removeAttribute('aria-busy'); toast(errMsg(e)); }
 };
-ACTS['cf-preview'] = () => { LS.del('mc_demoq'); themePreview(CC.style || 'mid'); };
 function themePreview(th){
   /* v123: full screen (no phone frame: iOS sized the iframe wrong) with a ✕ that returns here */
   LS.set('mc_pvback', location.hash || '#/t/home'); location.hash = '#/p/' + th; return;
@@ -6835,29 +6509,11 @@ ACTS['cf3-q'] = () => { const q = Number(cf3Form().qualifiers.value);
   modal(`<div class="aw-sheet"><h3>عدد المتأهلين للتصفيات</h3><p class="sub">من كل صف، حسب ترتيب النقاط.</p>${[[4, 'دوران · يومان'], [8, '3 أدوار · 3 أيام'], [16, '4 أدوار · 4 أيام']].map(x => cf3Opt('cf3-qset', x[0], q === x[0], 'أفضل ' + x[0], x[1])).join('')}</div>`); };
 ACTS['cf3-qset'] = t => { const f = cf3Form(); f.qualifiers.value = t.dataset.v; CC.cfS = f.start_date.value; closeModals(); cf3Respan(f); };
 ACTS['cf3-diff'] = async t => { const v = await diffWheel(CC.diff, t); if (v) { CC.diff = v; cfUpdate(); } };
-ACTS['cf3-dset'] = t => { CC.diff = t.dataset.v; closeModals(); cfUpdate(); };
-ACTS['cf3-qt'] = () => { modal(`<div class="aw-sheet"><h3>أنواع الأسئلة</h3><p class="sub">اختر نوعاً واحداً أو أكثر.</p><div id="cf3-qtl">${cf3QtList()}</div><button class="btn" data-act="close-modal">تم</button></div>`); };
 const cf3QtList = () => QTYPES.map(q => cf3Opt('cf3-qtset', q[0], CC.qtypes.includes(q[0]), q[1], q[2])).join('');
 ACTS['cf3-qtset'] = t => { const k = t.dataset.v; if (CC.qtypes.includes(k)) { if (CC.qtypes.length === 1) return toast('اختر نوعاً واحداً على الأقل'); CC.qtypes = CC.qtypes.filter(x => x !== k); } else CC.qtypes.push(k);
   const l = document.getElementById('cf3-qtl'); if (l) l.innerHTML = cf3QtList(); cfUpdate(); };
-ACTS['cf3-style'] = () => modal(`<div class="aw-sheet"><h3>شكل شاشة الطالب</h3><p class="sub">يتحدد تلقائياً من مرحلة الصف، وتقدر تغيّره.</p>
-  <div class="cf-themes">${CF_STYLES.map(x => `<button type="button" class="cf-th ${CC.style === x[0] ? 'on' : ''}" data-act="cf3-yset" data-v="${x[0]}"><span class="cf-ph cf-ph-${x[0]}"><i class="t"></i><i class="q"></i><i class="o"></i><i class="o"></i><i class="o"></i></span><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
-  <button type="button" class="btn soft" data-act="cf-preview">${ic('play')} معاينة كما يراها الطالب</button></div>`);
-ACTS['cf3-yset'] = t => { CC.style = t.dataset.v; CC.styleManual = true; document.querySelectorAll('.cf-th').forEach(b => b.classList.toggle('on', b === t)); cfUpdate(); };
-ACTS['cp-style'] = t => { CC.style = t.dataset.v; CC.styleManual = true; t.parentElement.querySelectorAll('.cf-th').forEach(b => b.classList.toggle('on', b === t)); };
-ACTS['cp-diff'] = t => { CC.diff = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const d = document.getElementById('cp-diff-d'); if (d) d.textContent = DIFF.find(x => x[0] === CC.diff)[2]; };
 ACTS['cp-cls'] = t => { const id = t.dataset.id; CC.sel.has(id) ? CC.sel.delete(id) : CC.sel.add(id); t.classList.toggle('on'); cfAuto(); cfUpdate(); };
 ACTS['cp-all'] = () => { CL.classes.forEach(c => CC.sel.add(c.id)); document.querySelectorAll('[data-act="cp-cls"]').forEach(b => b.classList.add('on')); cfAuto(); cfUpdate(); };
-ACTS['cp-qt'] = t => { const k = t.dataset.v; if (CC.qtypes.includes(k)) { if (CC.qtypes.length === 1) return toast('اختر نوعاً واحداً على الأقل'); CC.qtypes = CC.qtypes.filter(x => x !== k); } else CC.qtypes.push(k); t.classList.toggle('on'); };
-ACTS['t-suggest'] = () => {
-  const f = document.querySelector('[data-form="cp-save"]');
-  const start = f.start_date.value || todayKW();
-  const q = Math.max(2, Number(f.qualifiers.value) || 8), rounds = Math.ceil(Math.log2(q));
-  const days = Math.ceil((Number(f.round_window_hours.value) || 24) / 24);
-  const pe = addDays(start, 4);
-  f.start_date.value = start; f.points_end_date.value = pe; f.end_date.value = addDays(pe, rounds * days);
-  cfUpdate(); toast('5 أيام لجمع النقاط ثم ' + rounds + ' أدوار تصفيات');
-};
 ACTS['cp-save'] = async f => {
   cpKeep();
   if (CC.cu && CC.qtypes && !CC.qtypes.includes('curriculum')) CC.qtypes = ['curriculum'].concat(CC.qtypes);
@@ -7008,13 +6664,6 @@ ACTS['q-pk-all'] = async t => { const ids = qFiltered().map(q => q.id), on = t.d
   if (!on && !await ask(`إزالة ${ids.length} سؤالاً من أسئلتك؟ لن تظهر لطلبتك بعد ذلك.`, { title: 'إزالة الكل؟', ok: 'إزالة', danger: true, safe: true })) return;
   t.setAttribute('aria-busy', 'true');
   if (await qPickSet(ids, on)) { toast(on ? `أُضيف ${ids.length} سؤالاً إلى أسئلتك ✓` : 'أُزيلت من أسئلتك'); renderQuestions(); } else t.removeAttribute('aria-busy'); };
-ACTS['q-hide'] = async t => {
-  const id = t.dataset.id, hid = QS.hid || (QS.hid = new Set()), was = hid.has(id);
-  const { error } = was ? await sb.from('question_hides').delete().eq('question_id', id) : await sb.from('question_hides').insert({ question_id: id });
-  if (error) return toast(errMsg(error));
-  was ? hid.delete(id) : hid.add(id); POOL && Object.keys(POOL).forEach(k => delete POOL[k]);
-  toast(was ? 'رجع السؤال لتحدياتك' : 'ما راح يطلع هذا السؤال لطلبتك'); renderQuestions();
-};
 ACTS['q-report'] = async t => {
   const v = await ask('ما الخطأ في السؤال؟', { title: 'بلّغ عن خطأ', input: '', placeholder: 'مثال: الإجابة الصحيحة غلط', ok: 'إرسال' });
   if (v == null) return;
@@ -7190,12 +6839,6 @@ function qRoList(list){
 }
 ACTS['q-nav'] = t => { if (t.classList.contains('open')) { t.classList.remove('open'); t.style.transform = ''; t.dataset.off = 0; return; } T.qf.subj = t.dataset.s; T.qf.cu = ''; QS.selOn = false; QS.sel.clear(); renderQuestions(); scrollTo(0, 0); };
 ACTS['q-nav-cu'] = t => { T.qf.cu = t.dataset.id; renderQuestions(); scrollTo(0, 0); };
-ACTS['q-cu-new'] = async t => {
-  const row = { owner_id: T.user.id, subject: T.qf.subj, stage: t.dataset.st, grade: Number(t.dataset.g), title: null };
-  const { data, error } = await sb.from('curricula').insert(row).select().single();
-  if (error) return toast(errMsg(error));
-  CU.list.push(data); T.qf.cu = data.id; toast(`تمت إضافة ${STAGE_AR[data.stage]} · ${gradeAr(data)}`); renderQuestions();
-};
 ACTS['q-subj-add'] = async () => {
   const v = await ask('اكتب اسم المادة', { title: 'مادة جديدة', input: '', placeholder: 'مثال: المكتبة', ok: 'متابعة' });
   if (v && v.trim()) { SUBJ_MAIN.push(v.trim().slice(0, 60)); T.qf.subj = v.trim().slice(0, 60); T.qf.cu = ''; renderQuestions(); }
@@ -7234,12 +6877,6 @@ function renderQuestions(){
   view('الأسئلة', (T.qf.from3 ? `<button class="q3-back" data-act="q-home3">‹ رجوع لأسئلتي</button>` : '') + body, 'questions', top);
 }
 /* redesigned «أسئلتي»: the teacher's lessons with on/off switches */
-function q3Cus(){
-  const P = QS.pick || new Set(), ids = new Set();
-  QS.glob.forEach(q => { if (q.curriculum_id && P.has(q.id)) ids.add(q.curriculum_id); });
-  QS.list.forEach(q => { if (q.curriculum_id && q.status === 'approved') ids.add(q.curriculum_id); });
-  return CU.list.filter(c => ids.has(c.id));
-}
 function q3Home(){
   const P = QS.pick || new Set(), own = QS.list.filter(q => q.status === 'approved' && !q.lesson).length, nd = QS.list.filter(q => q.status === 'draft').length;
   const cuOf = id => CU.list.find(c => c.id === id);
@@ -7282,7 +6919,6 @@ function q3Home(){
     ${ADM.st && ADM.st.is ? `<div class="q5-lbl">أسئلة منوّعة <small>تظهر لك بس كمشرف</small></div><div class="q5-sq q5-g3">${gen}</div>` : ''}
     </div>`;
 }
-ACTS['q5-oth'] = () => modal(`<div class="aw-sheet q5-osh"><h3>مواد أخرى</h3>${(QS.oth || []).length ? `<div class="q5-sq">${QS.oth.join('')}</div>` : ''}<button class="q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button></div>`);
 const q4Gr = c => c.grade ? (c.stage === 'university' ? 'سنة ' + c.grade : (GRADES[c.grade - 1] || c.grade)).replace(/^ال/, '') : (STAGE_AR[c.stage] || '');
 // curricula that fit the teacher's classes (grade from the class name, else the whole stage)
 function q4Fit(){
@@ -7334,12 +6970,6 @@ ACTS['q4-pub'] = async t => {
   catch(e){ t.removeAttribute('aria-busy'); toast(/function|schema cache/i.test(e.message || '') ? 'تحتاج تشغيل ملف admin_publish.sql أول' : errMsg(e)); }
 };
 ACTS['q4-ed'] = () => { QS.ed4 = !QS.ed4; q4SubjSheet(QS.subj3); };
-async function q4SetOn(qs, on){
-  const bank = qs.filter(q => !q.owner_id).map(q => q.id), own = qs.filter(q => q.owner_id).map(q => q.id);
-  if (bank.length && !await qPickSet(bank, on)) return false;
-  if (own.length && !await qOwnSet(own, on)) return false;
-  return true;
-}
 async function q4SaveSettings(){ const { error } = await sb.from('teachers').update({ settings: T.settings }).eq('id', T.user.id); if (error) { toast(errMsg(error)); return false; } return true; }
 ACTS['q4-newl'] = async () => {
   const v = await ask('', { title: 'درس جديد', input: '', placeholder: 'اسم الدرس', ok: 'إضافة', danger: false }); const n = (v || '').trim().slice(0, 80); if (!n) return;
@@ -7441,10 +7071,6 @@ ACTS['sj-sec'] = async t => {
   haptic(); q4Fast(qs, on);
 };
 ACTS['sj-open'] = t => { const l = (QS.les3 || [])[+t.dataset.i]; if (l == null) return; SJ.open = SJ.open === l ? null : l; QS.led = l; haptic(); const y = scrollY; renderQuestions(); scrollTo(0, y); };
-ACTS['sj-none'] = async t => {
-  const ids = QS.glob.filter(q => q.curriculum_id === QS.subjCu && (QS.pick || new Set()).has(q.id)).map(q => q.id); if (!ids.length) return;
-  if (!await ask('ما يطلع أي درس من هالمادة لطلابك لين تعلّمه ✓ مرة ثانية.', { title: 'تشيل ✓ من كل الدروس؟', ok: 'شيل الكل', cancel: 'رجوع' })) return;
-  t.setAttribute('aria-busy', 'true'); if (await qPickSet(ids, false)) { renderQuestions(); toast('ما عاد يطلع شي من هالمادة'); } else t.removeAttribute('aria-busy'); };
 const q4Bank = (cu, l) => { const c = CU.list.find(x => x.id === cu); return !q4Mine(cu, l) && !(c && c.owner_id && c.owner_id === T.user.id) && !admBank(); };
 function q4LedSheet(l){
   if (sjOn()) { QS.led = l; SJ.open = l; closeModals(); return renderQuestions(); }
@@ -7693,77 +7319,8 @@ function q5GenSheet(k){
     ${qs.length ? `<div class="q4-ql">${qs.map((q, n) => `<button class="q4-qr" data-act="q4-qv" data-id="${q.id}"><em>${n + 1}</em><span class="grow"><b>${esc(q.body)}</b></span></button>`).join('')}</div><p class="sj-note">🚩 لقيت سؤال غلط؟ اضغطه وبلّغنا</p>` : ''}
     <button class="p3-big" data-act="close-modal">تم</button></div>`);
 }
-ACTS['q3-add-old'] = async () => {
-  await loadCurricula().catch(() => {});
-  const cu = CU.list.find(c => c.id === T.qf.cu3);
-  modal(`<form class="p3-add" data-form="q3-save"><h3>سؤال جديد</h3>${cu ? `<p class="p3-sub">${esc(cu.subject)} · ${gradeAr(cu)}</p>` : ''}
-    <input type="hidden" name="correct" value="0"><input type="hidden" name="tfm" value="0"><input type="hidden" name="tfa" value="">
-    <div class="p3-seg"><button type="button" class="on" data-act="q3-type" data-t="0">4 خيارات</button><button type="button" data-act="q3-type" data-t="1">صح أو خطأ</button><button type="button" data-act="q3-type" data-t="2">رتّب</button></div>
-    <input class="p3-in" name="body" required maxlength="300" placeholder="اكتب السؤال" autocomplete="off">
-    <div class="p3-tf"><p class="p3-sub">الجملة هذي…</p><div class="p3-tfb"><button type="button" class="t" data-act="q3-tfa" data-v="1">✅ صح</button><button type="button" class="f" data-act="q3-tfa" data-v="0">❌ خطأ</button></div></div>
-    <div class="p3-or"><p class="p3-sub">اكتبها بالترتيب الصحيح، والتطبيق يخلطها للطالب</p>${[0, 1, 2, 3].map(i => `<div class="p3-orr"><b>${'1234'[i]}</b><input class="p3-in" name="r${i}" maxlength="60" placeholder="${i < 3 ? 'مطلوب' : 'اختياري'}" autocomplete="off"></div>`).join('')}</div>
-    <div class="p3-mc"><input class="p3-in ok" name="o0" required maxlength="100" placeholder="الجواب الصحيح" autocomplete="off">
-    <p class="p3-sub">خيارات خاطئة (تنكتب لحالها، عدّلها إذا تبي)</p>
-    <div class="p3-rows">${[1, 2, 3].map(i => `<div class="p3-row"><input class="p3-wr" name="o${i}" required maxlength="100" placeholder="خيار خاطئ" autocomplete="off"><span class="p3-spark">✨</span></div>`).join('')}</div></div>
-    <button class="p3-big" type="submit">حفظ وأضف غيره</button>
-    <button type="button" class="p3-many" data-act="q3-more">📷 أضف أسئلة كثيرة من صورة أو Excel</button>
-    <button type="button" class="p3-ghost muted" data-act="close-modal">خلصت</button></form>`);
-  setTimeout(() => { const b = document.querySelector('.p3-add [name=body]'); if (b) b.focus(); }, 60);
-};
-ACTS['q3-more'] = () => { closeModals(); ACTS['t-q-add-menu'](); };
 document.addEventListener('change', e => { const el = e.target; if (!el.closest || !el.closest('.p3-add')) return; if (el.name === 'o0' || el.name === 'body') { const f = el.form; if (f.o0.value.trim()) qfFillSug(f, false); } });
-ACTS['q3-type'] = t => { const f = t.closest('form'), m = t.dataset.t; f.tfm.value = m; f.classList.toggle('tf', m === '1'); f.classList.toggle('or', m === '2');
-  t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
-  [0, 1, 2, 3].forEach(i => { f['o' + i].required = m === '0'; f['r' + i].required = m === '2' && i < 3; });
-  f.body.placeholder = m === '1' ? 'اكتب جملة، مثل: الصلاة خمس مرات في اليوم' : m === '2' ? 'مثل: رتّب أركان الصلاة' : 'اكتب السؤال'; f.body.focus(); };
-ACTS['q3-tfa'] = t => { const f = t.closest('form'); f.tfa.value = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); haptic(); };
-ACTS['q3-save'] = async f => {
-  const btn = f.querySelector('[type=submit]'); if (btn.disabled) return;
-  if (f.tfm.value === '2') {
-    const body = f.body.value.trim(), items = [0, 1, 2, 3].map(i => f['r' + i].value.trim()).filter(Boolean); if (!body) return;
-    if (items.length < 3) return toast('اكتب 3 أشياء على الأقل'); if (new Set(items).size < items.length) return toast('لازم تكون مختلفة');
-    const cu = T.qf.cu3 || null; btn.disabled = true;
-    const r = await sb.from('questions').insert({ owner_id: T.user.id, status: 'approved', source: 'teacher', qtype: cu ? 'curriculum' : 'general', level: 'medium', body, options: items, correct_index: 0, payload: { kind: 'order' }, curriculum_id: cu, lesson: null }).select().single();
-    btn.disabled = false;
-    if (r.error) return toast(/options_check/.test(r.error.message || '') ? 'رتّب يحتاج تحديث قاعدة البيانات أول' : errMsg(r.error));
-    QS.list.unshift(r.data); qDupIndex(); f.body.value = ''; [0, 1, 2, 3].forEach(i => { f['r' + i].value = ''; });
-    toast('انحفظ ✓ اكتب اللي بعده'); f.body.focus(); renderQuestionsKeepModal(); return;
-  }
-  if (f.tfm.value === '1') {
-    const body = f.body.value.trim(); if (!body) return;
-    if (f.tfa.value === '') return toast('اضغط ✅ صح أو ❌ خطأ');
-    if ((QS.norm[qNorm(body)] || []).length) return toast('هذا السؤال موجود من قبل');
-    const cu = T.qf.cu3 || null; btn.disabled = true;
-    const r = await sb.from('questions').insert({ owner_id: T.user.id, status: 'approved', source: 'teacher', qtype: cu ? 'curriculum' : 'general', level: 'easy', body, options: ['صح', 'خطأ'], correct_index: f.tfa.value === '1' ? 0 : 1, curriculum_id: cu, lesson: null }).select().single();
-    btn.disabled = false;
-    if (r.error) return toast(/options_check|correct_index_check/.test(r.error.message || '') ? 'صح أو خطأ يحتاج تحديث قاعدة البيانات أول' : errMsg(r.error));
-    QS.list.unshift(r.data); qDupIndex(); f.body.value = ''; f.tfa.value = ''; f.querySelectorAll('.p3-tfb button').forEach(b => b.classList.remove('on'));
-    toast('انحفظ ✓ اكتب اللي بعده'); f.body.focus(); renderQuestionsKeepModal(); return;
-  }
-  const opts = [0, 1, 2, 3].map(i => f['o' + i].value.trim()), body = f.body.value.trim();
-  if (new Set(opts).size < 4) return toast('الخيارات لازم تكون مختلفة');
-  if ((QS.norm[qNorm(body)] || []).length) return toast('هذا السؤال موجود من قبل');
-  const o = opts.slice(); for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-  const cu = T.qf.cu3 || null;
-  btn.disabled = true;
-  const r = await sb.from('questions').insert({ owner_id: T.user.id, status: 'approved', source: 'teacher', qtype: cu ? 'curriculum' : 'general', level: 'medium', body, options: o, correct_index: o.indexOf(opts[0]), curriculum_id: cu, lesson: null }).select().single();
-  btn.disabled = false;
-  if (r.error) return toast(errMsg(r.error));
-  QS.list.unshift(r.data); qDupIndex();
-  f.reset(); [1, 2, 3].forEach(i => { delete f['o' + i].dataset.sug; f['o' + i].classList.remove('sug'); });
-  toast('انحفظ ✓ اكتب اللي بعده'); f.body.focus(); renderQuestionsKeepModal();
-};
-ACTS['q-cu3'] = t => { T.qf.cu3 = t.dataset.id; renderQuestions(); };
-ACTS['q-sw3'] = async t => {
-  const l = (QS.les3 || [])[+t.dataset.i], on = t.dataset.on === '1'; if (l == null) return;
-  const ids = QS.glob.filter(q => q.curriculum_id === T.qf.cu3 && (q.lesson || NO_LESSON) === l).map(q => q.id);
-  const sw = t.querySelector('.p3-sw') || t; sw.classList.toggle('on', on); haptic();
-  if (await qPickSet(ids, on)) renderQuestions(); else sw.classList.toggle('on', !on);
-};
-ACTS['q-les3'] = t => { const l = (QS.les3 || [])[+t.dataset.i], c = CU.list.find(x => x.id === T.qf.cu3); if (l == null || !c) return;
-  Object.assign(T.qf, { status: 'global', g: 'curriculum', gs: c.subject, gcu: c.id, gl: l, from3: true }); QS.open = null; renderQuestions(); scrollTo(0, 0); };
 ACTS['q-own3'] = () => { closeModals(); Object.assign(T.qf, { subj: '__list', cu: '', from3: true }); renderQuestions(); scrollTo(0, 0); };
-ACTS['q-bank3'] = () => { Object.assign(T.qf, { status: 'global', g: '', gs: '', gcu: '', gl: null, from3: true }); renderQuestions(); scrollTo(0, 0); };
 ACTS['q-home3'] = () => { Object.assign(T.qf, { status: 'approved', subj: '', cu: '', g: '', gs: '', gcu: '', gl: null, from3: false }); QS.searchOn = false; QS.q = ''; renderQuestions(); scrollTo(0, 0); };
 ACTS['t-q-search'] = () => { QS.searchOn = !QS.searchOn; if (!QS.searchOn) { QS.q = ''; T.qf.level = 'all'; T.qf.type = 'all'; } renderQuestions(); if (QS.searchOn) setTimeout(() => { const i = document.querySelector('.q-q'); if (i) i.focus(); }, 60); };
 ACTS['t-qf-p'] = t => { T.qf[t.dataset.k] = t.dataset.v; renderQuestions(); };
@@ -7778,7 +7335,6 @@ document.addEventListener('input', e => {
     if (w) w.classList.toggle('hide', !hit); }
 });
 ACTS['t-qs'] = t => { T.qf.status = t.dataset.v; T.qf.g = ''; T.qf.gs = ''; T.qf.gcu = ''; T.qf.gl = null; QS.open = null; if (t.dataset.v === 'global') { T.qf.subj = ''; T.qf.cu = ''; } QS.selOn = false; QS.sel.clear(); renderQuestions(); scrollTo(0, 0); };
-ACTS['t-qf'] = t => { T.qf[t.dataset.k] = t.value; renderQuestions(); };
 ACTS['t-q-add-menu'] = () => {
   const here = T.qf.cu && CU.list.find(c => c.id === T.qf.cu);
   modal(`<div class="aw-sheet"><h3>أضف أسئلة كثيرة</h3>${here ? `<div class="aw-from">${esc(here.subject)} · ${gradeAr(here)}</div>` : ''}
@@ -7793,13 +7349,6 @@ ACTS['t-q-more'] = () => sheet('أسئلتي', [
   { act: 'm-run', attrs: 'data-a="t-q-share-all"', icon: 'share', label: 'مشاركة أسئلتي' },
   { act: 'm-run', attrs: 'data-a="t-q-export"', icon: 'download', label: 'تنزيل أسئلتي' }
 ]);
-ACTS['t-q-del-rejected'] = async () => {
-  const n = QS.list.filter(q => q.status === 'rejected').length;
-  if (!n) return toast('لا توجد أسئلة مرفوضة');
-  if (!await ask(`حذف ${n} سؤالاً مرفوضاً نهائياً؟`)) return;
-  const { error } = await sb.from('questions').delete().eq('owner_id', T.user.id).eq('status', 'rejected');
-  if (error) return toast(errMsg(error)); await tQuestions();
-};
 
 /* question form: tap the right answer, segment pickers, save & next */
 function qForm(q){
@@ -8004,13 +7553,6 @@ ACTS['q-clear'] = async t => { let list;
   T.qf.subj = ''; T.qf.cu = null; await tQuestions(); toast('تم');
 };
 /* public bank */
-ACTS['t-q-view'] = () => toast('هذا سؤال من بنك الأسئلة. انسخه إلى أسئلتك لتعدّله.');
-ACTS['t-q-copy'] = async t => {
-  const g = QS.glob.find(x => x.id === t.dataset.id); if (!g) return;
-  const { data, error } = await sb.from('questions').insert({ owner_id: T.user.id, status: 'approved', source: 'copy', qtype: g.qtype, level: g.level, body: g.body, options: g.options, correct_index: g.correct_index }).select().single();
-  if (error) return toast(errMsg(error));
-  QS.list.unshift(data); qDupIndex(); toast('تم النسخ إلى أسئلتك، يمكنك تعديله الآن'); renderQuestions();
-};
 
 /* Excel template / export */
 const QHEAD = ['السؤال', 'أ', 'ب', 'ج', 'د', 'الإجابة الصحيحة', 'المستوى', 'النوع'];
@@ -8240,7 +7782,6 @@ const NWRET = { on: false };
 window.addEventListener('hashchange', () => { if (location.hash.indexOf('#/t/new') !== 0) NWRET.on = false; });
 ACTS['nw-addcls'] = () => { NWRET.on = true; ACTS['c-addsheet'](); };
 ACTS['c-addsheet'] = () => ACTS['t-add-class'](); /* v969 (Khalid «نفذ»): one screen: stage, grade, and how to add the students (photo / Excel / later) */
-ACTS['c-photo'] = () => { AW.cid = null; AW.pick = null; AW.detect = null; closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
 /* v163: the file pickers may not be on the page (class page), so make them when needed */
 function awInput(id, accept, act){ let i = document.getElementById(id); if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = id; i.accept = accept; i.className = 'hide'; i.dataset.change = act; document.body.appendChild(i); } return i; }
 ACTS['aw-photo'] = () => { closeModals(); awInput('awimg', 'image/*', 'aw-img').click(); };
@@ -8429,7 +7970,6 @@ async function awSave(cid, btn){
     toast(n ? `أُضيف ${n} من ${total} طالباً. اضغط «إكمال الإضافة» لإضافة الباقي دون تكرار` : 'تعذّرت الإضافة: ' + errMsg(e));
   }
 }
-ACTS['aw-self'] = () => { AW.pick = AW.cid || (CL.classes.length === 1 ? CL.classes[0].id : null); AW.detect = null; awPick(true); };
 ACTS['aw-self-go'] = async () => {
   const c = CL.classes.find(x => x.id === AW.pick); if (!c) return;
   try { if (!c.self_join) { const code = await rpc('set_self_join', { p_class: c.id, p_on: true }); c.self_join = true; if (typeof code === 'string') c.join_code = code; await tClasses(); }
@@ -8592,7 +8132,6 @@ const rsRank = r => { const l = RS.rows.filter(x => x.cls === r.cls); return r.r
 const rsStu = r => ({ id: r.id, name: r.name, pts: r.pts, rank: r.pts ? rsRank(r) : '—', cls: r.cls });
 ACTS['r-msg'] = t => { const r = RS.rows.find(x => x.id === t.dataset.id); if (r) msgSend([rsStu(r)]); };
 ACTS['r-msg-all'] = () => msgSend(RS.rows.filter(r => r.id).map(rsStu));
-ACTS['r-sort'] = t => { RS.sort = t.dataset.v; renderResults(); };
 document.addEventListener('input', e => {
   if (e.target.id !== 'r-q') return;
   RS.q = e.target.value.trim(); const pos = e.target.selectionStart;
@@ -8611,63 +8150,6 @@ ACTS['r-open'] = t => {
 };
 const LV_AR = { easy: 'السهلة', medium: 'المتوسطة', hard: 'الصعبة' };
 /* pick the gendered form: 'راجعي/راجع' (f/m), 'الطالب/ـة', 'له/ا' */
-function gx(t, g){
-  if (g !== 'm' && g !== 'f') return t;
-  return t.replace(/([\u0600-\u06FF]+)\/(ـ?[\u0600-\u06FF]+)/g, (m, a, b) => {
-    if (b[0] === 'ـ') return g === 'm' ? a : a + b.slice(1);
-    if (b === 'ا') return g === 'm' ? a : a.replace(/ه$/, '') + 'ها';
-    return g === 'f' ? a : b;
-  });
-}
-function buildReport(name, d, g){
-  const pc = (c, t) => t ? Math.round(c * 100 / t) : 0;
-  const acc = pc(d.correct, d.total);
-  const grade = acc >= 85 ? ['متفوّق', '#168A5B'] : acc >= 70 ? ['جيد جداً', '#2F80ED'] : acc >= 55 ? ['جيد', '#8a5a00'] : ['يحتاج دعماً', '#C22E33'];
-  const lv = d.by_level.map(x => ({ n: LV_AR[x.k] || x.k, k: x.k, t: x.t, c: x.c, p: pc(x.c, x.t) }));
-  const sb = d.by_subject.map(x => ({ n: x.k, t: x.t, c: x.c, p: pc(x.c, x.t) }));
-  const ok = a => a.filter(x => x.t >= 3).sort((x, y) => y.p - x.p);
-  const strong = [], weak = [], tips = [];
-  const so = ok(sb), lo = ok(lv);
-  so.filter(x => x.p >= 70).slice(0, 2).forEach(x => strong.push('مادة ' + x.n + ' (' + x.p + '%)'));
-  lo.filter(x => x.p >= 75).slice(0, 2).forEach(x => strong.push('الأسئلة ' + x.n + ' (' + x.p + '%)'));
-  so.slice().reverse().filter(x => x.p < 60).slice(0, 2).forEach(x => { weak.push('مادة ' + x.n + ' (' + x.p + '%)'); tips.push('راجعي/راجع دروس ' + x.n + ' ثم أعيدي/أعد الحل في التدريب المفتوح.'); });
-  lo.slice().reverse().filter(x => x.p < 50).slice(0, 2).forEach(x => { weak.push('الأسئلة ' + x.n + ' (' + x.p + '%)'); tips.push(x.k === 'hard' ? 'ركّزي/ركّز على فهم الأفكار الأعمق قبل السرعة، وجرّبي/جرّب الأسئلة الصعبة تدريباً.' : 'أخطاء في الأسئلة ' + x.n + ' تعني ثغرة في الأساسيات؛ يلزم مراجعة المفاهيم الأولية.'); });
-  const sp = d.avg_secs;
-  let speed = '—';
-  if (sp != null) { speed = sp < 6 ? 'سريع' : sp <= 11 ? 'متوازن' : 'بطيء';
-    if (sp < 6 && acc < 60) { weak.push('التسرّع: إجابات سريعة (' + sp + ' ث) بدقة منخفضة'); tips.push('خذي/خذ ثانية إضافية لقراءة الخيارات كلها قبل الاختيار.'); }
-    else if (sp < 6) strong.push('سرعة عالية (' + sp + ' ث للسؤال)');
-    if (sp > 11) { weak.push('بطء في الإجابة (' + sp + ' ث)'); tips.push('زيادة التدريب المفتوح لرفع سرعة الاسترجاع.'); } }
-  if (d.timeouts && pc(d.timeouts, d.total) >= 10) { weak.push('انتهى الوقت دون إجابة ' + d.timeouts + ' مرة'); tips.push('إذا لم تعرفي/تعرف الإجابة فاختاري/اختر الأقرب بدل ترك الوقت ينتهي.'); }
-  const days = d.by_day; let trend = '';
-  if (days.length >= 4) { const h = Math.floor(days.length / 2), a = days.slice(0, h), b = days.slice(h), f = z => pc(z.reduce((m, x) => m + x.c, 0), z.reduce((m, x) => m + x.t, 0)), da = f(b) - f(a);
-    trend = da >= 8 ? 'في تحسّن ملحوظ (+' + da + '%)' : da <= -8 ? 'تراجع في الفترة الأخيرة (' + da + '%)' : 'مستوى مستقر';
-    if (da >= 8) strong.push('تطوّر مستمر في المستوى'); if (da <= -8) { weak.push('تراجع في الأداء مؤخراً'); tips.push('يُنصح بالتواصل مع الطالب/ـة لمعرفة سبب التراجع وتشجيعه/ا.'); } }
-  if (days.length && days.length < 3) tips.push('المشاركة اليومية المنتظمة تعطي صورة أدق عن المستوى.');
-  if (!tips.length) tips.push(acc >= 85 ? 'مستوى ممتاز: يُقترح إتاحة أسئلة أصعب له/ا أو دور قيادي في الفريق.' : 'استمرّي/استمر على التدريب اليومي للحفاظ على المستوى.');
-  tips.forEach((x, i) => { tips[i] = gx(x, g); });
-  const bar = (n, p, t) => '<div class="rp-bar"><span>' + esc(n) + '</span><i><b style="width:' + p + '%"></b></i><em>' + p + '% · ' + t + '</em></div>';
-  const list = (arr, empty) => arr.length ? '<ul class="rp-ul">' + arr.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<div class="sub">' + empty + '</div>';
-  const text = 'تقرير المستوى: ' + name + '\nالتقدير: ' + grade[0] + ' · الدقة ' + acc + '%\nنقاط القوة: ' + (strong.join('، ') || '—') + '\nنقاط الضعف: ' + (weak.join('، ') || '—') + '\nالتوصيات: ' + tips.join(' | ');
-  return { text, html: `<div class="rp"><div class="rp-head"><b>${esc(name)}</b><span style="background:${grade[1]}">${grade[0]}</span></div>
-    <div class="stats"><div class="stat"><b>${acc}%</b><span>نسبة الإجابات الصحيحة</span></div><div class="stat"><b>${d.total}</b><span>أسئلة</span></div><div class="stat"><b>${sp != null ? sp + ' ث' : '—'}</b><span>${speed}</span></div></div>
-    ${trend ? '<div class="sub center">' + trend + '</div>' : ''}
-    <h4>حسب الصعوبة</h4>${lv.map(x => bar(x.n, x.p, x.c + '/' + x.t)).join('')}
-    ${sb.length > 1 || (sb[0] && sb[0].n !== 'عام') ? '<h4>حسب المادة</h4>' + sb.map(x => bar(x.n, x.p, x.c + '/' + x.t)).join('') : ''}
-    <h4>نقاط القوة</h4>${list(strong, 'لم تتضح بعد (تحتاج 3 أسئلة على الأقل في كل محور).')}
-    <h4>نقاط الضعف</h4>${list(weak, 'لا توجد نقاط ضعف واضحة.')}
-    <h4>توصيات</h4>${list(tips, '')}
-    ${d.wrong.length ? '<h4>آخر الأسئلة الخاطئة</h4>' + d.wrong.map(w => '<div class="rp-w"><b>' + esc(w.q) + '</b><div>✅ ' + esc(w.right) + '</div><div>❌ ' + (w.chosen ? esc(w.chosen) : 'لم يجب') + '</div></div>').join('') : ''}
-    <div class="row rp-acts"><button class="btn" data-act="r-report-pdf">${ic('download')} تنزيل PDF</button><button class="btn soft" data-act="r-report-copy">نسخ الملخص</button></div></div>` };
-}
-ACTS['r-report'] = async t => {
-  const { id, name } = t.dataset; toast('جاري إعداد التقرير…');
-  try {
-    const [d, gq] = await Promise.all([rpc('teacher_student_report', { p_student: id }), sb.from('students').select('gender,classes(gender)').eq('id', id).maybeSingle()]);
-    if (!d || !d.total) { toast('لا توجد جولات رسمية منتهية لهذا الطالب بعد'); return; }
-    const gd = gq.data || {}, r = buildReport(name, d, gd.gender || (gd.classes && gd.classes.gender)); RS.lastText = r.text; RS.lastName = name; RS.lastCls = t.dataset.cls || ''; closeModals(); modal(r.html);
-  } catch (e) { toast('تعذّر تحميل التقرير'); }
-};
 /* student report → PDF (rendered by the browser so Arabic shapes correctly) */
 const H2P = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
 /* 2026-12-07 (Khalid: report PDF «ما قدرنا نجهز الملف»): html2canvas can't read colors the browser computes as color(srgb …) (from color-mix in the CSS) and throws. Before drawing, rewrite those to rgba() inline on the cloned page. */
@@ -8683,26 +8165,6 @@ function rpSplitWords(root){
     n.nodeValue.split(/(\s+|[.:،,؛()%·\/؟?!\-])/).forEach(p => { if (!p) return; if (/^\s+$/.test(p)) f.appendChild(document.createTextNode(p)); else { const s = document.createElement('x-w'); s.textContent = /^[()]+$/.test(p) ? p.replace(/[()]/g, c => c === '(' ? ')' : '(') : p; f.appendChild(s); } });
     n.parentNode.replaceChild(f, n); });
 }
-ACTS['r-report-pdf'] = async t => {
-  const src = t.closest('.rp'); if (!src) return;
-  t.disabled = true; const lbl = t.innerHTML; t.textContent = 'جاري التجهيز…';
-  const wrap = document.createElement('div'); wrap.className = 'rp-pdf-host';
-  const page = document.createElement('div'); page.className = 'rp-pdf'; page.dir = 'rtl';
-  const body = src.cloneNode(true); body.querySelectorAll('.rp-acts,button').forEach(b => b.remove());
-  page.innerHTML = `<div class="rp-pdf-top"><img src="icon-192.png?i=11" alt=""><div><b>تحدي الستين</b><span>تقرير أداء الطالب</span></div><div class="rp-pdf-meta">${RS.lastCls ? esc(RS.lastCls) + '<br>' : ''}${esc(RS.name || '')}<br>${new Date().toLocaleDateString('ar-KW-u-nu-latn', { year: 'numeric', month: 'long', day: 'numeric' })}</div></div>`;
-  page.appendChild(body);
-  page.insertAdjacentHTML('beforeend', `<div class="rp-pdf-foot">المعلم/ـة: ${esc(T.name || '')} · أُعدّ هذا التقرير آلياً من نتائج الجولات الرسمية</div>`);
-  wrap.appendChild(page); document.body.appendChild(wrap); rpSplitWords(page);
-  const file = 'تقرير-' + String(RS.lastName || 'طالب').replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
-  try {
-    await loadScript(H2P);
-    await html2pdf().set({ margin: [8, 8, 10, 8], filename: file, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, useCORS: true, backgroundColor: '#ffffff', onclone: h2cColors }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'avoid-all'] } }).from(page).save();
-    toast('تم تنزيل التقرير');
-  } catch (e) {
-    const pa = document.getElementById('print-area'); pa.innerHTML = ''; pa.appendChild(page.cloneNode(true)); window.print();
-  } finally { wrap.remove(); t.disabled = false; t.innerHTML = lbl; document.querySelectorAll('.html2pdf__overlay, .html2pdf__container').forEach(e => e.remove()); }
-};
-ACTS['r-report-copy'] = () => { navigator.clipboard && navigator.clipboard.writeText(RS.lastText || ''); toast('تم النسخ'); };
 ACTS['t-res-export'] = async () => { await XL();
   const rows = [['الصف', 'الاسم', 'رقم الطالب', 'النقاط', 'الجولات', 'الإجابات الصحيحة', 'نسبة الإجابات الصحيحة %', 'لعب اليوم']].concat(RS.rows.slice().sort((x, y) => y.pts - x.pts).map(r => [r.cls, r.name, r.student_no, r.pts, r.rounds, r.correct, r.rounds ? Math.round(r.correct * 100 / (r.rounds * qPer(r.cls))) : '', r.played_today ? 'نعم' : 'لا']));
   const ws = XLSX.utils.aoa_to_sheet(rows), wb = XLSX.utils.book_new();
@@ -8911,20 +8373,6 @@ ACTS['st-newyear'] = async () => {
 
 /* ---- account page ---- */
 const AC_TITLES = [['', 'بدون'], ['أ.', 'أ.'], ['أستاذ', 'أستاذ'], ['أستاذة', 'أستاذة'], ['د.', 'د.']];
-function accForm(){
-  const st = String(SG('prof_stage') || '').split('|'), sj = mySubjects(), t = SG('prof_title') || '', d = SG('district') || '';
-  const chip = (k, v, l, on, e) => `<button type="button" class="ac-c${on ? ' on' : ''}" data-act="ac-c" data-k="${k}" data-v="${esc(v)}">${e ? `<span>${e}</span>` : ''}${esc(l)}</button>`;
-  return `<form class="ac-f" data-form="ac-save" autocomplete="off">
-    <div class="ac-fd"><label for="ac-n">الاسم</label><input class="input" id="ac-n" name="n" value="${esc(T.name || '')}" maxlength="60" required></div>
-    <div class="ac-fd"><label>اللقب</label><div class="ac-g g5">${AC_TITLES.map(x => chip('t', x[0], x[1], t === x[0])).join('')}</div></div>
-    <div class="ac-fd"><label for="ac-s">المدرسة</label><input class="input" id="ac-s" name="s" value="${esc(SG('school') || '')}" maxlength="80" placeholder="اسم المدرسة"></div>
-    <div class="ac-fd"><label for="ac-p">رقم الجوال</label><div class="ac-ph"><span dir="ltr">+965</span><input class="input" id="ac-p" name="p" type="tel" inputmode="tel" dir="ltr" maxlength="16" value="${esc(String(SG('phone') || '').replace(/^\+965/, ''))}" placeholder="XXXXXXXX"></div><small class="ac-hint">نستخدمه للتواصل معك فقط</small></div>
-    <div class="ac-fd"><label>المرحلة</label><div class="ac-g g4">${OB_STAGES.map(v => chip('st', v, v, st.includes(v))).join('')}</div></div>
-    <div class="ac-fd"><label>المواد</label><div class="ac-g g2">${SUBJECTS.filter(v => v !== 'عام' && v !== 'أخرى').map(v => chip('sj', v, v, sj.includes(v), SUBJ_EMOJI[v] || '📘')).join('')}</div></div>
-    <div class="ac-fd"><label>المنطقة التعليمية</label><div class="ac-g g3">${OB_DIST.map(v => chip('d', v, v, d === v)).join('')}</div></div>
-    <p class="ac-note">المدرسة والمادة واللقب تظهر للطلبة في ملفهم.</p>
-    </form>`;
-}
 function accCard(){
   const tags = [String(SG('prof_stage') || '').split('|').filter(Boolean).join('، '), mySubjects().map(v => (SUBJ_EMOJI_TXT[v] || '📘') + ' ' + v).join('  '), [SG('school'), SG('district')].filter(Boolean).join(' · ')];
   const L = ['المرحلة', 'المواد', 'المدرسة'];
@@ -9021,21 +8469,7 @@ async function acAuto(){
   if (Object.keys(p).every(k => (SG(k) || '') === p[k])) return;
   await saveSettings(p); toast('انحفظ ✓'); const cd = document.querySelector('.ac-card'); if (cd) cd.outerHTML = accCard();
 }
-ACTS['ac-done'] = async () => { await acAuto(); closeModals(); };
-ACTS['ac-c'] = t => { const k = t.dataset.k, g = t.parentElement;
-  if (k === 't' || k === 'd') g.querySelectorAll('.ac-c').forEach(x => x.classList.toggle('on', x === t && (k === 't' || !t.classList.contains('on'))));
-  else t.classList.toggle('on');
-  haptic(); acDirty(); };
 document.addEventListener('change', e => { if (e.target.closest && e.target.closest('.ac-f')) acAuto(); });
-ACTS['ac-save'] = () => ACTS['ac-done']();
-ACTS['ac-save-old'] = async f => {
-  const on = k => [...f.querySelectorAll(`.ac-c.on[data-k="${k}"]`)].map(x => x.dataset.v);
-  const name = f.n.value.trim(); if (!name) return toast('اكتب اسمك');
-  const btn = f.querySelector('.ac-sv'); btn.setAttribute('aria-busy', 'true');
-  if (name !== T.name) { const { error } = await sb.from('teachers').update({ display_name: name }).eq('id', T.user.id); if (error) { btn.removeAttribute('aria-busy'); return toast(errMsg(error)); } T.name = name; }
-  await saveSettings({ prof_title: on('t')[0] || '', school: f.s.value.trim().slice(0, 80), prof_stage: on('st').join('|'), prof_subject: on('sj').join('|'), district: on('d')[0] || '' });
-  btn.removeAttribute('aria-busy'); toast('انحفظ ✓'); closeModals(); rerender();
-};
 async function tAccount(){
   const prov = ((T.user.app_metadata || {}).provider) || 'email';
   const PROV = { email: 'البريد الإلكتروني', google: 'Google', apple: 'Apple' };
@@ -9055,7 +8489,6 @@ async function tAccount(){
     if (el) el.textContent = `${c.count || 0} صفوف · ${s.count || 0} طالب · ${k.count || 0} تحدي شغّال`;
   } catch(e){}
 }
-ACTS['st-school'] = async () => { const v = await ask('اسم المدرسة', { input: SG('school'), placeholder: 'مثال: مدرسة الفيحاء', ok: 'حفظ', danger: false }); if (v == null) return; await saveSettings({ school: v.trim().slice(0, 80) }); rerender(); };
 ACTS['st-del-acc'] = async () => {
   if (!await ask('بينحذف حسابك وكل بياناتك نهائياً وما تقدر ترجعها. اكتب «حذف» للتأكيد.', { input: '', require: 'حذف', ok: 'حذف الحساب', danger: true })) return;
   try { await rpc('delete_my_account', {}); } catch(e){ return toast(errMsg(e)); }
@@ -9094,7 +8527,6 @@ function tRules(){
 ACTS['rl-sc'] = async t => { haptic(); await saveSettings({ scoring: t.dataset.v }); rerender(); };
 ACTS['rl-seg'] = async t => { haptic(); await saveSettings({ [t.dataset.k]: t.dataset.v }); rerender(); };
 ACTS['rl-more'] = () => { RL.more = !RL.more; haptic(); rerender(); };
-ACTS['rl-adv'] = () => { RL.adv = !RL.adv; rerender(); };
 /* ---- question settings (old page, kept for reference; routes now go to tRules) ---- */
 async function tQSet(){
   const qt = SG('qtypes') || ['curriculum', 'general', 'quick'];
@@ -9113,20 +8545,6 @@ ACTS['qs-type'] = async t => {
 };
 
 /* ---- results settings ---- */
-function tRSet(){
-  const sc = SG('scoring'), auto = SG('pts_auto'), lb = optGet('lb');
-  const pe = auto ? 15 : SG('pts_e'), pm = auto ? 30 : SG('pts_m'), ph = auto ? 45 : SG('pts_h');
-  const maxR = Math.round((pe + 2 * pm + ph) * (sc === 'correct' ? 1 : 1 + SG('speed_pct') / 100));
-  const tbk = tbKeys();
-  view('إعدادات النتائج',
-    sGrp('حساب النقاط', [optRow('scoring', 'الطريقة'), swRow({ k: 'pts_auto', re: 1, label: 'تلقائي', sub: 'سهل 15 · متوسط 30 · صعب 45' }),
-      numRow('pts_e', 'سهل', auto), numRow('pts_m', 'متوسط', auto), numRow('pts_h', 'صعب', auto),
-      sc !== 'correct' ? numRow('speed_pct', 'مكافأة السرعة') : '', sc === 'penalty' ? numRow('pen_pct', 'خصم الخطأ') : ''],
-      `أعلى درجة بجولة «متوسط» تقريباً ${maxR} نقطة. التغيير يأثر على الجولات القادمة بس.`) +
-    sGrp('لوحة المتصدرين للطلبة', [optRow('lb', 'اللوحة'), lb === 'top' ? numRow('lb_n', 'عدد المتصدرين') : '',
-      swRow({ k: 'lb_pts', label: 'إظهار نقاط الطلبة الآخرين' }), swRow({ k: 'lb_me', label: 'إظهار ترتيب الطالب دائماً', sub: 'حتى لو مو من الأوائل' }), optRow('names', 'الأسماء في اللوحة')]),
-    'settings', '', '#/t/sg/ch');
-}
 const TBL = { accuracy: ['نسبة الإجابات الصحيحة', 'الأعلى نسبة إجابات صحيحة'], speed: ['السرعة', 'متوسط زمن الإجابات الصحيحة'], rounds: ['المشاركة', 'عدد الجولات الرسمية'], last: ['آخر جولة', 'نقاط آخر جولة لعبها'] };
 function tbKeys(){
   let a = (T.settings || {}).tb;
@@ -9216,9 +8634,7 @@ function tAppear(){
     sGrp('', [tPushCan() ? swRow({ act: 't-push', k: 'tpush', on: tPushOn(), label: 'الإشعارات', sub: 'موافقات · نهاية التحدي · ملخص اليوم' }) : '', swRow({ act: 'ap-ls', k: 'mc_tsnd', on: LS.get('mc_tsnd') === '1', label: 'الأصوات', sub: 'صوت خفيف عند الضغط' })].concat(vib ? [swRow({ act: 'ap-ls', k: 'mc_vib', on: LS.get('mc_vib') === '1', label: 'الاهتزاز', sub: 'اهتزاز خفيف عند الضغط' })] : []), 'تنحفظ على هذا الجهاز بس.'),
     'settings', '', '#/t/settings');
 }
-ACTS['ap-mode'] = t => { LS.set('mc_mode', t.dataset.v); applyMode(); t.parentElement.querySelectorAll('.tick').forEach(x => x.classList.toggle('on', x.parentElement === t)); haptic(); };
 ACTS['ap-fs'] = t => { LS.set('mc_fs', t.dataset.v); applyLook(); t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const f = FONTS.find(x => x[0] === t.dataset.v), d = document.getElementById('ap-demo'); if (d && f) d.style.fontSize = Math.round(16 * f[2]) + 'px'; haptic(); };
-ACTS['ap-ac'] = t => { LS.set('mc_accent', t.dataset.v); applyLook(); t.parentElement.querySelectorAll('.ac-dot').forEach(b => b.classList.toggle('on', b === t)); haptic(); };
 ACTS['ap-ls'] = t => { const on = !t.querySelector('.ios-sw').classList.contains('on'); LS.set(t.dataset.k, on ? '1' : '0'); t.querySelector('.ios-sw').classList.toggle('on', on); haptic(); if (on && t.dataset.k === 'mc_tsnd') tapSound(); };
 function applyLook(){
   const wide = document.body.classList.contains('wide');
@@ -9370,17 +8786,6 @@ function avatarHtml(cls){
   const ini = (T.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(' ');
   return T.avatar ? `<img class="avatar av-img ${cls || ''}" src="${T.avatar}" alt="">` : `<div class="avatar ${cls || ''}">${esc(ini)}</div>`;
 }
-function profileSheet(){
-  modal(`<div class="prof">
-    <button class="prof-av" data-act="av-menu" aria-label="تغيير الصورة">${avatarHtml('prof-big')}<span class="prof-cam">${ic('edit')}</span></button>
-    <button class="link" data-act="av-menu">${T.avatar ? 'تعديل الصورة' : 'إضافة صورة'}</button>
-    <form class="col" data-form="t-save-name" style="width:100%"><div class="set-grp">
-      <label class="set-row"><span class="grow" style="flex:0 0 auto;color:var(--muted)">الاسم</span><input class="prof-in" name="name" value="${esc(T.name)}" required maxlength="60"></label>
-      <div class="set-row"><span style="color:var(--muted)">البريد</span><span class="grow" dir="ltr" style="text-align:left;color:var(--muted)">${esc(T.user.email || '')}</span></div></div>
-      <button class="btn" type="submit">حفظ الاسم</button></form>
-    <div class="set-grp" style="width:100%"><button class="set-row" data-act="st-pass"><span class="set-ic" style="background:#8E8E93">${ic('gear')}</span><span class="grow">تغيير كلمة المرور</span><span class="set-chev">${ic('back')}</span></button></div>
-    <input type="file" id="av-file" accept="image/*" class="hide" data-change="av-chosen"></div>`);
-}
 ACTS['st-profile'] = () => go('#/t/account');
 /* profile icon menu (every teacher screen) */
 /* v484 (Khalid: «نافذة تحت الأيقونة» not a bottom sheet): small menu that drops from the avatar */
@@ -9405,12 +8810,6 @@ ACTS['tm-to-t'] = () => { if (admMode()) go('#/t/home'); };
 ACTS['tm-to-a'] = () => { if (!admMode()) go('#/t/admin'); };
 ACTS['tm-go'] = t => { const a = t.dataset.a; tmClose(); closeModals(); setTimeout(() => ACTS[a](t), 30); };
 ACTS['tm-settings'] = () => go('#/t/settings');
-ACTS['go-qset'] = () => go('#/t/qset');
-ACTS['go-rset'] = () => go('#/t/rset');
-ACTS['rs-pick'] = async t => {
-  await saveSettings({ [t.dataset.k]: t.dataset.v });
-  t.parentElement.querySelectorAll('.tick').forEach(x => x.classList.toggle('on', x.parentElement === t));
-};
 /* ---- question settings: curricula library + defaults ---- */
 const STAGE_AR = { primary: 'ابتدائي', middle: 'متوسط', secondary: 'ثانوي', university: 'جامعة' };
 const STAGE_GRADES = { primary: [1, 2, 3, 4, 5], middle: [6, 7, 8, 9], secondary: [10, 11, 12], university: [1, 2, 3, 4] };
@@ -9421,7 +8820,6 @@ async function loadCurricula(force){
   const { data, error } = await sb.from('curricula').select('*').order('stage').order('grade').order('subject');
   if (error) throw error; CU.list = data; CU.loaded = true; return data;
 }
-function cuName(c){ if (!c) return ''; const g = c.grade ? (c.stage === 'university' ? ' · السنة ' + c.grade : ' · الصف ' + c.grade) : ''; return `${c.subject} · ${STAGE_AR[c.stage]}${g}${c.title ? ' · ' + c.title : ''}`; }
 function cuOptions(sel, emptyLabel){
   const subs = [...new Set(CU.list.map(c => c.subject))];
   return `<option value="">${emptyLabel || 'بدون منهج محدد'}</option>` + subs.map(s => `<optgroup label="${esc(s)}">${CU.list.filter(c => c.subject === s).map(c => `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>${STAGE_AR[c.stage]} · ${gradeAr(c)}${c.title ? ' · ' + esc(c.title) : ''}${c.owner_id ? '' : ' (عام)'}</option>`).join('')}</optgroup>`).join(''); }
@@ -9446,7 +8844,6 @@ function cuForm(c){
     ${c.id ? `<button type="button" class="btn danger" data-act="cu-del" data-id="${c.id}">${ic('trash')} حذف المنهج</button>` : ''}</form>`);
 }
 function cuGrades(stage, sel){ return `<button type="button" class="${!sel ? 'on' : ''}" data-act="cu-grade" data-v="">الكل</button>` + STAGE_GRADES[stage].map(g => `<button type="button" class="${sel === g ? 'on' : ''}" data-act="cu-grade" data-v="${g}">${g}</button>`).join(''); }
-ACTS['cu-add'] = () => { CU.fromQ = false; cuForm(); };
 ACTS['q5-empty'] = t => { CU.preS = t.dataset.s; ACTS['q5-newsubj'](); };
 ACTS['q5-newsubj'] = async () => { const r = await sb.from('classes').select('name,stage,archived'); CU.cls = (r.data || []).filter(c => !c.archived); CU.fromQ = true; cuForm(); };
 // v145: «مادة جديدة» from the questions page shows only the teacher's subjects and the grades of his classes
@@ -9475,7 +8872,6 @@ function cuNewQ(subjOpts){
 }
 ACTS['cu-more'] = t => { t.classList.add('hide'); t.parentElement.querySelector('.cu-rest').classList.remove('hide'); };
 ACTS['cu-cg'] = t => { CU.form.stage = t.dataset.s; CU.form.grade = t.dataset.g ? +t.dataset.g : null; t.parentElement.querySelectorAll('[data-act=cu-cg]').forEach(b => b.classList.toggle('on', b === t)); };
-ACTS['cu-open'] = t => { const c = CU.list.find(x => x.id === t.dataset.id); if (!c) return; if (!c.owner_id) return toast('هذا منهج عام، تقدر تستخدمه في التحديات'); cuForm(c); };
 ACTS['cu-subj'] = t => { CU.form.subject = t.dataset.v; t.closest('.lv-chips').querySelectorAll('[data-act=cu-subj]').forEach(b => b.classList.toggle('on', b === t)); document.getElementById('cu-custom').classList.toggle('hide', t.dataset.v !== ''); if (!t.dataset.v) document.getElementById('cu-custom').focus(); };
 ACTS['cu-stage'] = t => { CU.form.stage = t.dataset.v; CU.form.grade = null; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); document.getElementById('cu-grade').innerHTML = cuGrades(t.dataset.v, null); };
 ACTS['cu-grade'] = t => { CU.form.grade = t.dataset.v ? Number(t.dataset.v) : null; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); };
@@ -9495,7 +8891,6 @@ ACTS['cu-del'] = async t => {
   const { error } = await sb.from('curricula').delete().eq('id', t.dataset.id);
   if (error) return toast(errMsg(error)); closeModals(); await tQSet();
 };
-ACTS['st-mode'] = () => modal(`<h3>المظهر</h3>${modeSeg()}<p class="sub" style="margin-top:10px">«تلقائي» يتبع إعداد جهازك.</p>`);
 function avFile(){ let i = document.getElementById('av-file'); if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = 'av-file'; i.accept = 'image/*'; i.className = 'hide'; i.dataset.change = 'av-chosen'; document.body.appendChild(i); } i.value = ''; return i; }
 ACTS['av-menu'] = () => {
   if (!T.avatar) return avFile().click();
@@ -9574,7 +8969,6 @@ ACTS['crop-save'] = async t => {
   if (error) { t.disabled = false; return toast(errMsg(error)); }
   T.avatar = url; closeModals(); rerender(); toast('تم حفظ الصورة');
 };
-ACTS['st-name'] = () => modal(`<h3>الاسم</h3><form class="col" data-form="t-save-name"><div class="field"><input class="input" name="name" value="${esc(T.name)}" required maxlength="60"></div><p class="sub">يظهر هذا الاسم للطلبة في صفحة التسجيل عبر الرابط.</p><button class="btn" type="submit">حفظ</button></form>`);
 ACTS['st-pass'] = () => modal(`<h3>تغيير كلمة المرور</h3><form class="col" data-form="st-pass-save"><div class="field"><label for="np">كلمة المرور الجديدة</label><input class="input" id="np" name="p1" type="password" minlength="6" required dir="ltr"></div>
   <div class="field"><label for="np2">تأكيد كلمة المرور</label><input class="input" id="np2" name="p2" type="password" minlength="6" required dir="ltr"></div><button class="btn" type="submit">حفظ</button></form>`);
 ACTS['st-pass-save'] = async f => {
@@ -9595,19 +8989,6 @@ ACTS['st-install'] = () => modal(`<h3>تثبيت التطبيق</h3><div class="
   <div class="set-row"><span class="set-ic" style="background:#2F80ED">3</span><span class="grow">اختر «إضافة إلى الشاشة الرئيسية»</span></div></div>
   <p class="sub">في أندرويد: من قائمة Chrome ⋮ اختر «تثبيت التطبيق». يتحدّث التطبيق تلقائياً بعد التثبيت.</p></div>`);
 ACTS['st-privacy'] = () => modal(`<h3>الخصوصية</h3><div class="col"><p>نحفظ فقط اسم الطالب ورقمه ونتائجه داخل التحدي ورقم الهاتف إن أضفته لإرسال الرمز عبر واتساب. لا نجمع بريداً أو صوراً للطلبة.</p><p>يمكنك حذف أي طالب أو صف في أي وقت، فتُحذف بياناته ونتائجه نهائياً.</p><p class="sub">بيانات كل معلم/ـة لا يراها غيره.</p><a class="btn soft" href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية كاملة</a></div>`);
-ACTS['st-export'] = async () => {
-  toast('جارٍ تجهيز الملف...');
-  try {
-    const [c, s] = await Promise.all([sb.from('classes').select('*').order('created_at'), sb.from('students').select('*').order('created_at')]);
-    if (c.error) throw c.error; if (s.error) throw s.error;
-    const res = await Promise.all(c.data.map(x => rpc('teacher_class_results', { p_class: x.id }).catch(() => [])));
-    const byId = {}; c.data.forEach(x => byId[x.id] = x.name);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['الصف', 'الاسم', 'رقم الطالب', 'الرمز']].concat(s.data.map(x => [byId[x.class_id], x.name, x.student_no, x.code]))), 'الطلبة');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['الصف', 'الاسم', 'رقم الطالب', 'النقاط', 'الجولات', 'الصحيحة']].concat(res.flatMap((r, i) => r.map(x => [c.data[i].name, x.name, x.student_no, x.pts, x.rounds, x.correct]))), 'النتائج'));
-    XLSX.writeFile(wb, 'بيانات-تحدي-الدقيقة.xlsx');
-  } catch(e){ toast(errMsg(e)); }
-};
 /* v1078 (Khalid «فعلت البصمة وما يطلع»): Face ID login could only be turned on from the one-time offer after a password login; once refused (or after «قفل التطبيق بالوجه», a different thing) there was no way back. */
 ACTS['st-bio-on'] = async () => {
   if (!(await bioAvail())) return toast('فعّل ' + bioNm() + ' من إعدادات الجهاز أول');
@@ -9619,12 +9000,6 @@ ACTS['st-bio-on'] = async () => {
 };
 ACTS['st-bio-off'] = async () => { if (await ask('تدخل بكلمة المرور مثل قبل.', { title: 'إيقاف ' + bioNm() + '؟', ok: 'إيقاف' })) { await bioOff(); LS.set('mc_bio_no', '1'); toast('انوقف'); tAccount(); } };
 ACTS['st-logout-ask'] = async () => { if (await ask('تسجيل الخروج من الحساب؟')) ACTS['t-logout'](); };
-ACTS['t-save-name'] = async f => {
-  const name = f.name.value.trim();
-  const { error } = await sb.from('teachers').update({ display_name: name }).eq('id', T.user.id);
-  if (error) return toast(errMsg(error));
-  T.name = name; closeModals(); toast('تم الحفظ'); if (/settings|account/.test(location.hash)) rerender();
-};
 
 /* ======================================================
    ROUTER
@@ -9745,7 +9120,6 @@ ACTS['jn-go'] = async t => {
   } catch(e){ const box = document.getElementById('jerr'), dt = String(e && e.message || '').match(/device_taken:(.+)/);
     if (box) box.innerHTML = dt ? `<div class="err jn-dt" role="alert"><b>هذا الجهاز دخل قبل باسم «${esc(dt[1].trim())}»</b>إذا كان غلط، قول لمعلمك يصلحه.</div>` : '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; t.disabled = false; t.textContent = 'نعم صح ✓'; }
 };
-ACTS['j-go'] = () => { location.hash = '#/s'; };
 
 function studentRoute(){
   document.body.classList.remove('wide');
@@ -10092,7 +9466,6 @@ ACTS['bd-spin'] = () => { if (BD.spin) return; BD.spin = true; const g = BD.gen,
 ACTS['bd-play'] = () => { BD.st = 'q'; bdQ(); };
 ACTS['bd-again'] = () => ACTS['bd-start']();
 function bdPick(ti){ const t = BD.teams[ti == null ? BD.turn : ti]; let left = t.m.filter(x => !t.used.includes(x.id)); if (!left.length) { t.used = []; left = t.m; } const w = left[Math.floor(Math.random() * left.length)]; t.used.push(w.id); BD.who = w; }
-ACTS['bd-dice'] = () => { if (BD.ans != null) return; bdPick(bdNow()); const e = document.querySelector('.bd-pick'); if (e) { e.textContent = BD.who.n; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } haptic(); };
 function bdSecs(){ return BD_LV[BD.lv][1] + 5; }
 function bdNextQ(){ BD.q = BD.qs[BD.qi % BD.qs.length]; BD.qi++; BD.cut = []; }
 function bdQ(){
@@ -10199,7 +9572,7 @@ const pkOpen = i => pkLvl() >= PK[i][3];
     nm.querySelector('.kw-st').innerHTML = '';
     nm.querySelector('.kw-hint').innerHTML = op ? '' : '🔒 تنفتح عند المستوى <b>' + PK[i][3] + '</b> · مستواك ' + pkLvl();
     const go = document.querySelector('.ar-go.kwg'); if (go) { go.dataset.s = 'isl:' + KW_K[i]; go.classList.toggle('pk-lk', !op); } }; }
-{ const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('kw') && t.classList.contains('front')) { const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (i >= 0 && !pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]); } return _a(t); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
+{ const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('kw') && t.classList.contains('front')) { const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (i >= 0 && !pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]); } return _a(t); };  }
 { const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
     if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) { if (t.dataset) delete t.dataset.paid; return _p(t); }
     if (!pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]);
