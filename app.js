@@ -936,14 +936,14 @@ const S_LN = { home: ic('home'), lb: ic('trophy'), bd: ic('star'), me: ic('user'
 /* v612: the old tab bar never leaves the page while switching tabs (detaching it made iOS repaint the icons = blink) */
 function sPut(html){ const old = $app.querySelector(':scope > .s-nav'); const tp = document.createElement('template'); tp.innerHTML = html; const nw = [...tp.content.children].find(e => e.classList.contains('s-nav'));
   const ob = old ? old.querySelectorAll('button') : [], nb = nw ? nw.querySelectorAll('button') : [];
-  if (!old || !nw || ob.length !== nb.length) { $app.innerHTML = html; return; }
+  if (!old || !nw || ob.length !== nb.length) { $app.innerHTML = html; { setTimeout(nb3Draw, 0); return; } }
   let k = 0; nb.forEach((b, j) => { const on = b.classList.contains('on'); if (on) k = j; ob[j].classList.toggle('on', on); ob[j].classList.remove('hover'); if (on) ob[j].setAttribute('aria-current', 'page'); else ob[j].removeAttribute('aria-current'); });
   nw.remove();
   /* v622: keep the top bar (character + bell) too when it is unchanged, so the picture doesn't flash */
   const ot = $app.querySelector(':scope > .s-top'), nt = [...tp.content.children].find(e => e.classList.contains('s-top'));
   const keepTop = ot && nt && ot.querySelector('.s-meav') && nt.querySelector('.s-meav') && ot.querySelector('.s-meav').innerHTML === nt.querySelector('.s-meav').innerHTML;
   if (keepTop) nt.remove();
-  [...$app.childNodes].forEach(n => { if (n !== old && !(keepTop && n === ot)) n.remove(); }); $app.insertBefore(tp.content, keepTop ? ot : old); lensMove(old, k); }
+  [...$app.childNodes].forEach(n => { if (n !== old && !(keepTop && n === ot)) n.remove(); }); $app.insertBefore(tp.content, keepTop ? ot : old); lensMove(old, k);  setTimeout(nb3Draw, 0); }
 const S_OUT = () => '<button class="avatar av-btn s-out" data-act="s-logout-ask" aria-label="خروج">' + ic('logout') + '</button>'; /* v542 (Khalid): logout = door icon top-left on every student screen; v556: inside fixed top bar .s-top (same place on every tab, content scrolls under it) */
 function sNav(cur){ const TB = S.solo ? ['lb', 'ar', 'me'] : S_TABS, i = Math.max(0, TB.indexOf(cur)), p = S.navPrev == null ? i : S.navPrev; S.navPrev = i;
   setTimeout(() => requestAnimationFrame(() => lensMove(document.querySelector('.s-nav'), i)), 20);
@@ -1073,7 +1073,7 @@ ACTS['ar-emo'] = t => { const r = AR.r; if (!r || !(r.emoN > 0)) return; r.emoN-
   if (r.emoN <= 0) document.querySelectorAll('#ar-emo button[data-k]').forEach(b => { b.disabled = true; });
   rpc('arena_emote', { p_token: S.token, p_round: r.round, p_k: t.dataset.k, p_t: AR.lock ? 0.5 : Math.round((performance.now() - (AR.q0 || 0)) / 100) / 10 }).catch(() => {}); };
 /* the dial: 60 ticks = 60 levels, the red hand is where you are; gates mark where 4 and 6 questions open */
-async function arHome(){
+async function arHome(){ try {
   if (document.getElementById('sp-ov')) return; /* beta 1235e8: a Kuwait challenge is on screen; redrawing the islands would bump AR.gen and freeze its countdown */
   S.tab = 'ar'; const g = ++AR.gen; clearTimeout(AR.ot); AR.tm = null;
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
@@ -1083,7 +1083,7 @@ async function arHome(){
   try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); try { LS.set(hk, JSON.stringify(AR.h)); } catch(e){} }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', sErrHtml(e, 's-tab', ' data-t="ar"')); return; }
   if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); setTimeout(champsPop, 1500); /* v629: same data → keep the screen as is */ /* v516 (Khalid): no «صورتك» sheet when the student already picked a character and the class is boys or girls */ const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
-}
+} finally { setTimeout(kwResume, 600); /* a Kuwait match left open comes back */ } }
 /* the green dot counts who is here right now (searching or inside a round); refreshed every 8s without redrawing the page */
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
   /* beta 1235e7 (Khalid «فيه بطء»): the islands screen is now the main screen, and this check asked the server every 8s (80+ calls an hour) even with nothing on screen to update: skip while hidden or when no «now» counter is shown */
@@ -1128,10 +1128,10 @@ const KW_FX = [
   '<span class="kp kp-fl"><img src="img/ar/kw/flamingo.webp?v=1" alt="" draggable="false"></span>'];
 /* v923 (Khalid chose «بنقاط الكويت بس» 2026-12-01): Kuwait islands, titles and promotions follow points from Kuwait rounds only (arena_home.kpts = subject '*'); the overall level stays in h.lvlAll */
 function arLvl(p){ let n = 1, lo = 0, c = 100; for (;;) { c = 100 + 10 * (n - 1); if (n >= 60 || p < lo + c) break; lo += c; n++; } return { n, into: Math.min(Math.max(p - lo, 0), c), need: c, stars: n >= 60 ? Math.floor(Math.max(0, p - lo - c) / 1000) : 0 }; }
-function arH(h){ if (h && h.kpts != null && h.lvl) { h.lvlAll = h.lvl; h.lvl = arLvl(+h.kpts || 0); }
-  if (h && h.iprog && h.lvlAll) { let i = KW_K.findIndex(k => { const p = h.iprog['isl:' + k]; return p && p[0] < p[1]; }); const p = i >= 0 ? h.iprog['isl:' + KW_K[i]] : null; h.lvl = i < 0 ? { n: 61, into: 1, need: 1, stars: 0 } : { n: KW[i][1], into: p[0], need: p[1], stars: 0 }; } /* v1129 (Khalid «نفذ 75», cap 60): Kuwait islands open by questions known (iprog), h.lvl.n = first level of the current island so kwCur() keeps working */
+function arH(h){ if (h && h.kpts != null && h.lvl) h.lvlAll = h.lvl;
   /* v1188: a solo player's older study-only grade (mc_st_g) becomes the one grade once */
   try { const lg = +LS.get('mc_st_g') || 0; if (h && S.solo && lg && lg !== h.grade && !LS.get('mc_gsync')) { LS.set('mc_gsync', '1'); h.grade = lg; rpc('solo_set_grade', { p_token: S.token, p_grade: lg }).catch(() => {}); } } catch (e) {}
+  if (h && h.lvlAll) h.lvl = Object.assign({}, h.lvlAll); /* the island ring shows the overall level */
   return h; }
 /* v1129: island progress [known, need, total] from arena_home.iprog; ipBar = bar + «عرفت X من Y سؤال» */
 const ipr = s => { const h = AR.h || {}; return h.iprog && h.iprog[s] || null; };
@@ -1205,7 +1205,17 @@ var ktPromo;
 ACTS['ar-soon'] = () => toast('قريباً إن شاء الله');
 /* v650 (Khalid): islands are only for looking; the red «العب» is the one button */
 /* v831 (Khalid): no play button on island screens; tap a side island to turn it to the front, tap the front island to play */
-ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.contains(t) || performance.now() - (o.__mv || 0) < 250) return;
+ACTS['ar-isl'] = t => {
+  /* Kuwait 3-island ring */
+  { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('k3') && o.contains(t)) {
+      if (performance.now() - (o.__mv || 0) < 250) return;
+      const j = +t.dataset.j;
+      if (!t.classList.contains('front')) { o.__to = j; return; }
+      if (j === 3) return k3ClsGo();
+      const go = document.querySelector('.ar-go.kwg');
+      if (go) ACTS['ar-play'](go);
+      return; } }
+   const o = document.getElementById('ar-orb'); if (!o || !o.contains(t) || performance.now() - (o.__mv || 0) < 250) return;
   const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (!t.classList.contains('front')) { o.__to = i; return; }
   if (o.classList.contains('kw') && AR.h && AR.h.lvl.n <= 60 && i > kwCur(AR.h.lvl.n)) { const pv = ipr('isl:' + KW_K[i - 1]), l = pv ? Math.max(0, pv[1] - pv[0]) : 0; return toast(pv && i === kwCur(AR.h.lvl.n) + 1 ? '🔒 جاوب صح على ' + l + ' ' + (l === 1 ? 'سؤال' : l === 2 ? 'سؤالين' : l <= 10 ? 'أسئلة' : 'سؤال') + ' بعد في ' + KW[i - 1][0] + ' وتنفتح' : '🔒 تنفتح بعد جزيرة ' + KW[i - 1][0]); }
   if (t.classList.contains('lk')) return toast('🔒 تنفتح بعد جزيرة ' + t.dataset.h);
@@ -1400,10 +1410,15 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  return '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
+  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=1" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
+  /* solo player: «صفّي» world shows the lock */
+  const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
+    const at = h.indexOf('data-i="' + i + '"'); if (at < 0) return h; const st = h.lastIndexOf('<button', at), en = h.indexOf('</button>', at);
+    const b = h.slice(st, en).replace('class="ar-isl wd-i', 'class="ar-isl wd-i cls-lk'), e2 = b.lastIndexOf('</span>');
+    return h.slice(0, st) + b.slice(0, e2) + K3_LOCK + b.slice(e2) + h.slice(en);
 }
-function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
+function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (nm && nm.classList.contains('wd-nm')) { let d = nm.querySelector('.wd-dots'); if (!d) { d = document.createElement('span'); d.className = 'wd-dots'; nm.appendChild(d); } d.innerHTML = WD.map((x, j) => '<i' + (j === i ? ' class="on"' : '') + '></i>').join(''); } /* worlds screen page dots */ if (!nm || !AR.h) return; const w = WD[i], h = AR.h; AR.wf = i;
   /* v1230 (Khalid 2026-12-05 «نخلي الباقي بس بدون اسم»): worlds being reworked stay on the orbit, locked, without their name */
   nm.querySelector(':scope > b').textContent = w.soon ? 'عالم جديد' : w.n;
   if (w.soon) { nm.querySelector('.wd-inf').textContent = '🔒 قريباً'; const pl0 = nm.querySelector('.ar-pill'); if (pl0) pl0.hidden = true; const g0 = document.querySelector('.ar-go.wd'); if (g0) { g0.classList.add('off'); g0.querySelector('span').textContent = 'قريباً'; } return; }
@@ -1741,6 +1756,19 @@ function wtCard(k){ const a = avCur(), tt = avTitle(), f = ktG() === 'g';
 /* v898 layout-jump fix: width/height of img/ar/kw/i1..i9.webp, so the search screen reserves the island's height before it loads */
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
+  /* Kuwait islands: the card with the island's 3 prices */
+  { const i = kwIx(t.dataset && t.dataset.s);
+    if (!(i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid)) {
+      const j = t.dataset.j != null && t.dataset.j !== '' ? +t.dataset.j : Math.floor(i / 3), lkI = !k3Open(j);
+      const bal = PL.bal != null ? PL.bal : 0, isl = KW3[j], pl = '<img src="img/mg/pearl.webp?v=1" alt="">';
+      const cards = [0, 1, 2].map(k => { const pi = j * 3 + k, p = PK[pi], op = pkLvl() >= PK[pi][3], low = op && bal < p[1];
+        return '<div class="k3c' + (op ? '' : ' lk') + '"><span class="k3p">' + pl.repeat(k + 1) + '</span><small>التكلفة</small><b>' + p[1] + '</b><small>الجائزة</small><b class="w">' + p[2] + '</b>' +
+          (op ? (low ? '<button class="k3b low" data-act="k3-low">ما يكفي</button>' : '<button class="k3b" data-act="pk-go" data-i="' + pi + '">العب</button>') : '<span class="k3b">مستوى ' + PK[pi][3] + '</span>') + '</div>'; }).join('');
+      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p>' + (lkI ? '<p class="k3-lkh">🔒 تنفتح عند المستوى <b>' + PK[j * 3][3] + '</b> · مستواك ' + pkLvl() + '</p>' : '') + '<div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
+      const m = document.querySelector('.k3m'), bk = m && m.closest('.modal-back');
+      if (bk) bk.classList.add('mc');
+      return; }
+    if (t.dataset) delete t.dataset.paid; }
   if (AR.w === 'cur' && stOn() && t.classList && t.classList.contains('ar-go') && !S.kwd && !S.demo) { const s0 = t.dataset.s; if (!stGet(s0).g && stpG()) stSet(s0, { g: stpG(), l: [] }); if (!stGet(s0).g) return ACTS['cws-ls']({ dataset: { s: s0 } }); const c0 = stCur(s0); return stPlay(s0, c0.g, c0.l); } /* v1116: «مذاكرة» switch on */
   if (AR.w === 'cur' && !t.dataset.ok && rvIntro(t)) return;
   if (t.classList.contains('off')) return toast('قريباً إن شاء الله');
@@ -1944,6 +1972,11 @@ function ipNews(r, k0){ if (!r || r.study || S.kwd || S.demo || k0 == null || !S
     el.innerHTML = (d ? '<b>+' + d + '</b> ' + (d === 1 ? 'سؤال جديد عرفته' : d === 2 ? 'سؤالين جداد عرفتهم' : 'أسئلة جديدة عرفتها') + (done || !nx ? '' : ' · ') : '') + (done ? (k0 < p[1] && nx ? ' · انفتحت <b>' + esc(nx) + '</b> 🎉' : '') : nx ? ipLeft(p, nx) : '');
     if (!el.textContent.trim()) return; const hero = box.querySelector('.ar-rhero, .sr2-chip, h1'); if (hero && hero.parentNode) hero.parentNode.insertBefore(el, hero.nextSibling); else box.prepend(el); }).catch(() => {}); }
 function arResult(sm){
+  /* Kuwait pearl ticket: settle the prize for this round */
+  { const tk = PL.tk, r = AR.r;
+    if (tk && r && r.round && !r.prac && kwIx(r.subject) === tk.i) { PL.tk = null;
+      rpc('pearl_settle', { p_token: S.token, p_ticket: tk.id, p_round: r.round }).then(x => { if (!x || !x.ok) return; PL.bal = x.bal; pearlChip();
+        if (x.got > 0) setTimeout(() => toast((x.status === 'won' ? 'كسبت ' : 'رجعت لك ') + x.got + ' لؤلؤة 🎉'), 1200); }).catch(() => {}); } }
   { const r0 = AR.r, p0 = r0 && r0.subject && ipr(r0.subject); if (p0) setTimeout(() => ipNews(r0, p0[0]), 0); }
   const r = AR.r, g = ++AR.gen, b = sm.before, a = sm.after, SEG = 14, f0 = Math.round(b.into / b.need * SEG), f1 = sm.up ? SEG : Math.round(a.into / a.need * SEG);
   r.done = true;
@@ -2112,7 +2145,7 @@ function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null 
   o += '<div class="s-me-pl"><button data-act="s-tab" data-t="bd">' + (st ? 'سلسلتك ' + meDays(st) : 'ابدأ سلسلتك اليوم') + '</button>' +
     (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
   return o; }
-ACTS['s-tab'] = async t => { const k = t.dataset.t; if (!S.home) return;
+ACTS['s-tab'] = async t => { const k = t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
   if (S.solo && k === 'me') return soloMe();
@@ -9488,18 +9521,23 @@ async function pearlCheck(){ if (!S.token || S.demo) return;
 /* beta (Khalid 2026-12-06): no auto popup; the chip turns into a wobbling shell when the gift is ready, tap to open */
 function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play'));
-  document.body.classList.toggle('pl-on', !!on && !PL.fly); if (!on) { if (c) c.hidden = true; plGift(); return; }
+  document.body.classList.toggle('pl-on', !!on && !PL.fly); if (!on) { if (c) c.hidden = true; plGift(); { nb3Draw(); return; } }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
   c.hidden = false; c.innerHTML = '<img class="pl-ic pl-wl" src="img/mg/wallet.webp?v=1" alt="" aria-hidden="true" draggable="false"><b>' + PL.bal + '</b>'; /* Khalid 2026-12-07: wallet = open shell with a pearl (gift stays a closed shell) */ plPos(c); if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
-}
+ nb3Draw(); }
 /* beta: chip sits right of the notification bell when there is one (bell moves with screen width), else aligned with the bell's column; shell button right of the chip */
 function plPos(c){ /* Khalid 2026-12-06: counter + shell on the RIGHT, away from the bell */
   const R = Math.max(14, window.innerWidth / 2 - 224) + 10; /* Khalid 2026-12-07 (result screen, counter jumped to the right): inside a Kuwait challenge the pearls sit on the LEFT too, right after the ✕ / sound buttons */
   { const tl = document.querySelector('#sp-ov:last-of-type .kw-tl') || document.querySelector('#sp-ov .kw-tl'); if (tl && tl.offsetParent !== null) { const q = tl.getBoundingClientRect(); c.style.right = 'auto'; c.style.left = Math.round(q.right + 22) + 'px'; c.style.top = Math.round(q.top + Math.min(q.height, 44) / 2 - 16) + 'px'; c.classList.add('pl-l', 'pl-ov'); plGPos(R); return; } c.classList.remove('pl-ov'); c.style.top = ''; } if ((typeof NB3 !== 'undefined') && document.body.classList.contains('nb3')) { c.style.right = 'auto'; c.style.left = Math.round(R) + 'px'; c.classList.add('pl-l'); } /* Khalid 2026-12-07: pearls always top-left; the right slot = my picture + level (islands) or back (inner pages) */ else { c.style.left = 'auto'; c.style.right = Math.round(R) + 'px'; c.classList.remove('pl-l'); } /* Khalid 2026-12-07 👍: inner pages = back button top-right, pearls top-left */
   plGPos(R); }
 /* beta (Khalid 2026-12-07 «ما نخلي المحارة هني»): shell button sits bottom-right just above the tab bar */
-function plGPos(R){ const g = document.getElementById('pl-gift'); if (!g || g.hidden) return; if (R == null) R = Math.max(14, window.innerWidth / 2 - 224) + 10;
+function plGPos(R){ const g0 = document.getElementById('pl-gift'); if (g0 && !g0.hidden) { const g = g0; if (R == null) R = Math.max(14, window.innerWidth / 2 - 224) + 10;
   const nv = document.querySelector('.s-nav'), nt = nv && nv.offsetParent ? nv.getBoundingClientRect().top : 0, t = nt > 0 ? nt : window.innerHeight - 18 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) || 0); g.style.left = 'auto'; g.style.right = Math.round(R) + 'px'; g.style.top = Math.round(t - 60 - 12) + 'px'; }
+  /* islands screen: the chest sits on the line of المراكز / شاراتي */
+  { const sd = document.querySelector('#nb3:not([hidden]) .nb3-side'), pc = document.getElementById('pl-chip'); if (sd) { const pr = pc && !pc.hidden && innerWidth > innerHeight ? (pc.querySelector('.pl-ic') || pc).getBoundingClientRect() : null; sd.style.left = pr && pr.width ? Math.round(pr.left) + 'px' : ''; } } const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
+    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main')) { if (g) g.classList.remove('nb3-al'); return; }
+    const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
+    g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); }
 /* beta (Khalid 2026-12-06, like the gift button in a known Kuwaiti game): round shell button fixed bottom-left above the nav, home tab only; glows when ready, countdown when not */
 function plGift(){ let g = document.getElementById('pl-gift');
   const on = S.token && PL.bal != null && /^#\/s/.test(location.hash || '#/s') && !document.querySelector('.play') && document.querySelector('.s-nav');
@@ -9545,20 +9583,12 @@ ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.cl
 /* beta (Khalid 2026-12-06): Kuwait islands = 3 challenge types x 3, entry fee + prize in pearls, open by player level (overall 1-60). Server sql/pearls_kw.sql (pearl_enter / pearl_settle). Mirrors private.pearl_kw_cfg. */
 /* v1261 (Khalid 2026-12-07): [type, fee, prize, unlock level] */
 const PK = [['speed', 50, 70, 1], ['speed', 100, 150, 4], ['speed', 350, 550, 16], ['grid', 120, 170, 8], ['grid', 250, 400, 19], ['grid', 400, 640, 25], ['split', 300, 450, 13], ['split', 550, 900, 29], ['split', 800, 1200, 36]];
-const PK_T = { speed: '⚡ تحدي السرعة', grid: '⭕ شبكة الجزيرة', split: '⏱️ الدقيقة المقسومة' }, PK_D = ['سهلة', 'متوسطة', 'صعبة'];
+const PK_T = { speed: '⚡ تحدي السرعة', grid: '⭕ شبكة الجزيرة', split: '⏱️ الدقيقة المقسومة' };
 const pkLvl = () => { const h = AR.h || {}; return (h.lvlAll && h.lvlAll.n) || (h.lvl && h.lvl.n) || 1; };
-const pkOpen = i => pkLvl() >= PK[i][3];
-{ const _h = arH; arH = function(h){ h = _h(h); if (h && h.lvlAll) h.lvl = Object.assign({}, h.lvlAll); return h; }; }
 
-{ const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (o && o.classList.contains('kw') && t.classList.contains('front')) { const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (i >= 0 && !pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]); } return _a(t); };  }
-{ const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
-    if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) { if (t.dataset) delete t.dataset.paid; return _p(t); }
-    if (!pkOpen(i)) return toast('🔒 تنفتح عند المستوى ' + PK[i][3]);
-    const p = PK[i], bal = PL.bal != null ? PL.bal : 0, low = bal < p[1];
-    modal('<div class="s-avs center pk-m"><img class="pk-img" src="img/ar/kw/i' + (i + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[i][0]) + '</h3><p class="sub">' + PK_T[p[0]] + ' · ' + PK_D[i % 3] + '</p>' +
-      '<p class="pk-line"><span>التكلفة <b>' + p[1] + '</b>' + PL_ICON + '</span><i></i><span class="w">الجائزة <b>' + p[2] + '</b>' + PL_ICON + '</span></p>' +
-      (low ? '<p class="pk-low">رصيدك ' + bal + ' وما يكفي. افتح محارتك اليومية أو العب جزيرة أرخص.</p><button class="btn pk-go" data-act="close-modal">تمام</button>' : '<button class="btn pk-go" data-act="pk-go" data-i="' + i + '">العب</button><button class="pk-no" data-act="close-modal">مو الحين</button>') + '</div>');
-    const m = document.querySelector('.pk-m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
+
+
+
 ACTS['pk-go'] = async b => { if (b.disabled) return; /* beta 1235e8 (Khalid: grid froze at «3» after one tap charged him twice): one entry at a time, never while a challenge screen is open */ if (document.getElementById('sp-ov') || Date.now() - (PL.going || 0) < 5000) return; PL.going = Date.now(); b.disabled = true; const i = +b.dataset.i;
   try { const r = await rpc('pearl_enter', { p_token: S.token, p_isl: i });
     if (!r.ok) { PL.going = 0; b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
@@ -9568,11 +9598,7 @@ ACTS['pk-go'] = async b => { if (b.disabled) return; /* beta 1235e8 (Khalid: gri
     if ((PK[i][0] === 'split')) return smStart(PL.tk);
     const go = document.querySelector('.ar-go.kwg') || document.createElement('button'); go.classList.add('ar-go'); go.dataset.s = 'isl:' + KW_K[i]; go.dataset.paid = '1'; ACTS['ar-play'](go);
   } catch(e){ PL.going = 0; b.disabled = false; toast('النت ضعيف… جرّب مرة ثانية'); } };
-{ const _r = arResult; arResult = function(sm){ const out = _r(sm); const tk = PL.tk, r = AR.r;
-    if (tk && r && r.round && !r.prac && kwIx(r.subject) === tk.i) { PL.tk = null;
-      rpc('pearl_settle', { p_token: S.token, p_ticket: tk.id, p_round: r.round }).then(x => { if (!x || !x.ok) return; PL.bal = x.bal; pearlChip();
-        if (x.got > 0) setTimeout(() => toast((x.status === 'won' ? 'كسبت ' : 'رجعت لك ') + x.got + ' لؤلؤة 🎉'), 1200); }).catch(() => {}); }
-    return out; }; }
+
 /* beta (Khalid 2026-12-06): «تحدي السرعة» on Kuwait islands 1-3. 10 questions, 60s, one row of 20 circles (mine from the right, opponent's from the left), pearl = right, dark = wrong. Server sql/kw_speed.sql scores and pays. */
 const SP = {};
 const spHost = () => AR_HOST.isl;
@@ -9694,7 +9720,7 @@ async function kwResume(){ if (!document.getElementById('sp-ov') && !document.qu
     closeModals(); PL.tk = null; if (x.kind === 'grid') gdStart(x.tk, x); else if (x.kind === 'split') smStart(x.tk, x); else LS.del('mc_kwr'); }
   catch(e){} finally { KW_RES.on = false; } }
 const KW_RES = { on: false };
-{ const _ah = arHome; arHome = async function(){ const o = await _ah.apply(this, arguments); setTimeout(kwResume, 600); return o; }; }
+
 ACTS['sp-again'] = () => { const i = SP.isl; spClose(); setTimeout(() => { const go = document.createElement('button'); go.className = 'ar-go'; go.dataset.s = 'isl:' + KW_K[i]; ACTS['ar-play'](go); }, 400); };
 /* beta (Khalid 2026-12-06): «شبكة الجزيرة» on Kuwait islands 4-6. 3x3 quiz tic-tac-toe, a Kuwait topic per cell (island picture), turns, each player's own clock (ring round his picture, GD_SEC) runs only while his question is open.
    Right = cell is yours, wrong = stays empty and the turn passes. Line of 3 wins, else most cells. Server sql/kw_grid.sql (kw_grid_start / pick / answer) runs the opponent and pays. Markers: GD_MK (طفاحية for me, هلب for him; placeholders until Khalid's art). */
@@ -9950,28 +9976,14 @@ const k3Open = j => pkLvl() >= PK[j * 3][3], k3Hi = () => { let hi = 0; for (let
     LS.set(k, String(hi)); if (was === null || !(hi > Number(was))) return; const c = KW3[hi];
     modal('<div class="tt-up k3-up"><h3>انفتحت جزيرة جديدة 🎉</h3><span class="k3-ul"><img class="k3-is" src="img/ar/kw/i' + (c + 1) + '.webp?v=1" alt=""><i class="k3-glow"></i>' + K3_LOCK.replace('</span>', '<img class="k3-f k3-f1" src="img/mg/lk-f1.webp?v=1" alt=""><img class="k3-f k3-f2" src="img/mg/lk-f2.webp?v=1" alt=""><img class="k3-f k3-f3" src="img/mg/lk-f3.webp?v=1" alt=""><span class="k3-kw"><img class="k3-key" src="img/mg/key.webp?v=1" alt="" draggable="false"></span></span>') + '</span><b>' + esc(KW[c][0]) + '</b><small>' + PK_T[PK[hi * 3][0]] + '</small><button class="btn" data-act="close-modal">يلا نكمل</button></div>');
     setTimeout(() => { const u = document.querySelector('.k3-ul'); if (!u) return; u.classList.add('go'); k3Snd(); setTimeout(() => { haptic && haptic(); }, 2300); setTimeout(() => { try { FX.win(false); } catch (e) {} FX.confetti && FX.confetti(2500); }, 3000); }, 500); };
-  { const _a = ACTS['ar-isl']; ACTS['ar-isl'] = t => { const o = document.getElementById('ar-orb'); if (!o || !o.classList.contains('k3') || !o.contains(t)) return _a(t);
-      if (performance.now() - (o.__mv || 0) < 250) return; const j = +t.dataset.j; if (!t.classList.contains('front')) { o.__to = j; return; }
-      if (j === 3) return k3ClsGo();
-      /* Khalid 2026-12-07: a locked island still opens its card (prices dimmed) so the player sees what's inside */ const go = document.querySelector('.ar-go.kwg'); if (go) ACTS['ar-play'](go); }; ACTS['ar-kw'] = t => ACTS['ar-isl'](t); }
-  { const _p = ACTS['ar-play']; ACTS['ar-play'] = async t => { const i = kwIx(t.dataset && t.dataset.s);
-      if (i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid) return _p(t);
-      const j = t.dataset.j != null && t.dataset.j !== '' ? +t.dataset.j : Math.floor(i / 3), lkI = !k3Open(j);
-      const bal = PL.bal != null ? PL.bal : 0, isl = KW3[j], pl = '<img src="img/mg/pearl.webp?v=1" alt="">';
-      const cards = [0, 1, 2].map(k => { const pi = j * 3 + k, p = PK[pi], op = pkLvl() >= PK[pi][3], low = op && bal < p[1];
-        return '<div class="k3c' + (op ? '' : ' lk') + '"><span class="k3p">' + pl.repeat(k + 1) + '</span><small>التكلفة</small><b>' + p[1] + '</b><small>الجائزة</small><b class="w">' + p[2] + '</b>' +
-          (op ? (low ? '<button class="k3b low" data-act="k3-low">ما يكفي</button>' : '<button class="k3b" data-act="pk-go" data-i="' + pi + '">العب</button>') : '<span class="k3b">مستوى ' + PK[pi][3] + '</span>') + '</div>'; }).join('');
-      modal('<div class="s-avs center pk-m k3m"><img class="pk-img" src="img/ar/kw/i' + (isl + 1) + '.webp?v=1" alt=""><h3>' + esc(KW[isl][0]) + '</h3><p class="sub">' + PK_T[PK[j * 3][0]] + '</p>' + (lkI ? '<p class="k3-lkh">🔒 تنفتح عند المستوى <b>' + PK[j * 3][3] + '</b> · مستواك ' + pkLvl() + '</p>' : '') + '<div class="k3r">' + cards + '</div><button class="pk-no" data-act="close-modal">مو الحين</button></div>');
-      const m = document.querySelector('.k3m'), bk = m && m.closest('.modal-back'); if (bk) bk.classList.add('mc'); }; }
+  ACTS['ar-kw'] = t => ACTS['ar-isl'](t);
+  
   ACTS['k3-low'] = () => toast('رصيدك ما يكفي · افتح هديتك اليومية');
 }
 /* Khalid 2026-12-07 (phone turned sideways): the counter + shell kept the old spot, re-place them on resize/rotate */
 { let rt = 0; const rp = () => { clearTimeout(rt); rt = setTimeout(() => { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); }, 120); }; window.addEventListener('resize', rp); window.addEventListener('orientationchange', rp); }
 /* beta (Khalid 2026-12-07 «خلها تسويقيا حلوة»): a player without a class sees «صفّي» dimmed with the gold padlock; the hint invites him to join, tapping asks for the teacher's code */
-{ const _w = arWdHtml; arWdHtml = function(){ let h = _w.apply(this, arguments); const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
-    const at = h.indexOf('data-i="' + i + '"'); if (at < 0) return h; const st = h.lastIndexOf('<button', at), en = h.indexOf('</button>', at);
-    const b = h.slice(st, en).replace('class="ar-isl wd-i', 'class="ar-isl wd-i cls-lk'), e2 = b.lastIndexOf('</span>');
-    return h.slice(0, st) + b.slice(0, e2) + K3_LOCK + b.slice(e2) + h.slice(en); }; }
+
 /* beta (Khalid 2026-12-07 «نحذف الجواز… ما نحتاجه خلاص»): no passport button and no island stamp scenes; the host's first welcome stays. */
 psBtn = () => '';
 /* beta (Khalid 2026-12-07 «بدون شريط سفلي… انا يضغط على صورته… المراكز والشارات على جانب الصفحة في الوضعين»): no bottom tab bar for students.
@@ -9994,17 +10006,12 @@ function nb3Draw(){  let r = document.getElementById('nb3');
     : '<button class="nb3-bk" data-act="s-tab" data-t="' + (S.nbBack || 'ar') + '" aria-label="رجوع">' + NB3_BK + '</button>');
   plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } }
 /* Khalid 2026-12-07: a page opened from «أنا» (badges / ranking from its pills) goes back to «أنا», not to the islands */
-{ const _st = ACTS['s-tab']; ACTS['s-tab'] = function(t){ const k = t && t.dataset && t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; return _st.apply(this, arguments); }; }
-{ const _sp = sPut; sPut = function(h){ const o = _sp.apply(this, arguments); setTimeout(nb3Draw, 0); return o; };
-  const _pc = pearlChip; pearlChip = function(){ const o = _pc.apply(this, arguments); nb3Draw(); return o; }; }
+
+
 /* Khalid 2026-12-07 «نحسن الواجهة ونرتب العناصر»: worlds screen = one clear world in the middle + page dots, no floating title / hint */
-{ const _wi = arWdInfo; arWdInfo = function(i){ const o = _wi.apply(this, arguments); const nm = document.getElementById('ar-onm'); if (nm && nm.classList.contains('wd-nm')) { let d = nm.querySelector('.wd-dots'); if (!d) { d = document.createElement('span'); d.className = 'wd-dots'; nm.appendChild(d); } d.innerHTML = WD.map((x, j) => '<i' + (j === i ? ' class="on"' : '') + '></i>').join(''); } return o; }; }
+
 /* Khalid 2026-12-07 «يحتاج تضبيط ونزيد عداد الثواني»: the chest sits on the exact line of المراكز / شاراتي (same size, label on the same baseline) and its countdown ticks every second */
-{ const _gp = plGPos; plGPos = function(){ _gp.apply(this, arguments); { const sd = document.querySelector('#nb3:not([hidden]) .nb3-side'), pc = document.getElementById('pl-chip'); if (sd) { const pr = pc && !pc.hidden && innerWidth > innerHeight ? (pc.querySelector('.pl-ic') || pc).getBoundingClientRect() : null; sd.style.left = pr && pr.width ? Math.round(pr.left) + 'px' : ''; } } const g = document.getElementById('pl-gift'), im = document.querySelector('#nb3:not([hidden]) .nb3-side img'), lb = document.querySelector('#nb3:not([hidden]) .nb3-side span');
-    if (!g || g.hidden || !im || !document.body.classList.contains('nb3-main')) { if (g) g.classList.remove('nb3-al'); return; }
-    const ri = im.getBoundingClientRect(), rl = lb && lb.getBoundingClientRect(); if (!ri.height) return;
-    g.classList.add('nb3-al'); g.style.setProperty('top', Math.round(ri.top) + 'px', 'important'); g.style.setProperty('bottom', 'auto', 'important'); g.style.setProperty('--nb3-s', Math.round(ri.height) + 'px'); if (rl && rl.height) g.style.setProperty('--nb3-l', Math.round(rl.top - ri.top) + 'px'); };
-  setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000); }
+setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000);
 /* Khalid 2026-12-07 «نضيف تروسية زجاجية»: on inner pages a frosted navy bar fades in behind the back button + pearl counter once the page is scrolled, so they never float over the content */
 { const hd = () => { let e = document.getElementById('nb3-hd'); const sub = document.body.classList.contains('nb3') && !document.body.classList.contains('nb3-main');
     const y = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, ($app && $app.scrollTop) || 0, (() => { const sc = $app && $app.querySelector('.s-pgc'); return sc ? sc.scrollTop : 0; })());
