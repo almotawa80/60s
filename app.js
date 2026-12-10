@@ -59,7 +59,7 @@ const ST_LOAD = '<div class="st-ill st-load"><img src="img/st/loading.webp?v=2" 
 function sErrHtml(e, act, attrs){ const m = errMsg(e), gen = m === 'حدث خطأ، حاول مرة أخرى' || /تعذّر الاتصال/.test(m);
   return '<div class="st-ill st-err"><img src="img/st/nowind.webp?v=1" alt="" draggable="false"><b>الريح هدّت ⛵</b><p>' + (gen ? 'النت ضعيف الحين، نعيد المحاولة؟' : esc(m)) + '</p><button class="btn" data-act="' + act + '"' + (attrs || '') + '>إعادة المحاولة</button></div>'; }
 
-const RPC_RT = { start_attempt: 1, student_home: 1, arena_home: 1, pearl_home: 1, student_daily: 1, arena_study_info: 1, kw_grid_pick: 1, class_leaderboard: 1, arena_rank2: 1 };
+const RPC_RT = { start_attempt: 1, student_home: 1, arena_home: 1, pearl_home: 1, student_daily: 1, arena_study_info: 1, kw_grid_pick: 1, class_leaderboard: 1, arena_rank2: 1, arena_rank3: 1 };
 const rpcNet = e => /load failed|failed to fetch|networkerror|network request failed|the network connection was lost/i.test(String((e && (e.message || e.details)) || e || ''));
 async function rpc(name, args){ if (typeof S !== 'undefined' && S.kwd) return kwdRpc(name, args || {}); let data, error; for (let k = 0; ; k++) { let x; try { x = await sb.rpc(name, args); } catch(e2){ x = { error: e2 }; } ({ data, error } = x); if (!error || !RPC_RT[name] || k >= 2 || !rpcNet(error)) break; await new Promise(z => setTimeout(z, 600 + k * 600)); } if (error) throw error; if (data && typeof data === 'object' && data._err) throw { message: data._err }; return data; }
 
@@ -1799,6 +1799,7 @@ function fitOpts(root){ try { (root || document).querySelectorAll('.play .opts .
 function arFitQ(){ try { const b = document.querySelector('.ar-round .qbox'), t = b && b.querySelector(':scope > span'); if (!t) return; t.style.removeProperty('font-size'); let fs = parseFloat(getComputedStyle(t).fontSize) || 20, n = 0; const room = () => b.clientHeight - (b.querySelector('.ar-qimg') ? b.querySelector('.ar-qimg').offsetHeight + 6 : 0) - 20; while (t.scrollHeight > room() && fs > 15 && n++ < 12) { fs -= 1; t.style.setProperty('font-size', fs + 'px', 'important'); } b.classList.toggle('q-long', t.scrollHeight > room());   } catch (e) {} }
 function arQ(){
   const r = AR.r, q = r.q, g = AR.gen; AR.lock = false; clearTimeout(AR.ot);
+  if (!r.rk0q && !r.prac && !r.study && !S.demo && S.token) { r.rk0q = 1; rpc('arena_rank3', { p_token: S.token, p_period: 'day' }).then(d => { r.rk0 = (d && d.me) || { rank: 0 }; }).catch(() => {}); }
   const long = q.options.some(o => String(o).length > 22), isGame = !!(q.payload && q.payload.kind === 'game'), isTf = !isGame && (!!q.tf || q.options.length === 2); const isOrd = !isGame && !!q.ord; AR.ord = []; const qe = !isGame && !isOrd && QA.get(q.body), qv = t => { const e = qe && QA.get(t); return e ? e[0] : t; };
   $app.innerHTML = '<div class="play pv pvx ar-round' + (qe ? ' qa-kid' : '') + '"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg></button><button class="icon-btn pv-btn ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button>' + (QA.au(qe) ? QA.tgHtml() : '') + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
@@ -1944,15 +1945,31 @@ function arResult(sm){
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    hpNewCard() + rvBtn(r) +   '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    hpNewCard() + (r.rk0 ? '<div class="ar-rk" id="ar-rk"></div>' : '') + rvBtn(r) +   '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (r.opp && r.opp.boss && AR.h) { AR.h.boss = AR.h.boss || {}; AR.h.boss[r.opp.hk] = { today: true, won: !!((AR.h.boss[r.opp.hk] || {}).won || sm.result === 'win') }; if (AR.h.wpts) AR.h.wpts[r.opp.hk] = (+AR.h.wpts[r.opp.hk] || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
 
+  if (r.rk0) arClimb(r.rk0, g);
   if (S.kwd) kwdCta();
 }
+function arClimb(b4, g){ setTimeout(() => rpc('arena_rank3', { p_token: S.token, p_period: 'day' }).then(d => {
+  const box = document.getElementById('ar-rk'); if (!box || AR.gen !== g || !d || !d.me) { if (box) box.remove(); return; }
+  const me = d.me, rows = (d.rows || []).filter(x => Math.abs(x.rank - me.rank) <= 2).sort((a, b) => a.rank - b.rank), m = rows.findIndex(x => x.me); if (m < 0) { box.remove(); return; }
+  const was = b4.rank || (d.total + 1), up = Math.max(0, was - me.rank), pass = Math.min(up, rows.length - 1 - m);
+  const n = v => v === 2 ? 'مركزين' : v > 2 && v < 11 ? v + ' مراكز' : v + ' مركز';
+  box.innerHTML = '<p class="ar-rk-h">مركزك اليوم' + (d.band ? ' <small>(مستوى ' + d.band[0] + '–' + d.band[1] + ')</small>' : '') + '</p><div class="ar-rk-l">' + rows.map((x, i) =>
+    '<div class="ar-rk-r' + (x.me ? ' me' : '') + '" data-i="' + i + '"><span class="ar-rk-n">' + (x.me ? was > me.rank && b4.rank ? was : me.rank : x.rank) + '</span>' + arAv(x.avatar, x.name, 'ar-rk-av', x.av) + '<b>' + esc(x.me ? 'أنت' : x.name || '') + '</b><i>' + nf(x.pts) + '</i></div>').join('') + '</div>' +
+    '<p class="ar-rk-f">' + (up ? '⬆ ' + (b4.rank ? 'طلعت ' + n(up) : 'دخلت القائمة!') : me.above ? 'باقي لك <b>' + nf(me.above.gap) + '</b> ' + (me.above.gap > 10 || me.above.gap < 3 ? 'نقطة' : 'نقاط') + ' وتعدّي <b>' + esc(me.above.name || '') + '</b>' : 'أنت الأول اليوم!') + '</p>';
+  if (!pass) return; const rs = [...box.querySelectorAll('.ar-rk-r')], h = rs[0].offsetHeight + 6, mine = rs[m];
+  mine.style.transform = 'translateY(' + pass * h + 'px)'; for (let i = m + 1; i <= m + pass; i++) rs[i].style.transform = 'translateY(' + -h + 'px)';
+  box.querySelector('.ar-rk-f').style.opacity = '0';
+  setTimeout(() => { if (AR.gen !== g) return; rs.forEach(x => x.classList.add('go')); mine.style.transform = ''; for (let i = m + 1; i <= m + pass; i++) rs[i].style.transform = '';
+    const nb = mine.querySelector('.ar-rk-n'); let k = was; const iv = setInterval(() => { k--; if (k <= me.rank || AR.gen !== g) { k = me.rank; clearInterval(iv); } nb.textContent = k; }, Math.max(60, 1100 / Math.max(1, up)));
+    setTimeout(() => { const f = box.querySelector('.ar-rk-f'); if (f) f.style.opacity = '1'; FX.tick && FX.tick(); }, 1200); }, 1400);
+}).catch(() => { const box = document.getElementById('ar-rk'); if (box) box.remove(); }), 600); }
 
 const DARE = {};
 function dareUrl(c){ return location.origin + location.pathname + '#/d/' + c; }
@@ -2118,15 +2135,23 @@ function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['�
     '<span class="lba-nm"><b>' + esc(r.name || '') + (r.ok ? ' <i class="lba-ok" title="طالب في صف">✓</i>' : '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
   if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
   const h = AR.h || {}, st = (S.home && S.home.student) || {};
-  return '<div class="lbx-list">' + rows.map(r => row(r, r.me)).join('') + '</div>' +
-    (me ? '<div class="lba-me">' + (me.rank > 20 ? row({ rank: me.rank, pts: me.pts, name: h.nick || fmtStu(st.name, 'first'), avatar: st.avatar, av: h.av, ok: !!(S.home && S.home.class) }, true) : '') +
-      '<p class="lba-next">' + (me.above ? 'باقي <b>' + nf(me.above.gap) + '</b> نقطة وتعدّي <b>' + esc(me.above.name || '') + '</b>' : 'أنت الأول! حافظ على مركزك') + '</p></div>' : '') +
+  const up = me ? lbUp(me.rank) : 0; let pv = 0;
+  const list = rows.map(r => { const gap = pv && r.rank > pv + 1 ? '<div class="lba-gap"><i></i><i></i><i></i></div>' : ''; pv = r.rank; return gap + (r.me && up ? row(r, true).replace('</b><small>', '</b><small><em class="lba-up">⬆ طلعت ' + up + (up > 10 ? ' مركز' : up > 2 ? ' مراكز' : up === 2 ? ' مركزين' : ' مركز') + '</em> ') : row(r, r.me)); }).join('');
+  const inList = rows.some(r => r.me), bd = d.band;
+  return (bd ? '<p class="lba-band">مراكز مستوى <b>' + bd[0] + '–' + bd[1] + '</b> · ' + nf(d.total) + ' لاعب</p>' : '') + '<div class="lbx-list">' + list + '</div>' +
+    (me ? '<div class="lba-me">' + (!inList ? row({ rank: me.rank, pts: me.pts, name: h.nick || fmtStu(st.name, 'first'), avatar: st.avatar, av: h.av, ok: !!(S.home && S.home.class) }, true) : '') +
+      '<p class="lba-next">' + (me.above ? 'باقي لك <b>' + nf(me.above.gap) + '</b> ' + (me.above.gap > 10 ? 'نقطة' : me.above.gap > 2 ? 'نقاط' : 'نقطة') + ' وتعدّي <b>' + esc(me.above.name || '') + '</b>' : 'أنت الأول! حافظ على مركزك') +
+      (me.below && me.below.gap <= 30 ? '<span class="lba-bel">' + esc(me.below.name || '') + ' وراك ب' + (me.below.gap ? ' <b>' + nf(me.below.gap) + '</b> ' + (me.below.gap > 10 ? 'نقطة' : me.below.gap > 2 ? 'نقاط' : 'نقطة') : 'نفس نقاطك') + '، لا توقف!</span>' : '') + '</p></div>' : '') +
     (!me ? '<div class="lbx-zero">ما لك مركز ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين. تحدي واحد يدخلك القائمة!</div>' : ''); }
+function lbUp(rank){ const d = new Date(Date.now() + 3 * 3600e3).toISOString(), k = 'mc_lbr_' + LB.p + '_' + (LB.p === 'month' ? d.slice(0, 7) : d.slice(0, 10)) + '_' + String(S.token || '').slice(0, 8);
+  const was = +LS.get(k) || 0, sk = k + '_s', seen = LS.get(sk); let up = was && rank < was ? was - rank : 0;
+  if (up) LS.set(sk, was + '>' + rank); else if (seen && +seen.split('>')[1] === rank) up = +seen.split('>')[0] - rank; else if (seen && rank !== +seen.split('>')[1]) LS.del(sk);
+  LS.set(k, rank); return up > 0 ? up : 0; }
 async function lbPage(){ const tk = LB.t + LB.p + (LB.n = (LB.n || 0) + 1);
   sPage('lb', '<div class="s-pgc">' + lbTabs() + '<div id="lb-body"><div class="spin"></div></div></div>');
   const put = html => { const c = document.getElementById('lb-body'); if (c && S.tab === 'lb' && tk === LB.t + LB.p + LB.n) { c.innerHTML = html; return c; } };
   try {
-    if (LB.t === 'ar') { let d; try { if (LB.p !== 'day' && LB.p !== 'month') LB.p = 'day'; d = await rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: 'kw' }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } put(lbArHtml(d)); if (LB.p === 'week') champsInto(tk); return; }
+    if (LB.t === 'ar') { let d; try { if (LB.p !== 'day' && LB.p !== 'month') LB.p = 'day'; d = await rpc('arena_rank3', { p_token: S.token, p_period: LB.p }).catch(e => { if (/function|schema cache/i.test(e.message || '')) return rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: 'kw' }); throw e; }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } { const c = put(lbArHtml(d)); const me = c && c.querySelector('.lbx-r.me'); if (me && me.closest('.lbx-list')) setTimeout(() => me.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150); } if (LB.p === 'week') champsInto(tk); return; }
     if (LB.t === 'stg') { const d = await rpc('stage_rank', { p_token: S.token }); if (!d || !d.multi) { lbStgSet(false); LB.t = 'cls'; return lbPage(); } put(lbStgHtml(d)); return; }
     if (!S.demo) rpc('stage_rank', { p_token: S.token }).then(d => { if (lbStgSet(!!(d && d.multi)) && S.tab === 'lb') { const sg = document.querySelector('.s-pgc > .lb-seg'); if (sg) { const t = document.createElement('div'); t.innerHTML = lbTabs(); sg.replaceWith(t.firstChild); } } }).catch(() => {});
     const res = await rpc('class_leaderboard', { p_token: S.token });
