@@ -10046,3 +10046,8 @@ html body .av2p .avt-p{margin-top:0!important}
 /* v1326 picker: pearl balance clear of the close button */
 html body .av2p .av2-hd{padding:0 0 0 58px!important}
 html body .s-me-pl:has(>button:only-child){grid-template-columns:1fr!important;display:grid}
+/* page version of the picker */
+html body .av2page{padding-bottom:40px}
+html body .av2page .av-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body .av2page .av-top h3{flex:1;text-align:center;margin:0}
+html body .av2page #av2-grid{overflow:visible;padding:6px 2px 24px}
