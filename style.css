@@ -9855,3 +9855,14 @@ html body .av2p .av-getb.conf{background:linear-gradient(#9FD0FF,#4C9BF0 50%,#27
 /* v1322b17 small avatar spots keep the ring; crop the frameless character to the circle (face) */
 html body :is(#nb3 .nb3-av,.lbx-av,.ar-av,.rp2-av,.pv-av,.ch-star-i,.wk-star>span) .avn{border-radius:50%!important;overflow:hidden!important;background:#1A3D82!important}
 html body :is(#nb3 .nb3-av,.lbx-av,.ar-av,.rp2-av,.pv-av,.ch-star-i,.wk-star>span) .avn img{border-radius:50%!important;object-fit:cover!important;object-position:center 12%!important;transform:scale(1.15);transform-origin:center 20%}
+/* v1322b18 rings back everywhere: circle crop + gold ring on «أنا» and the picker */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .sh.pvx .s-me-av:has(.avn){width:118px!important;height:118px!important;border-radius:50%!important;background:#1A3D82!important;box-shadow:0 0 0 4px #061038,0 0 0 7px #E3B23C,0 0 26px rgba(227,178,60,.45)!important;margin-bottom:16px!important;overflow:visible!important;display:grid!important}
+html body .sh.pvx .s-me-av .avi.avn{border-radius:50%!important;overflow:hidden!important;background:#1A3D82}
+html body .sh.pvx .s-me-av .avi.avn img{border-radius:50%!important;object-fit:cover!important;object-position:center 12%!important;transform:scale(1.15);transform-origin:center 20%}
+html body .sh.pvx .s-me-av:has(.avn) .s-av-ed{position:absolute;bottom:-4px;inset-inline-start:-4px}
+html body .sh.pvx .s-me-av:has(.avn)+b{margin-top:10px!important}
+html body .av2p .avt .avi.avn{width:78%;max-width:130px;border-radius:50%!important;overflow:hidden!important;aspect-ratio:1;height:auto!important;background:#1A3D82;box-shadow:0 0 0 3px #E3B23C!important;margin:6px 0 4px}
+html body .av2p .avt .avi.avn img{border-radius:50%!important;object-fit:cover!important;object-position:center 12%!important;transform:scale(1.15);transform-origin:center 20%}
+html body .av2p .avt.lkd .avi.avn{box-shadow:0 0 0 3px #4a5a85!important}
+html body .av2p .avt-l{height:auto}
+html body .av2p .avt-p{margin-top:0!important}
