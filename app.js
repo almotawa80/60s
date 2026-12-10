@@ -2101,6 +2101,7 @@ function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null 
   o += '<div class="s-me-pl">' +
     (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
   return o; }
+ACTS['lb-cur'] = () => { AR.w = 'cur'; ACTS['s-tab']({ dataset: { t: 'ar' } }); };
 ACTS['s-tab'] = async t => { const k = t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
@@ -2136,7 +2137,7 @@ function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls'; if (S.solo) L
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av', r.av) +
     '<span class="lba-nm"><b>' + esc(r.name || '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
-  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
+  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب مناهج ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>جولات المناهج هي اللي تحسب في المراكز. جزر الكويت للؤلؤ بس.</small></div><button class="btn" data-act="lb-cur">ابدأ جولة مناهج</button>';
   const h = AR.h || {}, st = (S.home && S.home.student) || {};
   const up = me ? lbUp(me.rank) : 0; let pv = 0;
   const list = rows.map(r => { const gap = pv && r.rank > pv + 1 ? '<div class="lba-gap"><i></i><i></i><i></i></div>' : ''; pv = r.rank; return gap + (r.me && up ? row(r, true).replace('</b><small>', '</b><small><em class="lba-up">⬆ طلعت ' + up + (up > 10 ? ' مركز' : up > 2 ? ' مراكز' : up === 2 ? ' مركزين' : ' مركز') + '</em> ') : row(r, r.me)); }).join('');
