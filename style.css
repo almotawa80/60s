@@ -9852,8 +9852,6 @@ html body .av2p .av-getb:active{transform:translateY(3px);box-shadow:inset 0 2px
 html body .av2p .av-getb.poor{filter:grayscale(.55) brightness(.8)}
 html body .av2p .av-getb.conf{background:linear-gradient(#9FD0FF,#4C9BF0 50%,#2766C6)!important;color:#fff;text-shadow:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #17408A,0 0 16px rgba(76,155,240,.6);animation:avPulse .8s ease-in-out infinite}
 @keyframes avPulse{50%{transform:scale(1.05)}}
-/* v1322b16 frameless characters: no ring/disc/circle crop in small avatar spots */
-html body #nb3 .nb3-av:has(.avn){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;width:60px;height:60px}
-html body #nb3 .nb3-av .avn,html body #nb3 .nb3-av .avn img{border-radius:0!important;object-fit:contain!important;object-position:center bottom}
-html body :is(.lbx-av,.ar-av,.rp2-av,.pv-av,.ch-star-i,.wk-star>span):has(.avn){border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
-html body :is(.lbx-av,.ar-av,.rp2-av,.pv-av,.ch-star-i,.wk-star>span) .avn,html body :is(.lbx-av,.ar-av,.rp2-av,.pv-av,.ch-star-i,.wk-star>span) .avn img{border-radius:0!important;object-fit:contain!important;box-shadow:none!important}
+/* v1322b17 small avatar spots keep the ring; crop the frameless character to the circle (face) */
+html body :is(#nb3 .nb3-av,.lbx-av,.ar-av,.rp2-av,.pv-av,.ch-star-i,.wk-star>span) .avn{border-radius:50%!important;overflow:hidden!important;background:#1A3D82!important}
+html body :is(#nb3 .nb3-av,.lbx-av,.ar-av,.rp2-av,.pv-av,.ch-star-i,.wk-star>span) .avn img{border-radius:50%!important;object-fit:cover!important;object-position:center 12%!important;transform:scale(1.15);transform-origin:center 20%}
