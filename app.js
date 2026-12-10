@@ -2216,9 +2216,9 @@ function avRefresh(){ const b = document.getElementById('av2-big'), g = document
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
   const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
   return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>شخصياتي</h3>') +
-    '<div class="av2-hero"><div id="av2-big">' + avBig() + '</div><div id="av2-buy">' + avBuyBar() + '</div></div>' +
     (tabs.length < 2 ? '' : '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>') +
     '<div id="av2-grid">' + avGrid() + '</div>' +
+    '<div class="av2-hero"><div id="av2-big">' + avBig() + '</div><div id="av2-buy">' + avBuyBar() + '</div></div>' +
     '<button class="btn" id="av2-save" data-act="s-avs"' + (avLocked(S.avPick) ? ' disabled' : '') + (first ? ' data-first="1"' : '') + '>' + (first ? 'يلا نلعب' : 'حفظ') + '</button>' +
     (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : '') + '</div>'; }
 ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avatar || ''; S.avTab = '';
