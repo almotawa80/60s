@@ -3494,7 +3494,7 @@ function tResendCd(t){ if (!t) return; let n = 60; t.disabled = true; t.textCont
 ACTS['t-logout'] = async () => { T.loggedOut = 1; teacherAuth.asked = 1; if (LS.get('mc_tpush') === '1') await tPushStop(); LS.del('mc_pc'); Object.keys(PCACHE).forEach(h => delete PCACHE[h]); try { await rpc('admin_act', { p_teacher: null }); } catch(e){}   await sb.auth.signOut(); T.user = null; teacherAuth(); };
 
 const ADM = { st: null, tab: 'act', d: null };
-const ADM_READ = /^(admin_|question_pool|question_stats|shared_preview|teacher_bracket|teacher_class_results|teacher_comp_bracket|teacher_comp_results|teacher_student_report|lh_teacher_card|lh_teacher_preview)/;
+const ADM_READ = /^(admin_|question_pool|question_stats|bank_counts|shared_preview|teacher_bracket|teacher_class_results|teacher_comp_bracket|teacher_comp_results|teacher_student_report|lh_teacher_card|lh_teacher_preview)/;
 const admView = () => !!(ADM.st && ADM.st.act && !ADM.st.act.can_write && location.hash.indexOf('#/t') === 0);
 const admFake = new Proxy(function(){}, { get(t, k){ if (k === 'then') return r => r({ data: null, error: { message: 'adm_view' } }); return () => admFake; } });
 (function(){
@@ -4298,11 +4298,11 @@ function nwGrade(c){ if (c && c.grade) return Number(c.grade); const n = (c && c
 
 const clsGr = (name, stage) => stage === 'university' ? null : nwGrade({ name, stage }) || null;
 async function qCounts(){
-  const or = 'owner_id.is.null,owner_id.eq.' + T.user.id;
-  const [rg, r] = await Promise.all([sb.from('questions').select('qtype').or(or).eq('status', 'approved').in('qtype', ['general', 'quick', 'memory']).order('id').range(0, 999),
-    qPages(() => sb.from('questions').select('curriculum_id').or(or).eq('status', 'approved').not('curriculum_id', 'is', null).order('id'))]);
-  NW.gen = {}; (rg.data || []).forEach(q => { NW.gen[q.qtype] = (NW.gen[q.qtype] || 0) + 1; });
-  NW.glob = {}; (r.data || []).forEach(q => { NW.glob[q.curriculum_id] = (NW.glob[q.curriculum_id] || 0) + 1; });
+  const [b, mine] = await Promise.all([rpc('bank_counts', {}).catch(() => []),
+    qPages(() => sb.from('questions').select('curriculum_id,qtype').eq('owner_id', T.user.id).eq('status', 'approved').order('id'))]);
+  NW.gen = {}; NW.glob = {};
+  const add = (cu, qt, n) => { if (['general', 'quick', 'memory'].includes(qt)) NW.gen[qt] = (NW.gen[qt] || 0) + n; if (cu) NW.glob[cu] = (NW.glob[cu] || 0) + n; };
+  (b || []).forEach(r => add(r.cu, r.qt, r.n || 0)); (mine.data || []).forEach(q => add(q.curriculum_id, q.qtype, 1));
 }
 
 function subjList(c, extra){
@@ -4364,7 +4364,7 @@ const nwDaysTxt = d => d >= 11 ? d + ' يوم' : d + ' أيام';
 const nwDayS = d => { const t = todayKW(); return d === t ? 'اليوم' : d === addDays(t, 1) ? 'بكرة' : new Date(d + 'T00:00:00').toLocaleDateString('ar-KW-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); };
 const nwCloseTxt = o => { const m = /^(\d\d):(\d\d)/.exec(o); let t = +m[1] * 60 + +m[2] - 1; if (t < 0) t += 1440; const h = Math.floor(t / 60), mm = t % 60; return openTxt(String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0')); };
 const nwRangeTxt = () => { const st = nwStart(), en = addDays(st, Math.max(1, NW.days || 5) - 1); return 'من ' + nwDayS(st) + ' لين ' + nwDayS(en); };
-function nwLesTxt(sel){ const cus = nwLesCus(sel); if (!cus.length || !QS.glob || !QS.pick) return 'كل الدروس';
+function nwLesTxt(sel){ const cus = nwLesCus(sel); if (!cus.length || !QS.glob || !QS.pick || cus.some(cu => !qsHas(cu))) return 'كل الدروس';
   const p = cus.map(cu => { const by = q4By(cu), ls = q4VisLes(cu, by), on = ls.filter(l => by[l].some(q4On)).length; return on && on < ls.length ? [on, ls.length] : null; }).filter(Boolean);
   return !p.length ? 'كل الدروس' : cus.length === 1 ? p[0][0] + ' من ' + p[0][1] + ' دروس' : 'دروس مختارة'; }
 
@@ -4478,11 +4478,12 @@ ACTS['nw-next'] = () => { if (NW.cls.length) { NW.step = 2; nwRender(); } };
 const NW_GEN = [['general', SI(21), 'ثقافة عامة'], ['quick', SI(22), 'سرعة بديهة'], ['memory', SI(23), 'ذاكرة']];
 function nwName(k){ const o = NW_GEN.find(x => x[0] === k); if (o) return o[2]; const cu = CU.list.find(x => x.id === k); return cu ? String(cu.subject).replace(/^(اللغة|التربية) /, '') : ''; }
 ACTS['nw-subj'] = async t => { NW.selTouched = true; const k = t.dataset.k, sel = NW.sel || (NW.sel = []), add = !sel.includes(k); NW.sel = add ? sel.concat(k) : sel.filter(x => x !== k); nwRender();
-  if (!add || NW_GEN.some(o => o[0] === k)) return; if (!QS.glob || !QS.pick) { try { await qsLoad(); } catch(e){ return; } nwRender(); }
+  if (!add || NW_GEN.some(o => o[0] === k)) return; if (!QS.glob || !QS.pick || !qsHas(k)) { try { await qsNeed([k]); } catch(e){ return; } nwRender(); }
 
   if ((NW.sel || []).includes(k) && Object.keys(q4By(k)).length && !nwPkOn(k)) { const qs = q4VisLes(k).flatMap(l => q4LesQs(k, l)); if (qs.length) await q4Fast(qs, true, () => nwRender()); } };
-ACTS['nw-subj-next'] = () => { const sel = NW.sel || []; if (!sel.length) return;
+ACTS['nw-subj-next'] = async () => { const sel = NW.sel || []; if (!sel.length) return;
   const cus = sel.filter(k => !NW_GEN.some(o => o[0] === k));
+  if (cus.some(cu => !qsHas(cu))) { try { await qsNeed(cus); } catch(e){} }
   { const z = QS.glob && QS.pick ? cus.find(cu => Object.keys(q4By(cu)).length && !nwPkOn(cu)) : null; if (z) { toast('شغّل درس واحد على الأقل'); return nwPkSheet(z); } }
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
   NW.subj = sel.length === 1 ? nwName(sel[0]) : sel.length === 2 ? sel.map(nwName).join(' و') : 'منوعة'; if (NW.board && NW.phones !== false) return liveStart(); NW.step = 3; nwRender(); };
@@ -4515,7 +4516,7 @@ ACTS['nw-bd-go'] = t => { if (!NW.cls.length || !nwSelApply().length) return; re
 ACTS['nw-go1'] = async t => { const sel = NW.sel || []; if (!NW.cls.length || !sel.length || NW.saving) return;
   const cus = nwLesCus(sel), back = () => { t.removeAttribute('aria-busy'); t.textContent = 'ابدأ التحدي 🚀'; };
   if (cus.length) { t.setAttribute('aria-busy', 'true'); t.textContent = 'لحظة…';
-    if (!QS.glob || !QS.pick) { try { await qsLoad(); } catch(e){} }
+    try { await qsNeed(cus); } catch(e){}
 
     if (QS.glob && QS.pick) for (const cu of cus) if (Object.keys(q4By(cu)).length && !nwPkOn(cu)) { const qs = q4VisLes(cu).flatMap(l => q4LesQs(cu, l)); if (qs.length && !(await q4Fast(qs, true, () => {}))) return back(); } }
   NW.cus = cus; NW.cu = cus[0] || null; NW.gtypes = sel.filter(k => NW_GEN.some(o => o[0] === k));
@@ -4531,7 +4532,7 @@ function nwLesGet(cu){ const ls = (CFL[cu] || []).map(x => x[0]); NW.les = NW.le
   return null; }
 
 function nwLesRow(sel, one){ const cus = nwLesCus(sel); if (!cus.length) return '';
-  if (!QS.glob || !QS.pick) { if (!NW.lesW) { NW.lesW = 1; qsLoad().then(() => { NW.lesW = 0; if (location.hash.indexOf('#/t/new') === 0) nwRender(); }, () => { NW.lesW = 0; }); } return '<div class="nw-grp"><div class="ce1-row nw-pk-row none"><span class="ce1-e">📚</span><span class="grow"><b>الدروس</b><small>جاري التحميل…</small></span></div></div>'; }
+  if (!QS.glob || !QS.pick || cus.some(cu => !qsHas(cu))) { if (!NW.lesW) { NW.lesW = 1; qsNeed(cus).then(() => { NW.lesW = 0; if (location.hash.indexOf('#/t/new') === 0) nwRender(); }, () => { NW.lesW = 0; }); } return '<div class="nw-grp"><div class="ce1-row nw-pk-row none"><span class="ce1-e">📚</span><span class="grow"><b>الدروس</b><small>جاري التحميل…</small></span></div></div>'; }
   const rows = cus.map(cu => { const by = q4By(cu), ls = q4VisLes(cu, by), on = ls.filter(l => by[l].some(q4On)), qn = on.reduce((n, l) => n + by[l].filter(q4On).length, 0);
     if (!ls.length) return '';
     return `<button type="button" class="ce1-row nw-pk-row${on.length || one ? '' : ' none'}" data-act="nw-pk" data-cu="${cu}"><span class="ce1-e">📚</span><span class="grow"><b>${cus.length > 1 ? 'دروس ' + esc(nwName(cu)) + ' · ' + esc(q4Gr(CU.list.find(x => x.id === cu) || {})) : 'الدروس'}</b><small>${on.length ? on.length + ' من ' + ls.length + ' شغّالة · ' + qn + ' سؤال' : one ? 'كل الدروس (' + ls.length + ')' : 'ما فيه ولا درس شغّال'}</small></span><em class="nw-v">غيّر ←</em></button>`; }).join('');
@@ -6505,7 +6506,7 @@ ACTS['cp-save'] = async f => {
 
 const QPD = 4;
 const qNorm = s => String(s || '').replace(/[ً-ْـ]/g, '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
-async function tQuestions(fast){ if (location.hash.indexOf('#/t/subj/') !== 0) SJ.back = null; if (fast && QS.glob && QS.glob.length) { renderQuestions(); qsLoad().catch(() => {}); return; }   await qsLoad(); renderQuestions(); }
+async function tQuestions(fast){ if (location.hash.indexOf('#/t/subj/') !== 0) SJ.back = null; if (fast && QS.cnt) { renderQuestions(); qsLoad().catch(() => {}); return; }   await qsLoad(); renderQuestions(); }
 
 async function qPages(mk){
 
@@ -6517,10 +6518,37 @@ async function qPages(mk){
   }
   return { data: all, error: null };
 }
+const QS_COLS = 'id,body,options,correct_index,level,qtype,curriculum_id,lesson,image,payload';
+const qsHas = cu => !!(QS.cuL && QS.cuL.has(cu));
+async function qsNeed(cus){
+  if (!QS.hidSet || !QS.pick) await qsLoad();
+  QS.cuL = QS.cuL || new Set(); QS.cuP = QS.cuP || {};
+  const todo = [...new Set(cus || [])].filter(cu => cu && !QS.cuL.has(cu)); if (!todo.length) return;
+  await Promise.all(todo.map(cu => QS.cuP[cu] || (QS.cuP[cu] = qPages(() => sb.from('questions').select(QS_COLS).is('owner_id', null).eq('status', 'approved').eq('curriculum_id', cu).order('id')).then(r => {
+    if (r.error) throw r.error; const have = new Set(QS.glob.map(q => q.id));
+    (r.data || []).forEach(q => { if (!QS.hidSet.has(q.id) && !have.has(q.id)) QS.glob.push(q); }); QS.cuL.add(cu);
+  }).finally(() => { delete QS.cuP[cu]; }))));
+  qDupIndex();
+}
+async function qsGen(k){
+  if (!QS.hidSet || !QS.pick) await qsLoad();
+  QS.genL = QS.genL || {}; if (QS.genL[k]) return;
+  const r = await qPages(() => sb.from('questions').select(QS_COLS).is('owner_id', null).eq('status', 'approved').is('curriculum_id', null).eq('qtype', k).order('id')); if (r.error) throw r.error;
+  const have = new Set(QS.glob.map(q => q.id)); (r.data || []).forEach(q => { if (!QS.hidSet.has(q.id) && !have.has(q.id)) QS.glob.push(q); }); QS.genL[k] = 1; qDupIndex();
+}
+async function qsAll(){ await qsNeed(Object.keys(QS.cnt || {})); for (const k of Object.keys(QS.gcnt || {})) await qsGen(k); }
+function qLesStat(cu){
+  if (qsHas(cu)) { const o = {}, P = QS.pick || new Set(); QS.glob.forEach(q => { if (q.curriculum_id !== cu) return; const l = q.lesson || NO_LESSON, x = o[l] || (o[l] = { n: 0, p: 0 }); x.n++; if (P.has(q.id)) x.p++; }); return o; }
+  return (QS.cnt || {})[cu] || {};
+}
+function q4Lkeys(cu){
+  const ks = new Set(Object.keys(qLesStat(cu))); QS.list.forEach(q => { if (q.curriculum_id === cu && q.lesson && (q.status === 'approved' || q.status === 'draft')) ks.add(q.lesson); });
+  ((((T.settings || {}).myLes) || {})[cu] || []).forEach(l => ks.add(l)); return [...ks];
+}
 async function qsLoad(){
   const [own, glob, st] = await Promise.all([
     sb.from('questions').select('*').eq('owner_id', T.user.id).order('created_at', { ascending: false }),
-    qPages(() => sb.from('questions').select('id,body,options,correct_index,level,qtype,curriculum_id,lesson,image,payload').is('owner_id', null).eq('status', 'approved').order('id')),
+    rpc('bank_counts', {}).then(d => ({ data: d || [] }), e => ({ error: e })),
     rpc('question_stats', {}).catch(() => []),
     qPages(() => sb.from('question_picks').select('question_id').order('question_id')).then(r => r, () => ({})),
     sb.from('classes').select('name,stage').eq('archived', false).then(r => { QS.cls3 = r.data || []; }, () => {})
@@ -6529,7 +6557,10 @@ async function qsLoad(){
   await loadCurricula(true).catch(() => {});
   const hd = await sb.from('question_hides').select('question_id').then(r => r, () => ({}));
   QS.hidSet = new Set(((hd && hd.data) || []).map(x => x.question_id));
-  QS.list = own.data; QS.glob = (glob.data || []).filter(q => !QS.hidSet.has(q.id)); QS.globalCount = QS.glob.length;
+  if (glob.error) throw glob.error;
+  QS.cnt = {}; QS.gcnt = {}; QS.globalCount = 0;
+  (glob.data || []).forEach(r => { const n = r.n || 0; QS.globalCount += n; if (!r.cu) { QS.gcnt[r.qt] = (QS.gcnt[r.qt] || 0) + n; return; } const o = QS.cnt[r.cu] || (QS.cnt[r.cu] = {}), l = r.lesson || NO_LESSON, x = o[l] || (o[l] = { n: 0, p: 0 }); x.n += n; x.p += r.p || 0; });
+  QS.list = own.data; { const keep = [...(QS.cuL || [])], gk = Object.keys(QS.genL || {}); QS.glob = []; QS.cuL = new Set(); QS.genL = {}; await qsNeed(keep); for (const k of gk) await qsGen(k); }
 
   const cl = await qPages(() => sb.from('curriculum_lessons').select('curriculum_id,lesson,term,grp,ord').order('curriculum_id').order('lesson')).then(r => r, () => ({}));
   QS.cl = {}; ((cl && cl.data) || []).forEach(r => { (QS.cl[r.curriculum_id] = QS.cl[r.curriculum_id] || {})[r.lesson] = { t: r.term, g: r.grp || '', o: r.ord || 0 }; });
@@ -6750,7 +6781,7 @@ function qFolders(){
 ACTS['q-subj-pick'] = () => sheet('اختر المادة', [...new Set(SUBJ_MAIN.concat(CU.list.map(c => c.subject)))].map(x => ({ act: 'm-run', attrs: `data-a="q-nav" data-s="${esc(x)}"`, icon: 'layers', label: esc(x) }))
   .concat([null, { act: 'm-run', attrs: 'data-a="q-subj-add"', icon: 'plus', label: 'مادة أخرى' }]));
 function qEmpty(){
-  return `<div class="q-empty2"><div class="q-empty2-ic">📝</div><b>ما عندك أسئلة بعد</b><p>التحديات تلعب من «أسئلتي» بس. اكتب أسئلتك بالزر فوق، أو أضف من بنك الأسئلة (${QS.glob.length} سؤالاً) درساً كاملاً بضغطة.</p><button class="btn" data-act="t-qs" data-v="global">${ic('plus')} أضف من بنك الأسئلة</button></div>`;
+  return `<div class="q-empty2"><div class="q-empty2-ic">📝</div><b>ما عندك أسئلة بعد</b><p>التحديات تلعب من «أسئلتي» بس. اكتب أسئلتك بالزر فوق، أو أضف من بنك الأسئلة (${QS.globalCount} سؤالاً) درساً كاملاً بضغطة.</p><button class="btn" data-act="t-qs" data-v="global">${ic('plus')} أضف من بنك الأسئلة</button></div>`;
 }
 function qSubjectView(subj){
 
@@ -6825,7 +6856,7 @@ function q3Home(){
   const P = QS.pick || new Set(), own = QS.list.filter(q => q.status === 'approved' && !q.lesson).length, nd = QS.list.filter(q => q.status === 'draft').length;
   const cuOf = id => CU.list.find(c => c.id === id);
 
-  const G = {}; QS.glob.forEach(q => { if (!P.has(q.id) || !q.curriculum_id) return; const k = q.curriculum_id + '|' + (q.lesson || NO_LESSON); (G[k] = G[k] || { cu: q.curriculum_id, l: q.lesson || NO_LESSON, n: 0 }).n++; });
+  const G = {}; Object.keys(QS.cnt || {}).forEach(cu => { const st = qLesStat(cu); Object.keys(st).forEach(l => { if (st[l].p > 0) G[cu + '|' + l] = { cu, l, n: st[l].p }; }); });
   QS.list.forEach(q => { if (q.status !== 'approved' || !q.lesson || !q.curriculum_id) return; const k = q.curriculum_id + '|' + q.lesson; (G[k] = G[k] || { cu: q.curriculum_id, l: q.lesson, n: 0 }).n++; });
   const mine = Object.values(G).filter(g => cuOf(g.cu)); QS.mine3 = mine;
   if (!mine.some(g => g.cu === T.qf.cu3)) T.qf.cu3 = mine.length ? mine[0].cu : '';
@@ -6852,7 +6883,7 @@ function q3Home(){
   if (ownAll) sqMine.splice(own ? sqMine.filter(h => / on"/.test(h)).length : sqMine.length, 0, `<button class="q5-sb${own ? ' on' : ''}" data-act="q4-own"><span class="e">${SI(20)}</span><b>أسئلتي الخاصة</b><small>${own ? own + ' شغّالة' : ownAll + ' سؤال'}</small></button>`);
   if (0) sq.splice(own ? Object.keys(st).length : sq.length, 0, `<button class="q5-sb${own ? ' on' : ''}" data-act="q4-own"><span class="e">${SI(20)}</span><b>أسئلتي الخاصة</b><small>${own ? own + ' شغّالة' : ownAll + ' سؤال'}</small></button>`);
   QS.oth = sqOther;
-  const gen = NW_GEN.map(([k, e, n]) => { const c = qGenQs(k).length; return `<button class="q5-sb q5-gen${c ? '' : ' soon'}" data-act="q5-gen" data-t="${k}"><span class="e">${e}</span><b>${n}</b><small>${c ? c + ' سؤال' : 'قريباً'}</small></button>`; }).join('');
+  const gen = NW_GEN.map(([k, e, n]) => { const c = (QS.gcnt || {})[k] || 0; return `<button class="q5-sb q5-gen${c ? '' : ' soon'}" data-act="q5-gen" data-t="${k}"><span class="e">${e}</span><b>${n}</b><small>${c ? c + ' سؤال' : 'قريباً'}</small></button>`; }).join('');
   return `<div class="q4">
     ${total ? '' : `<div class="emp q3-emp"><div class="emp-r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div><b>ما عندك أسئلة بعد</b><small>اختر مادتك تحت وعلّم ✓ الدروس، أو أضف أسئلتك.</small><button class="emp-add" data-act="q3-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف سؤال</button></div>`}
     ${total ? `<button class="emp-add q3-add" data-act="q3-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف سؤال</button><div class="q3-cap${days >= 7 ? '' : ' low'}">أسئلتك تكفي ${daysAr(days)}${days >= 7 ? '' : ' · الأفضل أسبوع'}</div>` : ''}
@@ -6870,11 +6901,11 @@ function q4Fit(){
   return c => g.has(c.stage + '|' + c.grade) || st.has(c.stage) || (!c.grade && [...g].some(k => k.startsWith(c.stage + '|')));
 }
 function q4Subjects(){
-  const fit = q4Fit(), have = {}; QS.glob.forEach(q => { if (q.curriculum_id) (have[q.curriculum_id] = have[q.curriculum_id] || new Set()).add(q.lesson || NO_LESSON); });
+  const fit = q4Fit(), have = {}; Object.keys(QS.cnt || {}).forEach(cu => { if (Object.keys(qLesStat(cu)).length) have[cu] = 1; });
   let list = CU.list.filter(c => have[c.id] && fit(c)); if (!list.length) list = CU.list.filter(c => have[c.id]);
   const ownHas = c => (((T.settings || {}).myLes || {})[c.id] || []).length || QS.list.some(q => q.curriculum_id === c.id);
   CU.list.forEach(c => { if (!list.includes(c) && (c.id === QS.newCu || ((!c.owner_id || c.owner_id === T.user.id) && ownHas(c)))) list.push(c); });
-  const by = {}; list.forEach(c => { (by[c.subject] = by[c.subject] || { s: c.subject, cus: [], n: 0 }); by[c.subject].cus.push(c); by[c.subject].n += Object.keys(q4By(c.id)).length; });
+  const by = {}; list.forEach(c => { (by[c.subject] = by[c.subject] || { s: c.subject, cus: [], n: 0 }); by[c.subject].cus.push(c); by[c.subject].n += q4Lkeys(c.id).length; });
   return Object.values(by);
 }
 const q4Key = (cu, l) => cu + '|' + l;
@@ -6929,6 +6960,7 @@ function tSubjPage(){
   if (!x) return view(s || 'المادة', '<p class="sub center">ما لقيت هالمادة</p>', 'questions', '', '#/t/questions');
   x.cus.sort((a, b) => (a.grade || 0) - (b.grade || 0));
   const cu = x.cus.find(c => c.id === QS.subjCu) || x.cus[0]; QS.subjCu = cu.id;
+  if (!qsHas(cu.id)) { const id = cu.id; qsNeed([id]).then(() => { if (sjOn() && QS.subjCu === id) renderQuestions(); }, () => { if (sjOn()) toast('تعذّر تحميل الأسئلة. حاول مجدداً'); }); return view(s || 'المادة', '<div class="spin"></div>', 'questions', '', '#/t/questions'); }
   const by = q4By(cu.id); let les = Object.keys(by).sort((a, b) => (a === NO_LESSON) - (b === NO_LESSON));
   { const M = (QS.cl || {})[cu.id] || {}; if (les.some(l => M[l] && M[l].t)) les = les.filter(l => (M[l] && M[l].t) || cu.owner_id || q4Mine(cu.id, l)); }
   QS.les3 = les;
@@ -7250,8 +7282,8 @@ ACTS['q5-gen'] = t => q5GenSheet(t.dataset.t);
 ACTS['q5-mysj'] = () => modal(`<div class="aw-sheet q5-sjs"><h3>المواد اللي تدرّسها</h3><p class="sub">اختر كل مادة تدرّسها، وتطلع لك مع موادي في الأسئلة والتحدي.</p>${acPanel('sj')}<button class="link q5-newl" data-act="q5-newsubj">＋ مادتي مو موجودة</button><button class="btn" data-act="q5-sjdone">تم</button></div>`);
 ACTS['q5-sjdone'] = () => { closeModals(); renderQuestions(); };
 ACTS['q5-genb'] = () => q5GenSheet(QS.genT);
-function q5GenSheet(k){
-  const g = NW_GEN.find(x => x[0] === k); if (!g) return; QS.genT = k; const qs = qGenQs(k);
+async function q5GenSheet(k){
+  const g = NW_GEN.find(x => x[0] === k); if (!g) return; QS.genT = k; if (!(QS.genL || {})[k] && (QS.gcnt || {})[k]) { try { await qsGen(k); } catch(e){ return toast('تعذّر التحميل. حاول مجدداً'); } } const qs = qGenQs(k);
   q4Open(`<div class="q4-sh"><div class="q4-shh"><span class="e">${g[1]}</span><h3>${g[2]}</h3><button class="q4-x" data-act="close-modal" aria-label="إغلاق">✕</button></div>
     <p class="q5-gnote">${qs.length ? `تطلع لطلابك إذا اخترت «${g[2]}» وقت ما تسوي التحدي.` : 'قريباً نضيف أسئلة هنا.'}</p>
     ${qs.length ? `<div class="q4-ql">${qs.map((q, n) => `<button class="q4-qr" data-act="q4-qv" data-id="${q.id}"><em>${n + 1}</em><span class="grow"><b>${esc(q.body)}</b></span></button>`).join('')}</div><p class="sj-note">🚩 لقيت سؤال غلط؟ اضغطه وبلّغنا</p>` : ''}
@@ -7272,7 +7304,7 @@ document.addEventListener('input', e => {
     const hit = k.length > 6 && (QS.norm[k] || []).some(x => x !== id);
     if (w) w.classList.toggle('hide', !hit); }
 });
-ACTS['t-qs'] = t => { T.qf.status = t.dataset.v; T.qf.g = ''; T.qf.gs = ''; T.qf.gcu = ''; T.qf.gl = null; QS.open = null; if (t.dataset.v === 'global') { T.qf.subj = ''; T.qf.cu = ''; } QS.selOn = false; QS.sel.clear(); renderQuestions(); scrollTo(0, 0); };
+ACTS['t-qs'] = async t => { if (t.dataset.v === 'global') { try { await qsAll(); } catch(e){ return toast('تعذّر تحميل البنك. حاول مجدداً'); } } T.qf.status = t.dataset.v; T.qf.g = ''; T.qf.gs = ''; T.qf.gcu = ''; T.qf.gl = null; QS.open = null; if (t.dataset.v === 'global') { T.qf.subj = ''; T.qf.cu = ''; } QS.selOn = false; QS.sel.clear(); renderQuestions(); scrollTo(0, 0); };
 ACTS['t-q-add-menu'] = () => {
   const here = T.qf.cu && CU.list.find(c => c.id === T.qf.cu);
   modal(`<div class="aw-sheet"><h3>أضف أسئلة كثيرة</h3>${here ? `<div class="aw-from">${esc(here.subject)} · ${gradeAr(here)}</div>` : ''}
@@ -7309,7 +7341,7 @@ function qForm(q){
 }
 ACTS['qf-seg'] = t => { const s = t.parentElement, f = t.closest('form'); f[s.dataset.name].value = t.dataset.v; s.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
   if (s.dataset.name === 'qtype') f.querySelector('#q-cuf').classList.toggle('hide', t.dataset.v !== 'curriculum'); };
-function qLessons(cu){ if (!cu) return []; return [...new Set(QS.list.concat(QS.glob).filter(q => q.curriculum_id === cu && q.lesson).map(q => q.lesson))]; }
+function qLessons(cu){ if (!cu) return []; return [...new Set(QS.list.concat(QS.glob).filter(q => q.curriculum_id === cu && q.lesson).map(q => q.lesson).concat(Object.keys(qLesStat(cu)).filter(l => l !== NO_LESSON)))]; }
 function qLessonOpts(cu){ return qLessons(cu).map(l => `<option value="${esc(l)}"></option>`).join(''); }
 ACTS['qf-cu'] = t => { const d = document.getElementById('q-lsd'); if (d) d.innerHTML = qLessonOpts(t.value); };
 ACTS['qf-c'] = t => { const f = t.closest('form'), i = Number(t.dataset.i); f.correct.value = i; const ce = document.getElementById('qf-cerr'); if (ce) ce.classList.add('hide');
