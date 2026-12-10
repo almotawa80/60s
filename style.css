@@ -9788,3 +9788,7 @@ html body .av2 .av2-hero{padding:8px 10px;gap:2px;flex-direction:row;flex-wrap:w
 html body .av2-hero .av2-tt{font-size:19px;align-self:center}
 html body .av2 .av2-hero #av2-buy{width:100%;display:flex;justify-content:center}
 html body .av2 #av2-grid{min-height:210px}
+/* v1322b8 «أنا»: space between frameless character and name */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .sh.pvx .s-me-av:has(.avn){width:130px!important;height:130px!important;margin-bottom:30px}
+html body .sh.pvx .s-me-av:has(.avn)+b{display:block;line-height:1.4;margin-top:4px}
+html body .sh.pvx .s-me-av:has(.avn)~.me-tt{display:block;margin-top:8px;line-height:1.4}
