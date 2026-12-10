@@ -9746,3 +9746,19 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .play.pv.pvx.ar-round,
 .ar-rk-r b{flex:1;color:#F5F5F7;font-size:14px;font-weight:800;text-align:start}
 .ar-rk-r i{font-style:normal;color:#F5B72B;font-weight:900;font-size:14px}
 .ar-rk-f{margin:8px 0 0;text-align:center;color:#7FD6FF;font-size:14px;font-weight:800;transition:opacity .4s}.ar-rk-f b{color:#FFD60A}
+/* v1322 avatars: frameless characters + shop */
+html body .avi.avn{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+html body .avi.avn img{position:static!important;left:auto;top:auto;bottom:auto;width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom;-webkit-mask:none!important;mask:none!important;border-radius:0!important;clip-path:none!important}
+html body .av2-big:has(.avn){box-shadow:none!important;border-radius:0;width:140px;height:140px}
+html body .av2 .avx-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:none;margin:0}
+html body .av2 .avx-g button{position:relative;aspect-ratio:auto;width:auto;max-width:none;margin:0;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;background:linear-gradient(#16336E,#0E2256)!important;border:1px solid rgba(124,196,255,.16);border-radius:16px;overflow:hidden;font-size:inherit}
+html body .av2 .avx-g button.on{border-color:#2766C6;box-shadow:0 0 0 2px #2766C6}
+html body .av2 .avx-g button .avi{width:100%;height:auto;aspect-ratio:1;margin:0;box-shadow:none!important}
+html body .av2 .avx-g button small{font-size:11px;font-weight:700;line-height:1.2;color:#fff;white-space:nowrap}
+html body .av2 .avx-g button.lk .avi{filter:brightness(.35)}
+html body .av2 .avx-g button .av-lk{position:absolute;top:5px;inset-inline-start:6px;font-size:12px;font-style:normal}
+.av2-h{margin:14px 4px 8px;font-size:14px;opacity:.85}
+.av2-buy{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
+.av2-buy .btn{width:auto;padding:8px 18px;margin:0}
+.av2-need{text-align:center;font-size:12px;opacity:.7;margin:0 0 6px}
+#av2-grid{max-height:44vh;overflow:auto}
