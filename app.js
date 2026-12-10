@@ -2208,9 +2208,9 @@ function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl), sh = S.avSho
   const shop = sh && sh.shop ? sh.shop.slice().sort((a, b) => a.price - b.price || (a.av < b.av ? -1 : 1)) : [];
   return '<div class="s-avg avx-g">' + t.a.concat(t.w).map(tile).join('') + '</div>' +
     (shop.length ? '<p class="av2-h">المتجر · لازم توصل المستوى ثم تشتري باللؤلؤ · مستواك ' + sh.lvl + '</p><div class="s-avg avx-g">' + shop.map(x => tile(x.av)).join('') + '</div>' : ''); }
-function avBuyBar(){ const it = avShopIt(S.avPick); if (!it || !avLocked(S.avPick)) return ''; const sh = S.avShop, pl = typeof PL_ICON !== 'undefined' ? PL_ICON : '🦪';
+function avBuyBar(){ const it = avShopIt(S.avPick); if (!S.avPick) return '<div class="av2-buy"><span>اختر شخصيتك</span></div>'; if (!it) return '<div class="av2-buy"><span>✓ مجانية</span></div>'; if (!avLocked(S.avPick)) return '<div class="av2-buy"><span>✓ عندك</span></div>'; const sh = S.avShop, pl = typeof PL_ICON !== 'undefined' ? PL_ICON : '🦪';
   if (!avReach(S.avPick)) return '<div class="av2-buy"><span>🔒 تنفتح عند المستوى ' + it.lvl + ' · مستواك ' + sh.lvl + '</span></div>';
-  return '<div class="av2-buy"><button class="btn soft" data-act="av-buy"' + (sh.bal < it.price ? ' disabled' : '') + '>اشترِ ' + it.price + ' ' + pl + '</button></div>' + (sh.bal < it.price ? '<p class="av2-need">رصيدك ' + sh.bal + ' لؤلؤة</p>' : ''); }
+  return '<div class="av2-buy"><button class="btn soft" data-act="av-buy"' + (sh.bal < it.price ? ' disabled' : '') + '>احصل عليها · ' + it.price + ' ' + pl + '</button></div>' + (sh.bal < it.price ? '<p class="av2-need">رصيدك ' + sh.bal + ' لؤلؤة</p>' : ''); }
 function avRefresh(){ const b = document.getElementById('av2-big'), g = document.getElementById('av2-grid'), u = document.getElementById('av2-buy'), sv = document.getElementById('av2-save');
   if (b) b.innerHTML = avBig(); if (g) { const y = g.scrollTop; g.innerHTML = avGrid(); g.scrollTop = y; } if (u) u.innerHTML = avBuyBar(); if (sv) sv.disabled = avLocked(S.avPick); }
 function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;

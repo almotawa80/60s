@@ -9810,3 +9810,9 @@ html body .av2 .av2-hero .av2-buy .btn{padding:6px 16px;min-height:0;font-size:1
 /* v1322b11 tighter gap under frameless character on «أنا» */
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .sh.pvx .s-me-av:has(.avn){margin-bottom:6px!important}
 html body .sh.pvx .s-me-av:has(.avn)+b{margin-top:6px!important}
+/* v1322b12 fixed-size selected bar */
+html body .av2 .av2-hero{height:100px;min-height:100px;max-height:100px;overflow:hidden;box-sizing:border-box;grid-template-rows:1fr 1fr}
+html body .av2 .av2-hero .av2-big:has(.avn),html body .av2 .av2-hero .av2-big{width:80px!important;height:80px!important}
+html body .av2 .av2-hero .av2-tt{align-self:end;font-size:19px}
+html body .av2 .av2-hero #av2-buy{align-self:start}
+html body .av2 .av2-hero .av2-buy span{color:#BFD3F5;font-size:13px}
