@@ -3973,9 +3973,11 @@ async function tHome(){ CL.chFrom = null;
     sb.from('competitions').select('*').eq('status', 'active').order('created_at', { ascending: false }),
     sb.from('competitions').select('id', { count: 'exact', head: true }).eq('status', 'finished')
   ]);
-  const hasPast = !!(fin && (fin.count || 0) > 0);
+  let hasPast = !!(fin && (fin.count || 0) > 0);
   if (cl.error) throw cl.error;
   if (cp.error) throw cp.error;
+  { const over = cp.data.filter(c => !c.paused_at && phaseOf(c) === 'finished');
+    if (over.length) { hasPast = true; cp.data = cp.data.filter(c => !over.includes(c)); sb.from('competitions').update({ status: 'finished' }).in('id', over.map(c => c.id)).then(() => {}, () => {}); } }
   const classes = cl.data, compBy = {}; tPushAsk(classes.length);
   cp.data.forEach(c => { if (!compBy[c.class_id]) compBy[c.class_id] = c; });
   if (!classes.length) cp.data = [];
