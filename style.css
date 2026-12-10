@@ -10045,3 +10045,4 @@ html body .av2p .avt-l{height:auto}
 html body .av2p .avt-p{margin-top:0!important}
 /* v1326 picker: pearl balance clear of the close button */
 html body .av2p .av2-hd{padding:0 0 0 58px!important}
+html body .s-me-pl:has(>button:only-child){grid-template-columns:1fr!important;display:grid}

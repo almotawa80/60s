@@ -2098,7 +2098,7 @@ function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null 
   else if (xp != null) { const l = lvlOf(xp), pc = Math.max(3, Math.min(100, Math.round((xp - l.lo) * 100 / Math.max(1, l.hi - l.lo))));
     o += '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + l.n + '</span><small>باقي ' + Math.max(0, l.hi - xp).toLocaleString('en-US') + ' نقطة للمستوى ' + (l.n + 1) + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
   const bs = bgVals(), fr = b => { const lv = bgLv(b); return lv === b.t.length ? -1 : b.v / b.t[lv]; }, nb = bs.filter(b => fr(b) >= 0).sort((a, b) => fr(b) - fr(a))[0], st = h.streak || 0;
-  o += '<div class="s-me-pl"><button data-act="s-tab" data-t="bd">' + (st ? 'سلسلتك ' + meDays(st) : 'ابدأ سلسلتك اليوم') + '</button>' +
+  o += '<div class="s-me-pl">' +
     (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
   return o; }
 ACTS['s-tab'] = async t => { const k = t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; if (!S.home) return;
