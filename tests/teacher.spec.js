@@ -33,6 +33,9 @@ test('المعلم: يسجل دخول ويشوف التحدي والصف وال�
   // questions page and settings render
   await page.locator('.t-nav a[href="#/t/questions"]').click();
   await expect(page.locator('.q5-sb').first()).toBeVisible();
+  // a subject opens and its lessons load on demand (bank questions are no longer all pre-loaded)
+  const sbj = page.locator('.q5-sb[data-act="q4-subj"]').first();
+  if (await sbj.count()) { await sbj.click(); await expect(page.locator('.sj-l, .sj-ls .sj-lh').first()).toBeVisible({ timeout: 15000 }); await page.goBack(); await expect(page.locator('.q5-sb').first()).toBeVisible(); }
   await page.locator('.t-nav a[href="#/t/settings"]').click();
   await expect(page.locator('#app')).toContainText('اختبار آلي');
 
