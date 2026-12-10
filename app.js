@@ -2135,7 +2135,7 @@ function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls'; if (S.solo) L
     (false ? '<div class="lb-area">' + [['kw', 'الكويت'], ['mine', LB.dist]].map(x => '<button class="' + ((LB.a || 'kw') === x[0] ? 'on' : '') + '" data-act="lb-a" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' : '') : ''); }
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av', r.av) +
-    '<span class="lba-nm"><b>' + esc(r.name || '') + (r.ok ? ' <i class="lba-ok" title="طالب في صف">✓</i>' : '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
+    '<span class="lba-nm"><b>' + esc(r.name || '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
   if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
   const h = AR.h || {}, st = (S.home && S.home.student) || {};
   const up = me ? lbUp(me.rank) : 0; let pv = 0;
