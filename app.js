@@ -9515,8 +9515,12 @@ const SP_SEEK = 15;
 const spOpAv = v => /^[bg][1-4]$/.test(v || '') ? 'p' + ((v.charAt(0) === 'g' ? 6 : 0) + +v.charAt(1)) : (v || 'p1');
 const spMe = () => avI((AR.h || {}).avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1');
 
+async function kwStartFail(e, tk){ const net = rpcNet(e); let n = 0;
+  for (let k = 0; k < 3 && !n; k++) { try { n = +(await rpc('pearl_void', { p_token: S.token, p_ticket: tk.id })) || 0; break; } catch(_){ await gdSleep(800); } }
+  if (n) { if (PL.bal != null) PL.bal += n; try { pearlChip(); } catch(_){} }
+  toast(n ? (net ? 'النت ضعيف، ورجعنا لؤلؤك. جرّب مرة ثانية' : 'صار خلل عندنا، ورجعنا لؤلؤك. جرّب بعد شوي') : net ? 'النت ضعيف… جرّب مرة ثانية' : 'صار خلل عندنا، ولؤلؤك يرجع لك خلال ٥ دقايق'); }
 async function spStart(tk){ if (!tk) return; const g = ++AR.gen; const r = await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
-  if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
+  if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ spClose(); return kwStartFail(e, tk); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
   kwSeekOff(); spRun(r, tk, g); }
 const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove());
 
@@ -9655,7 +9659,7 @@ function gdYour(){ const ov = document.getElementById('sp-ov'), gr = document.ge
   const rc = gr.getBoundingClientRect(); ov.insertAdjacentHTML('beforeend', '<div class="gd-yt" style="position:fixed;left:' + Math.round(rc.left + rc.width / 2) + 'px;top:' + Math.round(rc.top + rc.height / 2) + 'px"><b>دورك!</b><small>اختر مربع</small></div>'); try { FX.tick(); } catch(e){} haptic(); setTimeout(() => { const y = ov.querySelector('.gd-yt'); if (y) y.remove(); }, 1300); }
 async function gdStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs || await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
   const live = !!(r && r.live);
-  if (!live && !rs) { try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } }
+  if (!live && !rs) { try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ spClose(); return kwStartFail(e, tk); } }
   if (AR.gen !== g) return; PL.tk = null; kwSeekOff();
   Object.assign(GD, { g, run: r.run, top: r.top, b: rs && !live ? r.b.map(Number) : [0,0,0,0,0,0,0,0,0], c: rs && !live ? r.c.map(Number) : [GD_SEC, GD_SEC], who: 0, run0: null, pk0: null, auto: 0, busy: true, done: false, idq: 0, qt: 0, pick: -1, hov: -1, tk, live, seen: 0, asking: false }); LS.set('mc_kwr', String(Date.now()));
   Object.assign(SP, { isl: tk.i, done: false, g });
@@ -9787,7 +9791,7 @@ function smPen(p){ const e = document.getElementById('sm-' + (p ? 'op' : 'me'));
 function smMid(h){ const m = document.getElementById('sm-mid'); if (m) m.innerHTML = h; }
 async function smStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs || await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
   const live = !!(r && r.live);
-  if (!live && !rs) { try { r = await rpc('kw_split_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } }
+  if (!live && !rs) { try { r = await rpc('kw_split_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ spClose(); return kwStartFail(e, tk); } }
   if (AR.gen !== g) return; PL.tk = null; kwSeekOff();
   Object.assign(SM, { g, run: r.run, c: rs && !live ? r.c.map(Number) : [30, 30], who: 0, run0: null, busy: true, done: false, tk, live, seen: 0, qn: 0, mt: 0 }); LS.set('mc_kwr', String(Date.now()));
   Object.assign(SP, { isl: tk.i, done: false, g });
