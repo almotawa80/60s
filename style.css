@@ -10056,3 +10056,6 @@ html body .av2page #av2-grid{overflow:visible;padding:6px 2px 24px}
 .gd-c .gd-ti{width:62%;height:62%;object-fit:contain}
 .gd-c small{font-size:12px}
 .gd-ov.gd-ask .gd-c .gd-ti{width:84%;height:84%}
+/* signup picker: ring + circle crop for new free characters */
+html body .so-t .avi.avn{border-radius:50%!important;overflow:hidden!important;background:#1A3D82;box-shadow:0 0 0 3px #E3B23C!important}
+html body .so-t .avi.avn img{border-radius:50%!important;object-fit:cover!important;object-position:center 12%!important;transform:scale(1.15);transform-origin:center 20%}
