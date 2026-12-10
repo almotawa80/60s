@@ -555,10 +555,13 @@ for (let i = 1; i <= 9; i++) { AV_IMG['tb' + i] = '../img/ar/tt/bs' + i + (i < 3
 const AV_SB = [1,2,3,4,5,6].map(i => 'sb' + i), AV_SG = [1,2,3,4,5,6].map(i => 'sg' + i); AV_SB.concat(AV_SG).forEach(k => { AV_IMG[k] = k; });
 const AV_WB = ['cb1','eb1','ab1','pb1','hb1'], AV_WG = ['cg1','eg1','ag1','pg1','hg1']; AV_WB.concat(AV_WG).forEach(k => { AV_IMG[k] = k; }); ['b','g'].forEach(x => [1,2,3,4].forEach(i => { AV_IMG['s' + x + i] = 'm-s' + x + i; }));   const AV_FREE = { b: [1,2,3,4].map(i => 'sb' + i), g: [1,2,3,4].map(i => 'sg' + i) };
 
+/* v1322 avatars: new frameless art (no ring); sb1-4/sg1-4 redrawn, x[mw]1-8 = shop characters */
+['b','g'].forEach(x => [1,2,3,4].forEach(i => { AV_IMG['s' + x + i] = 'n-s' + x + i; })); for (let i = 1; i <= 8; i++) { AV_IMG['xm' + i] = 'n-xm' + i; AV_IMG['xw' + i] = 'n-xw' + i; }
+const AVX_N = { xm1: 'العور', xm2: 'بوشنب', xm3: 'حبّوب', xm4: 'بوحنچ', xm5: 'مصرقع', xm6: 'بوخشم', xm7: 'تكانة', xm8: 'الأزرق', xw1: 'ميري', xw2: 'النسرة', xw3: 'العوره', xw4: 'فزاعة', xw5: 'فرفوشة', xw6: 'ماما عوده', xw7: 'أم صقر', xw8: 'مرعبه' };
 const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV_OLD['p' + (i + 6)] = 'sg' + i; AV_OLD[AV_ANM[i - 1]] = 'sb' + i; AV_OLD[AV_ANF[i - 1]] = 'sg' + i; }
 
 const HG_SVG = '<svg class="sp-hg" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h24M12 43h24M15 5c0 10 9 13 9 19s-9 9-9 19M33 5c0 10-9 13-9 19s9 9 9 19" fill="none" stroke="#F5C451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 39c1.5-3.5 3.5-5 5-5s3.5 1.5 5 5z" fill="#F5C451"/></svg>';
-function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
+function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (/^(s[bg][1-4]|x[mw]\d)$/.test(v) ? ' avn' : AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
 
 function lvlUpNext(n){ try { let b = null; PK.forEach((p, i) => { if (p[3] > n && (!b || p[3] < b[1])) b = [i, p[3]]; }); if (!b) return ''; const isl = KW[[0, 0, 0, 7, 7, 7, 8, 8, 8][b[0]]][0], left = b[1] - n;
@@ -1157,7 +1160,7 @@ const WT1H = { isl: 'شيخ النواخذة', cont: 'ابن بطوطة', sol: '
 const WT1 = k => !WT1H[k] ? '' : wtGold(k) ? WT1H[k] : (ktG() === 'g' ? 'رفيقة ' : 'رفيق ') + WT1H[k];
 const wtChip = k => avTitle() ? '<small class="wt-t">' + esc(avTitle()) + '</small>' : '';
 
-const AV_TT = { sb1: 'بولولوة', sb2: 'معصّب', sb3: 'سراي', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولوه', sg4: 'أم قبقب' };
+const AV_TT = Object.assign({ sb1: 'بولولو', sb2: 'معصّب', sb3: 'سراج', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولو', sg4: 'أم قبقب' }, AVX_N);
 function avCur(){ const st = (S.home && S.home.student) || {}, a = st.avatar || (AR.h && (AR.h.avatar || AR.h.av)) || ''; return AV_OLD[a] || a; }
 function avTitle(a){ return AV_TT[a == null ? avCur() : (AV_OLD[a] || a)] || ''; }
 function wtTitle(k){ return avTitle(); }
@@ -2195,27 +2198,35 @@ function avTabs(){ const g = S.home && S.home.student && S.home.student.gender, 
   const isl = AR.h && AR.h.lvl ? kwCur(AR.h.lvl.n) + 1 : 1;
   return [{ k: 'p', l: 'بحّارتي', a: sx.flatMap(x => AV_FREE[x].concat((v => /^(s[bg][5-6]|t[bg][1-9]|[ceaph][bg]1)$/.test(v) && v[1] === x ? [v] : [])(S.home.student.avatar || ''))), w: [],   t: sx.flatMap(x => [1,2,3,4,5,6,7,8,9].map(i => 't' + x + i)), isl }]; }
 function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.student.name) || ''; return '<div class="av2-big' + (v ? '' : ' no') + '">' + (v ? (AV_IMG[v] ? avI(v) : '<em>' + esc(v) + '</em>') : '<em>' + esc(String(n).trim().charAt(0) || '🙂') + '</em>') + '</div>' + (avTitle(v) ? '<b class="av2-tt">' + esc(avTitle(v)) + '</b>' : ''); }
-function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl);
-  const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + '</button>';
-  return '<div class="s-avg s-avf">' + t.a.concat(t.w).map(tile).join('') + '</div>' +
-    ''; }
-function avHtml(first){ const tabs = avTabs(); if (!tabs.some(x => x.k === S.avTab)) S.avTab = (tabs.find(x => x.a.indexOf(S.avPick) >= 0) || tabs[0]).k;
-  const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
-  return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2' + (first ? ' av2-first' : '') + '">' + (first ? '<h3>هلا ' + esc(nm) + ' 👋</h3><p class="av2-sub">اختر شخصيتك</p>' : '<h3>شخصياتي</h3>') +
-    '<div id="av2-big">' + avBig() + '</div>' +
-    (tabs.length < 2 ? '' : '<div class="av2-tabs">' + tabs.map(x => '<button class="' + (x.k === S.avTab ? 'on' : '') + '" data-act="s-avt" data-k="' + x.k + '">' + x.l + '</button>').join('') + '</div>') +
-    '<div id="av2-grid">' + avGrid() + '</div>' +
-    '<button class="btn" data-act="s-avs"' + (first ? ' data-first="1"' : '') + '>' + (first ? 'يلا نلعب' : 'حفظ') + '</button>' +
-    (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : '') + '</div>'; }
+function avShopIt(a){ const sh = S.avShop; return sh && sh.shop ? sh.shop.find(x => x.av === a) : null; }
+function avLocked(a){ const it = avShopIt(a); return !!it && S.avShop.owned.indexOf(a) < 0; }
+function avReach(a){ const it = avShopIt(a); return !!it && S.avShop.lvl >= it.lvl; }
+function avTile(a){ const cur = S.home.student.avatar || '', it = avShopIt(a), PI = typeof PL_ICON !== 'undefined' ? PL_ICON : '🦪', first = S.avFirst ? ' data-first="1"' : '';
+  const nm = '<div class="avt-n">' + esc(AV_TT[a] || '') + '</div>';
+  if (it && avLocked(a)) {
+    if (!avReach(a)) return '<div class="avt lkd">' + avI(a) + nm + '<span class="avt-l">🔒 المستوى ' + it.lvl + '</span><span class="avt-p">' + it.price + ' ' + PI + '</span></div>';
+    return '<div class="avt">' + avI(a) + nm + '<button class="av-getb' + (S.avShop.bal < it.price ? ' poor' : '') + '" data-act="av-buy" data-v="' + a + '" aria-label="شراء بـ ' + it.price + ' لؤلؤة">' + PI + '<b>' + it.price + '</b></button></div>'; }
+  return '<button class="avt' + (a === cur ? ' eq' : '') + '" data-act="s-avs" data-v="' + a + '"' + first + '>' + avI(a) + nm + '<span class="' + (a === cur ? 'avt-s' : 'avt-o') + '">' + (a === cur ? '✓ مختارة' : (it ? 'لك' : 'مجانية')) + '</span></button>'; }
+function avGrid(){ const t = avTabs()[0], sh = S.avShop, shop = sh && sh.shop ? sh.shop.slice().sort((a, b) => a.lvl - b.lvl || a.price - b.price || (a.av < b.av ? -1 : 1)).map(x => x.av) : [];
+  const cur = S.home.student.avatar || '', fr = t.a.slice(); if (cur && fr.indexOf(cur) < 0 && shop.indexOf(cur) < 0 && AV_IMG[cur]) fr.unshift(cur);
+  return '<div class="avt-g">' + fr.concat(shop).map(avTile).join('') + '</div>'; }
+function avRefresh(){ const g = document.getElementById('av2-grid'), b = document.getElementById('av2-bal'); if (g) { const y = g.scrollTop; g.innerHTML = avGrid(); g.scrollTop = y; } if (b && S.avShop) b.innerHTML = (typeof PL_ICON !== 'undefined' ? PL_ICON : '') + S.avShop.bal; }
+function avHtml(first){ S.avFirst = !!first; const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
+  return (first ? '' : '<button type="button" class="modal-x" data-act="close-modal" aria-label="إغلاق">' + ic('x') + '</button>') + '<div class="s-avs av2 av2p' + (first ? ' av2-first' : '') + '"><div class="av2-hd"><h3>' + (first ? 'هلا ' + esc(nm) + ' 👋 اختر شخصيتك' : 'شخصياتي') + '</h3>' + (S.avShop ? '<span id="av2-bal" class="av2-bal">' + (typeof PL_ICON !== 'undefined' ? PL_ICON : '') + S.avShop.bal + '</span>' : '') + '</div>' +
+    '<div id="av2-grid">' + avGrid() + '</div>' + (first ? '<button class="av2-skip" data-act="av-skip">تخطّي</button>' : '') + '</div>'; }
 ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avatar || ''; S.avTab = '';
   if (!S.daily && !S.demo) { try { S.daily = await rpc('student_daily', { p_token: S.token }); } catch(e){} }
   if (!AR.h && !S.demo) { try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); } catch(e){} }
+  if (!S.demo) { try { S.avShop = await rpc('avatar_shop_get', { p_token: S.token }); } catch(e) { S.avShop = null; } }
   modal(avHtml(false)); };
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
-ACTS['s-avp'] = t => { S.avPick = t.dataset.v; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); haptic(); };
+ACTS['s-avp'] = t => { S.avPick = t.dataset.v; document.querySelectorAll('#av2-grid button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); const u = document.getElementById('av2-buy'); if (u) u.innerHTML = avBuyBar(); const sv = document.getElementById('av2-save'); if (sv) sv.disabled = avLocked(S.avPick); haptic(); };
+ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; if (t.dataset.arm !== '1') { const h0 = t.innerHTML; t.dataset.arm = '1'; t.classList.add('conf'); t.innerHTML = '<b>تأكيد؟</b>'; setTimeout(() => { if (t.isConnected && !t.disabled) { t.dataset.arm = ''; t.classList.remove('conf'); t.innerHTML = h0; } }, 3000); haptic(); return; } t.disabled = true;
+  try { const r = await rpc('avatar_buy', { p_token: S.token, p_av: a }); S.avShop.bal = r.bal; if (S.avShop.owned.indexOf(a) < 0) S.avShop.owned.push(a); PL.bal = r.bal; try { pearlChip(); } catch(e){} toast('صارت لك ' + (AVX_N[a] || '')); try { FX.win(false); } catch(e){} avRefresh(); }
+  catch (e) { t.disabled = false; toast(/no_pearls/.test((e && e.message) || '') ? 'ما يكفي لؤلؤك' : errMsg(e)); } };
 
 function avFirst(){ const h = S.home; if (!h || S.demo || h.student.avatar) return; const k = 'mc_av1_' + String(S.token || '').slice(0, 12); if (LS.get(k) || S.avAsked) return; S.avAsked = true;
-  popQ(1, () => { if (!S.home || S.home.student.avatar) return; S.avPick = (S.home.student.gender === 'f' ? 'sg1' : 'sb1'); S.avTab = 'p'; modal(avHtml(true)); }); }
+  popQ(1, () => { if (!S.home || S.home.student.avatar) return; modal(avHtml(true)); }); }
 ACTS['av-skip'] = () => { LS.set('mc_av1_' + String(S.token || '').slice(0, 12), '1'); closeModals(); };
 ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avPick; if (S.demo) { S.home.student.avatar = v; closeModals(); return ACTS['s-tab']({ dataset: { t: 'me' } }); }
   try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; profAv(S.token, v); closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
