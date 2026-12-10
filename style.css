@@ -9762,3 +9762,10 @@ html body .av2 .avx-g button .av-lk{position:absolute;top:5px;inset-inline-start
 .av2-buy .btn{width:auto;padding:8px 18px;margin:0}
 .av2-need{text-align:center;font-size:12px;opacity:.7;margin:0 0 6px}
 #av2-grid{max-height:44vh;overflow:auto}
+html body .av2 .avx-g button em{font-style:normal;font-size:10px;line-height:1.25;color:#BFD3F5;white-space:nowrap;display:flex;align-items:center;gap:2px}
+html body .av2 .avx-g button em.av-p{background:#2766C6;color:#fff;border-radius:8px;padding:1px 6px;margin-top:1px}
+html body .av2 .avx-g button em.ok{color:#F5C451}
+html body .av2 .avx-g button em.av-p.ok{background:rgba(245,196,81,.18);color:#F5C451}
+html body .av2 .avx-g button em .pl-ic{width:11px;height:11px}
+html body .av2-big:has(.avn){width:104px;height:104px;margin-top:0}
+#av2-grid{max-height:52vh}

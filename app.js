@@ -2203,7 +2203,7 @@ function avBig(){ const v = S.avPick, n = (S.home && S.home.student && S.home.st
 function avShopIt(a){ const sh = S.avShop; return sh && sh.shop ? sh.shop.find(x => x.av === a) : null; }
 function avLocked(a){ const it = avShopIt(a); if (!it) return false; const sh = S.avShop; return sh.owned.indexOf(a) < 0 && sh.lvl < it.lvl; }
 function avGrid(){ const t = avTabs()[0], got = Math.min(9, t.isl), sh = S.avShop;
-  const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + (avLocked(a) ? ' lk' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + (AV_TT[a] ? '<small>' + AV_TT[a] + '</small>' : '') + (avLocked(a) ? '<i class="av-lk" aria-hidden="true">🔒</i>' : '') + '</button>';
+  const tile = a => '<button class="' + (a === S.avPick ? 'on' : '') + (avLocked(a) ? ' lk' : '') + '" data-act="s-avp" data-v="' + a + '">' + avI(a) + (AV_TT[a] ? '<small>' + AV_TT[a] + '</small>' : '') + (avShopIt(a) ? '<em class="av-m' + (avLocked(a) ? '' : ' ok') + '">' + (avLocked(a) ? '' : '✓ ') + 'المستوى ' + avShopIt(a).lvl + '</em><em class="av-p' + (avLocked(a) ? '' : ' ok') + '">' + avShopIt(a).price + ' ' + (typeof PL_ICON !== 'undefined' ? PL_ICON : '🦪') + '</em>' : '') + (avLocked(a) ? '<i class="av-lk" aria-hidden="true">🔒</i>' : '') + '</button>';
   const shop = sh && sh.shop ? sh.shop.slice().sort((a, b) => a.price - b.price || (a.av < b.av ? -1 : 1)) : [];
   return '<div class="s-avg avx-g">' + t.a.concat(t.w).map(tile).join('') + '</div>' +
     (shop.length ? '<p class="av2-h">تنفتح بالمستوى أو باللؤلؤ · مستواك ' + sh.lvl + '</p><div class="s-avg avx-g">' + shop.map(x => tile(x.av)).join('') + '</div>' : ''); }
