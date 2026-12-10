@@ -9781,3 +9781,10 @@ html body .av2-hero #av2-buy:empty{display:none}
 /* v1322b6 «أنا»: frameless characters have no disc/ring */
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .sh.pvx .s-me-av:has(.avn){background:transparent!important;box-shadow:none!important;border-radius:0;width:150px!important;height:150px!important;margin-bottom:10px}
 html body .sh.pvx .s-me-av .avn{box-shadow:none!important;border-radius:0}
+/* v1322b7 compact hero so the grid has room */
+html body .av2{max-height:calc(100dvh - 130px)}
+html body .av2-hero .av2-big:has(.avn){width:112px!important;height:112px!important}
+html body .av2 .av2-hero{padding:8px 10px;gap:2px;flex-direction:row;flex-wrap:wrap;justify-content:center}
+html body .av2-hero .av2-tt{font-size:19px;align-self:center}
+html body .av2 .av2-hero #av2-buy{width:100%;display:flex;justify-content:center}
+html body .av2 #av2-grid{min-height:210px}
