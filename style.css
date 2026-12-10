@@ -9778,3 +9778,6 @@ html body .av2 .av2-hero{border-radius:24px;background:radial-gradient(circle at
 html body .av2-hero .av2-big:has(.avn){width:150px;height:150px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
 html body .av2-hero .av2-tt{font-size:22px}
 html body .av2-hero #av2-buy:empty{display:none}
+/* v1322b6 «أنا»: frameless characters have no disc/ring */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) .sh.pvx .s-me-av:has(.avn){background:transparent!important;box-shadow:none!important;border-radius:0;width:150px!important;height:150px!important;margin-bottom:10px}
+html body .sh.pvx .s-me-av .avn{box-shadow:none!important;border-radius:0}
