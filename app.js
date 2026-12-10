@@ -1972,21 +1972,6 @@ function arClimb(b4, g){ setTimeout(() => rpc('arena_rank3', { p_token: S.token,
     setTimeout(() => { const f = box.querySelector('.ar-rk-f'); if (f) f.style.opacity = '1'; FX.tick && FX.tick(); }, 1200); }, 1400);
 }).catch(() => { const box = document.getElementById('ar-rk'); if (box) box.remove(); }), 600); }
 
-function arClimb(b4, g){ setTimeout(() => rpc('arena_rank3', { p_token: S.token, p_period: 'day' }).then(d => {
-  const box = document.getElementById('ar-rk'); if (!box || AR.gen !== g || !d || !d.me) { if (box) box.remove(); return; }
-  const me = d.me, rows = (d.rows || []).filter(x => Math.abs(x.rank - me.rank) <= 2).sort((a, b) => a.rank - b.rank), m = rows.findIndex(x => x.me); if (m < 0) { box.remove(); return; }
-  const was = b4.rank || (d.total + 1), up = Math.max(0, was - me.rank), pass = Math.min(up, rows.length - 1 - m);
-  const n = v => v === 2 ? 'مركزين' : v > 2 && v < 11 ? v + ' مراكز' : v + ' مركز';
-  box.innerHTML = '<p class="ar-rk-h">مركزك اليوم' + (d.band ? ' <small>(مستوى ' + d.band[0] + '–' + d.band[1] + ')</small>' : '') + '</p><div class="ar-rk-l">' + rows.map((x, i) =>
-    '<div class="ar-rk-r' + (x.me ? ' me' : '') + '" data-i="' + i + '"><span class="ar-rk-n">' + (x.me ? was > me.rank && b4.rank ? was : me.rank : x.rank) + '</span>' + arAv(x.avatar, x.name, 'ar-rk-av', x.av) + '<b>' + esc(x.me ? 'أنت' : x.name || '') + '</b><i>' + nf(x.pts) + '</i></div>').join('') + '</div>' +
-    '<p class="ar-rk-f">' + (up ? '⬆ ' + (b4.rank ? 'طلعت ' + n(up) : 'دخلت القائمة!') : me.above ? 'باقي لك <b>' + nf(me.above.gap) + '</b> ' + (me.above.gap > 10 || me.above.gap < 3 ? 'نقطة' : 'نقاط') + ' وتعدّي <b>' + esc(me.above.name || '') + '</b>' : 'أنت الأول اليوم!') + '</p>';
-  if (!pass) return; const rs = [...box.querySelectorAll('.ar-rk-r')], h = rs[0].offsetHeight + 6, mine = rs[m];
-  mine.style.transform = 'translateY(' + pass * h + 'px)'; for (let i = m + 1; i <= m + pass; i++) rs[i].style.transform = 'translateY(' + -h + 'px)';
-  box.querySelector('.ar-rk-f').style.opacity = '0';
-  setTimeout(() => { if (AR.gen !== g) return; rs.forEach(x => x.classList.add('go')); mine.style.transform = ''; for (let i = m + 1; i <= m + pass; i++) rs[i].style.transform = '';
-    const nb = mine.querySelector('.ar-rk-n'); let k = was; const iv = setInterval(() => { k--; if (k <= me.rank || AR.gen !== g) { k = me.rank; clearInterval(iv); } nb.textContent = k; }, Math.max(60, 1100 / Math.max(1, up)));
-    setTimeout(() => { const f = box.querySelector('.ar-rk-f'); if (f) f.style.opacity = '1'; FX.tick && FX.tick(); }, 1200); }, 1400);
-}).catch(() => { const box = document.getElementById('ar-rk'); if (box) box.remove(); }), 600); }
 
 const DARE = {};
 function dareUrl(c){ return location.origin + location.pathname + '#/d/' + c; }
