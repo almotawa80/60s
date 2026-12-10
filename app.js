@@ -2223,7 +2223,7 @@ ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avat
   modal(avHtml(false)); };
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; document.querySelectorAll('#av2-grid button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); const u = document.getElementById('av2-buy'); if (u) u.innerHTML = avBuyBar(); const sv = document.getElementById('av2-save'); if (sv) sv.disabled = avLocked(S.avPick); haptic(); };
-ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; t.disabled = true;
+ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; if (t.dataset.arm !== '1') { const h0 = t.innerHTML; t.dataset.arm = '1'; t.classList.add('conf'); t.innerHTML = '<b>تأكيد؟</b>'; setTimeout(() => { if (t.isConnected && !t.disabled) { t.dataset.arm = ''; t.classList.remove('conf'); t.innerHTML = h0; } }, 3000); haptic(); return; } t.disabled = true;
   try { const r = await rpc('avatar_buy', { p_token: S.token, p_av: a }); S.avShop.bal = r.bal; if (S.avShop.owned.indexOf(a) < 0) S.avShop.owned.push(a); PL.bal = r.bal; try { pearlChip(); } catch(e){} toast('صارت لك ' + (AVX_N[a] || '')); try { FX.win(false); } catch(e){} avRefresh(); }
   catch (e) { t.disabled = false; toast(/no_pearls/.test((e && e.message) || '') ? 'ما يكفي لؤلؤك' : errMsg(e)); } };
 
