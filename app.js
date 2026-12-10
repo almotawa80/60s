@@ -9631,6 +9631,8 @@ const GD = {}, GD_MK = ['img/mg/gd-o.webp?v=1', 'img/mg/gd-x.webp?v=1'];
 
 const GD_SEC = 30, GD_PK = 10;
 const GD_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const GD_TP = { kuwait: 'الكويت', history: 'التاريخ', science: 'العلوم', geo: 'جغرافيا', art: 'الفنون', sport: 'الرياضة', general: 'منوعات' };
+const gdTp = i => { const k = (GD.top || [])[i], t = GD_TP[k]; return t ? '<img class="isl gd-ti" src="img/kw/tp-' + k + '.webp?v=1" alt="" draggable="false"><small>' + t + '</small>' : ''; };
 const gdLine = (b, p) => GD_L.find(l => l.every(i => b[i] === p));
 const gdT = k => { const j = KW_K.indexOf(k); return j >= 0 ? KW_T[j].replace(/^\S+\s/, '') : ''; };
 const gdSleep = ms => new Promise(z => setTimeout(z, ms));
@@ -9646,7 +9648,7 @@ function gdClk(){ const ov = document.getElementById('sp-ov'); if (!ov) return; 
 function gdAuto(){ const f = GD.b.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (!f.length) return; GD.auto = 1; ACTS['gd-c']({ dataset: { i: f[Math.floor(Math.random() * f.length)] } }); }
 function gdDraw(){ const g = document.getElementById('gd-grid'); if (!g) return; const ln = gdLine(GD.b, 1) || gdLine(GD.b, 2) || [];
   g.innerHTML = GD.b.map((v, i) => '<button class="gd-c' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (GD.pick === i ? ' pick' : '') + (GD.hov === i ? ' hov' : '') + (ln.indexOf(i) >= 0 ? ' win' : '') + '" data-act="gd-c" data-i="' + i + '">' +
-    (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
+    gdTp(i) + (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
 function gdTurn(t){ const e = document.getElementById('gd-tn'); if (e) { e.textContent = t; e.classList.toggle('me', GD.who === 1); } const ov = document.getElementById('sp-ov'); if (ov) ov.classList.toggle('gd-my', GD.who === 1 && !GD.asking); }
 
 function gdYour(){ const ov = document.getElementById('sp-ov'), gr = document.getElementById('gd-grid'); if (!ov || !gr) return; const o = ov.querySelector('.gd-yt'); if (o) o.remove();
