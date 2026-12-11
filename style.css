@@ -10059,3 +10059,14 @@ html body .av2page #av2-grid{overflow:visible;padding:6px 2px 24px}
 /* signup picker: ring + circle crop for new free characters */
 html body .so-t .avi.avn{border-radius:50%!important;overflow:hidden!important;background:#1A3D82;box-shadow:0 0 0 3px #E3B23C!important}
 html body .so-t .avi.avn img{border-radius:50%!important;object-fit:cover!important;object-position:center 12%!important;transform:scale(1.15);transform-origin:center 20%}
+
+/* v1342 profile card */
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows{background:rgba(255,255,255,.07)!important;border:1px solid rgba(159,179,200,.22)!important;border-radius:18px!important;padding:2px 16px!important;overflow:hidden;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows:empty{display:none}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r{padding:11px 0!important;border-bottom:1px solid rgba(159,179,200,.16)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r:last-child{border-bottom:0!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r span{font-size:14px!important;font-weight:600!important;color:#9FB3D8!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r b{font-size:16px!important;font-weight:800!important;color:#fff!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .code-pill{border-radius:12px!important;font-weight:900;letter-spacing:2px;color:#fff!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .btn{margin-top:12px}

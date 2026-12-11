@@ -579,7 +579,7 @@ function lvlShow(xp){
   if (was && L.n > was) popQ(2, () => lvlUpShow(L.n, was));
   LS.set(k, String(L.n));
 }
-ACTS['s-lvl'] = () => { const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
+ACTS['s-lvl'] = () => { if (AR.h && (AR.h.lvlAll || AR.h.lvl) && ACTS['ar-lvp']) return ACTS['ar-lvp'](); const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
   modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>المستوى ' + L.n + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
 
 const isApp = () => /Beat60sApp/.test(navigator.userAgent);
@@ -2094,7 +2094,7 @@ async function champsPop(){ if (CH.pop || !S.token) return; CH.pop = 1; let d; t
 const meDays = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يوم';
 function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null ? Number(S.daily.xp) : S.demo ? 410 : null; let o = '';
 
-  const al = (AR.h) && (AR.h.lvlAll || AR.h.lvl); if (al && al.n) o += soLvBar(al);
+  const al = (AR.h) && (AR.h.lvlAll || AR.h.lvl); if (al && al.n) o += soLvBar(al).replace('<div class="s-me-lv">', '<div class="s-me-lv" data-act="ar-lvp" role="button" style="cursor:pointer">');
   else if (xp != null) { const l = lvlOf(xp), pc = Math.max(3, Math.min(100, Math.round((xp - l.lo) * 100 / Math.max(1, l.hi - l.lo))));
     o += '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + l.n + '</span><small>باقي ' + Math.max(0, l.hi - xp).toLocaleString('en-US') + ' نقطة للمستوى ' + (l.n + 1) + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
   const bs = bgVals(), fr = b => { const lv = bgLv(b); return lv === b.t.length ? -1 : b.v / b.t[lv]; }, nb = bs.filter(b => fr(b) >= 0).sort((a, b) => fr(b) - fr(a))[0], st = h.streak || 0;
@@ -2110,7 +2110,7 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; S.nbBack = (k === 'ar' || k 
   if (k === 'bd') return sPage('bd', '<div class="s-pgc">' + badgesHtml() + '</div>');
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
     return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b>' + '<small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
-      '<div class="s-me-o s-me-3">' + [['s-rep-me', 75, 'تقريري'], ['s-lvl', 82, 'مستواي'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
+      '<div class="s-me-o s-me-3" style="grid-template-columns:1fr 1fr!important">' + [['s-rep-me', 75, 'تقريري'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
       stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['sec-me', ic('lock'), 'طريقة الدخول من جهاز ثاني'], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
       '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div>' +
@@ -2237,15 +2237,12 @@ ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avP
 ACTS['s-profile'] = () => { closeModals();
   const h = S.home;
   const code = LS.get('mc_code');
-  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>ملفي</h3></div><div class="s-prof s-prof-pg"><div class="sp-rows">' +
-    '<div class="r"><span>الاسم</span><b>' + esc(h.student.name) + '</b></div>' +
-    '<div class="r"><span>الصف</span><b>' + esc(h.class.name) + '</b></div>' +
+  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>ملفي</h3></div><div class="s-prof s-prof-pg pf2"><div class="sp-rows">' +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.name ? '<div class="r"><span>المعلم</span><b>' + esc([S.prefs.teacher.title, S.prefs.teacher.name].filter(Boolean).join(' ')) + '</b></div>' : '') +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.subject ? '<div class="r"><span>المادة</span><b>' + esc(String(S.prefs.teacher.subject).split('|').join('، ')) + '</b></div>' : '') +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? '<div class="r"><span>المدرسة</span><b>' + esc(S.prefs.teacher.school) + '</b></div>' : '') +
     (code ? '<div class="r"><span>رمز الدخول</span><button class="code-pill" data-act="copy" data-v="' + esc(code) + '">' + esc(code) + ' ' + ic('layers') + '</button></div>' : '') +
-    '<div class="r"><span>نقاطي</span><b>' + (h.total_points || 0) + '</b></div>' +
-    (h.rank && h.total_points ? '<div class="r"><span>ترتيبي</span><b>' + h.rank + ' من ' + h.class.size + '</b></div>' : '') + '</div>' +
+    '</div>' +
     (S.prefs && S.prefs.rename ? '<button class="btn soft" data-act="s-rename">' + ic('edit') + ' تعديل اسمي</button>' : '') +
     '</div></div>');
 };
