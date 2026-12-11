@@ -9994,3 +9994,7 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .ap-ask h3 .pl-ic{width:26px;height:26px;vertical-align:-6px}
 .ap-ask .btn+.btn{margin-top:8px}
 .sl-code .sl-paste{margin-bottom:8px}
+img.e3{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block;margin:0 .04em;object-fit:contain}
+.qbox img.e3{width:22px;height:22px;vertical-align:-5px}
+.opt .txt.e3o{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;line-height:1}
+.opt .txt.e3o img.e3{width:var(--e3,40px);height:var(--e3,40px);vertical-align:0;margin:0}
