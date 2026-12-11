@@ -9627,7 +9627,7 @@ async function spRun(r, tk, g, res){ PL.tk = null; SP.toBot = false; SP.seek = 0
     if (live) { if (!SP.tb && performance.now() - (SP.tl || 0) > 1000) spTick(g); }
     while (SP.op.length < SP.bot.length && (live || SP.bot[SP.op.length].t <= el)) { SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); ch = true; }
     if (ch) { const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots(); }
-    if (left <= 0 || (SP.me.length >= 10 && (live || SP.op.length >= SP.bot.length))) spEnd(); }, 100); }
+    if (left <= 0 || SP.me.length >= 10) spEnd(); }, 100); }
 async function spTick(g){ SP.tb = true; SP.tl = performance.now();
   try { const x = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (AR.gen === g && x && x.o) { SP.bot = x.o; SP.odone = !!x.done; } } catch(e){}
   SP.tb = false; }
@@ -9643,7 +9643,7 @@ ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; 
   try { ok ? FX.correct() : FX.wrong(); } catch(e){}
   const rw = document.getElementById('sp-row'); if (rw) rw.innerHTML = spDots();
   const cb = document.getElementById('sp-combo'); if (cb) cb.textContent = SP.streak >= 3 ? '🔥 ' + SP.streak + ' صح ورا بعض' : '';
-  setTimeout(() => { if (SP.done) return; SP.i++; if (SP.i >= 10) { const oe = document.getElementById('sp-opts'), qe = document.getElementById('sp-q'); if (oe) oe.innerHTML = ''; if (qe) qe.innerHTML = '<h2>خلّصت! ننتظر خصمك…</h2>'; return; } spShow(); }, ok ? 350 : 650); };
+  setTimeout(() => { if (SP.done) return; SP.i++; if (SP.i >= 10) { const oe = document.getElementById('sp-opts'), qe = document.getElementById('sp-q'); if (oe) oe.innerHTML = ''; if (qe) qe.innerHTML = SP.live ? '<h2>خلّصت! ننتظر خصمك…</h2>' : '<h2>خلّصت!</h2>'; return; } spShow(); }, ok ? 350 : 650); };
 function spSave(){ try { if (SP.snap) LS.set('mc_kwsp', JSON.stringify({ tok: String(S.token || '').slice(0, 8), r: SP.snap.r, tk: SP.snap.tk, at: SP.snap.at, ans: SP.ans })); } catch(e){} }
 async function spEnd(){ if (SP.done) return; SP.done = true; LS.del('mc_kwsp'); SP.snap = null; clearInterval(SP.iv); const g = SP.g;
   while (SP.op.length < SP.bot.length && SP.bot[SP.op.length].t <= SP.secs) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0);
@@ -9655,7 +9655,7 @@ async function spEnd(){ if (SP.done) return; SP.done = true; LS.del('mc_kwsp'); 
       try { const o = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (o && o.o) { SP.bot = o.o; while (SP.op.length < SP.bot.length) SP.op.push(SP.bot[SP.op.length].ok ? 1 : 0); const rw2 = document.getElementById('sp-row'); if (rw2) rw2.innerHTML = spDots(); } } catch(e){}
       await new Promise(z => setTimeout(z, 1500)); }
     if (x) { SP.op = []; const n = x.opp || 0; for (let k = 0; k < SP.bot.length; k++) SP.op.push(SP.bot[k].ok ? 1 : 0); if (SP.op.filter(v => v === 1).length !== n) SP.op = Array.from({ length: Math.max(n, SP.op.length) }, (_, k) => k < n ? 1 : 0); const rw3 = document.getElementById('sp-row'); if (rw3) rw3.innerHTML = spDots(); } }
-  else for (let k = 0; k < 3 && !x; k++) { try { x = await rpc('kw_speed_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); } catch(e){ await new Promise(z => setTimeout(z, 1200)); } }
+  else for (let k = 0; k < 4 && !x; k++) { try { x = await rpcT('kw_speed_finish', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }, 8000); } catch(e){ await new Promise(z => setTimeout(z, 1200)); } }
   if (AR.gen !== g) return;
   if (!x) { toast('النت ضعيف… النتيجة تنحسب أول ما يرجع'); return spClose(); }
   const w = x.result === 'win', d = x.result === 'draw';
@@ -9674,7 +9674,7 @@ ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'),
     if (!SP.seek || document.querySelector('#sp-ov.found')) return; SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {});
     const fee = tk.fee || 0; potSet('#sp-potn', 0); kwFly(document.getElementById('sp-pot'), document.getElementById('sp-bal'), 6, (k, n) => potSet('#sp-bal b', Math.round((PL.bal || 0) + fee * k / n)));
     await gdSleep(1100); spClose();
-    try { const n = +(await rpc('pearl_void', { p_token: S.token, p_ticket: tk.id })) || 0; if (n) { if (PL.bal != null) PL.bal += n; pearlChip(); toast('رجعنا لؤلؤك'); } } catch(_){}
+    try { const n = +(await rpc('pearl_void', { p_token: S.token, p_ticket: tk.id, p_quit: true })) || 0; if (n) { if (PL.bal != null) PL.bal += n; pearlChip(); toast('رجعنا لؤلؤك'); } } catch(_){}
     return; }
   if (!await ask('اللؤلؤ اللي دخلت فيه ما يرجع، والجولة تنحسب لك بالأسئلة اللي جاوبتها.', { title: 'تطلع من الجولة؟', ok: 'خروج', cancel: 'أكمل', danger: true, safe: true })) return;
   LS.del('mc_kwr'); LS.del('mc_kwsp'); SP.snap = null;
