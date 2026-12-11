@@ -425,7 +425,7 @@ async function appBadge(){ const B = BDG(); if (!B || !S.home || S.demo) return;
   const h = S.home, n = ((S.prefs && S.prefs.unread) || 0) + (h.phase === 'points' && !h.played_today ? 1 : 0);
   if ((await B.checkPermissions()).display !== 'granted') return;
   n ? await B.set({ count: n }) : await B.clear(); } catch(e){} }
-function bellBadge(){ appBadge(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
+function bellBadge(){ appBadge(); clsBdg(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
 
 const APP_LATEST = 1;
 function appUpdCheck(){ try { const m = /Beat60sApp\/(\d+)/.exec(navigator.userAgent), n = m ? +m[1] : 0; if (!m || n >= APP_LATEST || localStorage.getItem('mc_upd_skip') === String(APP_LATEST)) return;
@@ -10048,7 +10048,9 @@ function nb3Draw(){  let r = document.getElementById('nb3'); if (document.docume
   r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '</button>' + nb3Lv() +
       '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
     : '<button class="nb3-bk" data-act="s-tab" data-t="' + (S.nbBack || 'ar') + '" aria-label="رجوع">' + NB3_BK + '</button>');
-  plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } }
+  plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } clsBdg(); }
+function clsBdg(){ try { const h = S.home, n = S.solo || !h ? 0 : ((S.prefs && S.prefs.unread) || 0) + (h.phase === 'points' && !h.played_today && !h.in_progress_attempt ? 1 : 0), i = WD.findIndex(w => w.k === 'cls');
+  document.querySelectorAll('#ar-orb .wd-i[data-i="' + i + '"], .k3-cls').forEach(b => { let e = b.querySelector(':scope > .cls-bdg'); if (!n) { if (e) e.remove(); return; } if (!e) { e = document.createElement('b'); e.className = 'cls-bdg'; b.appendChild(e); } e.textContent = n > 9 ? '9+' : n; }); } catch(e){} }
 
 setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000);
 
