@@ -934,7 +934,7 @@ function sNav(cur){ const TB = S.solo ? ['lb', 'ar', 'me'] : S_TABS, i = Math.ma
   const sv = S.home && S.home.student;
 
   return (S.solo || cur !== 'home' ? '' : '<div class="s-top">' +   (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>') + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
-function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; document.body.classList.remove('ar-lock'); { const cur = $app.querySelector(':scope > .sh'); if (cur && !cur.querySelector('.s-back')) S.pgSnap = cur.outerHTML; } S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
+function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; document.body.classList.remove('ar-lock'); { const cur = $app.querySelector(':scope > .sh'); if (cur && !cur.querySelector('.s-back')) { S.pgSnap = cur.outerHTML; (S.snaps = S.snaps || {})[S.tab] = cur.outerHTML; } } S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
   sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); bellBadge(); }
 
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
@@ -9162,8 +9162,9 @@ function goBack(){
   if (location.hash.indexOf('#/t/') === 0 && !/^#\/t\/(home)?$/.test(location.hash)) return history.back();
 }
 let G = null;
-const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') || ($app.querySelector(':scope > .sh .s-back') && S.pgSnap)) && !document.querySelector('.modal-back,.dlg-back');
-function backTarget(){ if (!$app.querySelector(':scope > .t-top .back-btn') && $app.querySelector(':scope > .sh .s-back')) return { html: S.pgSnap, y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
+function nbSnap(){ const r = document.getElementById('nb3'), b = r && !r.hidden && r.querySelector('.nb3-bk'); if (!b || !$app.querySelector(':scope > .sh.s-tabpg') || $app.querySelector(':scope > .sh .s-back') || $app.querySelector(':scope > .t-top .back-btn')) return null; const h = (S.snaps || {})[b.dataset.t]; return h ? { b, h } : null; }
+const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') || ($app.querySelector(':scope > .sh .s-back') && S.pgSnap) || nbSnap()) && !document.querySelector('.modal-back,.dlg-back');
+function backTarget(){ { const n = nbSnap(); if (n) return { html: n.h, y: 0, nostack: true }; } if (!$app.querySelector(':scope > .t-top .back-btn') && $app.querySelector(':scope > .sh .s-back')) return { html: S.pgSnap, y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
 function hScrollable(el){ for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2) { const o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 document.addEventListener('touchstart', e => {
   if (e.touches.length !== 1 || CPS.drag) { G = null; return; }
@@ -9217,7 +9218,7 @@ function swipeEnd(cancel){
   g.L.style.transition = 'opacity .24s'; g.L.style.setProperty('--dim', go2 ? '0' : '.12');
   setTimeout(() => {
     document.documentElement.classList.remove('pg-lock');
-    if (go2) { NS.swipe = true; haptic(); const tp = g.tp; if (tp.nostack) { const b = $app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back'); if (b && tp.h && tp.h !== location.hash) location.hash = tp.h; else { NS.swipe = false; g.L.remove(); $app.classList.remove('pg-anim'); if (b) b.click(); } } else location.hash = tp.h; }
+    if (go2) { NS.swipe = true; haptic(); const tp = g.tp; if (tp.nostack) { const b = $app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back') || (nbSnap() || {}).b; if (b && tp.h && tp.h !== location.hash) location.hash = tp.h; else { NS.swipe = false; g.L.remove(); $app.classList.remove('pg-anim'); if (b) b.click(); } } else location.hash = tp.h; }
     else { g.L.remove(); g.els.forEach(el => { el.style.transition = ''; el.style.transform = ''; }); $app.classList.remove('pg-anim'); }
   }, 250);
 }
