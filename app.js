@@ -2095,8 +2095,6 @@ const meDays = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + 
 function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null ? Number(S.daily.xp) : S.demo ? 410 : null; let o = '';
 
   const al = (AR.h) && (AR.h.lvlAll || AR.h.lvl); if (al && al.n) o += soLvBar(al).replace('<div class="s-me-lv">', '<div class="s-me-lv" data-act="ar-lvp" role="button" style="cursor:pointer">');
-  else if (xp != null) { const l = lvlOf(xp), pc = Math.max(3, Math.min(100, Math.round((xp - l.lo) * 100 / Math.max(1, l.hi - l.lo))));
-    o += '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + l.n + '</span><small>باقي ' + Math.max(0, l.hi - xp).toLocaleString('en-US') + ' نقطة للمستوى ' + (l.n + 1) + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
   const bs = bgVals(), fr = b => { const lv = bgLv(b); return lv === b.t.length ? -1 : b.v / b.t[lv]; }, nb = bs.filter(b => fr(b) >= 0).sort((a, b) => fr(b) - fr(a))[0], st = h.streak || 0;
   o += '<div class="s-me-pl">' +
     (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
@@ -9162,7 +9160,7 @@ function goBack(){
   if (location.hash.indexOf('#/t/') === 0 && !/^#\/t\/(home)?$/.test(location.hash)) return history.back();
 }
 let G = null;
-function nbSnap(){ const r = document.getElementById('nb3'), b = r && !r.hidden && r.querySelector('.nb3-bk'); if (!b || !$app.querySelector(':scope > .sh.s-tabpg') || $app.querySelector(':scope > .sh .s-back') || $app.querySelector(':scope > .t-top .back-btn')) return null; const h = (S.snaps || {})[b.dataset.t]; return h ? { b, h } : null; }
+function nbSnap(){ return null; const r = document.getElementById('nb3'), b = r && !r.hidden && r.querySelector('.nb3-bk'); if (!b || !$app.querySelector(':scope > .sh.s-tabpg') || $app.querySelector(':scope > .sh .s-back') || $app.querySelector(':scope > .t-top .back-btn')) return null; const h = (S.snaps || {})[b.dataset.t]; return h ? { b, h } : null; }
 const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') || ($app.querySelector(':scope > .sh .s-back') && S.pgSnap) || nbSnap()) && !document.querySelector('.modal-back,.dlg-back');
 function backTarget(){ { const n = nbSnap(); if (n) return { html: n.h, y: 0, nostack: true }; } if (!$app.querySelector(':scope > .t-top .back-btn') && $app.querySelector(':scope > .sh .s-back')) return { html: S.pgSnap, y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
 function hScrollable(el){ for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2) { const o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
