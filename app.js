@@ -2100,7 +2100,7 @@ function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null 
     (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
   return o; }
 ACTS['lb-cur'] = () => { AR.w = 'cur'; ACTS['s-tab']({ dataset: { t: 'ar' } }); };
-ACTS['s-tab'] = async t => { const k = t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; if (!S.home) return;
+ACTS['s-tab'] = async t => { if (t.classList && t.classList.contains('nb3-bk')) { const sb = $app.querySelector(':scope > .sh:not(.pg-under) .s-back'); if (sb) return sb.click(); } const k = t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
   if (S.solo && k === 'me') return soloMe();
