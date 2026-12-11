@@ -2104,12 +2104,10 @@ html.pvmode body .play.pv{height:calc(100dvh - 48px - env(safe-area-inset-top))}
 .q5-sb:not(.on){opacity:.6}
 body.dark .q5-sb.on small{color:#4ADE80}
 
-#adm-bar{position:fixed;z-index:450;top:0;left:0;right:0;min-height:calc(46px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;background:#2C2C2E;color:#fff;display:flex;align-items:center;gap:6px;font:800 13.5px 'Cairo',system-ui,sans-serif;direction:rtl}
+#adm-bar{position:fixed;z-index:450;bottom:calc(env(safe-area-inset-bottom) + 92px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:5px 12px 5px 5px;border-radius:24px;box-shadow:0 6px 20px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);background:#2C2C2E;color:#fff;display:flex;align-items:center;gap:6px;font:800 12.5px 'Cairo',system-ui,sans-serif;direction:rtl}
 #adm-bar.on{background:#E8590C}
 #adm-bar .grow{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-#adm-bar button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,255,255,.2);color:#fff;font:inherit;cursor:pointer}
-html.admmode body{padding-top:calc(46px + env(safe-area-inset-top))}
-html.admmode .t-top,html.admmode .topbar{top:calc(46px + env(safe-area-inset-top))}
+#adm-bar button{flex:none;min-height:32px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,255,255,.2);color:#fff;font:inherit;cursor:pointer}
 .ad-k4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .ad-k{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:2px}
 .ad-k b{font-size:30px;font-weight:900;line-height:1.2}.ad-k span{font-size:13px;font-weight:800;color:var(--muted)}.ad-k em{font-style:normal;font-size:12.5px;font-weight:800;color:#1FA971}
@@ -4188,7 +4186,6 @@ html body.wide.dark .nw .bd-chip.on{border-color:#C8102E;background:rgba(200,16,
 .bd-more{display:block;width:100%;margin-top:14px;padding:10px;background:none;border:0;color:#C7C7CC;font:700 15px Cairo,system-ui,sans-serif;cursor:pointer}
 .bd-sum{text-align:center}
 
-html.admmode body.wide .t-top{padding-top:10px!important}
 
 .lb-seg.s3{grid-template-columns:1fr 1fr 1fr}.lb-seg.s3 button{font-size:14.5px}
 
