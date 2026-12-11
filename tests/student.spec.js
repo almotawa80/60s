@@ -37,8 +37,10 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
 
   // «تقريري»
   await page.locator('[data-act="s-rep-me"]').click();
-  await expect(page.locator('.rp2-hero')).toBeVisible();
-  await page.locator('.rp2-top .s-back').click();
+  await expect(page.locator('.rp2-body')).toBeVisible();
+  /* one fixed back button in the top bar since v1360 */
+  await page.locator('#nb3 .nb3-bk').click();
+  await expect(page.locator('.s-me')).toBeVisible();
 
   // character picker: sailors grid shows
   await page.locator('[data-act="s-av"]').click();
