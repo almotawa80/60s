@@ -9963,3 +9963,21 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .sp-q.img h2{font-size:17px;margin-top:6px}
 @media (orientation:landscape){.sp-ov:has(> #sp-q) .sp-q .sp-qi{height:24vh;margin:2px auto 0}.sp-ov:has(> #sp-q) .sp-q .sp-qi.fl{height:20vh}.sp-ov:has(> #sp-q) .sp-q.img h2{font-size:15px;margin-top:2px}}
 @media (max-height:700px){.sp-q .sp-qi{height:110px}.sp-q .sp-qi.fl{height:84px}}
+
+.agn{position:relative;background:linear-gradient(180deg,#16336E,#0E2256);border:1px solid rgba(124,196,255,.16);border-radius:22px;padding:18px 16px;text-align:center;margin-bottom:14px;color:#fff}
+.agn small{display:block}
+.agn .agn-w{color:#A9C4EE;font-size:13px;font-weight:700}
+.agn .agn-t{display:block;font-size:19px;margin-top:4px}
+.agn .agn-win{margin-top:12px;background:#1A3D82;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.agn .agn-win i{font-style:normal;color:#E3B23C;font-weight:800}
+.agn .agn-msg{justify-content:center;font-size:14px;color:#DCE8FF}
+.agn .agn-n{color:#A9C4EE;font-size:13px;margin-top:8px}
+.agn .agn-go{margin-top:14px;width:100%;border:0;border-radius:16px;padding:15px;font:800 18px Cairo,sans-serif;background:linear-gradient(180deg,#F2B231,#D98A0B);color:#0C2862;box-shadow:0 5px 0 #9A6206;cursor:pointer}
+.agn .agn-go:active{transform:translateY(3px);box-shadow:0 2px 0 #9A6206}
+.agn .agn-go:disabled{opacity:.7}
+.agn .agn-h{color:#A9C4EE;font-size:12.5px;margin-top:12px}
+.agn .agn-2{display:flex;gap:10px;margin-top:12px}
+.agn .agn-2>*,.agn .agn-open{flex:1;display:block;border:0;border-radius:14px;padding:11px;font:700 14px Cairo,sans-serif;background:#1A3D82;color:#fff;text-decoration:none;cursor:pointer}
+.agn .agn-open{margin-top:14px;font-size:17px;padding:14px}
+.agn .agn-ok{font-size:44px;line-height:1}
+.agn .agn-x{position:absolute;top:10px;left:12px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#A9C4EE;font-size:13px;cursor:pointer}

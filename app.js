@@ -3993,6 +3993,47 @@ async function noBankNote0(classes){
     return `<a class="h-nb" href="#/t/questions"><span class="e">📚</span><span class="grow"><b>ما عندنا أسئلة جاهزة لـ ${esc(bad.join('، '))}</b><small>ضيف أسئلتك أنت من «الأسئلة»، ونضيف الجاهزة قريب</small></span><i>‹</i></a>`;
   } catch (e) { return ''; }
 }
+const AGN = { g: null, rows: [] };
+const agnHid = () => { try { return JSON.parse(LS.get('mc_agx') || '[]'); } catch(e){ return []; } };
+async function againCard(classes, active){
+  AGN.g = null; AGN.rows = []; if (!classes.length) return '';
+  const today = todayKW(), busy = new Set((active || []).map(c => c.class_id)), hid = agnHid();
+  const { data, error } = await sb.from('competitions').select('*').gte('end_date', addDays(today, -14)).order('end_date', { ascending: false }).order('created_at', { ascending: false }).limit(40);
+  if (error || !data) return '';
+  const fin = data.filter(c => (c.status === 'finished' || (!c.paused_at && phaseOf(c) === 'finished')) && classes.some(k => k.id === c.class_id));
+  const first = fin.find(c => !busy.has(c.class_id) && hid.indexOf(c.group_id || c.id) < 0); if (!first) return '';
+  const g = first.group_id || first.id, rows = fin.filter(c => (c.group_id || c.id) === g && !busy.has(c.class_id)); if (!rows.length) return '';
+  const res = (await Promise.all(rows.map(c => rpc('teacher_comp_results', { p_class: c.class_id, p_comp: c.id }).catch(() => [])))).flat().filter(Boolean);
+  const played = res.filter(r => (r.rounds || 0) > 0), win = played.slice().sort((x, y) => (y.pts || 0) - (x.pts || 0))[0];
+  AGN.g = g; AGN.rows = rows;
+  const days = Math.max(1, cfDays(first.start_date, first.end_date) + 1), ago = cfDays(first.end_date <= today ? first.end_date : today, today);
+  const when = first.end_date > today ? 'انتهى التحدي' : ago <= 0 ? 'انتهى التحدي اليوم' : ago === 1 ? 'انتهى التحدي أمس' : 'انتهى التحدي قبل ' + daysAr(ago);
+  const span = days === 7 ? 'أسبوع ثاني' : '(' + (days === 1 ? 'يوم' : days === 2 ? 'يومين' : days <= 10 ? days + ' أيام' : days + ' يوم') + ')';
+  return `<div class="agn"><button class="agn-x" data-act="agn-x" aria-label="إخفاء">✕</button><small class="agn-w">${when}</small><b class="agn-t">${esc(String(first.title || 'تحدي').replace(/^تحدي\s+/, ''))}</b>` +
+    (win ? `<div class="agn-win"><span>🏆 الفائز: <b>${esc(fmtStu(win.name || ''))}</b></span><i>${Number(win.pts || 0).toLocaleString('en')}</i></div>` : '') +
+    (res.length ? `<small class="agn-n">لعب ${played.length} من ${res.length} طالب</small>` : '') +
+    `<button class="agn-go" data-act="agn-go">🔁 كرر التحدي ${span}</button><small class="agn-h">نفس الصف والمادة والإعدادات، يبدأ اليوم</small>` +
+    `<div class="agn-2"><a href="#/t/results/${first.class_id}/${first.id}">النتائج</a><button data-act="agn-edit">غيّر الإعدادات</button></div></div>`; }
+ACTS['agn-x'] = () => { if (!AGN.g) return; const h = agnHid(); h.push(AGN.g); LS.set('mc_agx', JSON.stringify(h.slice(-30))); const e = document.querySelector('.agn'); if (e) e.remove(); };
+ACTS['agn-edit'] = async () => { const k = AGN.rows[0]; if (!k) return; RS.k = k; await ACTS['r-again'](); };
+ACTS['agn-go'] = async t => { const rows = AGN.rows; if (!rows.length || t.disabled) return; t.disabled = true; t.textContent = 'لحظة…';
+  try {
+    const today = todayKW(), gid = crypto.randomUUID(), cls = rows.map(c => c.class_id);
+    const chk = await sb.from('competitions').select('id').in('class_id', cls).eq('status', 'active'); if (chk.error) throw chk.error;
+    const live = []; if ((chk.data || []).length) { const all = await sb.from('competitions').select('*').in('id', chk.data.map(x => x.id)); (all.data || []).forEach(c => { if (c.paused_at || phaseOf(c) !== 'finished') live.push(c); }); }
+    if (live.length) { toast('الصف عنده تحدي شغّال الحين'); delete PCACHE['#/t/home']; return tHome(); }
+    const ins = rows.map(c => { const o = { class_id: c.class_id, group_id: gid, title: c.title, start_date: today, points_end_date: addDays(today, cfDays(c.start_date, c.points_end_date || c.end_date)), end_date: addDays(today, cfDays(c.start_date, c.end_date)),
+      group_size: c.group_size, qualifiers: c.qualifiers, round_window_hours: c.round_window_hours, curriculum_id: c.curriculum_id, difficulty: c.difficulty, qtypes: c.qtypes, lessons: c.lessons };
+      ['curricula', 'open_at', 'remind_at', 'prizes'].forEach(f => { if (c[f] != null) o[f] = c[f]; }); return o; });
+    const r = await sb.from('competitions').insert(ins).select('id,class_id,end_date'); if (r.error) throw r.error;
+    Object.keys(PCACHE).forEach(h => { if (h === '#/t/home' || h === '#/t/comps') delete PCACHE[h]; }); CL.ts = 0;
+    let sent = false; try { const st = await sb.from('students').select('id').in('class_id', cls).eq('approved', true); const ids = (st.data || []).map(x => x.id);
+      if (ids.length) { const m = await sb.from('messages').insert(ids.map(id => ({ student_id: id, kind: 'encourage', body: 'تحدي جديد بدأ 🎯 العب جولتك اليوم!' }))); sent = !m.error; } } catch(e2){}
+    const end = (r.data && r.data[0] && r.data[0].end_date) || ins[0].end_date, card = document.querySelector('.agn');
+    if (card) card.innerHTML = `<div class="agn-ok">✅</div><b class="agn-t">بدأ التحدي الجديد</b><small class="agn-w">${esc(String(rows[0].title || '').replace(/^تحدي\s+/, ''))} · من اليوم إلى ${esc(fmtDate(end))}</small>` +
+      (sent ? '<div class="agn-win agn-msg">وصلت رسالة للطلاب: «تحدي جديد بدأ، العب جولتك»</div>' : '') + `<a class="agn-open" href="#/t/ch/${gid}">افتح التحدي</a>`;
+    AGN.rows = []; AGN.g = null;
+  } catch(e){ toast(errMsg(e)); t.disabled = false; t.textContent = '🔁 كرر التحدي'; } };
 async function tHome(){ CL.chFrom = null;
   const gaP = rpc('live_t_active').catch(() => null);
   const [cl, cp, fin] = await Promise.all([
@@ -4033,7 +4074,8 @@ async function tHome(){ CL.chFrom = null;
   if (classes.length && !(NBC.k === nbKey && Date.now() - NBC.t < 600000)) noBankNote(classes).then(v => { const sl = document.getElementById('nb-slot'); if (sl) sl.innerHTML = v; });
   let lvNote = ''; try { const ga = classes.length ? await gaP : null; if (ga) { const gc = classes.find(x => x.id === ga.class_id); if (gc) lvNote = `<button class="lv-card" data-act="lv-resume" data-id="${ga.id}" data-c="${gc.id}"><span>🔴</span><div><b>لعبة شغالة في ${esc(gc.name)}</b><small>ارجع لها</small></div><i>‹</i></button>`; } } catch(e){}
   let stp = ''; try { stp = await stepsCard(classes, cp.data, res); } catch(e){}
-  view('الرئيسية', obCard + lvNote + stp + '<div id="lh-home">' + (LHH.k === nbKey ? LHH.v : '') + '</div>' + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps" aria-label="التحديات السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></a>` : '');
+  let agn = ''; try { agn = await againCard(classes, cp.data); } catch(e){}
+  view('الرئيسية', obCard + lvNote + agn + stp + '<div id="lh-home">' + (LHH.k === nbKey ? LHH.v : '') + '</div>' + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps" aria-label="التحديات السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></a>` : '');
   LHH.cls = classes; lhHome(order.map(g => groups[g][0]).filter(c => !c.paused_at && (c.curriculum_id || (c.curricula || []).length)), nbKey);
   if (cp.data.length && (!CL.ts || Date.now() - CL.ts > 600000)) setTimeout(() => tClasses(true).catch(() => {}), 300);
 }
