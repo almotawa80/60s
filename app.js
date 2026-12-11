@@ -1670,6 +1670,7 @@ const RV_SUBJ = { 'القرآن الكريم': 'القرآن كلام الله،
 function rvCur(s){ return !!s && s !== '*' && s !== 'عامة' && !/^\w+:/.test(s); }
 function rvIntro(t){ const s = t.dataset.s; if (!rvCur(s) || S.demo) return false; const k = 'mc_rvs_' + s; if (LS.get(k)) return false; LS.set(k, '1');
   const H = psHost('cur'); psOv(psScene('cur', wdSrc(s), s, RV_SUBJ[s] || 'خلنا نتمرّن على أسئلة كتابك، وبعد الجولة أراجع معك أخطاءك 👨‍🏫', '📚 يلا نذاكر', 'rv-go'), 'hi cur');
+  { const ov = document.querySelector('.ps-ov'), cd = ov && ov.querySelector('.ps-card'); if (cd) { const x = document.createElement('button'); x.className = 'ps-x2'; x.type = 'button'; x.setAttribute('aria-label', 'إغلاق'); x.textContent = '✕'; x.onclick = e => { e.stopPropagation(); psClose(); }; cd.appendChild(x); ov.addEventListener('click', e => { if (e.target === ov || e.target.classList.contains('ps-scene')) psClose(); }); } }
   AR.rvS = s; return true; }
 ACTS['rv-go'] = () => { psClose(); const b = document.createElement('button'); b.dataset.s = AR.rvS; b.dataset.ok = '1'; ACTS['ar-play'](b); };
 function rvBtn(r){ const m = r.miss || []; if (!m.length || !rvCur(AR.lastS)) return ''; AR.rv = m;
