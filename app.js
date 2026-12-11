@@ -9567,7 +9567,7 @@ async function spStart(tk){ if (!tk) return; const g = ++AR.gen; const r = await
   kwSeekOff(); spRun(r, tk, g); }
 const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove());
 
-async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.toBot = false;
+async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.stk = tk; SP.toBot = false;
   const ov = document.createElement('div'); ov.className = 'play sp-ov sp-sk'; ov.id = 'sp-ov';
   ov.innerHTML = '<div class="sp-skw"><div class="sp-skv"><div class="sp-pl"><span class="sp-av">' + spMe() + '</span><small>أنت</small></div><b class="sp-vs">VS</b>' +
     '<div class="sp-pl op"><span class="sp-av sp-who" id="sp-who"></span><small id="sp-skn">…</small></div></div>' +
@@ -9657,6 +9657,11 @@ function spClose(){ if (SP.seek) { SP.seek = 0; rpc('kw_leave', { p_token: S.tok
 const KW_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>';
 function kwTools(ov){ if (!ov || ov.querySelector('.kw-tl')) return; ov.insertAdjacentHTML('afterbegin', '<div class="kw-tl"><button class="kw-tb" data-act="kw-quit" aria-label="الخروج من الجولة">' + KW_X + '</button><button class="kw-tb ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button></div>'); }
 ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'), ov = all[all.length - 1]; if (!ov) return; if (all.length > 1) { for (let k = 0; k < all.length - 1; k++) all[k].remove(); } if (ov.querySelector('.sp-res,.gd-res,.sm-res')) return spClose();
+  if (SP.seek && ov.classList.contains('sp-sk')) { const tk = SP.stk;
+    if (!await ask('الجولة ما بدت، ولؤلؤك يرجع لك.', { title: 'تطلع؟', ok: 'خروج', cancel: 'أكمل', danger: false, safe: true })) return;
+    if (!SP.seek) return; spClose(); await gdSleep(700);
+    try { const n = +(await rpc('pearl_void', { p_token: S.token, p_ticket: tk.id })) || 0; if (n) { if (PL.bal != null) PL.bal += n; pearlChip(); toast('رجعنا لؤلؤك'); } } catch(_){}
+    return; }
   if (!await ask('اللؤلؤ اللي دخلت فيه ما يرجع، والجولة تنحسب لك بالأسئلة اللي جاوبتها.', { title: 'تطلع من الجولة؟', ok: 'خروج', cancel: 'أكمل', danger: true, safe: true })) return;
   LS.del('mc_kwr'); LS.del('mc_kwsp'); SP.snap = null;
   if (GD.live && !GD.done && ov.classList.contains('gd-ov')) rpc('kw_lquit', { p_token: S.token, p_run: GD.run }).then(x => { if (x && x.end && x.end.bal != null) { PL.bal = x.end.bal; pearlChip(); } }).catch(() => {});
