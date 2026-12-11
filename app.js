@@ -9616,11 +9616,12 @@ async function spRun(r, tk, g, res){ PL.tk = null; SP.toBot = false; SP.seek = 0
 async function spTick(g){ SP.tb = true; SP.tl = performance.now();
   try { const x = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (AR.gen === g && x && x.o) { SP.bot = x.o; SP.odone = !!x.done; } } catch(e){}
   SP.tb = false; }
+const SP_TF = ['<svg viewBox="0 0 24 24" fill="none" stroke="#1E9E5A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="#E8590C" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'];
 function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (!q || !qe) return;
   const tf = q.o.length === 2;
   qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10' + (tf ? ' · صح أو خطأ؟' : '') + '</small><h2>' + esc(q.b) + '</h2>';
   oe.classList.toggle('tf', tf);
-  oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join(''); SP.lock = false; }
+  oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + (tf ? SP_TF[n] : '') + '<span>' + esc(String(o)) + '</span></button>').join(''); SP.lock = false; }
 ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 10) / 100, ok = n === SP.k[SP.i];
   SP.ans.push({ a: n, t }); SP.me.push(ok ? 1 : 0); spSave(); SP.streak = ok ? SP.streak + 1 : 0; haptic();
   document.querySelectorAll('#sp-opts button').forEach((x, k) => x.classList.add(k === SP.k[SP.i] ? 'ok' : k === n ? 'no' : 'off'));
