@@ -9956,3 +9956,10 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .ar-orb .ar-dots{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;z-index:1200;pointer-events:none;direction:rtl}
 .ar-orb .ar-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .2s}
 .ar-orb .ar-dots i.on{width:16px;background:#E3B23C}
+
+.sp-q.img{padding:10px 12px 12px}
+.sp-q .sp-qi{display:block;margin:6px auto 2px;width:auto;max-width:100%;height:150px;object-fit:contain;border-radius:14px}
+.sp-q .sp-qi.fl{height:110px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.sp-q.img h2{font-size:17px;margin-top:6px}
+@media (orientation:landscape){.sp-ov:has(> #sp-q) .sp-q .sp-qi{height:24vh;margin:2px auto 0}.sp-ov:has(> #sp-q) .sp-q .sp-qi.fl{height:20vh}.sp-ov:has(> #sp-q) .sp-q.img h2{font-size:15px;margin-top:2px}}
+@media (max-height:700px){.sp-q .sp-qi{height:110px}.sp-q .sp-qi.fl{height:84px}}

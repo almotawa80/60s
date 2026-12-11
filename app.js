@@ -9564,7 +9564,7 @@ async function kwStartFail(e, tk){ const net = rpcNet(e); let n = 0;
   if (n) { if (PL.bal != null) PL.bal += n; try { pearlChip(); } catch(_){} }
   toast(n ? (net ? 'النت ضعيف، ورجعنا لؤلؤك. جرّب مرة ثانية' : 'صار خلل عندنا، ورجعنا لؤلؤك. جرّب بعد شوي') : net ? 'النت ضعيف… جرّب مرة ثانية' : 'صار خلل عندنا، ولؤلؤك يرجع لك خلال ٥ دقايق'); }
 async function spStart(tk){ if (!tk) return; const g = ++AR.gen; const r = await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
-  if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id, p_tf: true }); } catch(e){ spClose(); return kwStartFail(e, tk); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
+  if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id, p_tf: true, p_img: true }); } catch(e){ spClose(); return kwStartFail(e, tk); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
   kwSeekOff(); spRun(r, tk, g); }
 const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove());
 
@@ -9591,7 +9591,7 @@ async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.stk = tk; SP.toBot
     const el = (performance.now() - t0) / 1000, sk = document.getElementById('sp-sks'); if (sk) sk.textContent = Math.max(0, Math.ceil(SP_SEEK - el));
     if (el > 7) { const bb = document.getElementById('sp-skb'); if (bb) bb.hidden = false; }
     if (el >= SP_SEEK || SP.toBot) break;
-    try { const x = await rpc('kw_seek', { p_token: S.token, p_ticket: tk.id, p_tf: true }); if (x && x.run) r = x; } catch(e){ if (/used_ticket|bad_ticket|bad_kind/.test(String(e && e.message))) break; }
+    try { const x = await rpc('kw_seek', { p_token: S.token, p_ticket: tk.id, p_tf: true, p_img: true }); if (x && x.run) r = x; } catch(e){ if (/used_ticket|bad_ticket|bad_kind/.test(String(e && e.message))) break; }
     if (!r) await new Promise(z => setTimeout(z, 1500)); }
   clearInterval(spin); if (SP.seek !== g || AR.gen !== g) return;
   if (!r) { try { const x = await rpc('kw_leave', { p_token: S.token }); if (x && x.run) r = x; } catch(e){} }
@@ -9607,6 +9607,7 @@ ACTS['sp-bot'] = () => { SP.toBot = true; const b = document.getElementById('sp-
 async function spRun(r, tk, g, res){ PL.tk = null; SP.toBot = false; SP.seek = 0;
   const live = !!r.live, go = res ? 0 : performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 2400);
   Object.assign(SP, { g, run: r.run, q: r.q, k: r.k.map((x, n) => (((x - 7 * (n + 1)) % 4) + 4) % 4), bot: r.bot || [], secs: r.secs || 60, i: 0, me: [], op: [], ans: [], streak: 0, done: false, tk, isl: tk.i, live, odone: false, tb: false, t0: 0 });
+  (r.q || []).forEach(x => { if (x && x.i) { const im = new Image(); im.decoding = 'async'; im.src = x.i; (SP.pre = SP.pre || []).push(im); } });
   const ho = spHost(), opA = live ? avI(spOpAv(r.opp && r.opp.av)) : '<img src="' + ho[1] + '" alt="">', opN = live ? ((r.opp && r.opp.n) || 'خصمك') : ho[0];
   const ov = document.createElement('div'); ov.className = 'play sp-ov'; ov.id = 'sp-ov';
   ov.innerHTML = '<div class="sp-top"><div class="sp-pl"><span class="sp-av">' + spMe() + '</span><small>أنت</small></div>' +
@@ -9635,7 +9636,8 @@ async function spTick(g){ SP.tb = true; SP.tl = performance.now();
 const SP_TF = ['<svg viewBox="0 0 24 24" fill="none" stroke="#1E9E5A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>', '<svg viewBox="0 0 24 24" fill="none" stroke="#E8590C" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'];
 function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (!q || !qe) return;
   const tf = q.o.length === 2;
-  qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10' + (tf ? ' · صح أو خطأ؟' : '') + '</small><h2>' + esc(q.b) + '</h2>';
+  qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10' + (tf ? ' · صح أو خطأ؟' : '') + '</small>' + (q.i ? '<img class="sp-qi' + (/flags\//.test(q.i) ? ' fl' : '') + '" src="' + esc(q.i) + '" alt="" draggable="false">' : '') + '<h2>' + esc(q.b) + '</h2>';
+  qe.classList.toggle('img', !!q.i);
   oe.classList.toggle('tf', tf);
   oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + (tf ? SP_TF[n] : '') + '<span>' + esc(String(o)) + '</span></button>').join(''); SP.lock = false; }
 ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 10) / 100, ok = n === SP.k[SP.i];
