@@ -4032,8 +4032,10 @@ ACTS['agn-go'] = async t => { const rows = AGN.rows; if (!rows.length || t.disab
     const end = (r.data && r.data[0] && r.data[0].end_date) || ins[0].end_date, card = document.querySelector('.agn');
     if (card) card.innerHTML = `<div class="agn-ok">✅</div><b class="agn-t">بدأ التحدي الجديد</b><small class="agn-w">${esc(String(rows[0].title || '').replace(/^تحدي\s+/, ''))} · من اليوم إلى ${esc(fmtDate(end))}</small>` +
       (sent ? '<div class="agn-win agn-msg">وصلت رسالة للطلاب: «تحدي جديد بدأ، العب جولتك»</div>' : '') + `<a class="agn-open" href="#/t/ch/${gid}">افتح التحدي</a>`;
+    if (!card) { toast('✅ بدأ التحدي الجديد'); go('#/t/ch/' + gid); }
     AGN.rows = []; AGN.g = null;
   } catch(e){ toast(errMsg(e)); t.disabled = false; t.textContent = '🔁 كرر التحدي'; } };
+ACTS['rs-agn'] = async t => { const k = RS.k; if (!k || t.disabled) return; const r = k.group_id ? await sb.from('competitions').select('*').eq('group_id', k.group_id) : { data: [k] }; AGN.rows = (r.data && r.data.length ? r.data : [k]); AGN.g = k.group_id || k.id; return ACTS['agn-go'](t); };
 async function tHome(){ CL.chFrom = null;
   const gaP = rpc('live_t_active').catch(() => null);
   const [cl, cp, fin] = await Promise.all([
@@ -8081,8 +8083,9 @@ function renderResults(){
     <div class="rs2-s">${esc(RS.name)}${k.start_date ? ' · ' + esc(fmtDate(k.start_date)) + ' ← ' + esc(fmtDate(k.end_date)) : ''}${past ? ' · انتهى' : ''}</div>
     ${top ? `<div class="rs2-win">🏆 <b>${esc(top.name)}</b><span>${top.pts} نقطة</span></div>` : ''}${pzLine(k.prizes, 'rs2-pz')}</div>`;
   const cert = past && top ? '<button class="btn rs2-cert" data-act="r-cert">🏅 شهادات المراكز الأولى</button>' : '';
+  const agn = past && RS.k ? '<div class="rs2-agn"><button class="agn-go" data-act="rs-agn">🔁 كرر التحدي</button><small>نفس الصف والمادة والإعدادات، يبدأ اليوم</small></div>' : '';
   const nums = any ? `<div class="rs2-nums"><div><b>${n}</b><span>طالب</span></div><div><b>${past ? rows.filter(r => r.rounds).length : played}</b><span>${past ? 'شاركوا' : 'لعبوا اليوم'}</span></div><div><b>${tr ? Math.min(100, Math.round(tc * 100 / tq)) + '%' : '—'}</b><span>إجابات صح</span></div></div>` : '';
-  const body = chips + hero + cert + nums + lhCardHtml() + ko +
+  const body = chips + hero + agn + cert + nums + lhCardHtml() + ko +
     (!n ? `<div class="rs-empty">${ic('users')}<div><b>لا يوجد طلبة في هذا الصف</b></div></div>` :
      !any ? `<div class="rs-empty">${ic('clock')}<div><b>ما لعب أحد للحين</b></div></div>` : '') +
     (n ? `<div class="rs2-list" id="r-list">${items}</div>` : '');
