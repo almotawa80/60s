@@ -10141,3 +10141,5 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .sp-q.img h2{font-size:17px;margin-top:6px}
 @media (orientation:landscape){.sp-ov:has(> #sp-q) .sp-q .sp-qi{height:24vh;margin:2px auto 0}.sp-ov:has(> #sp-q) .sp-q .sp-qi.fl{height:20vh}.sp-ov:has(> #sp-q) .sp-q.img h2{font-size:15px;margin-top:2px}}
 @media (max-height:700px){.sp-q .sp-qi{height:110px}.sp-q .sp-qi.fl{height:84px}}
+
+#pl-chip[hidden],#pl-gift[hidden]{display:none!important}
