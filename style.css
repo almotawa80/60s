@@ -10062,9 +10062,9 @@ html body .so-t .avi.avn img{border-radius:50%!important;object-fit:cover!import
 
 /* v1342 profile card */
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
-html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows{background:rgba(255,255,255,.07)!important;border:1px solid rgba(159,179,200,.22)!important;border-radius:18px!important;padding:2px 16px!important;overflow:hidden;box-shadow:none!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows{background:linear-gradient(180deg,#16336E,#0E2256)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(124,196,255,.16)!important;border-radius:22px!important;box-shadow:0 6px 18px rgba(3,10,35,.35)!important;padding:2px 16px!important;overflow:hidden}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows:empty{display:none}
-html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r{padding:11px 0!important;border-bottom:1px solid rgba(159,179,200,.16)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r{padding:11px 0!important;border-bottom:1px solid rgba(124,196,255,.14)!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r:last-child{border-bottom:0!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r span{font-size:14px!important;font-weight:600!important;color:#9FB3D8!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .sp-rows .r b{font-size:16px!important;font-weight:800!important;color:#fff!important}
@@ -10079,21 +10079,21 @@ html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-av i{font-style:normal;fo
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-h>b{font-size:24px;font-weight:900;color:#fff;margin-top:8px;line-height:1.3}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-h>small{font-size:14px;font-weight:700;color:#B9C8E6}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px;margin-bottom:12px}
-html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-2>div{background:rgba(255,255,255,.07);border:1.5px solid rgba(227,178,60,.45);border-radius:18px;padding:10px;text-align:center}
-html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-2 b{display:block;font-size:30px;font-weight:900;color:#FFD25A;line-height:1.2}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-2>div{background:#1A3D82!important;border:0!important;border-radius:16px!important;box-shadow:none!important;padding:10px;text-align:center}
+html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-2 b{display:block;font-size:30px;font-weight:900;color:#E3B23C;line-height:1.2}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-2 b small{font-size:15px;font-weight:700;color:#B9C8E6}
 html body:not(.wide):not(#a):not(#b):not(#c) .pf2 .pf2-2 span{font-size:13px;font-weight:700;color:#B9C8E6}
 
 /* v1345 report v3 */
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-sum{font-size:15px;font-weight:700;color:#D5E2EC;line-height:1.8;margin:0 2px 12px;text-align:start}
-html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-sum b{color:#FFD25A;font-weight:900}
+html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-sum b{color:#E3B23C;font-weight:900}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-n3{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-bottom:10px}
-html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-n3>div{background:rgba(255,255,255,.07);border:1.5px solid rgba(227,178,60,.45);border-radius:16px;text-align:center;padding:8px 4px}
-html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-n3 b{display:block;font-size:26px;font-weight:900;color:#FFD25A;line-height:1.25}
+html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-n3>div{background:#1A3D82!important;border:0!important;border-radius:16px!important;box-shadow:none!important;text-align:center;padding:8px 4px}
+html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-n3 b{display:block;font-size:26px;font-weight:900;color:#E3B23C;line-height:1.25}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-n3 span{font-size:12.5px;color:#B9C8E6;font-weight:700}
-html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-c{background:rgba(255,255,255,.07);border:1px solid rgba(159,179,200,.22);border-radius:18px;padding:12px 14px;margin-bottom:10px;text-align:start}
+html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-c{background:linear-gradient(180deg,#16336E,#0E2256)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid rgba(124,196,255,.16)!important;border-radius:22px!important;box-shadow:0 6px 18px rgba(3,10,35,.35)!important;padding:12px 14px;margin-bottom:10px;text-align:start}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-t{font-size:15px;font-weight:900;color:#fff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-t em{font-style:normal;font-size:13px;color:#FFD25A;font-weight:800}
+html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-t em{font-style:normal;font-size:13px;color:#E3B23C;font-weight:800}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-d{display:flex;justify-content:space-between}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-d i{font-style:normal;flex:1;text-align:center;font-size:11px;color:#9FB3D8;font-weight:700}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-d i u{display:block;width:30px;height:30px;border-radius:50%;margin:0 auto 3px;background:rgba(255,255,255,.08);text-decoration:none}
@@ -10108,7 +10108,7 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-b i{display:block;height:
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-r.w .rp3-b i{background:#7CC4FF}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-r em{font-style:normal;font-size:13px;font-weight:800;color:#D5E2EC;min-width:36px;text-align:end}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-go{border:0;border-radius:12px;background:#2766C6;color:#fff;font:800 13px inherit;font-family:inherit;padding:6px 12px;box-shadow:0 3px 0 #163f80}
-html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w{padding:9px 0;border-bottom:1px solid rgba(159,179,200,.16)}
+html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w{padding:9px 0;border-bottom:1px solid rgba(124,196,255,.14)}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w:last-child{border-bottom:0}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w p{margin:0 0 3px;font-size:14px;font-weight:700;color:#D5E2EC;line-height:1.6}
-html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font-weight:900;color:#FFD25A}
+html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font-weight:900;color:#E3B23C}
