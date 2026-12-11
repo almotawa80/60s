@@ -6068,11 +6068,12 @@ ACTS['s-rep-me'] = async t => { if (!S.home) return;
   const old = document.querySelector('.s-tabpg .rp2-body');
   if (pick && old) { old.classList.add('ld'); document.querySelectorAll('.rp2-subj button').forEach(b => b.classList.toggle('on', b.dataset.tok === tok)); }
   else sPage('me', '<div class="s-pgc"><div class="spin"></div></div>');
-  let d, subs; try { [d, subs] = await Promise.all([rpc('student_my_report', { p_token: tok }), repSubj().catch(() => [])]); } catch(e){ toast(errMsg(e)); if (pick && old) { old.classList.remove('ld'); return; } return ACTS['s-tab']({ dataset: { t: 'me' } }); }
+  let d, subs, d2 = null; try { [d, subs, d2] = await Promise.all([rpc('student_my_report', { p_token: tok }), repSubj().catch(() => []), rpc('student_report2', { p_token: tok }).catch(() => null)]); } catch(e){ toast(errMsg(e)); if (pick && old) { old.classList.remove('ld'); return; } return ACTS['s-tab']({ dataset: { t: 'me' } }); }
   if (S.tab !== 'me') return;
   const bar = subs.length ? '<div class="rp2-subj">' + subs.map(x => '<button class="' + (x.tok === tok ? 'on' : '') + '" data-act="s-rep-me" data-tok="' + esc(x.tok) + '">' + esc(x.l) + '</button>').join('') + '</div>' : '';
   const les = (d.lessons || []).filter(x => x.t >= 4), s = les.filter(x => rpLvl(x) === 'ok'), w = les.filter(x => rpLvl(x) !== 'ok' && rpLvl(x) !== 'few').sort((a, b) => a.c / a.t - b.c / b.t).slice(0, 4), tr = rpTrend(d);
   const c = document.querySelector('.s-tabpg .s-pgc'); if (!c) return;
+  if (d2) { c.innerHTML = `<div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">${ic('back')}</button><h3>تقريري</h3></div>${bar}<div class="rp2-body rp3">${rp3Html(d2, tok === S.token)}</div>`; return; }
   c.innerHTML = `<div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">${ic('back')}</button><h3>تقريري</h3></div>${bar}<div class="rp2-body">
     <div class="rp2-hero"><div class="rp2-nums n3"><div><b>${d.rounds}</b><small>جولة</small></div><div><b>${rpPct(d.correct, d.total)}%</b><small>صح</small></div><div><b>${tr != null && tr > 0 ? '↑' + tr + '%' : (AR.h && (AR.h.lvlAll || AR.h.lvl) && (AR.h.lvlAll || AR.h.lvl).n) || lvlOf(d.xp || 0).n}</b><small>${tr != null && tr > 0 ? 'تحسّنت' : 'مستواك'}</small></div></div></div>
     ${!d.rounds ? '<div class="rp2-empty">العب جولات، وتقريرك يطلع هني.</div>' : `
@@ -6081,6 +6082,23 @@ ACTS['s-rep-me'] = async t => { if (!S.home) return;
     ${tok === S.token ? '<button class="btn soft rp2-prac" data-act="s-start" data-kind="practice">' + ic('refresh') + ' تدرّب بدون نقاط</button>' : ''}`}
     <p class="rp2-note2">كل أسبوع تشوف هني كيف تتحسّن. التدريب ما يأثر على نقاطك.</p></div>`;
 };
+function rp3Html(d, mine){
+  const pc = (c, t) => t ? Math.round(c * 100 / t) : 0, lv = AR.h && (AR.h.lvlAll || AR.h.lvl), DN = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+  const day = i => { const x = new Date(d.w0 + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + i); return x.toISOString().slice(0, 10); };
+  const nd = (d.days || []).length, mins = +d.mins || 0;
+  const les = (d.lessons || []).map(x => ({ s: x.s, l: x.l, t: x.t, p: pc(x.c, x.t) }));
+  const st = les.filter(x => x.p >= 80).sort((a, b) => b.p - a.p || b.t - a.t).slice(0, 2), wk = les.filter(x => x.p < 60).sort((a, b) => a.p - b.p || b.t - a.t).slice(0, 2);
+  let tr = ''; if (d.wt >= 10 && d.pt >= 10) { const df = pc(d.wc, d.wt) - pc(d.pc, d.pt); tr = df >= 3 ? '↑ ' + df + '% عن الأسبوع اللي فات' : df <= -3 ? '↓ ' + (-df) + '% عن الأسبوع اللي فات' : 'نفس الأسبوع اللي فات'; }
+  const dn = nd === 1 ? 'يوم واحد' : nd === 2 ? 'يومين' : nd + ' أيام';
+  const sum = !d.total ? 'العب جولات، وتقريرك يطلع هني.' : (nd ? 'هالأسبوع: <b>' + dn + '</b> لعب' + (mins ? '، <b>' + mins + '</b> دقيقة' : '') + '.' : 'هالأسبوع ما فيه لعب للحين.') + (st[0] ? ' الأقوى: <b>' + esc(st[0].s + ' · ' + rpLes(st[0].l)) + '</b>.' : '') + (wk[0] ? ' يحتاج مراجعة: <b>' + esc(wk[0].s + ' · ' + rpLes(wk[0].l)) + '</b>.' : '');
+  const row = (x, w) => '<div class="rp3-r' + (w ? ' w' : '') + '"><span class="rp3-n"><b>' + esc(rpLes(x.l)) + '</b><small>' + esc(x.s) + '</small></span><span class="rp3-b"><i style="width:' + Math.max(4, x.p) + '%"></i></span><em>' + x.p + '%</em>' + (w && mine && AR.h ? '<button class="rp3-go" data-act="ar-play" data-s="' + esc(x.s) + '" data-ok="1">تدرّب</button>' : '') + '</div>';
+  return '<p class="rp3-sum">' + sum + '</p>' +
+    '<div class="rp3-n3">' + (lv && lv.n ? '<div><b>' + lv.n + '</b><span>مستواي</span></div>' : '') + (d.vs >= 3 ? '<div><b>' + pc(d.wins, d.vs) + '%</b><span>فوز</span></div>' : '') + '<div><b>' + pc(d.correct, d.total) + '%</b><span>إجابات صح</span></div></div>' +
+    '<div class="rp3-c"><div class="rp3-t">هالأسبوع' + (tr ? '<em>' + tr + '</em>' : '') + '</div><div class="rp3-d">' + DN.map((n, i) => { const k = day(i); return '<i class="' + ((d.days || []).indexOf(k) >= 0 ? 'on' : '') + (k === d.today ? ' td' : '') + '"><u></u>' + n + '</i>'; }).join('') + '</div></div>' +
+    (st.length ? '<div class="rp3-c"><div class="rp3-t">قوتك</div>' + st.map(x => row(x, 0)).join('') + '</div>' : '') +
+    (wk.length ? '<div class="rp3-c"><div class="rp3-t">يبيلها تدريب</div>' + wk.map(x => row(x, 1)).join('') + '</div>' : '') +
+    ((d.wrong || []).length ? '<div class="rp3-c"><div class="rp3-t">أخطائي<em>مع الجواب الصح</em></div>' + d.wrong.slice(0, 6).map(x => '<div class="rp3-w"><p>' + esc(x.q) + '</p><b>' + esc(x.right) + '</b></div>').join('') + '</div>' : '');
+}
 async function tHidden(){
   view('الطلاب المحذوفين', '<div class="spin"></div>', 'settings', '', '#/t/sset');
   let d = []; try { d = await rpc('teacher_hidden_students'); } catch(e){ return view('الطلاب المحذوفين', `<p class="sub center">${esc(errMsg(e))}</p>`, 'settings', '', '#/t/sset'); }
