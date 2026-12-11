@@ -2104,10 +2104,11 @@ html.pvmode body .play.pv{height:calc(100dvh - 48px - env(safe-area-inset-top))}
 .q5-sb:not(.on){opacity:.6}
 body.dark .q5-sb.on small{color:#4ADE80}
 
-#adm-bar{position:fixed;z-index:450;bottom:calc(env(safe-area-inset-bottom) + 92px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:5px 12px 5px 5px;border-radius:24px;box-shadow:0 6px 20px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);background:#2C2C2E;color:#fff;display:flex;align-items:center;gap:6px;font:800 12.5px 'Cairo',system-ui,sans-serif;direction:rtl}
-#adm-bar.on{background:#E8590C}
+#adm-bar{position:fixed;z-index:450;bottom:calc(env(safe-area-inset-bottom) + 92px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:5px 12px 5px 5px;border-radius:24px;box-shadow:0 6px 20px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#F2B231,#D98A0B);color:#2A1700;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;align-items:center;gap:6px;font:800 12.5px 'Cairo',system-ui,sans-serif;direction:rtl}
+#adm-bar.on{background:linear-gradient(135deg,#F0643A,#D9480F);color:#fff}
+#adm-bar.drag{cursor:grabbing;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:.95}
 #adm-bar .grow{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-#adm-bar button{flex:none;min-height:32px;padding:0 12px;border-radius:17px;border:0;background:rgba(255,255,255,.2);color:#fff;font:inherit;cursor:pointer}
+#adm-bar button{flex:none;min-height:32px;padding:0 12px;border-radius:17px;border:0;background:rgba(0,0,0,.14);color:inherit;font:inherit;cursor:pointer}
 .ad-k4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .ad-k{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:2px}
 .ad-k b{font-size:30px;font-weight:900;line-height:1.2}.ad-k span{font-size:13px;font-weight:800;color:var(--muted)}.ad-k em{font-style:normal;font-size:12.5px;font-weight:800;color:#1FA971}
@@ -8136,7 +8137,6 @@ html.t-royal .rs2-hero{background:linear-gradient(160deg,var(--primary),#16336E)
 
 html.t-royal .ch-warn{background:rgba(83,137,218,.12);border:1.5px solid rgba(83,137,218,.45)}
 html.t-royal .ch-b.end{color:#5389DA}
-html.t-royal #adm-bar{background:#16336E}
 html.t-royal .p3-tfb button.f.on{border-color:#5389DA;background:color-mix(in srgb,#5389DA 20%,var(--card))}
 html.t-royal .opts.tf .opt.oc1{background:#5389DA!important}
 html.t-royal .opts.ord .opt.picked .shp{color:#0F1935}

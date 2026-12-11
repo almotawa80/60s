@@ -3505,12 +3505,25 @@ function admApply(u){
   let b = document.getElementById('adm-bar');
   document.documentElement.classList.toggle('admmode', !!a);
   if (!a) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'adm-bar'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'adm-bar'; document.body.appendChild(b); admDrag(b); }
   b.className = a.can_write ? 'on' : '';
   const nm = esc(a.name || (a.email || '').split('@')[0]);
   b.innerHTML = `<span class="grow">${a.can_write ? '🛠 الدعم مفعّل · ' : '👁 '}${nm}</span>` +
     (a.can_write ? `<button data-act="adm-w" data-w="0">إيقاف الدعم</button>` : `<button data-act="adm-w" data-w="1">🛠 تفعيل الدعم</button>`) +
     `<button data-act="adm-exit">↩ اللوحة</button>`;
+}
+function admDrag(b){
+  const put = (x, y) => { const w = b.offsetWidth, h = b.offsetHeight; x = Math.max(6, Math.min(innerWidth - w - 6, x)); y = Math.max(6, Math.min(innerHeight - h - 6, y)); b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.bottom = 'auto'; b.style.transform = 'none'; return [x, y]; };
+  try { const s = JSON.parse(localStorage.getItem('mc_admpos') || 'null'); if (s) requestAnimationFrame(() => put(s[0] * innerWidth, s[1] * innerHeight)); } catch(_){}
+  let d = null;
+  b.addEventListener('click', ev => { if (Date.now() < (b._noClick || 0)) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  b.addEventListener('pointerdown', e => { const r = b.getBoundingClientRect(); d = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, m: false, id: e.pointerId }; });
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.m && Math.hypot(dx, dy) < 8) return;
+    if (!d.m) { d.m = true; b.classList.add('drag'); }
+    e.preventDefault(); d.p = put(d.l + dx, d.t + dy); });
+  const end = () => { if (!d) return; if (d.m) { b.classList.remove('drag'); if (d.p) localStorage.setItem('mc_admpos', JSON.stringify([d.p[0] / innerWidth, d.p[1] / innerHeight])); b._noClick = Date.now() + 350; } d = null; };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
 }
 ACTS['adm-w'] = async t => {
   const on = t.dataset.w === '1', a = ADM.st.act;
