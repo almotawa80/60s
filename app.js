@@ -1631,7 +1631,7 @@ function psCheck0(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.
     if (!o) { o = { hi: {} }; if (!AR.h.lvl) return; PS_W.forEach(w => { o[w] = psDone(w).map((x, i) => x ? i : -1).filter(i => i >= 0); }); psSave(o); }
     o.hi = o.hi || {}; o[k] = o[k] || [];
     const tg = () => '';   o.tt = o.tt || {};
-    if (!o.hi[k]) { o.hi[k] = 1; o.tt[k] = 1; psSave(o); psOv(psScene(k, '', 'أهلاً فيك!', PS_HI[k] + tg(), PS_GO[k], 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
+    if (!o.hi[k]) { o.hi[k] = 1; o.tt[k] = 1; psSave(o); AR.psHiAt = Date.now(); psOv(psScene(k, '', 'أهلاً فيك!', PS_HI[k] + tg(), PS_GO[k], 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
     if (false && !o.tt[k] && WT1H[k]) { o.tt[k] = 1; psSave(o); psOv(psScene(k, '', 'عندي لك هدية!', 'من اليوم أنت «' + wtTitle(k) + '» 🎖' + (k === 'cur' ? '' : ' خلّص كل الجزر واهزمني في المواجهة الأخيرة، وأسلّمك لقبي ✨'), 'تمام', 'ps-x'), 'hi' + (k === 'cur' ? ' cur' : '')); return; }
     if (k === 'cur' || K3_ON) return;
     const i = d.findIndex((x, j) => x && o[k].indexOf(j) < 0); if (i < 0) return;
@@ -1668,7 +1668,7 @@ const RV_SUBJ = { 'القرآن الكريم': 'القرآن كلام الله،
   'العلوم': 'العلم يفسّر الدنيا حولك: جسمك والنباتات والطاقة. كنت أحبها من صغري 🔬', 'اللغة الإنجليزية': 'Let\'s go! كلمات وقواعد تفتح لك العالم 🌍',
   'الاجتماعيات': 'نتعرّف على وطننا والعالم: جغرافيا وتاريخ ومواطنة 🗺' };
 function rvCur(s){ return !!s && s !== '*' && s !== 'عامة' && !/^\w+:/.test(s); }
-function rvIntro(t){ const s = t.dataset.s; if (!rvCur(s) || S.demo) return false; const k = 'mc_rvs_' + s; if (LS.get(k)) return false; LS.set(k, '1');
+function rvIntro(t){ const s = t.dataset.s; if (!rvCur(s) || S.demo) return false; const k = 'mc_rvs_' + s; if (LS.get(k)) return false; LS.set(k, '1'); if (AR.psHiAt && Date.now() - AR.psHiAt < 15 * 6e4) return false;
   const H = psHost('cur'); psOv(psScene('cur', wdSrc(s), s, RV_SUBJ[s] || 'خلنا نتمرّن على أسئلة كتابك، وبعد الجولة أراجع معك أخطاءك 👨‍🏫', '📚 يلا نذاكر', 'rv-go'), 'hi cur');
   { const ov = document.querySelector('.ps-ov'), cd = ov && ov.querySelector('.ps-card'); if (cd) { const x = document.createElement('button'); x.className = 'ps-x2'; x.type = 'button'; x.setAttribute('aria-label', 'إغلاق'); x.textContent = '✕'; x.onclick = e => { e.stopPropagation(); psClose(); }; cd.appendChild(x); ov.addEventListener('click', e => { if (e.target === ov || e.target.classList.contains('ps-scene')) psClose(); }); } }
   AR.rvS = s; return true; }
