@@ -9533,7 +9533,7 @@ ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.cl
     if (x) x.style.visibility = ''; pearlChip();
   } catch(e){ b.disabled = false; b.classList.remove('pl-op'); toast('النت ضعيف… جرّب مرة ثانية'); } };
 
-const PK = [['speed', 50, 70, 1], ['speed', 100, 150, 4], ['speed', 350, 550, 16], ['grid', 120, 170, 8], ['grid', 250, 400, 19], ['grid', 400, 640, 25], ['split', 300, 450, 13], ['split', 550, 900, 29], ['split', 800, 1200, 36]];
+const PK = [['speed', 50, 100, 1], ['speed', 100, 200, 4], ['speed', 350, 700, 16], ['grid', 120, 240, 8], ['grid', 250, 500, 19], ['grid', 400, 800, 25], ['split', 300, 600, 13], ['split', 550, 1100, 29], ['split', 800, 1600, 36]];
 const PK_T = { speed: '⚡ تحدي السرعة', grid: '⭕ شبكة الجزيرة', split: '⏱️ الدقيقة المقسومة' };
 const pkLvl = () => { const h = AR.h || {}; return (h.lvlAll && h.lvlAll.n) || (h.lvl && h.lvl.n) || 1; };
 
