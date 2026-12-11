@@ -2237,7 +2237,10 @@ ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avP
 ACTS['s-profile'] = () => { closeModals();
   const h = S.home;
   const code = LS.get('mc_code');
-  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>ملفي</h3></div><div class="s-prof s-prof-pg pf2"><div class="sp-rows">' +
+  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>ملفي</h3></div><div class="s-prof s-prof-pg pf2">' +
+    '<div class="pf2-h"><span class="pf2-av">' + (function(){ const v = AV_OLD[h.student.avatar] || h.student.avatar, f = AV_IMG[v]; return f ? '<img class="no-si" src="av/' + f + '.webp" alt="" draggable="false">' : '<i>' + esc(String(h.student.name || '').charAt(0)) + '</i>'; })() + '</span><b>' + esc(h.student.name) + '</b><small>' + esc(h.class.name) + '</small></div>' +
+    '<div class="pf2-2"><div><b>' + (h.total_points || 0) + '</b><span>نقاطي</span></div>' + (h.rank && h.total_points ? '<div><b>' + h.rank + ' <small>من ' + h.class.size + '</small></b><span>ترتيبي</span></div>' : '') + '</div>' +
+    '<div class="sp-rows">' +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.name ? '<div class="r"><span>المعلم</span><b>' + esc([S.prefs.teacher.title, S.prefs.teacher.name].filter(Boolean).join(' ')) + '</b></div>' : '') +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.subject ? '<div class="r"><span>المادة</span><b>' + esc(String(S.prefs.teacher.subject).split('|').join('، ')) + '</b></div>' : '') +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? '<div class="r"><span>المدرسة</span><b>' + esc(S.prefs.teacher.school) + '</b></div>' : '') +
