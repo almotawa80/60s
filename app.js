@@ -1160,7 +1160,7 @@ const WT1H = { isl: 'شيخ النواخذة', cont: 'ابن بطوطة', sol: '
 const WT1 = k => !WT1H[k] ? '' : wtGold(k) ? WT1H[k] : (ktG() === 'g' ? 'رفيقة ' : 'رفيق ') + WT1H[k];
 const wtChip = k => avTitle() ? '<small class="wt-t">' + esc(avTitle()) + '</small>' : '';
 
-const AV_TT = Object.assign({ sb1: 'بولولو', sb2: 'معصّب', sb3: 'سراج', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولو', sg4: 'أم قبقب' }, AVX_N);
+const AV_TT = Object.assign({ sb5: 'مبارك', sg5: 'غنيمة', sb1: 'بولولو', sb2: 'معصّب', sb3: 'سراج', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولو', sg4: 'أم قبقب' }, AVX_N);
 function avCur(){ const st = (S.home && S.home.student) || {}, a = st.avatar || (AR.h && (AR.h.avatar || AR.h.av)) || ''; return AV_OLD[a] || a; }
 function avTitle(a){ return AV_TT[a == null ? avCur() : (AV_OLD[a] || a)] || ''; }
 function wtTitle(k){ return avTitle(); }
