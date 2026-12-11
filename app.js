@@ -333,7 +333,7 @@ function soLvBar(l){ const n = l.n || 1, need = l.need || 0, into = l.into || 0;
   const pc = Math.max(3, Math.min(100, Math.round(into * 100 / need)));
   return '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + n + '</span><small>' + (n < 60 ? 'باقي ' + Math.max(0, need - into).toLocaleString('en-US') + ' نقطة للمستوى ' + (n + 1) : 'وصلت آخر مستوى') + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
 function soloMe(){ const m = (S.home && S.home.me) || {}, h = AR.h || {}, l = h.lvlAll || h.lvl || {};
-  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b>' + (avTitle() ? '<em class="me-tt">' + esc(avTitle()) + '</em>' : '') + soLvBar(l) + '</div>' +
+  sPage('me', '<div class="s-pgc so-me"><div class="so-meh"><button class="s-me-av em" data-act="s-av" aria-label="اختر شخصيتك">' + (S.home.student.avatar ? avI(S.home.student.avatar) : '🙂') + '<span class="s-av-ed">✏️</span></button><b>' + esc(m.nick || m.name || '') + '</b>' + soLvBar(l) + '</div>' +
     '<div class="so-rows"><div><span>رمزك</span><b dir="ltr">' + esc(m.code || '') + '</b><button class="so-cp" data-act="copy" data-v="' + esc(m.code || '') + '">نسخ</button></div>' + (l.need ? '' : '<div><span>مستواك</span><b>المستوى ' + (l.n || 1) + '</b></div>') + '</div>' +
     '<p class="so-sub">صوّر رمزك. لو غيّرت جوالك تدخل فيه بنفس مستواك.</p>' +
     '<button class="so-join" data-act="so-join"><span class="grow"><b>عندك رمز صف؟</b><small>انضم لصف معلمك وخذ تقدمك معك</small></span><span class="set-chev">' + ic('back') + '</span></button>' +
@@ -556,12 +556,12 @@ const AV_SB = [1,2,3,4,5,6].map(i => 'sb' + i), AV_SG = [1,2,3,4,5,6].map(i => '
 const AV_WB = ['cb1','eb1','ab1','pb1','hb1'], AV_WG = ['cg1','eg1','ag1','pg1','hg1']; AV_WB.concat(AV_WG).forEach(k => { AV_IMG[k] = k; }); ['b','g'].forEach(x => [1,2,3,4].forEach(i => { AV_IMG['s' + x + i] = 'm-s' + x + i; }));   const AV_FREE = { b: [1,2,3,4].map(i => 'sb' + i), g: [1,2,3,4].map(i => 'sg' + i) };
 
 /* v1322 avatars: new frameless art (no ring); sb1-4/sg1-4 redrawn, x[mw]1-8 = shop characters */
-['b','g'].forEach(x => [1,2,3,4].forEach(i => { AV_IMG['s' + x + i] = 'n-s' + x + i; })); for (let i = 1; i <= 8; i++) { AV_IMG['xm' + i] = 'n-xm' + i; AV_IMG['xw' + i] = 'n-xw' + i; }
+['b','g'].forEach(x => [1,2,3,4,5].forEach(i => { AV_IMG['s' + x + i] = 'n-s' + x + i; })); AV_FREE.b = [5,1,2,3,4].map(i => 'sb' + i); AV_FREE.g = [5,1,2,3,4].map(i => 'sg' + i); for (let i = 1; i <= 8; i++) { AV_IMG['xm' + i] = 'n-xm' + i; AV_IMG['xw' + i] = 'n-xw' + i; }
 const AVX_N = { xm1: 'العور', xm2: 'بوشنب', xm3: 'حبّوب', xm4: 'بوحنچ', xm5: 'مصرقع', xm6: 'بوخشم', xm7: 'تكانة', xm8: 'الأزرق', xw1: 'ميري', xw2: 'النسرة', xw3: 'العوره', xw4: 'فزاعة', xw5: 'فرفوشة', xw6: 'ماما عوده', xw7: 'أم صقر', xw8: 'مرعبه' };
 const AV_OLD = {}; for (let i = 1; i <= 6; i++) { AV_OLD['p' + i] = 'sb' + i; AV_OLD['p' + (i + 6)] = 'sg' + i; AV_OLD[AV_ANM[i - 1]] = 'sb' + i; AV_OLD[AV_ANF[i - 1]] = 'sg' + i; }
 
 const HG_SVG = '<svg class="sp-hg" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 5h24M12 43h24M15 5c0 10 9 13 9 19s-9 9-9 19M33 5c0 10-9 13-9 19s9 9 9 19" fill="none" stroke="#F5C451" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 39c1.5-3.5 3.5-5 5-5s3.5 1.5 5 5z" fill="#F5C451"/></svg>';
-function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (/^(s[bg][1-4]|x[mw]\d)$/.test(v) ? ' avn' : AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
+function avI(v){ v = AV_OLD[v] || v; const f = AV_IMG[v]; return f ? '<span class="avi' + (/^(s[bg][1-5]|x[mw]\d)$/.test(v) ? ' avn' : AV_HERO[v] || /^p\d/.test(v) ? ' avg' : /^[stceaph][bg]\d$/.test(v) ? ' avh avs' : '') + '"><img src="av/' + f + '.webp" alt="" draggable="false"></span>' : esc(v || ''); }
 function lvlFrame(){ const xp = S.daily && S.daily.xp; if (xp == null) return ''; const n = lvlOf(xp).n; return n >= 10 ? 'fr-g' : n >= 5 ? 'fr-s' : 'fr-b'; }
 
 function lvlUpNext(n){ try { let b = null; PK.forEach((p, i) => { if (p[3] > n && (!b || p[3] < b[1])) b = [i, p[3]]; }); if (!b) return ''; const isl = KW[[0, 0, 0, 7, 7, 7, 8, 8, 8][b[0]]][0], left = b[1] - n;
@@ -579,7 +579,7 @@ function lvlShow(xp){
   if (was && L.n > was) popQ(2, () => lvlUpShow(L.n, was));
   LS.set(k, String(L.n));
 }
-ACTS['s-lvl'] = () => { const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
+ACTS['s-lvl'] = () => { if (AR.h && (AR.h.lvlAll || AR.h.lvl) && ACTS['ar-lvp']) return ACTS['ar-lvp'](); const xp = (S.daily || {}).xp || 0, L = lvlOf(xp), pc = Math.round((xp - L.lo) / (L.hi - L.lo) * 100);
   modal('<div class="s-avs center s-lvlm"><div class="lvl-c"><b>' + L.n + '</b></div><h3>المستوى ' + L.n + '</h3><div class="goal-bar lvl-bar"><i style="width:' + pc + '%"></i></div><p class="sub">باقي ' + (L.hi - xp) + ' نقطة خبرة للمستوى ' + (L.n + 1) + '</p><p class="sub">كل إجابة صح = 10 · كل جولة = 5، والتدريب يحسب بعد</p><button class="btn" data-act="close-modal">تمام</button></div>'); };
 
 const isApp = () => /Beat60sApp/.test(navigator.userAgent);
@@ -934,7 +934,7 @@ function sNav(cur){ const TB = S.solo ? ['lb', 'ar', 'me'] : S_TABS, i = Math.ma
   const sv = S.home && S.home.student;
 
   return (S.solo || cur !== 'home' ? '' : '<div class="s-top">' +   (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>') + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
-function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; document.body.classList.remove('ar-lock'); { const cur = $app.querySelector(':scope > .sh'); if (cur && !cur.querySelector('.s-back')) S.pgSnap = cur.outerHTML; } S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
+function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; pgKeep(); document.body.classList.remove('ar-lock');  S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
   sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); bellBadge(); }
 
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
@@ -1160,7 +1160,7 @@ const WT1H = { isl: 'شيخ النواخذة', cont: 'ابن بطوطة', sol: '
 const WT1 = k => !WT1H[k] ? '' : wtGold(k) ? WT1H[k] : (ktG() === 'g' ? 'رفيقة ' : 'رفيق ') + WT1H[k];
 const wtChip = k => avTitle() ? '<small class="wt-t">' + esc(avTitle()) + '</small>' : '';
 
-const AV_TT = Object.assign({ sb1: 'بولولو', sb2: 'معصّب', sb3: 'سراج', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولو', sg4: 'أم قبقب' }, AVX_N);
+const AV_TT = Object.assign({ sb5: 'راشد', sg5: 'قماشة', sb1: 'بولولو', sb2: 'معصّب', sb3: 'سراج', sb4: 'زقرتي', sg1: 'موزه', sg2: 'نحيسة', sg3: 'لولو', sg4: 'أم قبقب' }, AVX_N);
 function avCur(){ const st = (S.home && S.home.student) || {}, a = st.avatar || (AR.h && (AR.h.avatar || AR.h.av)) || ''; return AV_OLD[a] || a; }
 function avTitle(a){ return AV_TT[a == null ? avCur() : (AV_OLD[a] || a)] || ''; }
 function wtTitle(k){ return avTitle(); }
@@ -1954,7 +1954,6 @@ function arResult(sm){
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (r.opp && r.opp.boss && AR.h) { AR.h.boss = AR.h.boss || {}; AR.h.boss[r.opp.hk] = { today: true, won: !!((AR.h.boss[r.opp.hk] || {}).won || sm.result === 'win') }; if (AR.h.wpts) AR.h.wpts[r.opp.hk] = (+AR.h.wpts[r.opp.hk] || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
-  if (r.rk0) arClimb(r.rk0, g);
 
   if (r.rk0) arClimb(r.rk0, g);
   if (S.kwd) kwdCta();
@@ -1974,7 +1973,6 @@ function arClimb(b4, g){ setTimeout(() => rpc('arena_rank3', { p_token: S.token,
     const nb = mine.querySelector('.ar-rk-n'); let k = was; const iv = setInterval(() => { k--; if (k <= me.rank || AR.gen !== g) { k = me.rank; clearInterval(iv); } nb.textContent = k; }, Math.max(60, 1100 / Math.max(1, up)));
     setTimeout(() => { const f = box.querySelector('.ar-rk-f'); if (f) f.style.opacity = '1'; FX.tick && FX.tick(); }, 1200); }, 1400);
 }).catch(() => { const box = document.getElementById('ar-rk'); if (box) box.remove(); }), 600); }
-
 
 const DARE = {};
 function dareUrl(c){ return location.origin + location.pathname + '#/d/' + c; }
@@ -2096,13 +2094,12 @@ async function champsPop(){ if (CH.pop || !S.token) return; CH.pop = 1; let d; t
 const meDays = n => n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? n + ' أيام' : n + ' يوم';
 function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null ? Number(S.daily.xp) : S.demo ? 410 : null; let o = '';
 
-  const al = (AR.h) && (AR.h.lvlAll || AR.h.lvl); if (al && al.n) o += soLvBar(al);
-  else if (xp != null) { const l = lvlOf(xp), pc = Math.max(3, Math.min(100, Math.round((xp - l.lo) * 100 / Math.max(1, l.hi - l.lo))));
-    o += '<div class="s-me-lv"><div class="s-me-lvt"><span>المستوى ' + l.n + '</span><small>باقي ' + Math.max(0, l.hi - xp).toLocaleString('en-US') + ' نقطة للمستوى ' + (l.n + 1) + '</small></div><div class="s-me-lvb"><i style="width:' + pc + '%"></i></div></div>'; }
+  const al = (AR.h) && (AR.h.lvlAll || AR.h.lvl); if (al && al.n) o += soLvBar(al).replace('<div class="s-me-lv">', '<div class="s-me-lv" data-act="ar-lvp" role="button" style="cursor:pointer">');
   const bs = bgVals(), fr = b => { const lv = bgLv(b); return lv === b.t.length ? -1 : b.v / b.t[lv]; }, nb = bs.filter(b => fr(b) >= 0).sort((a, b) => fr(b) - fr(a))[0], st = h.streak || 0;
-  o += '<div class="s-me-pl"><button data-act="s-tab" data-t="bd">' + (st ? 'سلسلتك ' + meDays(st) : 'ابدأ سلسلتك اليوم') + '</button>' +
+  o += '<div class="s-me-pl">' +
     (nb ? '<button data-act="s-tab" data-t="bd">الشارة القادمة: ' + esc(nb.n) + ' <b>' + Math.min(nb.v, nb.t[bgLv(nb)]) + '/' + nb.t[bgLv(nb)] + '</b></button>' : '<button data-act="s-tab" data-t="bd">كل الشارات مكتملة ✓</button>') + '</div>';
   return o; }
+ACTS['lb-cur'] = () => { AR.w = 'cur'; ACTS['s-tab']({ dataset: { t: 'ar' } }); };
 ACTS['s-tab'] = async t => { const k = t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; if (!S.home) return;
   if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
@@ -2110,8 +2107,8 @@ ACTS['s-tab'] = async t => { const k = t.dataset.t; S.nbBack = (k === 'ar' || k 
   if (k === 'home') return renderHome();
   if (k === 'bd') return sPage('bd', '<div class="s-pgc">' + badgesHtml() + '</div>');
   if (k === 'me') { const h = S.home, n = (h.student.name || '?').trim();
-    return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b>' + (avTitle() ? '<em class="me-tt">' + esc(avTitle()) + '</em>' : '') + '<small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
-      '<div class="s-me-o s-me-3">' + [['s-rep-me', 75, 'تقريري'], ['s-lvl', 82, 'مستواي'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
+    return sPage('me', '<div class="s-pgc"><div class="s-me"><button class="s-me-av ' + lvlFrame() + (h.student.avatar ? ' em' : '') + '" data-act="s-av" aria-label="اختر شخصيتك">' + (h.student.avatar ? avI(h.student.avatar) : esc(n.charAt(0))) + '<span class="s-av-ed">✏️</span></button><b>' + esc(n) + '</b>' + '<small>' + esc(h.class.name) + (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? ' · ' + esc(S.prefs.teacher.school) : '') + '</small>' + (h.competition && h.competition.title ? '<small class="s-me-ct">' + ic('trophy') + ' ' + esc(h.competition.title) + '</small>' : '') + '<div class="s-me-st">' + (h.rank ? '<span><small>الترتيب بالصف</small><b>' + h.rank + '</b></span>' : '') + '<span><small>النقاط</small><b>' + Number(h.total_points || 0).toLocaleString('en-US') + '</b></span></div>' + meExtras() + '</div>' +
+      '<div class="s-me-o s-me-3" style="grid-template-columns:1fr 1fr!important">' + [['s-rep-me', 75, 'تقريري'], ['s-profile', 84, 'ملفي']].map(o => '<button data-act="' + o[0] + '"><i class="s-me-li"><img class="s-me-3d no-si" src="img/ic/b' + o[1] + '.png?v=1" alt="" draggable="false"></i>' + o[2] + '</button>').join('') + '</div>' +
       stpCard() + '<div class="s-me-l">' + [['s-sound-tab', ic('fx'), 'المؤثرات', FX.on()], ['s-music-tab', ic('sound'), 'الموسيقى', MU.on()], ['s-push-tab', ic('bell'), 'الإشعارات', pushOn()], ['sec-me', ic('lock'), 'طريقة الدخول من جهاز ثاني'], ['s-switch', ic('refresh'), 'غيّر اللاعب']].map(o => '<button data-act="' + o[0] + '"><i>' + o[1] + '</i><span class="grow">' + o[2] + '</span>' + (o.length > 3 ? '<em class="sw' + (o[3] ? ' on' : '') + '"></em>' : '<span class="set-chev">' + ic('back') + '</span>') + '</button>').join('') + '</div>' +
       (hasTeacher() ? '<button class="btn s-me-t" data-act="s-to-teacher">👨‍🏫 رجوع لحساب المعلم</button>' : '') +
       '<div class="s-me-x"><button class="btn ghost s-me-out" data-act="s-logout-ask">' + ic('logout') + ' تسجيل الخروج</button><button class="btn s-del" data-act="s-del-me">' + ic('trash') + ' حذف حسابي</button></div>' +
@@ -2137,8 +2134,8 @@ function lbTabs(){ if (LB.t === 'stg' && !lbStgOn()) LB.t = 'cls'; if (S.solo) L
     (false ? '<div class="lb-area">' + [['kw', 'الكويت'], ['mine', LB.dist]].map(x => '<button class="' + ((LB.a || 'kw') === x[0] ? 'on' : '') + '" data-act="lb-a" data-v="' + x[0] + '">' + esc(x[1]) + '</button>').join('') + '</div>' : '') : ''); }
 function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['🥇', '🥈', '🥉'];
   const row = (r, mine) => '<div class="lbx-r lba-r' + (mine ? ' me' : '') + '"><span class="lbx-no' + (r.rank <= 3 ? ' md' : '') + '">' + (r.rank <= 3 ? md[r.rank - 1] : r.rank) + '</span>' + arAv(r.avatar, r.name, 'lba-av', r.av) +
-    '<span class="lba-nm"><b>' + esc(r.name || '') + (r.ok ? ' <i class="lba-ok" title="طالب في صف">✓</i>' : '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
-  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>العب تحدي وكن أول المراكز!</small></div><button class="btn" data-act="s-tab" data-t="ar">العب الحين</button>';
+    '<span class="lba-nm"><b>' + esc(r.name || '') + (mine ? ' <small>(أنت)</small>' : '') + '</b><small>' + (r.lvl ? 'مستوى ' + r.lvl : '') + '</small></span><b class="lba-p">' + nf(r.pts) + '</b></div>';
+  if (!rows.length) return '<div class="lbx-empty st-ill-e"><img class="lbx-ill" src="img/st/empty.webp?v=1" alt="" draggable="false"><b>ما أحد لعب مناهج ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين</b><small>جولات المناهج هي اللي تحسب في المراكز. جزر الكويت للؤلؤ بس.</small></div><button class="btn" data-act="lb-cur">ابدأ جولة مناهج</button>';
   const h = AR.h || {}, st = (S.home && S.home.student) || {};
   const up = me ? lbUp(me.rank) : 0; let pv = 0;
   const list = rows.map(r => { const gap = pv && r.rank > pv + 1 ? '<div class="lba-gap"><i></i><i></i><i></i></div>' : ''; pv = r.rank; return gap + (r.me && up ? row(r, true).replace('</b><small>', '</b><small><em class="lba-up">⬆ طلعت ' + up + (up > 10 ? ' مركز' : up > 2 ? ' مراكز' : up === 2 ? ' مركزين' : ' مركز') + '</em> ') : row(r, r.me)); }).join('');
@@ -2209,8 +2206,10 @@ function avTile(a){ const cur = S.home.student.avatar || '', it = avShopIt(a), P
     if (!avReach(a)) return '<div class="avt lkd">' + avI(a) + nm + '<span class="avt-l">🔒 المستوى ' + it.lvl + '</span><span class="avt-p">' + it.price + ' ' + PI + '</span></div>';
     return '<div class="avt">' + avI(a) + nm + '<button class="av-getb' + (S.avShop.bal < it.price ? ' poor' : '') + '" data-act="av-buy" data-v="' + a + '" aria-label="شراء بـ ' + it.price + ' لؤلؤة">' + PI + '<b>' + it.price + '</b></button></div>'; }
   return '<button class="avt' + (a === cur ? ' eq' : '') + '" data-act="s-avs" data-v="' + a + '"' + first + '>' + avI(a) + nm + '<span class="' + (a === cur ? 'avt-s' : 'avt-o') + '">' + (a === cur ? '✓ مختارة' : (it ? 'لك' : 'مجانية')) + '</span></button>'; }
-function avGrid(){ const t = avTabs()[0], sh = S.avShop, shop = sh && sh.shop ? sh.shop.slice().sort((a, b) => a.lvl - b.lvl || a.price - b.price || (a.av < b.av ? -1 : 1)).map(x => x.av) : [];
-  const cur = S.home.student.avatar || '', fr = t.a.slice(); if (cur && fr.indexOf(cur) < 0 && shop.indexOf(cur) < 0 && AV_IMG[cur]) fr.unshift(cur);
+function avZip(a, b){ const o = [], n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) { if (a[i]) o.push(a[i]); if (b[i]) o.push(b[i]); } return o; }
+function avGrid(){ const sh = S.avShop, shopAll = sh && sh.shop ? sh.shop.slice().sort((a, b) => a.lvl - b.lvl || a.price - b.price || (a.av < b.av ? -1 : 1)).map(x => x.av) : [];
+  const shop = avZip(shopAll.filter(a => a[1] === 'm'), shopAll.filter(a => a[1] === 'w'));
+  const cur = S.home.student.avatar || '', fr = avZip(AV_FREE.b, AV_FREE.g); if (cur && fr.indexOf(cur) < 0 && shop.indexOf(cur) < 0 && AV_IMG[cur]) fr.push(cur);
   return '<div class="avt-g">' + fr.concat(shop).map(avTile).join('') + '</div>'; }
 function avRefresh(){ const g = document.getElementById('av2-grid'), b = document.getElementById('av2-bal'); if (g) { const y = g.scrollTop; g.innerHTML = avGrid(); g.scrollTop = y; } if (b && S.avShop) b.innerHTML = (typeof PL_ICON !== 'undefined' ? PL_ICON : '') + S.avShop.bal; }
 function avHtml(first){ S.avFirst = !!first; const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
@@ -2220,7 +2219,8 @@ ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avat
   if (!S.daily && !S.demo) { try { S.daily = await rpc('student_daily', { p_token: S.token }); } catch(e){} }
   if (!AR.h && !S.demo) { try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); } catch(e){} }
   if (!S.demo) { try { S.avShop = await rpc('avatar_shop_get', { p_token: S.token }); } catch(e) { S.avShop = null; } }
-  modal(avHtml(false)); };
+  S.avFirst = false; sPage('me', avPageHtml()); };
+function avPageHtml(){ return '<div class="s-pgc av2p av2page"><div class="rp2-top av-top"><h3>شخصياتي</h3>' + '</div><div id="av2-grid">' + avGrid() + '</div></div>'; }
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; document.querySelectorAll('#av2-grid button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); const u = document.getElementById('av2-buy'); if (u) u.innerHTML = avBuyBar(); const sv = document.getElementById('av2-save'); if (sv) sv.disabled = avLocked(S.avPick); haptic(); };
 ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; if (t.dataset.arm !== '1') { const h0 = t.innerHTML; t.dataset.arm = '1'; t.classList.add('conf'); t.innerHTML = '<b>تأكيد؟</b>'; setTimeout(() => { if (t.isConnected && !t.disabled) { t.dataset.arm = ''; t.classList.remove('conf'); t.innerHTML = h0; } }, 3000); haptic(); return; } t.disabled = true;
@@ -2229,21 +2229,21 @@ ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a
 
 function avFirst(){ const h = S.home; if (!h || S.demo || h.student.avatar) return; const k = 'mc_av1_' + String(S.token || '').slice(0, 12); if (LS.get(k) || S.avAsked) return; S.avAsked = true;
   popQ(1, () => { if (!S.home || S.home.student.avatar) return; modal(avHtml(true)); }); }
-ACTS['av-skip'] = () => { LS.set('mc_av1_' + String(S.token || '').slice(0, 12), '1'); closeModals(); };
-ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avPick; if (S.demo) { S.home.student.avatar = v; closeModals(); return ACTS['s-tab']({ dataset: { t: 'me' } }); }
-  try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; profAv(S.token, v); closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
+ACTS['av-skip'] = async () => { LS.set('mc_av1_' + String(S.token || '').slice(0, 12), '1'); closeModals(); try { const v = (S.home && S.home.student && S.home.student.gender === 'f') ? 'sg5' : 'sb5'; if (S.home && S.home.student && !S.home.student.avatar && !S.demo) { await rpc('student_set_avatar', { p_token: S.token, p_av: v }); S.home.student.avatar = v; if (AR.h) AR.h.avatar = v; profAv(S.token, v); } } catch(e){} };
+ACTS['s-avs'] = async t => { const v = t.dataset.v != null ? t.dataset.v : S.avPick; if (S.demo) { S.home.student.avatar = v; if (document.querySelector('.av2page')) { avRefresh(); return; } closeModals(); return ACTS['s-tab']({ dataset: { t: 'me' } }); }
+  try { await rpc('student_set_avatar', { p_token: S.token, p_av: v || '' }); S.home.student.avatar = v || null; if (AR.h) AR.h.avatar = v || null; profAv(S.token, v); if (document.querySelector('.av2page')) { toast('تبدلت شخصيتك'); haptic(); avRefresh(); return; } closeModals(); if (t.dataset.first) return loadHome(); toast(v ? 'انحفظت شخصيتك' : 'انشالت الشخصية'); if (S.avFrom === 'ar') { S.avFrom = ''; if (AR.pf) { modal('<div class="ar-pf" id="ar-pf">' + arPfHtml() + '</div>'); } if (S.tab === 'ar') arDraw(); } else ACTS['s-tab']({ dataset: { t: 'me' } }); } catch (e) { toast(errMsg(e)); } };
 ACTS['s-profile'] = () => { closeModals();
   const h = S.home;
   const code = LS.get('mc_code');
-  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>ملفي</h3></div><div class="s-prof s-prof-pg"><div class="sp-rows">' +
-    '<div class="r"><span>الاسم</span><b>' + esc(h.student.name) + '</b></div>' +
-    '<div class="r"><span>الصف</span><b>' + esc(h.class.name) + '</b></div>' +
+  sPage('me', '<div class="s-pgc"><div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">' + ic('back') + '</button><h3>ملفي</h3></div><div class="s-prof s-prof-pg pf2">' +
+    '<div class="pf2-h"><span class="pf2-av">' + (function(){ const v = AV_OLD[h.student.avatar] || h.student.avatar, f = AV_IMG[v]; return f ? '<img class="no-si" src="av/' + f + '.webp" alt="" draggable="false">' : '<i>' + esc(String(h.student.name || '').charAt(0)) + '</i>'; })() + '</span><b>' + esc(h.student.name) + '</b><small>' + esc(h.class.name) + '</small></div>' +
+    '<div class="pf2-2"><div><b>' + (h.total_points || 0) + '</b><span>نقاطي</span></div>' + (h.rank && h.total_points ? '<div><b>' + h.rank + ' <small>من ' + h.class.size + '</small></b><span>ترتيبي</span></div>' : '') + '</div>' +
+    '<div class="sp-rows">' +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.name ? '<div class="r"><span>المعلم</span><b>' + esc([S.prefs.teacher.title, S.prefs.teacher.name].filter(Boolean).join(' ')) + '</b></div>' : '') +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.subject ? '<div class="r"><span>المادة</span><b>' + esc(String(S.prefs.teacher.subject).split('|').join('، ')) + '</b></div>' : '') +
     (S.prefs && S.prefs.teacher && S.prefs.teacher.school ? '<div class="r"><span>المدرسة</span><b>' + esc(S.prefs.teacher.school) + '</b></div>' : '') +
     (code ? '<div class="r"><span>رمز الدخول</span><button class="code-pill" data-act="copy" data-v="' + esc(code) + '">' + esc(code) + ' ' + ic('layers') + '</button></div>' : '') +
-    '<div class="r"><span>نقاطي</span><b>' + (h.total_points || 0) + '</b></div>' +
-    (h.rank && h.total_points ? '<div class="r"><span>ترتيبي</span><b>' + h.rank + ' من ' + h.class.size + '</b></div>' : '') + '</div>' +
+    '</div>' +
     (S.prefs && S.prefs.rename ? '<button class="btn soft" data-act="s-rename">' + ic('edit') + ' تعديل اسمي</button>' : '') +
     '</div></div>');
 };
@@ -2581,7 +2581,7 @@ ACTS['s-start'] = async (t) => {
 
 function countIn(gen, txt){
   const th = document.body.dataset.theme || 'mid';
-  $app.innerHTML = '<div class="sh pvx cin"><div class="cin-n" id="cin" data-n="3" role="status">3</div><p class="cin-t">' + (txt || 'استعد!') + '</p></div>';
+  $app.innerHTML = '<div class="sh pvx cin"><div class="cin-n" id="cin" data-n="3" role="status">3</div><p class="cin-t">' + (txt || 'استعد!') + '</p></div>'; try { pearlChip(); } catch(e){}
   return new Promise(res => { let n = 3; FX.tick && FX.tick();
     const step = () => { if (S.gen !== gen) return res(); n--; const el = document.getElementById('cin'); if (n <= 0 || !el) return res();
       el.textContent = n; el.dataset.n = n; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; FX.tick && FX.tick(); setTimeout(step, 800); };
@@ -2616,15 +2616,15 @@ function showQuestion(st){
   const q = st.question, th = document.body.dataset.theme || 'mid', isOrd = !!(q.payload && q.payload.kind === 'order'), isGame = !!(q.payload && q.payload.kind === 'game');
   let dots = '';
   const L0 = S.log || [], lg = st.position > 1 ? L0.slice(-(st.position - 1)) : [], lo = st.position - 1 - lg.length;
-  for (let i = 1; i <= st.total; i++) { const e = i < st.position && i - 1 - lo >= 0 ? lg[i - 1 - lo] : null; dots += '<span class="dot' + (i < st.position ? ' done' + (e ? (e.ok ? ' ok' : ' no') : '') : i === st.position ? ' cur' : '') + '"></span>'; }
+  for (let i = 1; i <= st.total; i++) { const e = i < st.position && i - 1 - lo >= 0 ? lg[i - 1 - lo] : null; dots += '<i class="' + (e ? (e.ok ? 'dk' : 'dx') : '') + '"></i>'; }
   const long = q.options.some(o => String(o).length > 22), yg = !st.arena && !isGame && QA.young(), qv = t => { const e = yg && QA.get(t); return e ? e[0] : t; }, qr = yg && QA.has(q);
   $app.innerHTML =
     '<div class="play pv pvx ar-round cr' + (yg && QA.get(q.body) ? ' qa-kid' : '') + '">' + (qr ? QA.tgHtml() : '') +
     '<div class="play-top"><button class="icon-btn pv-btn" data-act="s-quit" aria-label="الخروج للرئيسية"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>'   + '</button>' +
-    '<div class="pv-head"><b class="pv-pill">السؤال ' + st.position + ' من ' + st.total + '</b><div class="dots">' + dots + '</div>' +
-    (st.kind === 'practice' ? '<span class="pv-kind">تدريب</span>' : '') + (S.home && S.home.student && S.home.student.avatar && !S.demo ? '<span class="pv-av ' + lvlFrame() + '" id="pvav">' + avI(S.home.student.avatar) + '</span>' : '') + '<span class="pv-pts" id="pvpts">' + lg.reduce((a, x) => a + (x.p || 0), 0) + '</span></div>' +
     '<button class="icon-btn pv-btn pv-snd" data-act="s-sound" aria-label="الصوت">' + ic(FX.on() ? 'sound' : 'mute') + '</button></div>' +
-    '<span class="cr-cap" id="crcap" aria-hidden="true"><img src="img/st/cap-think.webp?v=1" alt="" draggable="false"></span>' +
+    '<div class="ar-tug ar-tg2 cr-tug"><div class="pl"><span class="ar-avw" id="pvav">' + arAv(!S.demo && S.home && S.home.student && S.home.student.avatar, 'أ', '') + '</span><span class="ar-scp">أنت</span><span class="ar-dots" id="cr-md">' + dots + '</span></div>' +
+    '<div class="ar-tgm"><b class="pv-pill">السؤال ' + st.position + ' من ' + st.total + '</b>' + (st.kind === 'practice' ? '<span class="pv-kind">تدريب</span>' : '') + '<span class="pv-pts" id="pvpts">' + lg.reduce((a, x) => a + (x.p || 0), 0) + '</span></div>' +
+    '<div class="pl" aria-hidden="true"><span class="ar-avw cr-cap" id="crcap"><span class="ar-av ar-bot"><span class="avi"><img src="img/st/cap-think.webp?v=1" alt="" draggable="false"></span></span></span><span class="ar-scp">النوخذة</span></div></div>' +
     '<div class="ar-clk cr-clk' + (st.position === st.total ? ' last' : '') + '" id="timer"><i id="tfill" hidden></i><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + Math.ceil(st.seconds_left) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img" src="' + esc(q.image) + '" alt="' + esc(q.image_alt || 'صورة مرفقة بالسؤال') + '">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (qr ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">' + QA.ic() + '</button>' : '') + '<div class="pts-pop" id="pop"></div></div>' +
     (isOrd ? '<div class="ord-hint">اضغطها بالترتيب 1 ← ' + ['', '', '', '3', '4'][q.options.length] + '</div>' : '') +
@@ -2835,7 +2835,7 @@ async function submit(idx, seq){
     else if (r.correct) FX.correct(btns[ci], r.points, combo); else FX.wrong(idx != null ? btns[idx] : null, idx == null || r.timeout);
     { const av = document.getElementById('pvav'); if (av) { av.classList.remove('hop', 'nope'); void av.offsetWidth; av.classList.add(r.correct ? 'hop' : 'nope'); } }
     crCap(r.correct, combo);
-    const dl = $app.querySelectorAll('.dots .dot')[st.position - 1]; if (dl) dl.classList.add('done', r.correct ? 'ok' : 'no');
+    const dl = $app.querySelectorAll('#cr-md i')[st.position - 1]; if (dl) dl.classList.add(r.correct ? 'dk' : 'dx');
     const pop = document.getElementById('pop');
     if (pop) {
       pop.className = 'pts-pop ' + (r.correct ? 'good' + (combo >= 2 ? ' combo' : '') : 'bad');
@@ -3187,7 +3187,7 @@ function actsPin(ms){
   document.body.appendChild(box); document.documentElement.classList.add('pg-pin');
   clearTimeout(actsPin.t); actsPin.t = setTimeout(() => { box.remove(); if (!document.querySelector('.pg-acts')) document.documentElement.classList.remove('pg-pin'); }, ms);
 }
-const pageEls = () => [...$app.querySelectorAll(':scope > .t-top, :scope > .t-body, :scope > .sh.s-tabpg')];
+const pageEls = () => [...$app.querySelectorAll(':scope > .t-top, :scope > .t-body, :scope > .sh:not(.pg-under)')];
 function view(title, body, active, top, back){
   if (active && location.hash !== '#/t/' + active && navTops().includes(location.hash)) return;
   const h = location.hash, prev = NS.cur, first = h !== prev;
@@ -3505,12 +3505,25 @@ function admApply(u){
   let b = document.getElementById('adm-bar');
   document.documentElement.classList.toggle('admmode', !!a);
   if (!a) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'adm-bar'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'adm-bar'; document.body.appendChild(b); admDrag(b); }
   b.className = a.can_write ? 'on' : '';
   const nm = esc(a.name || (a.email || '').split('@')[0]);
   b.innerHTML = `<span class="grow">${a.can_write ? '🛠 الدعم مفعّل · ' : '👁 '}${nm}</span>` +
     (a.can_write ? `<button data-act="adm-w" data-w="0">إيقاف الدعم</button>` : `<button data-act="adm-w" data-w="1">🛠 تفعيل الدعم</button>`) +
     `<button data-act="adm-exit">↩ اللوحة</button>`;
+}
+function admDrag(b){
+  const put = (x, y) => { const w = b.offsetWidth, h = b.offsetHeight; x = Math.max(6, Math.min(innerWidth - w - 6, x)); y = Math.max(6, Math.min(innerHeight - h - 6, y)); b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.bottom = 'auto'; b.style.transform = 'none'; return [x, y]; };
+  try { const s = JSON.parse(localStorage.getItem('mc_admpos') || 'null'); if (s) requestAnimationFrame(() => put(s[0] * innerWidth, s[1] * innerHeight)); } catch(_){}
+  let d = null;
+  b.addEventListener('click', ev => { if (Date.now() < (b._noClick || 0)) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  b.addEventListener('pointerdown', e => { const r = b.getBoundingClientRect(); d = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, m: false, id: e.pointerId }; });
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.m && Math.hypot(dx, dy) < 8) return;
+    if (!d.m) { d.m = true; b.classList.add('drag'); }
+    e.preventDefault(); d.p = put(d.l + dx, d.t + dy); });
+  const end = () => { if (!d) return; if (d.m) { b.classList.remove('drag'); if (d.p) localStorage.setItem('mc_admpos', JSON.stringify([d.p[0] / innerWidth, d.p[1] / innerHeight])); b._noClick = Date.now() + 350; } d = null; };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
 }
 ACTS['adm-w'] = async t => {
   const on = t.dataset.w === '1', a = ADM.st.act;
@@ -3986,9 +3999,11 @@ async function tHome(){ CL.chFrom = null;
     sb.from('competitions').select('*').eq('status', 'active').order('created_at', { ascending: false }),
     sb.from('competitions').select('id', { count: 'exact', head: true }).eq('status', 'finished')
   ]);
-  const hasPast = !!(fin && (fin.count || 0) > 0);
+  let hasPast = !!(fin && (fin.count || 0) > 0);
   if (cl.error) throw cl.error;
   if (cp.error) throw cp.error;
+  { const over = cp.data.filter(c => !c.paused_at && phaseOf(c) === 'finished');
+    if (over.length) { hasPast = true; cp.data = cp.data.filter(c => !over.includes(c)); sb.from('competitions').update({ status: 'finished' }).in('id', over.map(c => c.id)).then(() => {}, () => {}); } }
   const classes = cl.data, compBy = {}; tPushAsk(classes.length);
   cp.data.forEach(c => { if (!compBy[c.class_id]) compBy[c.class_id] = c; });
   if (!classes.length) cp.data = [];
@@ -4017,7 +4032,7 @@ async function tHome(){ CL.chFrom = null;
   if (classes.length && !(NBC.k === nbKey && Date.now() - NBC.t < 600000)) noBankNote(classes).then(v => { const sl = document.getElementById('nb-slot'); if (sl) sl.innerHTML = v; });
   let lvNote = ''; try { const ga = classes.length ? await gaP : null; if (ga) { const gc = classes.find(x => x.id === ga.class_id); if (gc) lvNote = `<button class="lv-card" data-act="lv-resume" data-id="${ga.id}" data-c="${gc.id}"><span>🔴</span><div><b>لعبة شغالة في ${esc(gc.name)}</b><small>ارجع لها</small></div><i>‹</i></button>`; } } catch(e){}
   let stp = ''; try { stp = await stepsCard(classes, cp.data, res); } catch(e){}
-  view('الرئيسية', obCard + lvNote + stp + '<div id="lh-home">' + (LHH.k === nbKey ? LHH.v : '') + '</div>' + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>السابقة</a>` : '');
+  view('الرئيسية', obCard + lvNote + stp + '<div id="lh-home">' + (LHH.k === nbKey ? LHH.v : '') + '</div>' + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps" aria-label="التحديات السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></a>` : '');
   LHH.cls = classes; lhHome(order.map(g => groups[g][0]).filter(c => !c.paused_at && (c.curriculum_id || (c.curricula || []).length)), nbKey);
   if (cp.data.length && (!CL.ts || Date.now() - CL.ts > 600000)) setTimeout(() => tClasses(true).catch(() => {}), 300);
 }
@@ -6051,19 +6066,37 @@ ACTS['s-rep-me'] = async t => { if (!S.home) return;
   const old = document.querySelector('.s-tabpg .rp2-body');
   if (pick && old) { old.classList.add('ld'); document.querySelectorAll('.rp2-subj button').forEach(b => b.classList.toggle('on', b.dataset.tok === tok)); }
   else sPage('me', '<div class="s-pgc"><div class="spin"></div></div>');
-  let d, subs; try { [d, subs] = await Promise.all([rpc('student_my_report', { p_token: tok }), repSubj().catch(() => [])]); } catch(e){ toast(errMsg(e)); if (pick && old) { old.classList.remove('ld'); return; } return ACTS['s-tab']({ dataset: { t: 'me' } }); }
+  let d, subs, d2 = null; try { [d, subs, d2] = await Promise.all([rpc('student_my_report', { p_token: tok }), repSubj().catch(() => []), rpc('student_report2', { p_token: tok }).catch(() => null)]); } catch(e){ toast(errMsg(e)); if (pick && old) { old.classList.remove('ld'); return; } return ACTS['s-tab']({ dataset: { t: 'me' } }); }
   if (S.tab !== 'me') return;
   const bar = subs.length ? '<div class="rp2-subj">' + subs.map(x => '<button class="' + (x.tok === tok ? 'on' : '') + '" data-act="s-rep-me" data-tok="' + esc(x.tok) + '">' + esc(x.l) + '</button>').join('') + '</div>' : '';
   const les = (d.lessons || []).filter(x => x.t >= 4), s = les.filter(x => rpLvl(x) === 'ok'), w = les.filter(x => rpLvl(x) !== 'ok' && rpLvl(x) !== 'few').sort((a, b) => a.c / a.t - b.c / b.t).slice(0, 4), tr = rpTrend(d);
   const c = document.querySelector('.s-tabpg .s-pgc'); if (!c) return;
+  if (d2) { c.innerHTML = `<div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">${ic('back')}</button><h3>تقريري</h3></div>${bar}<div class="rp2-body rp3">${rp3Html(d2, tok === S.token)}</div>`; return; }
   c.innerHTML = `<div class="rp2-top"><button class="icon-btn s-back" data-act="s-tab" data-t="me" aria-label="رجوع">${ic('back')}</button><h3>تقريري</h3></div>${bar}<div class="rp2-body">
-    <div class="rp2-hero"><div class="rp2-nums n3"><div><b>${d.rounds}</b><small>جولة</small></div><div><b>${rpPct(d.correct, d.total)}%</b><small>صح</small></div><div><b>${tr != null && tr > 0 ? '↑' + tr + '%' : lvlOf(d.xp || 0).n}</b><small>${tr != null && tr > 0 ? 'تحسّنت' : 'مستواك'}</small></div></div></div>
+    <div class="rp2-hero"><div class="rp2-nums n3"><div><b>${d.rounds}</b><small>جولة</small></div><div><b>${rpPct(d.correct, d.total)}%</b><small>صح</small></div><div><b>${tr != null && tr > 0 ? '↑' + tr + '%' : (AR.h && (AR.h.lvlAll || AR.h.lvl) && (AR.h.lvlAll || AR.h.lvl).n) || lvlOf(d.xp || 0).n}</b><small>${tr != null && tr > 0 ? 'تحسّنت' : 'مستواك'}</small></div></div></div>
     ${!d.rounds ? '<div class="rp2-empty">العب جولات، وتقريرك يطلع هني.</div>' : `
     <h3 class="rp2-h">دروسك القوية</h3>${s.length ? `<div class="rp2-chips">${s.map(x => `<span class="k-ok">${esc(rpLes(x.l))}</span>`).join('')}</div>` : '<p class="rp2-mut">تطلع هني لما تجاوب صح في درس أكثر من مرة.</p>'}
     <h3 class="rp2-h">تحتاج تدريب</h3>${w.length ? `<div class="rp2-chips">${w.map(x => `<span class="k-w">${esc(rpLes(x.l))}</span>`).join('')}</div>` : '<p class="rp2-mut">ما فيه دروس ضعيفة، كفو! 👏</p>'}
     ${tok === S.token ? '<button class="btn soft rp2-prac" data-act="s-start" data-kind="practice">' + ic('refresh') + ' تدرّب بدون نقاط</button>' : ''}`}
     <p class="rp2-note2">كل أسبوع تشوف هني كيف تتحسّن. التدريب ما يأثر على نقاطك.</p></div>`;
 };
+function rp3Html(d, mine){
+  const pc = (c, t) => t ? Math.round(c * 100 / t) : 0, lv = AR.h && (AR.h.lvlAll || AR.h.lvl), DN = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+  const day = i => { const x = new Date(d.w0 + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + i); return x.toISOString().slice(0, 10); };
+  const nd = (d.days || []).length, mins = +d.mins || 0;
+  const les = (d.lessons || []).map(x => ({ s: x.s, l: x.l, t: x.t, p: pc(x.c, x.t) }));
+  const st = les.filter(x => x.p >= 80).sort((a, b) => b.p - a.p || b.t - a.t).slice(0, 2), wk = les.filter(x => x.p < 60).sort((a, b) => a.p - b.p || b.t - a.t).slice(0, 2);
+  let tr = ''; if (d.wt >= 10 && d.pt >= 10) { const df = pc(d.wc, d.wt) - pc(d.pc, d.pt); tr = df >= 3 ? '↑ ' + df + '% عن الأسبوع اللي فات' : df <= -3 ? '↓ ' + (-df) + '% عن الأسبوع اللي فات' : 'نفس الأسبوع اللي فات'; }
+  const dn = nd === 1 ? 'يوم واحد' : nd === 2 ? 'يومين' : nd + ' أيام';
+  const sum = !d.total ? 'العب جولات، وتقريرك يطلع هني.' : (nd ? 'هالأسبوع: <b>' + dn + '</b> لعب' + (mins ? '، <b>' + mins + '</b> دقيقة' : '') + '.' : 'هالأسبوع ما فيه لعب للحين.') + (st[0] ? ' الأقوى: <b>' + esc(st[0].s + ' · ' + rpLes(st[0].l)) + '</b>.' : '') + (wk[0] ? ' يحتاج مراجعة: <b>' + esc(wk[0].s + ' · ' + rpLes(wk[0].l)) + '</b>.' : '');
+  const row = (x, w) => '<div class="rp3-r' + (w ? ' w' : '') + '"><span class="rp3-n"><b>' + esc(rpLes(x.l)) + '</b><small>' + esc(x.s) + '</small></span><span class="rp3-b"><i style="width:' + Math.max(4, x.p) + '%"></i></span><em>' + x.p + '%</em>' + (w && mine && AR.h ? '<button class="rp3-go" data-act="ar-play" data-s="' + esc(x.s) + '" data-ok="1">تدرّب</button>' : '') + '</div>';
+  return '<p class="rp3-sum">' + sum + '</p>' +
+    '<div class="rp3-n3">' + (lv && lv.n ? '<div><b>' + lv.n + '</b><span>مستواي</span></div>' : '') + (d.vs >= 3 ? '<div><b>' + pc(d.wins, d.vs) + '%</b><span>فوز</span></div>' : '') + '<div><b>' + pc(d.correct, d.total) + '%</b><span>إجابات صح</span></div></div>' +
+    '<div class="rp3-c"><div class="rp3-t">هالأسبوع' + (tr ? '<em>' + tr + '</em>' : '') + '</div><div class="rp3-d">' + DN.map((n, i) => { const k = day(i); return '<i class="' + ((d.days || []).indexOf(k) >= 0 ? 'on' : '') + (k === d.today ? ' td' : '') + '"><u></u>' + n + '</i>'; }).join('') + '</div></div>' +
+    (st.length ? '<div class="rp3-c"><div class="rp3-t">قوتك</div>' + st.map(x => row(x, 0)).join('') + '</div>' : '') +
+    (wk.length ? '<div class="rp3-c"><div class="rp3-t">يبيلها تدريب</div>' + wk.map(x => row(x, 1)).join('') + '</div>' : '') +
+    ((d.wrong || []).length ? '<div class="rp3-c"><div class="rp3-t">أخطائي<em>مع الجواب الصح</em></div>' + d.wrong.slice(0, 6).map(x => '<div class="rp3-w"><p>' + esc(x.q) + '</p><b>' + esc(x.right) + '</b></div>').join('') + '</div>' : '');
+}
 async function tHidden(){
   view('الطلاب المحذوفين', '<div class="spin"></div>', 'settings', '', '#/t/sset');
   let d = []; try { d = await rpc('teacher_hidden_students'); } catch(e){ return view('الطلاب المحذوفين', `<p class="sub center">${esc(errMsg(e))}</p>`, 'settings', '', '#/t/sset'); }
@@ -8723,7 +8756,7 @@ async function autoPraise(classId, compId, rows){
 }
 
 function avatarHtml(cls){
-  const ini = (T.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(' ');
+  const ini = (T.name || '?').trim().charAt(0);
   return T.avatar ? `<img class="avatar av-img ${cls || ''}" src="${T.avatar}" alt="">` : `<div class="avatar ${cls || ''}">${esc(ini)}</div>`;
 }
 ACTS['st-profile'] = () => go('#/t/account');
@@ -9127,8 +9160,15 @@ function goBack(){
   if (location.hash.indexOf('#/t/') === 0 && !/^#\/t\/(home)?$/.test(location.hash)) return history.back();
 }
 let G = null;
-const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') || ($app.querySelector(':scope > .sh .s-back') && S.pgSnap)) && !document.querySelector('.modal-back,.dlg-back');
-function backTarget(){ if (!$app.querySelector(':scope > .t-top .back-btn') && $app.querySelector(':scope > .sh .s-back')) return { html: S.pgSnap, y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
+function pgKeep(){ const cur = $app.querySelector(':scope > .sh'), nb = document.getElementById('nb3'); if (cur && S.tab && nb && !nb.hidden && !cur.querySelector('.s-back') && !cur.matches('.cin,.ar-find')) (S.under = S.under || {})[S.tab] = { h: cur.outerHTML, nb: nb.innerHTML, nc: nb.className }; }
+function pgUnder(G, on){ const nb = document.getElementById('nb3');
+  if (!on) { if (G && G.U) { G.U.remove(); G.U = null; if (nb && G.nb) { nb.innerHTML = G.nb.h; nb.className = G.nb.c; document.body.classList.toggle('nb3-main', G.nb.c === 'main'); } document.documentElement.classList.remove('pg-un'); } return; }
+  const bk = nbBk(), u = (S.under || {})[bk ? bk.dataset.t : S.tab]; if (!u || !nb) return;
+  const d = document.createElement('div'); d.innerHTML = u.h; const el = d.firstElementChild; if (!el) return; el.classList.add('pg-under'); el.style.top = scrollY + 'px'; $app.insertBefore(el, $app.firstChild); G.U = el;
+  G.nb = { h: nb.innerHTML, c: nb.className }; nb.innerHTML = u.nb; nb.className = u.nc; document.body.classList.toggle('nb3-main', u.nc === 'main'); document.documentElement.classList.add('pg-un'); }
+function nbBk(){ const r = document.getElementById('nb3'), b = r && !r.hidden && r.querySelector('.nb3-bk'); return b && $app.querySelector(':scope > .sh:not(.cin):not(.ar-find):not(.pg-under)') && !$app.querySelector(':scope > .sh:not(.pg-under) .s-back') && !$app.querySelector(':scope > .t-top .back-btn') ? b : null; }
+const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back') || nbBk()) && !document.querySelector('.modal-back,.dlg-back');
+function backTarget(){ if (!$app.querySelector(':scope > .t-top .back-btn') && ($app.querySelector(':scope > .sh:not(.pg-under) .s-back') || nbBk())) return { html: '', y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
 function hScrollable(el){ for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2) { const o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 document.addEventListener('touchstart', e => {
   if (e.touches.length !== 1 || CPS.drag) { G = null; return; }
@@ -9143,10 +9183,11 @@ document.addEventListener('touchstart', e => {
 }, { passive: true });
 function swipeBegin(){
   const tp = backTarget(); G.tp = tp;
-  G.W = $app.offsetWidth; G.els = pageEls(); G.L = snapLayer(tp.html, tp.y, 'under dim');
+  G.W = $app.offsetWidth; G.els = pageEls(); G.L = snapLayer(tp.html, tp.y, 'under dim' + (tp.html ? '' : ' bare'));
   G.L.firstChild.style.transform = `translateX(${G.W * .3}px)`;
   pgBg(); $app.classList.add('pg-anim'); document.documentElement.classList.add('pg-lock');
   G.els.forEach(el => { el.style.transition = 'none'; });
+  if (!tp.html && tp.nostack) pgUnder(G, true);
 }
 document.addEventListener('touchmove', e => {
   if (!G) return;
@@ -9182,7 +9223,8 @@ function swipeEnd(cancel){
   g.L.style.transition = 'opacity .24s'; g.L.style.setProperty('--dim', go2 ? '0' : '.12');
   setTimeout(() => {
     document.documentElement.classList.remove('pg-lock');
-    if (go2) { NS.swipe = true; haptic(); const tp = g.tp; if (tp.nostack) { const b = $app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back'); if (b && tp.h && tp.h !== location.hash) location.hash = tp.h; else { NS.swipe = false; g.L.remove(); $app.classList.remove('pg-anim'); if (b) b.click(); } } else location.hash = tp.h; }
+    pgUnder(g, false);
+    if (go2) { NS.swipe = true; haptic(); const tp = g.tp; if (tp.nostack) { const b = $app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back') || nbBk(); if (b && tp.h && tp.h !== location.hash) location.hash = tp.h; else { NS.swipe = false; g.L.remove(); $app.classList.remove('pg-anim'); if (b) b.click(); setTimeout(() => g.els.forEach(el => { if (el.isConnected) { el.style.transition = ''; el.style.transform = ''; } }), b ? 700 : 0); } } else location.hash = tp.h; }
     else { g.L.remove(); g.els.forEach(el => { el.style.transition = ''; el.style.transform = ''; }); $app.classList.remove('pg-anim'); }
   }, 250);
 }
@@ -9427,7 +9469,7 @@ async function pearlCheck(){ if (!S.token || S.demo) return;
   try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r && r.refund > 0) setTimeout(() => toast('رجع لك ' + r.refund + ' لؤلؤة من تحدي ما بدا'), 900);   } catch(e){} }
 
 function pearlChip(){ let c = document.getElementById('pl-chip');
-  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play'));
+  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play,.cin'));
   document.body.classList.toggle('pl-on', !!on && !PL.fly); if (!on) { if (c) c.hidden = true; plGift(); { nb3Draw(); return; } }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
   c.hidden = false; c.innerHTML = '<img class="pl-ic pl-wl" src="img/mg/wallet.webp?v=1" alt="" aria-hidden="true" draggable="false"><b>' + PL.bal + '</b>';   plPos(c); if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);
@@ -9513,8 +9555,12 @@ const SP_SEEK = 15;
 const spOpAv = v => /^[bg][1-4]$/.test(v || '') ? 'p' + ((v.charAt(0) === 'g' ? 6 : 0) + +v.charAt(1)) : (v || 'p1');
 const spMe = () => avI((AR.h || {}).avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1');
 
+async function kwStartFail(e, tk){ const net = rpcNet(e); let n = 0;
+  for (let k = 0; k < 3 && !n; k++) { try { n = +(await rpc('pearl_void', { p_token: S.token, p_ticket: tk.id })) || 0; break; } catch(_){ await gdSleep(800); } }
+  if (n) { if (PL.bal != null) PL.bal += n; try { pearlChip(); } catch(_){} }
+  toast(n ? (net ? 'النت ضعيف، ورجعنا لؤلؤك. جرّب مرة ثانية' : 'صار خلل عندنا، ورجعنا لؤلؤك. جرّب بعد شوي') : net ? 'النت ضعيف… جرّب مرة ثانية' : 'صار خلل عندنا، ولؤلؤك يرجع لك خلال ٥ دقايق'); }
 async function spStart(tk){ if (!tk) return; const g = ++AR.gen; const r = await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
-  if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
+  if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id, p_tf: true }); } catch(e){ spClose(); return kwStartFail(e, tk); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
   kwSeekOff(); spRun(r, tk, g); }
 const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove());
 
@@ -9532,7 +9578,7 @@ async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.toBot = false;
     const el = (performance.now() - t0) / 1000, sk = document.getElementById('sp-sks'); if (sk) sk.textContent = Math.max(0, Math.ceil(SP_SEEK - el));
     if (el > 7) { const bb = document.getElementById('sp-skb'); if (bb) bb.hidden = false; }
     if (el >= SP_SEEK || SP.toBot) break;
-    try { const x = await rpc('kw_seek', { p_token: S.token, p_ticket: tk.id }); if (x && x.run) r = x; } catch(e){ if (/used_ticket|bad_ticket|bad_kind/.test(String(e && e.message))) break; }
+    try { const x = await rpc('kw_seek', { p_token: S.token, p_ticket: tk.id, p_tf: true }); if (x && x.run) r = x; } catch(e){ if (/used_ticket|bad_ticket|bad_kind/.test(String(e && e.message))) break; }
     if (!r) await new Promise(z => setTimeout(z, 1500)); }
   clearInterval(spin); if (SP.seek !== g || AR.gen !== g) return;
   if (!r) { try { const x = await rpc('kw_leave', { p_token: S.token }); if (x && x.run) r = x; } catch(e){} }
@@ -9571,7 +9617,9 @@ async function spTick(g){ SP.tb = true; SP.tl = performance.now();
   try { const x = await rpc('kw_speed_tick', { p_token: S.token, p_run: SP.run, p_ans: SP.ans }); if (AR.gen === g && x && x.o) { SP.bot = x.o; SP.odone = !!x.done; } } catch(e){}
   SP.tb = false; }
 function spShow(){ const q = SP.q[SP.i], qe = document.getElementById('sp-q'), oe = document.getElementById('sp-opts'); if (!q || !qe) return;
-  qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10</small><h2>' + esc(q.b) + '</h2>';
+  const tf = q.o.length === 2;
+  qe.innerHTML = '<small>السؤال ' + (SP.i + 1) + ' من 10' + (tf ? ' · صح أو خطأ؟' : '') + '</small><h2>' + esc(q.b) + '</h2>';
+  oe.classList.toggle('tf', tf);
   oe.innerHTML = q.o.map((o, n) => '<button data-act="sp-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join(''); SP.lock = false; }
 ACTS['sp-a'] = b => { if (SP.lock || SP.done || !SP.t0) return; SP.lock = true; const n = +b.dataset.n, t = Math.round((performance.now() - SP.t0) / 10) / 100, ok = n === SP.k[SP.i];
   SP.ans.push({ a: n, t }); SP.me.push(ok ? 1 : 0); spSave(); SP.streak = ok ? SP.streak + 1 : 0; haptic();
@@ -9629,6 +9677,8 @@ const GD = {}, GD_MK = ['img/mg/gd-o.webp?v=1', 'img/mg/gd-x.webp?v=1'];
 
 const GD_SEC = 30, GD_PK = 10;
 const GD_L = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const GD_TP = { kuwait: 'الكويت', history: 'التاريخ', science: 'العلوم', geo: 'جغرافيا', art: 'الفنون', sport: 'الرياضة', general: 'منوعات' };
+const gdTp = i => { const k = (GD.top || [])[i], t = GD_TP[k]; return t ? '<img class="isl gd-ti" src="img/kw/tp-' + k + '.webp?v=1" alt="" draggable="false"><small>' + t + '</small>' : ''; };
 const gdLine = (b, p) => GD_L.find(l => l.every(i => b[i] === p));
 const gdT = k => { const j = KW_K.indexOf(k); return j >= 0 ? KW_T[j].replace(/^\S+\s/, '') : ''; };
 const gdSleep = ms => new Promise(z => setTimeout(z, ms));
@@ -9644,14 +9694,14 @@ function gdClk(){ const ov = document.getElementById('sp-ov'); if (!ov) return; 
 function gdAuto(){ const f = GD.b.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (!f.length) return; GD.auto = 1; ACTS['gd-c']({ dataset: { i: f[Math.floor(Math.random() * f.length)] } }); }
 function gdDraw(){ const g = document.getElementById('gd-grid'); if (!g) return; const ln = gdLine(GD.b, 1) || gdLine(GD.b, 2) || [];
   g.innerHTML = GD.b.map((v, i) => '<button class="gd-c' + (v === 1 ? ' me' : v === 2 ? ' op' : '') + (GD.pick === i ? ' pick' : '') + (GD.hov === i ? ' hov' : '') + (ln.indexOf(i) >= 0 ? ' win' : '') + '" data-act="gd-c" data-i="' + i + '">' +
-    (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
+    gdTp(i) + (v ? '<img class="mk" src="' + GD_MK[v - 1] + '" alt="">' : '') + '</button>').join(''); }
 function gdTurn(t){ const e = document.getElementById('gd-tn'); if (e) { e.textContent = t; e.classList.toggle('me', GD.who === 1); } const ov = document.getElementById('sp-ov'); if (ov) ov.classList.toggle('gd-my', GD.who === 1 && !GD.asking); }
 
 function gdYour(){ const ov = document.getElementById('sp-ov'), gr = document.getElementById('gd-grid'); if (!ov || !gr) return; const o = ov.querySelector('.gd-yt'); if (o) o.remove();
   const rc = gr.getBoundingClientRect(); ov.insertAdjacentHTML('beforeend', '<div class="gd-yt" style="position:fixed;left:' + Math.round(rc.left + rc.width / 2) + 'px;top:' + Math.round(rc.top + rc.height / 2) + 'px"><b>دورك!</b><small>اختر مربع</small></div>'); try { FX.tick(); } catch(e){} haptic(); setTimeout(() => { const y = ov.querySelector('.gd-yt'); if (y) y.remove(); }, 1300); }
 async function gdStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs || await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
   const live = !!(r && r.live);
-  if (!live && !rs) { try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } }
+  if (!live && !rs) { try { r = await rpc('kw_grid_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ spClose(); return kwStartFail(e, tk); } }
   if (AR.gen !== g) return; PL.tk = null; kwSeekOff();
   Object.assign(GD, { g, run: r.run, top: r.top, b: rs && !live ? r.b.map(Number) : [0,0,0,0,0,0,0,0,0], c: rs && !live ? r.c.map(Number) : [GD_SEC, GD_SEC], who: 0, run0: null, pk0: null, auto: 0, busy: true, done: false, idq: 0, qt: 0, pick: -1, hov: -1, tk, live, seen: 0, asking: false }); LS.set('mc_kwr', String(Date.now()));
   Object.assign(SP, { isl: tk.i, done: false, g });
@@ -9783,7 +9833,7 @@ function smPen(p){ const e = document.getElementById('sm-' + (p ? 'op' : 'me'));
 function smMid(h){ const m = document.getElementById('sm-mid'); if (m) m.innerHTML = h; }
 async function smStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs || await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
   const live = !!(r && r.live);
-  if (!live && !rs) { try { r = await rpc('kw_split_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ toast('النت ضعيف… جرّب مرة ثانية'); return spClose(); } }
+  if (!live && !rs) { try { r = await rpc('kw_split_start', { p_token: S.token, p_ticket: tk.id }); } catch(e){ spClose(); return kwStartFail(e, tk); } }
   if (AR.gen !== g) return; PL.tk = null; kwSeekOff();
   Object.assign(SM, { g, run: r.run, c: rs && !live ? r.c.map(Number) : [30, 30], who: 0, run0: null, busy: true, done: false, tk, live, seen: 0, qn: 0, mt: 0 }); LS.set('mc_kwr', String(Date.now()));
   Object.assign(SP, { isl: tk.i, done: false, g });
@@ -9883,7 +9933,7 @@ const NB3_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 function nb3Lv(){ const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, n = l.n || 1, pc = n >= 60 ? 100 : l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
   return '<button class="nb3-lv" data-act="ar-lvs" data-k="isl" aria-label="مستواي"><b>المستوى ' + n + '</b><i><s style="width:' + pc + '%"></s></i></button>'; }
-function nb3Draw(){  let r = document.getElementById('nb3');
+function nb3Draw(){  let r = document.getElementById('nb3'); if (document.documentElement.classList.contains('pg-un')) return;
   const on = S.token && S.home && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
   document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; return; }
   if (!r) { r = document.createElement('div'); r.id = 'nb3'; document.body.appendChild(r); }
