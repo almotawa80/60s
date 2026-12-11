@@ -1678,7 +1678,7 @@ function rvBtn(r){ const m = r.miss || []; if (!m.length || !rvCur(AR.lastS)) re
 ACTS['rv-open'] = () => { const m = AR.rv || [], H = psHost('cur');
   psOv('<div class="ps-pg"><div class="ps-top"><b>📖 مراجعة أخطائك</b><button class="ps-cl" data-act="ps-x" aria-label="سكّر">✕</button></div>' +
     '<p class="ps-say"><img src="' + H.img + '" alt=""><span>' + (m.length === 1 ? 'غلطة وحدة بس! خلنا نفهمها 👌' : 'ولا يهمك، كل غلطة نفهمها ما نرجع لها 💡') + '</span></p>' +
-    m.map((x, i) => '<div class="rv-c"><small>سؤال ' + (i + 1) + '</small><h3>' + esc(x.b) + '</h3>' + (x.c ? '<p class="no">✗ ' + esc(x.c) + '</p>' : '<p class="no">⏱ ما لحقت تجاوب</p>') + '<p class="ok">✓ ' + esc(x.a) + '</p>' +
+    m.map((x, i) => '<div class="rv-c"><small>سؤال ' + (i + 1) + '</small>' + (x.im ? '<img class="rv3-img" src="' + esc(x.im) + '" alt="">' : '') + '<h3>' + esc(x.b) + '</h3>' + (x.c ? '<p class="no">✗ ' + esc(x.c) + '</p>' : '<p class="no">⏱ ما لحقت تجاوب</p>') + '<p class="ok">✓ ' + esc(x.a) + '</p>' +
       (x.e ? '<p class="ex">💡 ' + esc(x.e) + '</p>' : x.l ? '<p class="ex">📖 راجع درس: <b>' + esc(x.l) + '</b></p>' : '') + '</div>').join('') +
     '<button class="ps-ok" data-act="ps-x" style="display:block;margin:14px auto 30px">فهمت ✓</button></div>', 'pg'); };
 var psBtn;
@@ -1889,7 +1889,7 @@ async function arSubmit(idx){
     if (res.order) { const mine = AR.ord || []; btns.forEach((b, i) => { const k = res.order.indexOf(i), sh = b.querySelector('.shp'); if (sh) sh.textContent = String(k + 1); b.classList.add(mine[k] === i ? 'good' : 'bad'); }); }
     else btns.forEach((b, i) => { if (i === ci) { b.classList.add('good'); optMark(b, '✓', 'الإجابة الصحيحة'); } else if (i === idx) { b.classList.add('bad'); optMark(b, '✗', 'إجابتك، غير صحيحة'); } else b.classList.add('dim'); });
     r.me[pos] = !!res.correct; clearTimeout(AR.ot);
-    if (!res.correct && !mgEl && r.q && Array.isArray(r.q.options) && ci != null) (r.miss = r.miss || []).push({ b: r.q.body, a: String(r.q.options[ci]), c: idx != null ? String(r.q.options[idx]) : '', l: r.q.lesson || '', e: r.q.exp || r.q.fact || '' });
+    if (!res.correct && !mgEl && r.q && Array.isArray(r.q.options) && ci != null) (r.miss = r.miss || []).push({ im: r.q.image || '', b: r.q.body, a: String(r.q.options[ci]), c: idx != null ? String(r.q.options[idx]) : '', l: r.q.lesson || '', e: r.q.exp || r.q.fact || '' });
     if (!r.live && r.op[pos] === undefined) { const oa = (r.opp.ans || [])[pos]; r.op[pos] = !!(oa && oa.ok); }
     arTug();
     if (mgEl) { mgEl.classList.add(res.correct ? 'won' : 'lost'); if (res.correct) FX.correct(mgEl, 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
@@ -2819,7 +2819,7 @@ async function submit(idx, seq){
     if (S.gen !== gen || S.cur !== st) return;
     const r = res.result, ci = r.correct_index != null ? r.correct_index : (r.correct ? idx : null);
 
-    (S.log = S.log || []).push({ q: st.question.body, o: st.question.options, c: ci, x: seq ? (r.timeout || !seq.length ? null : -1) : idx, ok: !!r.correct, p: r.correct ? (r.points || 0) : 0, ord: seq && Array.isArray(r.order) ? r.order : null, pos: st.position });
+    (S.log = S.log || []).push({ q: st.question.body, im: st.question.image || undefined, o: st.question.options, c: ci, x: seq ? (r.timeout || !seq.length ? null : -1) : idx, ok: !!r.correct, p: r.correct ? (r.points || 0) : 0, ord: seq && Array.isArray(r.order) ? r.order : null, pos: st.position });
     LS.set('mc_rlog', JSON.stringify({ a: st.attempt_id, L: S.log.filter(e => e.pos) }));
     { const pe = document.getElementById('pvpts'); if (pe && r.correct) { const L = (S.log || []).slice(-st.position); pe.textContent = '' + L.reduce((a, x) => a + (x.p || 0), 0); pe.classList.remove('bump'); void pe.offsetWidth; pe.classList.add('bump'); } }
     const btns = $app.querySelectorAll('.opt');
@@ -2878,7 +2878,7 @@ function reviewHtml(){
   const bad = L.filter(x => !x.ok), ans = x => !Array.isArray(x.o) ? '' : x.ord ? x.ord.map(i => esc(x.o[i])).join(' ← ') : x.c != null && x.c >= 0 ? esc(x.o[x.c]) : '';
   if (!bad.length) return '<div class="rv3-all">ما غلطت في ولا سؤال</div>';
   return '<details class="rv3"><summary><span>راجع أخطاءك</span><em>' + bad.length + '</em><i class="rv3-ch">' + ic('back') + '</i></summary>' +
-    bad.map(x => '<div class="rv3-w"><p>' + esc(x.q) + '</p>' +
+    bad.map(x => '<div class="rv3-w">' + (x.im ? '<img class="rv3-img" src="' + esc(x.im) + '" alt="">' : '') + '<p>' + esc(x.q) + '</p>' +
       '<div class="rv3-l rv3-n"><small>إجابتك</small>' + (x.x == null ? '<b>خلص الوقت</b>' : x.x === -1 ? '<b>رتبتها غلط</b>' : '<b>' + esc(x.o[x.x]) + '</b>') + '</div>' +
       (ans(x) ? '<div class="rv3-l rv3-y"><small>الصحيحة</small><b>' + ans(x) + '</b></div>' : '') + '</div>').join('') +
     '<button class="rv3-dr" data-act="s-start" data-kind="review">' + ic('refresh') + ' تدرّب على أخطائك</button></details>';
