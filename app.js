@@ -2208,8 +2208,10 @@ function avTile(a){ const cur = S.home.student.avatar || '', it = avShopIt(a), P
     if (!avReach(a)) return '<div class="avt lkd">' + avI(a) + nm + '<span class="avt-l">🔒 المستوى ' + it.lvl + '</span><span class="avt-p">' + it.price + ' ' + PI + '</span></div>';
     return '<div class="avt">' + avI(a) + nm + '<button class="av-getb' + (S.avShop.bal < it.price ? ' poor' : '') + '" data-act="av-buy" data-v="' + a + '" aria-label="شراء بـ ' + it.price + ' لؤلؤة">' + PI + '<b>' + it.price + '</b></button></div>'; }
   return '<button class="avt' + (a === cur ? ' eq' : '') + '" data-act="s-avs" data-v="' + a + '"' + first + '>' + avI(a) + nm + '<span class="' + (a === cur ? 'avt-s' : 'avt-o') + '">' + (a === cur ? '✓ مختارة' : (it ? 'لك' : 'مجانية')) + '</span></button>'; }
-function avGrid(){ const t = avTabs()[0], sh = S.avShop, shop = sh && sh.shop ? sh.shop.slice().sort((a, b) => a.lvl - b.lvl || a.price - b.price || (a.av < b.av ? -1 : 1)).map(x => x.av) : [];
-  const cur = S.home.student.avatar || '', fr = t.a.slice(); if (cur && fr.indexOf(cur) < 0 && shop.indexOf(cur) < 0 && AV_IMG[cur]) fr.unshift(cur);
+function avZip(a, b){ const o = [], n = Math.max(a.length, b.length); for (let i = 0; i < n; i++) { if (a[i]) o.push(a[i]); if (b[i]) o.push(b[i]); } return o; }
+function avGrid(){ const sh = S.avShop, shopAll = sh && sh.shop ? sh.shop.slice().sort((a, b) => a.lvl - b.lvl || a.price - b.price || (a.av < b.av ? -1 : 1)).map(x => x.av) : [];
+  const shop = avZip(shopAll.filter(a => a[1] === 'm'), shopAll.filter(a => a[1] === 'w'));
+  const cur = S.home.student.avatar || '', fr = avZip(AV_FREE.b, AV_FREE.g); if (cur && fr.indexOf(cur) < 0 && shop.indexOf(cur) < 0 && AV_IMG[cur]) fr.push(cur);
   return '<div class="avt-g">' + fr.concat(shop).map(avTile).join('') + '</div>'; }
 function avRefresh(){ const g = document.getElementById('av2-grid'), b = document.getElementById('av2-bal'); if (g) { const y = g.scrollTop; g.innerHTML = avGrid(); g.scrollTop = y; } if (b && S.avShop) b.innerHTML = (typeof PL_ICON !== 'undefined' ? PL_ICON : '') + S.avShop.bal; }
 function avHtml(first){ S.avFirst = !!first; const nm = String((S.home.student.name || '')).trim().split(/\s+/)[0];
