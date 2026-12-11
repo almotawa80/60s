@@ -37,14 +37,17 @@ test('الطالب: يدخل بالرمز، يلعب تدريب، ويشوف ا�
 
   // «تقريري»
   await page.locator('[data-act="s-rep-me"]').click();
-  await expect(page.locator('.rp2-hero')).toBeVisible();
-  await page.locator('.rp2-top .s-back').click();
+  await expect(page.locator('.rp2-body')).toBeVisible();
+  /* one fixed back button in the top bar since v1360 */
+  await page.locator('#nb3 .nb3-bk').click();
+  await expect(page.locator('.s-me')).toBeVisible();
 
   // character picker: sailors grid shows
   await page.locator('[data-act="s-av"]').click();
-  /* one sailors page since v758: no tab row any more */
-  await expect(page.locator('#av2-grid .s-avg button').first()).toBeVisible();
-  await page.locator('[data-act="close-modal"]').first().click();
+  /* full page «شخصياتي» since v1326 (no modal); back = the fixed top-bar button and returns to «أنا» */
+  await expect(page.locator('#av2-grid .avt-g .avt').first()).toBeVisible();
+  await page.locator('#nb3 .nb3-bk').click();
+  await expect(page.locator('.s-me')).toBeVisible();
   w.check();
 });
 
