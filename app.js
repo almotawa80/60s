@@ -1499,7 +1499,7 @@ async function stPlay(s, gr, les){
   } catch(e){ if (AR.gen === g) { toast(/no_questions/.test(String(e && e.message)) ? 'هالدروس ما فيها أسئلة كافية، اختار غيرها' : errMsg(e)); arHome(); } }
   finally { AR.busy = false; } }
 
-function stpG(){ const h = typeof AR !== 'undefined' && AR.h; return (h && h.grade) || +LS.get('mc_st_g') || 0; }
+function stpG(){ const h = typeof AR !== 'undefined' && AR.h; if (h && h.grade) return h.grade; if (!S.solo && S.home && S.home.class) { try { const g = nwGrade(S.home.class); if (g) return g; } catch(e){} } return +LS.get('mc_st_g') || 0; }
 function stpSubs(){ try { return JSON.parse(LS.get('mc_st_subs') || '[]') || []; } catch (e) { return []; } }
 function stNT(){ return LS.get('mc_st_nt') === '1'; }
 ACTS['stp-me'] = () => ACTS['s-tab']({ dataset: { t: 'me' } });
@@ -1511,7 +1511,7 @@ function stpLTxt(s){ const c = stGet(s), l = c.g === stpG() ? c.l || [] : []; re
 function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.filter(s => (stGet(s).l || []).length && stGet(s).g === g);
   const v = t => '<b class="stp-v">' + esc(t) + '</b>', ch = '<span class="set-chev">' + ic('back') + '</span>';
   return '<div id="stp">' +
-    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة بدون نقاط</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : ((AR.h && AR.h.grade) ? '<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(ST_GN[g] || '') + '</div>' : '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>')) + '</div>' +
+    '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة بدون نقاط</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : ('<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(ST_GN[g] || (S.home && S.home.class && S.home.class.name) || '') + '</div>')) + '</div>' +
     '<p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر موادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
     '<div class="s-me-l stp' + (on ? '' : ' off') + '">' +
     '<button data-act="stp-on"><i>' + ic('book') + '</i><span class="grow">وضع المذاكرة</span><em class="sw' + (on ? ' on' : '') + '"></em></button>' +
