@@ -5457,7 +5457,9 @@ html body:not(.wide):not(#a):not(#b):not(#c) .bg2.on{border-color:rgba(240,192,7
 html body:not(.wide):not(#a):not(#b):not(#c) .bg2-md::before{background:color-mix(in srgb,var(--tl) 18%,transparent)!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-bell,html body:not(.wide):not(#a):not(#b):not(#c) .s-meav{border-color:var(--n3)!important;box-shadow:none!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .sp-prac,html body:not(.wide):not(#a):not(#b):not(#c) .sp-pill{background:rgba(16,40,62,.85)!important;border:1px solid var(--n3)!important;box-shadow:none!important}
-html body:not(.wide):not(#a):not(#b):not(#c) .lb-seg button.on,html body:not(.wide):not(#a):not(#b):not(#c) [data-act="lb-t"].on{background:var(--n1)!important;color:#fff!important;box-shadow:inset 0 0 0 1.5px var(--tl)!important}
+html body:not(.wide):not(#a):not(#b):not(#c) .lb-seg{padding:5px;gap:0;border-radius:999px;background:#0E2256;border:1px solid rgba(124,196,255,.16);box-shadow:0 6px 18px rgba(3,10,35,.35)}
+html body:not(.wide):not(#a):not(#b):not(#c) .lb-seg button{min-height:42px;border-radius:999px;color:#9FB3D1;font-weight:700}
+html body:not(.wide):not(#a):not(#b):not(#c) .lb-seg button.on,html body:not(.wide):not(#a):not(#b):not(#c) [data-act="lb-t"].on{background:#1A3D82!important;color:#fff!important;font-weight:800;box-shadow:0 2px 8px rgba(3,10,35,.4)!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .lb-seg u{background:var(--tl)!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me,html body:not(.wide):not(#a):not(#b):not(#c) .s-me button,html body:not(.wide):not(#a):not(#b):not(#c) .s-me span{border-color:var(--n3)!important;box-shadow:none!important}
 html body:not(.wide):not(#a):not(#b):not(#c) .s-me{background:rgba(16,40,62,.85)!important}
