@@ -2101,7 +2101,7 @@ function meExtras(){ const h = S.home || {}, xp = S.daily && S.daily.xp != null 
   return o; }
 ACTS['lb-cur'] = () => { AR.w = 'cur'; ACTS['s-tab']({ dataset: { t: 'ar' } }); };
 ACTS['s-tab'] = async t => { if (t.classList && t.classList.contains('nb3-bk')) { const sb = $app.querySelector(':scope > .sh:not(.pg-under) .s-back'); if (sb) return sb.click(); } const k = t.dataset.t; S.nbBack = (k === 'ar' || k === 'me' || k === 'home') ? null : S.tab === 'me' ? 'me' : S.tab === k ? S.nbBack : null; if (!S.home) return;
-  if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
+  if ((k === 'me' || k === 'bd') && S.tab === k && t instanceof Element && !t.classList.contains('nb3-bk') && !document.querySelector('.modal') && $app.querySelector(':scope > .sh') && !$app.querySelector('.s-back')) { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){} return; }
   if (k === 'ar' || (S.solo && (k === 'home' || k === 'bd'))) return arHome();
   if (S.solo && k === 'me') return soloMe();
   if (k === 'home') return renderHome();
@@ -2219,7 +2219,7 @@ ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avat
   if (!S.daily && !S.demo) { try { S.daily = await rpc('student_daily', { p_token: S.token }); } catch(e){} }
   if (!AR.h && !S.demo) { try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); } catch(e){} }
   if (!S.demo) { try { S.avShop = await rpc('avatar_shop_get', { p_token: S.token }); } catch(e) { S.avShop = null; } }
-  S.avFirst = false; sPage('me', avPageHtml()); };
+  S.avFirst = false; S.nbBack = S.tab === 'me' ? 'me' : null; sPage('me', avPageHtml()); };
 function avPageHtml(){ return '<div class="s-pgc av2p av2page"><div class="rp2-top av-top"><h3>شخصياتي</h3>' + '</div><div id="av2-grid">' + avGrid() + '</div></div>'; }
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; document.querySelectorAll('#av2-grid button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); const u = document.getElementById('av2-buy'); if (u) u.innerHTML = avBuyBar(); const sv = document.getElementById('av2-save'); if (sv) sv.disabled = avLocked(S.avPick); haptic(); };
@@ -9160,7 +9160,7 @@ function goBack(){
   if (location.hash.indexOf('#/t/') === 0 && !/^#\/t\/(home)?$/.test(location.hash)) return history.back();
 }
 let G = null;
-function pgKeep(){ const cur = $app.querySelector(':scope > .sh'), nb = document.getElementById('nb3'); if (cur && S.tab && nb && !nb.hidden && !cur.querySelector('.s-back') && !cur.matches('.cin,.ar-find')) (S.under = S.under || {})[S.tab] = { h: cur.outerHTML, nb: nb.innerHTML, nc: nb.className }; }
+function pgKeep(){ const cur = $app.querySelector(':scope > .sh'), nb = document.getElementById('nb3'); if (cur && S.tab && nb && !nb.hidden && !cur.querySelector('.s-back,.av2page') && !cur.matches('.cin,.ar-find')) (S.under = S.under || {})[S.tab] = { h: cur.outerHTML, nb: nb.innerHTML, nc: nb.className }; }
 function pgUnder(G, on){ const nb = document.getElementById('nb3');
   if (!on) { if (G && G.U) { G.U.remove(); G.U = null; if (nb && G.nb) { nb.innerHTML = G.nb.h; nb.className = G.nb.c; document.body.classList.toggle('nb3-main', G.nb.c === 'main'); } document.documentElement.classList.remove('pg-un'); } return; }
   const bk = nbBk(), u = (S.under || {})[bk ? bk.dataset.t : S.tab]; if (!u || !nb) return;
