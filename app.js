@@ -9171,6 +9171,7 @@ const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') ||
 function backTarget(){ if (!$app.querySelector(':scope > .t-top .back-btn') && ($app.querySelector(':scope > .sh:not(.pg-under) .s-back') || nbBk())) return { html: '', y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
 function hScrollable(el){ for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2) { const o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 document.addEventListener('touchstart', e => {
+  swipeAbort();
   if (e.touches.length !== 1 || CPS.drag) { G = null; return; }
   if (e.target.closest('.t-nav, .crop, .drag-h, .np-list, input[type=range]')) { G = null; return; }
   const t = e.touches[0], row = e.target.closest('.sw-main');
@@ -9215,19 +9216,21 @@ document.addEventListener('touchmove', e => {
     document.body.style.transform = `translateX(${Math.min(0, dx) * 0.35}px)`;
   }
 }, { passive: false });
-function swipeEnd(cancel){
+function swipeEnd(cancel, now){
   const g = G, ease = 'cubic-bezier(.2,.8,.2,1)';
   const v = g.dx / Math.max(1, Date.now() - g.t0), go2 = !cancel && (g.dx < -g.W * .33 || (v < -.5 && g.dx < -40));
   g.els.forEach(el => { el.style.transition = `transform .24s ${ease}`; el.style.transform = go2 ? `translateX(${-g.W}px)` : ''; });
   g.L.firstChild.style.transition = `transform .24s ${ease}`; g.L.firstChild.style.transform = go2 ? '' : `translateX(${g.W * .3}px)`;
   g.L.style.transition = 'opacity .24s'; g.L.style.setProperty('--dim', go2 ? '0' : '.12');
-  setTimeout(() => {
+  const fin = () => {
     document.documentElement.classList.remove('pg-lock');
     pgUnder(g, false);
     if (go2) { NS.swipe = true; haptic(); const tp = g.tp; if (tp.nostack) { const b = $app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back') || nbBk(); if (b && tp.h && tp.h !== location.hash) location.hash = tp.h; else { NS.swipe = false; g.L.remove(); $app.classList.remove('pg-anim'); if (b) b.click(); setTimeout(() => g.els.forEach(el => { if (el.isConnected) { el.style.transition = ''; el.style.transform = ''; } }), b ? 700 : 0); } } else location.hash = tp.h; }
     else { g.L.remove(); g.els.forEach(el => { el.style.transition = ''; el.style.transform = ''; }); $app.classList.remove('pg-anim'); }
-  }, 250);
+  }; if (now) fin(); else setTimeout(fin, 250);
 }
+function swipeAbort(){ if (G && G.page && G.L) swipeEnd(true, true); G = null; }
+['blur', 'pagehide'].forEach(k => window.addEventListener(k, swipeAbort)); document.addEventListener('visibilitychange', swipeAbort);
 document.addEventListener('touchend', () => {
   if (!G) return;
   if (G.row) {
