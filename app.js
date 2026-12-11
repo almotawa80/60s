@@ -4266,7 +4266,7 @@ try { const mo = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'ch
 
 const QA_RE = /\[\[(\d{1,3}):(\d{1,3})(?::(\d{1,2})(?:-(\d{1,2}))?)?\]\]/g, QA_SKIP = 'textarea,input,script,style,[contenteditable]';
 const QF = {};
-function qaData(){ if (window.QD) return Promise.resolve(); if (!QF.js) QF.js = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'quran.js?v=2'; e.onload = ok; e.onerror = () => { QF.js = null; no(); }; document.head.appendChild(e); }); return QF.js; }
+function qaData(){ if (window.QD) return Promise.resolve(); if (!QF.js) QF.js = new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'quran.js?v=3'; e.onload = ok; e.onerror = () => { QF.js = null; no(); }; document.head.appendChild(e); }); return QF.js; }
 function qaFont(pg){ if (!QF[pg]) { try { const f = new FontFace('qcf' + pg, 'url(https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p' + pg + '.woff2)'); QF[pg] = f.load().then(x => { document.fonts.add(x); return true; }, () => { QF[pg] = null; return false; }); } catch(_){ return Promise.resolve(false); } } return QF[pg]; }
 function qaGlyphs(d){ const out = []; let c = parseInt(d[1], 16); const lens = String(d[2]).split('!')[0]; const ex = String(d[2]).split('!')[1];
   if (ex) { const a = ex.split('.').map(h => String.fromCodePoint(parseInt(h, 16))); let k = 0; for (const n of lens) { out.push(a.slice(k, k + +n).join('')); k += +n; } return out; }
