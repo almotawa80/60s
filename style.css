@@ -10168,3 +10168,7 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .rs2-acts button span{font-size:16px;line-height:1}
 .rs2-acts button.gold{border-color:#E3B23C;color:#E3B23C;font-weight:800}
 .rs2-acts button:disabled{opacity:.7}
+.ap-ask .ap-ic{width:96px;height:96px;object-fit:contain;margin:4px auto 6px;display:block}
+.ap-ask h3 .pl-ic{width:26px;height:26px;vertical-align:-6px}
+.ap-ask .btn+.btn{margin-top:8px}
+.sl-code .sl-paste{margin-bottom:8px}

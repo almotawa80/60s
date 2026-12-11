@@ -230,7 +230,7 @@ function studentLogin(){
     '<div class="code-wrap"><div class="code-boxes">' + '<div class="code-box"></div>'.repeat(6) + '</div>' +
     '<input class="code-input" id="code" inputmode="latin" autocomplete="off" autocapitalize="characters" maxlength="20" aria-label="رمز الدخول"></div>' +
     '<div id="lerr"></div>' +
-    '<button class="btn sl1-go" data-act="s-login">دخول</button><p class="sl1-h">الرمز عند معلمك، أو في رسالة الواتساب</p></div></div>' +
+    (isApp() ? '<button class="btn soft sl-paste" data-act="sl-paste">📋 الصق رمزك</button>' : '') + '<button class="btn sl1-go" data-act="s-login">دخول</button><p class="sl1-h">الرمز عند معلمك، أو في رسالة الواتساب</p></div></div>' +
     '<div class="center sl-t"><button class="sl1-t" data-act="go-teacher">🍎 أنا معلم؟ <b>ادخل من هنا</b></button></div></div></div>';
   const inp = document.getElementById('code');
   const paint = v => $app.querySelectorAll('.code-box').forEach((el, i) => { el.textContent = v[i] || ''; el.classList.toggle('on', i === Math.min(v.length, 5)); });
@@ -537,7 +537,7 @@ function renderHomeP(){
   startCountdown();
   if (!S.demo) { loadDaily(); subjLoad(); avFirst(); lhStudent(); }
   if (h.played_today && !S.demo && pushBtn() && !LS.get('mc_push_ask')) { LS.set('mc_push_ask', '1'); popQ(3, () => modal('<div class="s-avs center"><div class="lvl-up">🔔</div><h3>تبي نذكّرك؟</h3><p class="sub">نرسل لك تذكير وحد باليوم إذا ما لعبت، ورسائل معلمك توصلك على طول. وما فيه شي بالليل.</p><button class="btn" data-act="s-push">فعّل الإشعارات</button><button class="btn soft" data-act="close-modal">مو الحين</button></div>').classList.add('mid')); }
-  rtStu();
+  rtStu(); appAsk();
   if (!h.played_today && h.rank > 1 && h.gap > 0 && !S.demo) rpc('class_leaderboard', { p_token: S.token }).then(lb => {
     const rows = Array.isArray(lb) ? lb : (lb && lb.rows) || [], me = rows.find(r => r.is_me), above = me && rows.filter(r => r.rank < me.rank).sort((a, b) => b.rank - a.rank)[0];
     const el = document.getElementById('rival'); if (el && above && above.name) { const nm = String(above.name).split(' ')[0]; if (nm !== S.rivalNm) { S.rivalNm = nm; el.innerHTML = 'باقي لك <b>' + h.gap + '</b> نقطة وتتعدى ' + esc(nm) + ' 👀'; } }
@@ -1061,7 +1061,7 @@ async function arHome(){ try {
   if (S.demo) return sPage('ar', '<div class="s-pgc"><p class="muted center">الحلبة تظهر في الحساب الفعلي.</p></div>');
 
   const hk = 'mc_arh_' + String(S.token || '').slice(0, 8); if (!AR.h) { try { const c = JSON.parse(LS.get(hk) || 'null'); if (c && c.lvl) AR.h = c; } catch(e){} }
-  rtStu();
+  rtStu(); appAsk();
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
   try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); try { LS.set(hk, JSON.stringify(AR.h)); } catch(e){} }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', sErrHtml(e, 's-tab', ' data-t="ar"')); return; }
@@ -3558,6 +3558,18 @@ async function tAdmin(p){
 const RT = { k: 't', s: 0, c: '' };
 const rtCount = () => { try { if (!S.token || S.demo) return; const rk = 'mc_rtn_' + String(S.token).slice(0, 12); LS.set(rk, String((+LS.get(rk) || 0) + 1)); } catch(e){} };
 const rtStu = () => { if (!S.demo && S.token && (+LS.get('mc_rtn_' + String(S.token).slice(0, 12)) || 0) >= 3 && rtDue('s')) popQ(4, () => { if (!document.getElementById('sp-ov') && !document.querySelector('.play')) rateAsk('s'); }); };
+const myCode = () => { const p = profs().find(x => x.token === S.token); return (p && p.code) || LS.get('mc_code') || ''; };
+const appAsk = () => { try { if (S.demo || !S.token || isApp() || !isIOS()) return; const k = 'mc_rtn_' + String(S.token).slice(0, 12), n = +LS.get(k) || 0; if (n < 1) return; if (n >= 3 && rtDue('s')) return;
+  const a = (LS.get('mc_appask') || '0|0').split('|'), last = +a[0] || 0, cnt = +a[1] || 0; if (cnt >= 3 || Date.now() - last < 3 * 864e5) return;
+  popQ(5, () => { if (document.getElementById('sp-ov') || document.querySelector('.play')) return; LS.set('mc_appask', Date.now() + '|' + (cnt + 1));
+    modal('<div class="s-avs center ap-ask"><img class="ap-ic" src="img/mg/chest-o.webp?v=1" alt=""><h3>نزّل التطبيق وخذ 200 ' + PL_ICON + '</h3><p class="sub">هدية مرة وحدة. وفي التطبيق يوصلك تذكير الجولة، وحسابك يبقى محفوظ.</p><button class="btn" data-act="app-get">نزّل التطبيق</button><button class="btn soft" data-act="close-modal">بعدين</button></div>'); }); } catch(e){} };
+ACTS['app-get'] = async () => { const c = myCode(); if (c) { try { await navigator.clipboard.writeText(c); toast('نسخنا رمزك ' + c + '، الصقه في التطبيق'); } catch(e){ toast('رمزك ' + c + '، اكتبه في التطبيق'); } }
+  setTimeout(() => { location.href = APP_STORE; }, c ? 900 : 0); };
+async function appGift(){ try { if (!isApp() || !S.token || S.demo) return; const k = 'mc_appg_' + String(S.token).slice(0, 12); if (LS.get(k)) return;
+  const r = await rpc('pearl_app_gift', { p_token: S.token }); if (!r) return; if (r.ok || r.why === 'done') LS.set(k, '1'); if (!r.ok) return;
+  PL.bal = r.bal; pearlChip();
+  popQ(1, () => modal('<div class="s-avs center ap-ask"><img class="ap-ic" src="img/mg/chest-o.webp?v=1" alt=""><p class="pl-k">هدية التطبيق</p><h3>+' + r.got + ' ' + PL_ICON + '</h3><p class="sub">شكراً إنك نزّلت التطبيق. صار عندك ' + r.bal + ' لؤلؤة.</p><button class="btn" data-act="close-modal">يلا!</button></div>')); } catch(e){} }
+ACTS['sl-paste'] = async () => { try { const t = await navigator.clipboard.readText(); if (t && S.fill) S.fill(t); else toast('ما فيه رمز منسوخ'); } catch(e){ const i = document.getElementById('code'); if (i) i.focus(); toast('اضغط مطوّل على المربعات واختر لصق'); } };
 const rtKey = k => k === 's' ? 'mc_rt_s_' + String(S.token || '').slice(0, 12) : 'mc_rt_t_' + ((T.user && T.user.id) || '').slice(0, 12);
 
 const rtDays = k => { const key = rtKey(k) + '_d', day = new Date().toISOString().slice(0, 10); let a = []; try { a = JSON.parse(LS.get(key) || '[]'); } catch(e){} if (a.indexOf(day) < 0) { a.push(day); a = a.slice(-10); LS.set(key, JSON.stringify(a)); } return a.length; };
@@ -9519,7 +9531,7 @@ const PL = { bal: null, next: null, ready: false, t: null };
 const PL_SHELL = '<span class="pl-sh"><img class="pl-c" src="img/mg/chest.webp?v=1" alt="" draggable="false"><img class="pl-o" src="img/mg/chest-o.webp?v=1" alt="" draggable="false"></span>';
 const PL_ICON = '<img class="pl-ic" src="img/mg/pearl.webp?v=1" alt="" aria-hidden="true" draggable="false">';
 async function pearlCheck(){ if (!S.token || S.demo) return;
-  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r && r.refund > 0) setTimeout(() => toast('رجع لك ' + r.refund + ' لؤلؤة من تحدي ما بدا'), 900);   } catch(e){} }
+  try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); appGift(); if (r && r.refund > 0) setTimeout(() => toast('رجع لك ' + r.refund + ' لؤلؤة من تحدي ما بدا'), 900);   } catch(e){} }
 
 function pearlChip(){ let c = document.getElementById('pl-chip');
   const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play,.cin'));
