@@ -10130,3 +10130,7 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w{padding:9px 0;border-bo
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w:last-child{border-bottom:0}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w p{margin:0 0 3px;font-size:14px;font-weight:700;color:#D5E2EC;line-height:1.6}
 html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font-weight:900;color:#E3B23C}
+
+.ar-orb .ar-dots{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;z-index:1200;pointer-events:none;direction:rtl}
+.ar-orb .ar-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .2s}
+.ar-orb .ar-dots i.on{width:16px;background:#E3B23C}
