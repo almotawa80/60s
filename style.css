@@ -3211,6 +3211,7 @@ html body:not(.wide) .sh.pvx .s-prof-pg .sp-rows{-webkit-backdrop-filter:blur(24
 html body:not(.wide) .sh.pvx .s-prof-pg .code-pill{background:rgba(255,255,255,.1)!important;border:0!important}
 #app.pg-anim>.sh.s-tabpg{z-index:2;background:linear-gradient(180deg,var(--n0,#040B2C) 0%,var(--n1,#0A1F5C) 55%,var(--n2,#123A82) 100%) 0 0/100% 100vh no-repeat,var(--n2,#123A82);will-change:transform;box-shadow:0 0 24px rgba(3,10,35,.5)}
 .pg-layer .sh.s-tabpg{min-height:100vh}
+body:not(.wide) .pg-layer.under::after{display:none!important}
 .sp-pill[hidden]{display:none!important}
 body:not(.wide) .s-nav .nav-sq{transform:translateZ(0);-webkit-backface-visibility:hidden}
 
@@ -9737,7 +9738,8 @@ html body .ar-round .ar-clk.st-nt,html body .ar-round .ar-clk.st-nt *,html body 
 .rp4 *,.rp3 *{text-shadow:none!important}
 
 body.nb3:not(.nb3-main):has(#app .icon-btn.s-back) #nb3 .nb3-bk{display:none!important}
-html body.nb3:not(.nb3-main) #app .icon-btn.s-back{position:fixed!important;z-index:45;top:calc(env(safe-area-inset-top,0px) + 6px)!important;right:max(12px,calc(50vw - 236px))!important;left:auto!important;width:42px!important;height:42px!important;margin:0!important;border-radius:50%!important;background:#0E1938!important;border:1px solid rgba(124,196,255,.2)!important}
+html body.nb3:not(.nb3-main):not(#a):not(#b):not(#c) #app .icon-btn.s-back{position:fixed!important;z-index:45;top:calc(env(safe-area-inset-top,0px) + 6px)!important;right:max(12px,calc(50vw - 236px))!important;left:auto!important;width:42px!important;height:42px!important;margin:0!important;border-radius:50%!important;background:#0E1938!important;border:1px solid rgba(124,196,255,.2)!important}
+html body.nb3:not(.nb3-main) #app .icon-btn.s-back svg{width:20px!important;height:20px!important}
 @media (orientation:landscape){html body.nb3:not(.nb3-main) #app .icon-btn.s-back{right:max(12px,calc(50vw - 236px))!important}}
 
 @media (orientation:landscape) and (max-height:700px){body.nb3 .ar .wd-top{z-index:46}body.nb3 .ar .wd-top .wd-bk{width:48px;height:48px;border-width:2px}body.nb3 .ar .wd-top .wd-bk svg{width:24px;height:24px}}
