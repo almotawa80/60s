@@ -9993,5 +9993,5 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .rs2-acts{display:flex;gap:8px;margin:12px 0}
 .rs2-acts button{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:0 6px;font:700 13px Cairo,sans-serif;background:var(--card);color:inherit;cursor:pointer;white-space:nowrap}
 .rs2-acts button span{font-size:16px;line-height:1}
-.rs2-acts button.gold{border:1px solid #D98A0B;background:linear-gradient(180deg,#F2B231,#D98A0B);color:#0C2862;font-weight:800}
+.rs2-acts button.gold{border-color:#E3B23C;color:#E3B23C;font-weight:800}
 .rs2-acts button:disabled{opacity:.7}
