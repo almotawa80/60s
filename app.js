@@ -2581,7 +2581,7 @@ ACTS['s-start'] = async (t) => {
 
 function countIn(gen, txt){
   const th = document.body.dataset.theme || 'mid';
-  $app.innerHTML = '<div class="sh pvx cin"><div class="cin-n" id="cin" data-n="3" role="status">3</div><p class="cin-t">' + (txt || 'استعد!') + '</p></div>';
+  $app.innerHTML = '<div class="sh pvx cin"><div class="cin-n" id="cin" data-n="3" role="status">3</div><p class="cin-t">' + (txt || 'استعد!') + '</p></div>'; try { pearlChip(); } catch(e){}
   return new Promise(res => { let n = 3; FX.tick && FX.tick();
     const step = () => { if (S.gen !== gen) return res(); n--; const el = document.getElementById('cin'); if (n <= 0 || !el) return res();
       el.textContent = n; el.dataset.n = n; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; FX.tick && FX.tick(); setTimeout(step, 800); };
@@ -9461,7 +9461,7 @@ async function pearlCheck(){ if (!S.token || S.demo) return;
   try { const r = await rpc('pearl_home', { p_token: S.token }); Object.assign(PL, r); pearlChip(); if (r && r.refund > 0) setTimeout(() => toast('رجع لك ' + r.refund + ' لؤلؤة من تحدي ما بدا'), 900);   } catch(e){} }
 
 function pearlChip(){ let c = document.getElementById('pl-chip');
-  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play'));
+  const on = S.token && PL.bal != null && /^#\/s|^#\/?$|^$/.test(location.hash || '') && (PL.fly || !document.querySelector('.play,.cin'));
   document.body.classList.toggle('pl-on', !!on && !PL.fly); if (!on) { if (c) c.hidden = true; plGift(); { nb3Draw(); return; } }
   if (!c) { c = document.createElement('button'); c.id = 'pl-chip'; c.type = 'button'; c.dataset.act = 'pl-chip'; document.body.appendChild(c); }
   c.hidden = false; c.innerHTML = '<img class="pl-ic pl-wl" src="img/mg/wallet.webp?v=1" alt="" aria-hidden="true" draggable="false"><b>' + PL.bal + '</b>';   plPos(c); if (PL.shown != null && PL.shown !== PL.bal) { c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); } PL.shown = PL.bal; plGift(); c.setAttribute('aria-label', 'لؤلؤك ' + PL.bal);

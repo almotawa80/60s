@@ -9904,6 +9904,10 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov{padding-bottom:calc(env
 @media (max-height:720px){html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov{gap:8px!important;padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 66px)!important}
 html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov.gd-ov.gd-ask .gd-grid{max-width:104px!important;gap:3px!important;padding:4px!important}
 html body:not(#a):not(#b):not(#c):not(#d):not(#e) .sp-ov .kw-tl{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important}}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .play.pvx.cr .play-top>.icon-btn.pv-btn{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important;z-index:6!important;margin:0!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .play.pvx.cr .play-top>.icon-btn.pv-btn[data-act="s-quit"]{left:max(16px,calc(50vw - 244px))!important;right:auto!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .play.pvx.cr .play-top>.icon-btn.pv-btn.pv-snd{right:max(16px,calc(50vw - 244px))!important;left:auto!important}
+html body:not(#a):not(#b):not(#c):not(#d):not(#e) .play.pvx.cr .play-top{justify-content:center!important}
 /* v1318: intro art fills portrait screens edge to edge (Duo inner 0.70 left side strips) */
 @media (max-aspect-ratio:1/1){html body #intro .in-art{left:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:none;-webkit-mask:none;mask:none;animation-name:inArtF}}
 @keyframes inArtF{from{opacity:0}to{opacity:1}}
