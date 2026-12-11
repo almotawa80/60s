@@ -3214,6 +3214,8 @@ html body:not(.wide) .sh.pvx .s-prof-pg .code-pill{background:rgba(255,255,255,.
 body:not(.wide) .pg-layer.under::after{display:none!important}
 body:not(.wide) .pg-layer.under{background:linear-gradient(180deg,var(--n0,#061038) 0%,var(--n1,#0C2862) 55%,var(--n2,#133490) 100%)}
 .pg-layer.bare{display:none!important}
+#app>.sh.pg-under{position:absolute!important;left:0;right:0;z-index:1!important;pointer-events:none}
+html.pg-un #nb3,html.pg-un #nb3>*{z-index:1!important}
 html body:not(.wide) .pg-layer .pg-in{background:transparent!important}
 .sp-pill[hidden]{display:none!important}
 body:not(.wide) .s-nav .nav-sq{transform:translateZ(0);-webkit-backface-visibility:hidden}

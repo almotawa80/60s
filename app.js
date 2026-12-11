@@ -934,7 +934,7 @@ function sNav(cur){ const TB = S.solo ? ['lb', 'ar', 'me'] : S_TABS, i = Math.ma
   const sv = S.home && S.home.student;
 
   return (S.solo || cur !== 'home' ? '' : '<div class="s-top">' +   (S.solo ? '' : '<button class="avatar av-btn s-bell" data-act="s-msgs" aria-label="رسائل المعلم">' + ic('bell') + '<span class="bdg" style="display:none"></span></button>') + '</div>') + '<nav class="s-nav' + (S.solo ? ' s-nav3' : '') + '"><span class="lens" style="--i:' + p + ';--n:' + (S.solo ? 3 : 5) + '"></span>' + (S.solo ? [['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['me', S_LN.me, 'أنا']] : [['home', S_LN.home, 'صفّي'], ['lb', S_LN.lb, 'المراكز'], ['ar', '', 'الحلبة'], ['bd', S_LN.bd, 'شاراتي'], ['me', S_LN.me, 'أنا']]).map(x => '<button class="' + (cur === x[0] ? 'on' : '') + (x[0] === 'ar' ? ' s-ar' : '') + '" data-act="s-tab" data-t="' + x[0] + '"' + (x[0] === 'ar' ? ' aria-label="الحلبة"' : '') + (cur === x[0] ? ' aria-current="page"' : '') + '>' + (x[0] === 'ar' ? '<span class="i sq">' + NAV_SQ + '</span>' : x[1] + '<span>' + x[2] + '</span>') + '</button>').join('') + '</nav>'; }
-function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; document.body.classList.remove('ar-lock');  S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
+function sPage(t, body){ const th = document.body.dataset.theme || 'mid'; pgKeep(); document.body.classList.remove('ar-lock');  S.tab = t; closeModals(); stopTimer(); clearInterval(S.cdT);
   sPut('<div class="sh s-tabpg pvx">' + body + '</div>' + sNav(t)); scrollTo(0, 0); bellBadge(); }
 
 const AR = { h: null, r: null, gen: 0, busy: false, tm: null, ot: 0, lock: false };
@@ -3187,7 +3187,7 @@ function actsPin(ms){
   document.body.appendChild(box); document.documentElement.classList.add('pg-pin');
   clearTimeout(actsPin.t); actsPin.t = setTimeout(() => { box.remove(); if (!document.querySelector('.pg-acts')) document.documentElement.classList.remove('pg-pin'); }, ms);
 }
-const pageEls = () => [...$app.querySelectorAll(':scope > .t-top, :scope > .t-body, :scope > .sh')];
+const pageEls = () => [...$app.querySelectorAll(':scope > .t-top, :scope > .t-body, :scope > .sh:not(.pg-under)')];
 function view(title, body, active, top, back){
   if (active && location.hash !== '#/t/' + active && navTops().includes(location.hash)) return;
   const h = location.hash, prev = NS.cur, first = h !== prev;
@@ -9160,9 +9160,15 @@ function goBack(){
   if (location.hash.indexOf('#/t/') === 0 && !/^#\/t\/(home)?$/.test(location.hash)) return history.back();
 }
 let G = null;
-function nbBk(){ const r = document.getElementById('nb3'), b = r && !r.hidden && r.querySelector('.nb3-bk'); return b && $app.querySelector(':scope > .sh:not(.cin):not(.ar-find)') && !$app.querySelector(':scope > .sh .s-back') && !$app.querySelector(':scope > .t-top .back-btn') ? b : null; }
+function pgKeep(){ const cur = $app.querySelector(':scope > .sh'), nb = document.getElementById('nb3'); if (cur && S.tab && nb && !nb.hidden && !cur.querySelector('.s-back') && !cur.matches('.cin,.ar-find')) (S.under = S.under || {})[S.tab] = { h: cur.outerHTML, nb: nb.innerHTML, nc: nb.className }; }
+function pgUnder(G, on){ const nb = document.getElementById('nb3');
+  if (!on) { if (G && G.U) { G.U.remove(); G.U = null; if (nb && G.nb) { nb.innerHTML = G.nb.h; nb.className = G.nb.c; document.body.classList.toggle('nb3-main', G.nb.c === 'main'); } document.documentElement.classList.remove('pg-un'); } return; }
+  const bk = nbBk(), u = (S.under || {})[bk ? bk.dataset.t : S.tab]; if (!u || !nb) return;
+  const d = document.createElement('div'); d.innerHTML = u.h; const el = d.firstElementChild; if (!el) return; el.classList.add('pg-under'); el.style.top = scrollY + 'px'; $app.insertBefore(el, $app.firstChild); G.U = el;
+  G.nb = { h: nb.innerHTML, c: nb.className }; nb.innerHTML = u.nb; nb.className = u.nc; document.body.classList.toggle('nb3-main', u.nc === 'main'); document.documentElement.classList.add('pg-un'); }
+function nbBk(){ const r = document.getElementById('nb3'), b = r && !r.hidden && r.querySelector('.nb3-bk'); return b && $app.querySelector(':scope > .sh:not(.cin):not(.ar-find):not(.pg-under)') && !$app.querySelector(':scope > .sh:not(.pg-under) .s-back') && !$app.querySelector(':scope > .t-top .back-btn') ? b : null; }
 const canSwipeBack = () => !!($app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back') || nbBk()) && !document.querySelector('.modal-back,.dlg-back');
-function backTarget(){ if (!$app.querySelector(':scope > .t-top .back-btn') && ($app.querySelector(':scope > .sh .s-back') || nbBk())) return { html: '', y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
+function backTarget(){ if (!$app.querySelector(':scope > .t-top .back-btn') && ($app.querySelector(':scope > .sh:not(.pg-under) .s-back') || nbBk())) return { html: '', y: 0, nostack: true }; const tp = NS.stack[NS.stack.length - 1]; if (tp) return tp; const b = $app.querySelector(':scope > .t-top .back-btn'), h = b && b.getAttribute('href'), c = h && PCACHE[h]; return { h, html: c ? (() => { const d = document.createElement('div'); d.innerHTML = shell(c.title, c.body, '', c.top, c.back); return [...d.querySelectorAll('.t-top,.t-body')].map(e => e.outerHTML).join(''); })() : '', y: 0, nostack: true }; }
 function hScrollable(el){ for (; el && el !== document.body; el = el.parentElement) { if (el.scrollWidth > el.clientWidth + 2) { const o = getComputedStyle(el).overflowX; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 document.addEventListener('touchstart', e => {
   if (e.touches.length !== 1 || CPS.drag) { G = null; return; }
@@ -9181,6 +9187,7 @@ function swipeBegin(){
   G.L.firstChild.style.transform = `translateX(${G.W * .3}px)`;
   pgBg(); $app.classList.add('pg-anim'); document.documentElement.classList.add('pg-lock');
   G.els.forEach(el => { el.style.transition = 'none'; });
+  if (!tp.html && tp.nostack) pgUnder(G, true);
 }
 document.addEventListener('touchmove', e => {
   if (!G) return;
@@ -9216,6 +9223,7 @@ function swipeEnd(cancel){
   g.L.style.transition = 'opacity .24s'; g.L.style.setProperty('--dim', go2 ? '0' : '.12');
   setTimeout(() => {
     document.documentElement.classList.remove('pg-lock');
+    pgUnder(g, false);
     if (go2) { NS.swipe = true; haptic(); const tp = g.tp; if (tp.nostack) { const b = $app.querySelector(':scope > .t-top .back-btn') || $app.querySelector(':scope > .sh .s-back') || nbBk(); if (b && tp.h && tp.h !== location.hash) location.hash = tp.h; else { NS.swipe = false; g.L.remove(); $app.classList.remove('pg-anim'); if (b) b.click(); setTimeout(() => g.els.forEach(el => { if (el.isConnected) { el.style.transition = ''; el.style.transform = ''; } }), b ? 700 : 0); } } else location.hash = tp.h; }
     else { g.L.remove(); g.els.forEach(el => { el.style.transition = ''; el.style.transform = ''; }); $app.classList.remove('pg-anim'); }
   }, 250);
@@ -9923,7 +9931,7 @@ const NB3_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 
 function nb3Lv(){ const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, n = l.n || 1, pc = n >= 60 ? 100 : l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
   return '<button class="nb3-lv" data-act="ar-lvs" data-k="isl" aria-label="مستواي"><b>المستوى ' + n + '</b><i><s style="width:' + pc + '%"></s></i></button>'; }
-function nb3Draw(){  let r = document.getElementById('nb3');
+function nb3Draw(){  let r = document.getElementById('nb3'); if (document.documentElement.classList.contains('pg-un')) return;
   const on = S.token && S.home && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
   document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; return; }
   if (!r) { r = document.createElement('div'); r.id = 'nb3'; document.body.appendChild(r); }
