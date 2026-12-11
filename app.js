@@ -8085,11 +8085,12 @@ function renderResults(){
   const cert = past && top ? '<button class="btn rs2-cert" data-act="r-cert">🏅 شهادات المراكز الأولى</button>' : '';
   const agn = past && RS.k ? '<div class="rs2-agn"><button class="agn-go" data-act="rs-agn">🔁 كرر التحدي</button><small>نفس الصف والمادة والإعدادات، يبدأ اليوم</small></div>' : '';
   const nums = any ? `<div class="rs2-nums"><div><b>${n}</b><span>طالب</span></div><div><b>${past ? rows.filter(r => r.rounds).length : played}</b><span>${past ? 'شاركوا' : 'لعبوا اليوم'}</span></div><div><b>${tr ? Math.min(100, Math.round(tc * 100 / tq)) + '%' : '—'}</b><span>إجابات صح</span></div></div>` : '';
+  const acts2 = n ? '<div class="rs2-acts"><button data-act="t-res-export">📥 تنزيل Excel</button><button data-act="r-msg-all">✉️ رسالة للصف</button></div>' : '';
   const body = chips + hero + agn + cert + nums + lhCardHtml() + ko +
     (!n ? `<div class="rs-empty">${ic('users')}<div><b>لا يوجد طلبة في هذا الصف</b></div></div>` :
      !any ? `<div class="rs-empty">${ic('clock')}<div><b>ما لعب أحد للحين</b></div></div>` : '') +
-    (n ? `<div class="rs2-list" id="r-list">${items}</div>` : '');
-  view('النتائج', body, 'home', `<button class="icon-btn" data-act="r-more" aria-label="المزيد">${ic('more')}</button>`, CL.chg && !past ? '#/t/ch/' + CL.chg : past ? '#/t/comps' : '#/t/home');
+    (n ? acts2 + `<div class="rs2-list" id="r-list">${items}</div>` : '');
+  view('النتائج', body, 'home', '', CL.chg && !past ? '#/t/ch/' + CL.chg : past ? '#/t/comps' : '#/t/home');
 }
 
 const LH_IC = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l1 4H9zM9 7h6l1.5 13h-9zM6 20h12M8.5 12h7M8 16h8M4 5.5 2 4.5M4 9 2 10M20 5.5l2-1M20 9l2 1"/></svg>';

@@ -9989,3 +9989,6 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .rs2-agn .agn-go:active{transform:translateY(3px);box-shadow:0 2px 0 #9A6206}
 .rs2-agn .agn-go:disabled{opacity:.7}
 .rs2-agn small{display:block;margin-top:10px;font-size:12.5px;opacity:.7}
+
+.rs2-acts{display:flex;gap:10px;margin:12px 0}
+.rs2-acts button{flex:1;border:1px solid var(--line);border-radius:14px;padding:11px 8px;font:700 14px Cairo,sans-serif;background:var(--card);color:inherit;cursor:pointer}
