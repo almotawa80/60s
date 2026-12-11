@@ -9981,3 +9981,5 @@ html body:not(.wide):not(#a):not(#b):not(#c) .rp3 .rp3-w b{font-size:14.5px;font
 .agn .agn-open{margin-top:14px;font-size:17px;padding:14px}
 .agn .agn-ok{font-size:44px;line-height:1}
 .agn .agn-x{position:absolute;top:10px;left:12px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#A9C4EE;font-size:13px;cursor:pointer}
+
+#pl-chip[hidden],#pl-gift[hidden]{display:none!important}
