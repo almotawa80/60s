@@ -3217,6 +3217,7 @@ body:not(.wide) .pg-layer.under{background:linear-gradient(180deg,var(--n0,#0610
 #app>.sh.pg-under{position:absolute!important;left:0;right:0;z-index:1!important;pointer-events:none}
 #app.pg-anim>.sh.pg-under{background:none!important;box-shadow:none!important;will-change:auto!important}
 html.pg-un #nb3,html.pg-un #nb3>*{z-index:1!important}
+html body #app.pg-anim>.sh:not(.pg-under) .icon-btn.s-back:not(#a):not(#b):not(#c):not(#d){opacity:0!important;transition:none!important}
 html body:not(.wide) .pg-layer .pg-in{background:transparent!important}
 .sp-pill[hidden]{display:none!important}
 body:not(.wide) .s-nav .nav-sq{transform:translateZ(0);-webkit-backface-visibility:hidden}
