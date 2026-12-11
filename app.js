@@ -4016,7 +4016,7 @@ async function againCard(classes, active){
     `<div class="agn-2"><a href="#/t/results/${first.class_id}/${first.id}">النتائج</a><button data-act="agn-edit">غيّر الإعدادات</button></div></div>`; }
 ACTS['agn-x'] = () => { if (!AGN.g) return; const h = agnHid(); h.push(AGN.g); LS.set('mc_agx', JSON.stringify(h.slice(-30))); const e = document.querySelector('.agn'); if (e) e.remove(); };
 ACTS['agn-edit'] = async () => { const k = AGN.rows[0]; if (!k) return; RS.k = k; await ACTS['r-again'](); };
-ACTS['agn-go'] = async t => { const rows = AGN.rows; if (!rows.length || t.disabled) return; t.disabled = true; t.textContent = 'لحظة…';
+ACTS['agn-go'] = async t => { const rows = AGN.rows; if (!rows.length || t.disabled) return; t.disabled = true; if (t.classList.contains('agn-go')) t.textContent = 'لحظة…'; else { t.dataset.h = t.innerHTML; t.innerHTML = '<span>⏳</span>لحظة…'; }
   try {
     const today = todayKW(), gid = crypto.randomUUID(), cls = rows.map(c => c.class_id);
     const chk = await sb.from('competitions').select('id').in('class_id', cls).eq('status', 'active'); if (chk.error) throw chk.error;
@@ -4034,7 +4034,7 @@ ACTS['agn-go'] = async t => { const rows = AGN.rows; if (!rows.length || t.disab
       (sent ? '<div class="agn-win agn-msg">وصلت رسالة للطلاب: «تحدي جديد بدأ، العب جولتك»</div>' : '') + `<a class="agn-open" href="#/t/ch/${gid}">افتح التحدي</a>`;
     if (!card) { toast('✅ بدأ التحدي الجديد'); go('#/t/ch/' + gid); }
     AGN.rows = []; AGN.g = null;
-  } catch(e){ toast(errMsg(e)); t.disabled = false; t.textContent = '🔁 كرر التحدي'; } };
+  } catch(e){ toast(errMsg(e)); t.disabled = false; if (t.classList.contains('agn-go')) t.textContent = '🔁 كرر التحدي'; else t.innerHTML = t.dataset.h || t.innerHTML; } };
 ACTS['rs-agn'] = async t => { const k = RS.k; if (!k || t.disabled) return; const r = k.group_id ? await sb.from('competitions').select('*').eq('group_id', k.group_id) : { data: [k] }; AGN.rows = (r.data && r.data.length ? r.data : [k]); AGN.g = k.group_id || k.id; return ACTS['agn-go'](t); };
 async function tHome(){ CL.chFrom = null;
   const gaP = rpc('live_t_active').catch(() => null);
@@ -8083,9 +8083,9 @@ function renderResults(){
     <div class="rs2-s">${esc(RS.name)}${k.start_date ? ' · ' + esc(fmtDate(k.start_date)) + ' ← ' + esc(fmtDate(k.end_date)) : ''}${past ? ' · انتهى' : ''}</div>
     ${top ? `<div class="rs2-win">🏆 <b>${esc(top.name)}</b><span>${top.pts} نقطة</span></div>` : ''}${pzLine(k.prizes, 'rs2-pz')}</div>`;
   const cert = past && top ? '<button class="btn rs2-cert" data-act="r-cert">🏅 شهادات المراكز الأولى</button>' : '';
-  const agn = past && RS.k ? '<div class="rs2-agn"><button class="agn-go" data-act="rs-agn">🔁 كرر التحدي</button><small>نفس الصف والمادة والإعدادات، يبدأ اليوم</small></div>' : '';
+  const agn = '';
   const nums = any ? `<div class="rs2-nums"><div><b>${n}</b><span>طالب</span></div><div><b>${past ? rows.filter(r => r.rounds).length : played}</b><span>${past ? 'شاركوا' : 'لعبوا اليوم'}</span></div><div><b>${tr ? Math.min(100, Math.round(tc * 100 / tq)) + '%' : '—'}</b><span>إجابات صح</span></div></div>` : '';
-  const acts2 = n ? '<div class="rs2-acts"><button data-act="t-res-export">📥 تنزيل Excel</button><button data-act="r-msg-all">✉️ رسالة للصف</button></div>' : '';
+  const acts2 = n ? '<div class="rs2-acts">' + (past && RS.k ? '<button class="gold" data-act="rs-agn"><span>🔁</span>كرر التحدي</button>' : '') + '<button data-act="t-res-export"><span>📥</span>تنزيل Excel</button><button data-act="r-msg-all"><span>✉️</span>رسالة للصف</button></div>' : '';
   const body = chips + hero + agn + cert + nums + lhCardHtml() + ko +
     (!n ? `<div class="rs-empty">${ic('users')}<div><b>لا يوجد طلبة في هذا الصف</b></div></div>` :
      !any ? `<div class="rs-empty">${ic('clock')}<div><b>ما لعب أحد للحين</b></div></div>` : '') +
