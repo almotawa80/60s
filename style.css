@@ -3209,7 +3209,7 @@ body.wide.dark .hc-ring>div{background:none;position:relative}
 .s-prof-pg{margin-top:12px}
 html body:not(.wide) .sh.pvx .s-prof-pg .sp-rows{-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);}
 html body:not(.wide) .sh.pvx .s-prof-pg .code-pill{background:rgba(255,255,255,.1)!important;border:0!important}
-#app.pg-anim>.sh.s-tabpg{z-index:2;background:#000;will-change:transform;box-shadow:0 0 24px rgba(0,0,0,.5)}
+#app.pg-anim>.sh.s-tabpg{z-index:2;background:linear-gradient(180deg,var(--n0,#040B2C) 0%,var(--n1,#0A1F5C) 55%,var(--n2,#123A82) 100%) 0 0/100% 100vh no-repeat,var(--n2,#123A82);will-change:transform;box-shadow:0 0 24px rgba(3,10,35,.5)}
 .pg-layer .sh.s-tabpg{min-height:100vh}
 .sp-pill[hidden]{display:none!important}
 body:not(.wide) .s-nav .nav-sq{transform:translateZ(0);-webkit-backface-visibility:hidden}
