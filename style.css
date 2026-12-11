@@ -4366,8 +4366,8 @@ html body .cg-sw .sw-main.cg-r{background:linear-gradient(180deg,rgba(200,16,46,
 .cg-sw .cg-r::after{display:block}
 .cg-sw:last-child .cg-r::after{display:none}
 
-.h-hist{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:22px;background:#1d1417;color:#ff7a8f;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
-.h-hist svg{width:18px;height:18px}
+.h-hist{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;flex:none;box-sizing:border-box;background:#1d1417;color:#ff7a8f;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap}
+.h-hist svg{width:20px;height:20px}
 
 html body .cg-sw .sw-act{padding:0 14px!important}
 html body .cg-sw .sw-act button{justify-content:center;gap:3px!important;font-size:11.5px}
@@ -4377,7 +4377,7 @@ html body .cg-sw .sw-act button i .ico{width:17px;height:17px}
 
 html body .t-top .t-bell,html body .t-top .icon-btn,html body.wide .t-top .icon-btn,html body.wide.dark .t-top .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:50%;background:#24141a;color:#fff;box-shadow:none}
 html body .t-top .t-bell .ico,html body .t-top .icon-btn .ico{width:22px;height:22px}
-html body .t-top .t-av .avatar,html body .t-top .t-av .t-av-img{width:44px;height:44px}
+html body .t-top .t-av .avatar,html body .t-top .t-av .t-av-img{width:44px;height:44px;font-size:18px;font-weight:700}
 html body .t-top .h-hist{background:#24141a;color:#fff}
 html body .t-top .h-hist svg{color:#ff7a8f}
 
@@ -5505,7 +5505,8 @@ html body.wide.dark:not(#a):not(#b) .nw-dots i{background:var(--n1)!important;bo
 
 html body.wide.dark:not(#a):not(#b) .sj-tabs button.on{background:var(--n1)!important}
 html body.wide.dark:not(#a):not(#b) .t-top .t-bell,html body.wide.dark:not(#a):not(#b) .t-top .icon-btn{background:rgba(16,40,62,.85)!important;border:1px solid var(--n3)!important;color:#F4F7FA}
-html body.wide.dark:not(#a):not(#b) .t-av{box-shadow:none!important;border:1px solid var(--tl)}
+html body.wide.dark:not(#a):not(#b) .t-av{box-shadow:none!important;border:1px solid var(--n3)}
+html body.wide.dark:not(#a):not(#b) .t-top .t-av .avatar,html body.wide.dark:not(#a):not(#b) .t-top .t-av .t-av-img{width:42px;height:42px}
 html body.wide.dark:not(#a):not(#b) .hv button{background:rgba(16,40,62,.85);border:1px solid var(--n3)}
 html body.wide.dark:not(#a):not(#b) .hv button.on{background:var(--n1);box-shadow:inset 0 0 0 1.5px var(--tl)}
 html body.wide.dark:not(#a):not(#b) .modal{background:linear-gradient(180deg,color-mix(in srgb,var(--n1) 94%,transparent),color-mix(in srgb,var(--n0) 96%,transparent))!important;}
@@ -5536,7 +5537,7 @@ html body.wide.dark:not(#a):not(#b) .t-nav a img:not(.nav-sq){filter:hue-rotate(
 html body.wide.dark:not(#a):not(#b) .ap-fs a,html body.wide.dark:not(#a):not(#b) .set-row .lnk,html body.wide.dark:not(#a):not(#b) .t-body .grow+a{color:var(--tl)!important}
 
 html body.wide.dark:not(#a):not(#b){--muted:#B9CDDB;--line:var(--n4);background:linear-gradient(180deg,var(--n0) 0%,var(--n1) 55%,var(--n2) 100%) fixed!important}
-html body.wide.dark:not(#a):not(#b) .h-nb,html body.wide.dark:not(#a):not(#b) .hc,html body.wide.dark:not(#a):not(#b) .ch-hero,html body.wide.dark:not(#a):not(#b) .cp-code,html body.wide.dark:not(#a):not(#b) .cp-tile,html body.wide.dark:not(#a):not(#b) .nw-tile,html body.wide.dark:not(#a):not(#b) .set-profile,html body.wide.dark:not(#a):not(#b) .ch-a,html body.wide.dark:not(#a):not(#b) .ch-b,html body.wide.dark:not(#a):not(#b) .ch-join,html body.wide.dark:not(#a):not(#b) .ch-ml,html body.wide.dark:not(#a):not(#b) .cp-row,html body.wide.dark:not(#a):not(#b) .stp,html body.wide.dark:not(#a):not(#b) .card,html body.wide.dark:not(#a):not(#b) .set-grp,html body.wide.dark:not(#a):not(#b) .t-nav,html body.wide.dark:not(#a):not(#b) .hv button,html body.wide.dark:not(#a):not(#b) .t-top .t-bell{border-color:var(--n4)!important}
+html body.wide.dark:not(#a):not(#b) .h-nb,html body.wide.dark:not(#a):not(#b) .hc,html body.wide.dark:not(#a):not(#b) .ch-hero,html body.wide.dark:not(#a):not(#b) .cp-code,html body.wide.dark:not(#a):not(#b) .cp-tile,html body.wide.dark:not(#a):not(#b) .nw-tile,html body.wide.dark:not(#a):not(#b) .set-profile,html body.wide.dark:not(#a):not(#b) .ch-a,html body.wide.dark:not(#a):not(#b) .ch-b,html body.wide.dark:not(#a):not(#b) .ch-join,html body.wide.dark:not(#a):not(#b) .ch-ml,html body.wide.dark:not(#a):not(#b) .cp-row,html body.wide.dark:not(#a):not(#b) .stp,html body.wide.dark:not(#a):not(#b) .card,html body.wide.dark:not(#a):not(#b) .set-grp,html body.wide.dark:not(#a):not(#b) .t-nav,html body.wide.dark:not(#a):not(#b) .hv button,html body.wide.dark:not(#a):not(#b) .t-top .t-bell,html body.wide.dark:not(#a):not(#b) .t-top .h-hist,html body.wide.dark:not(#a):not(#b) .t-top .t-av{border-color:var(--n4)!important}
 html body.wide.dark:not(#a):not(#b) .t-nav a{font-size:13px!important;font-weight:600!important;color:#B9CDDB!important}
 html body.wide.dark:not(#a):not(#b) .t-nav a.on{background:#193E50!important;color:var(--tl)!important}
 html body.wide.dark:not(#a):not(#b) .t-nav .lens{background:#193E50!important;box-shadow:none!important}
@@ -8698,6 +8699,7 @@ html.t-royal body.wide.dark:not(#a):not(#b) .h-nb,html.t-royal body.wide.dark:no
 html.t-royal body.wide.dark:not(#a):not(#b) .t-top .t-bell,html.t-royal body.wide.dark:not(#a):not(#b) .t-top .icon-btn{background:rgba(14,34,86,.85)!important;color:#F4F6FA}
 html.t-royal body.wide.dark:not(#a):not(#b) .hv button{background:rgba(14,34,86,.85)}
 html.t-royal body.wide.dark:not(#a):not(#b) .h-hist{background:rgba(14,34,86,.85)!important;color:#F4F6FA}
+html.t-royal body.wide.dark:not(#a):not(#b) .t-top .h-hist svg{color:#F4F6FA}
 html.t-royal body.wide.dark:not(#a):not(#b) .ch-rem{background:#2766C6!important;box-shadow:0 5px 0 #0C2862!important}
 html.t-royal body.wide.dark:not(#a):not(#b) .ch-sendbar .btn{background:#2766C6!important}
 html.t-royal body.wide.dark:not(#a):not(#b) .avatar,html.t-royal body.wide.dark:not(#a):not(#b) .t-av-img{color:#F4F6FA!important}

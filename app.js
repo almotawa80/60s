@@ -4019,7 +4019,7 @@ async function tHome(){ CL.chFrom = null;
   if (classes.length && !(NBC.k === nbKey && Date.now() - NBC.t < 600000)) noBankNote(classes).then(v => { const sl = document.getElementById('nb-slot'); if (sl) sl.innerHTML = v; });
   let lvNote = ''; try { const ga = classes.length ? await gaP : null; if (ga) { const gc = classes.find(x => x.id === ga.class_id); if (gc) lvNote = `<button class="lv-card" data-act="lv-resume" data-id="${ga.id}" data-c="${gc.id}"><span>🔴</span><div><b>لعبة شغالة في ${esc(gc.name)}</b><small>ارجع لها</small></div><i>‹</i></button>`; } } catch(e){}
   let stp = ''; try { stp = await stepsCard(classes, cp.data, res); } catch(e){}
-  view('الرئيسية', obCard + lvNote + stp + '<div id="lh-home">' + (LHH.k === nbKey ? LHH.v : '') + '</div>' + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>السابقة</a>` : '');
+  view('الرئيسية', obCard + lvNote + stp + '<div id="lh-home">' + (LHH.k === nbKey ? LHH.v : '') + '</div>' + nbNote + html, 'home', hasPast ? `<a class="h-hist" href="#/t/comps" aria-label="التحديات السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></a>` : '');
   LHH.cls = classes; lhHome(order.map(g => groups[g][0]).filter(c => !c.paused_at && (c.curriculum_id || (c.curricula || []).length)), nbKey);
   if (cp.data.length && (!CL.ts || Date.now() - CL.ts > 600000)) setTimeout(() => tClasses(true).catch(() => {}), 300);
 }
@@ -8725,7 +8725,7 @@ async function autoPraise(classId, compId, rows){
 }
 
 function avatarHtml(cls){
-  const ini = (T.name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(' ');
+  const ini = (T.name || '?').trim().charAt(0);
   return T.avatar ? `<img class="avatar av-img ${cls || ''}" src="${T.avatar}" alt="">` : `<div class="avatar ${cls || ''}">${esc(ini)}</div>`;
 }
 ACTS['st-profile'] = () => go('#/t/account');
