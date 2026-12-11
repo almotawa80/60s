@@ -16,7 +16,7 @@ async function clearPopups(page) {
   for (let i = 0; i < 6; i++) {
     await page.evaluate(() => document.querySelectorAll('.bg2-win').forEach(e => (e.closest('.bg2-back') || e).remove()));
     const first = page.locator('.av2-first');
-    if (await first.count()) { await first.locator('.s-avg button').nth(2).click(); await first.locator('[data-act="s-avs"]').click(); await page.waitForTimeout(800); continue; }
+    if (await first.count()) { await first.locator('button.avt[data-act="s-avs"]').nth(2).click(); await page.waitForTimeout(800); if (await first.count()) await page.evaluate(() => document.querySelectorAll('.modal-back').forEach(e => e.remove())); continue; }
     const back = page.locator('.modal-back');
     if (!(await back.count())) return;
     const x = back.locator('[data-act="close-modal"]').first();
