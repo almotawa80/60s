@@ -10192,7 +10192,7 @@ html body.wide .t-title{height:60px;line-height:60px;margin:-8px 0}
 html body:not(#a):not(#b) .ch-days{justify-content:flex-start;max-width:100%;min-width:0;box-sizing:border-box}.ch-days>:first-child{margin-inline-start:auto}.ch-days>:last-child{margin-inline-end:auto}
 html body:not(#a):not(#b) .sm-pen{top:6px;left:12px}
 html body .so .so-g12 .so-t.on .avi.avn{box-shadow:0 0 0 3px #fff,0 0 18px var(--tl,#39C7CF)!important;transform:scale(1.06)}
-@media (max-width:520px){html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z):not(:has(#mg)) .ar-hp:has(>:nth-child(5)){bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important;gap:6px!important;max-width:calc(100vw - 16px)}html body .play.pv.pvx.ar-round .ar-hp:has(>:nth-child(5)) button{width:62px!important;flex:0 1 62px;min-width:0}}
+@media (max-width:520px){html body .play.pv.pvx.ar-round.ar-round:not(#y):not(#z):not(:has(#mg)) .ar-hp:has(>:nth-child(4)){bottom:calc(env(safe-area-inset-bottom,0px) + 74px)!important;gap:6px!important;max-width:calc(100vw - 16px)}html body .play.pv.pvx.ar-round .ar-hp:has(>:nth-child(4)) button{width:62px!important;flex:0 1 62px;min-width:0}}
 .ar-more{position:fixed;left:max(14px,calc(50vw - 266px));bottom:calc(env(safe-area-inset-bottom,0px) + 178px);z-index:7;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(14,36,86,.92);color:#F5C542;border:1px solid rgba(245,197,66,.55);box-shadow:0 6px 18px rgba(0,0,0,.45);animation:arMore 1.4s ease-in-out infinite}
 .ar-more svg{width:22px;height:22px}
 @keyframes arMore{0%,100%{translate:0 0}50%{translate:0 5px}}
