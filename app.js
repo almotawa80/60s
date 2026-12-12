@@ -9696,10 +9696,10 @@ async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.stk = tk; SP.toBot
   if (!r) { try { const x = await rpc('kw_leave', { p_token: S.token }); if (x && x.run) r = x; } catch(e){} }
   SP.seek = 0; if (AR.gen !== g) return;
   if (!r) { const ho = spHost(), w = document.getElementById('sp-who'), n = document.getElementById('sp-skn'), h = document.getElementById('sp-skh'), p = document.getElementById('sp-skp'), bb = document.getElementById('sp-skb');
-    if (w) { w.innerHTML = '<img src="' + ho[1] + '" alt="">'; w.classList.add('in'); } if (n) n.textContent = ho[0]; if (h) h.textContent = 'تلعب مع ' + ho[0]; if (p) p.textContent = ''; if (bb) bb.hidden = true; ov.classList.add('found');
+    if (w) { w.innerHTML = '<img src="' + ho[1] + '" alt="">'; w.classList.add('in'); } if (n) n.textContent = ho[0]; if (h) h.textContent = 'تلعب مع ' + ho[0]; if (p) p.style.visibility = 'hidden'; if (bb) bb.hidden = true; ov.classList.add('found');
     kwFly(w, document.getElementById('sp-pot'), 6); await gdSleep(1050); if (AR.gen !== g) return; potLock(prize); await gdSleep(650); if (AR.gen !== g) return; }
   if (r) { const w = document.getElementById('sp-who'), n = document.getElementById('sp-skn'), h = document.getElementById('sp-skh'), p = document.getElementById('sp-skp'), bb = document.getElementById('sp-skb');
-    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('in'); } if (n) n.textContent = (r.opp && r.opp.n) || 'خصمك'; if (h) h.textContent = 'لقينا خصمك!'; if (p) p.textContent = ''; if (bb) bb.hidden = true;
+    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('in'); } if (n) n.textContent = (r.opp && r.opp.n) || 'خصمك'; if (h) h.textContent = 'لقينا خصمك!'; if (p) p.style.visibility = 'hidden'; if (bb) bb.hidden = true;
     ov.classList.add('found'); try { FX.tick(); } catch(e){} kwFly(w, document.getElementById('sp-pot'), 6); await gdSleep(1050); if (AR.gen !== g) return; potLock(prize); await gdSleep(650); if (AR.gen !== g) return; }
   return r || null; }
 ACTS['sp-bot'] = () => { SP.toBot = true; const b = document.getElementById('sp-skb'); if (b) b.disabled = true; };

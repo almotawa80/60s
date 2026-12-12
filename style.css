@@ -10187,8 +10187,8 @@ html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .play.pv.pvx.ar-round,
 }
 html body:not(#a):not(#b) .rs3-art{width:min(72vw,270px,28vh)}
 html body.wide .t-title{height:60px;line-height:60px;margin:-8px 0}
-/* seek screen keeps the same height while the bot button and the countdown line come and go (Khalid 2026-12-12: avatars jumped) */
-.sp-skb[hidden]{display:block!important;visibility:hidden;pointer-events:none}.sp-skw .sub{min-height:1.6em}
+/* seek screen keeps the same height while the bot button comes and goes (Khalid 2026-12-12: avatars jumped); the countdown line is hidden with visibility in kwSeek */
+.sp-skb[hidden]{display:block!important;visibility:hidden;pointer-events:none}
 html body:not(#a):not(#b) .ch-days{justify-content:flex-start;max-width:100%;min-width:0;box-sizing:border-box}.ch-days>:first-child{margin-inline-start:auto}.ch-days>:last-child{margin-inline-end:auto}
 html body:not(#a):not(#b) .sm-pen{top:6px;left:12px}
 html body .so .so-g12 .so-t.on .avi.avn{box-shadow:0 0 0 3px #fff,0 0 18px var(--tl,#39C7CF)!important;transform:scale(1.06)}
