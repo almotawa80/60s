@@ -2315,8 +2315,8 @@ const FX = (() => {
   }
   const vib = p => { try {
     const H = isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-    /* app: correct = success buzz, wrong = error buzz (stronger than single impacts, which Khalid could not feel 2026-12-12) */
-    if (H) { const t = Array.isArray(p) ? (p[0] >= 100 ? 'ERROR' : 'WARNING') : p === 25 ? 'SUCCESS' : p === 40 ? 'ERROR' : null; const pr = t ? H.notification({ type: t }) : H.impact({ style: 'HEAVY' }); if (pr && pr.catch) pr.catch(() => {}); return; }
+    /* app: heavy tap, then success/error buzz (single impacts were too faint, Khalid 2026-12-12) */
+    if (H) { const t = Array.isArray(p) ? (p[0] >= 100 ? 'ERROR' : 'WARNING') : p === 25 ? 'SUCCESS' : p === 40 ? 'ERROR' : null; const q = x => { if (x && x.catch) x.catch(() => {}); }; q(H.impact({ style: 'HEAVY' })); if (t) setTimeout(() => q(H.notification({ type: t })), 90); return; }
     navigator.vibrate && navigator.vibrate(p); } catch(e){} };
   const layer = () => { let l = document.getElementById('fx'); if (!l) { l = document.createElement('div'); l.id = 'fx'; document.body.appendChild(l); } return l; };
   function burst(x, y, colors, n, spread){
