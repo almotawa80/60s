@@ -498,7 +498,7 @@ const hsLine = t => '<div class="hs-line"><img class="hs-av" src="' + HS_IMG + '
 function hostWel(){ const h = S.home, c = h && h.competition; if (S.demo || !c || !c.id || S.tab !== 'home' || h.phase !== 'points' || h.played_today || h.in_progress_attempt) return;
   const k = 'mc_hw_' + c.id + '_' + (h.student.id || S.token.slice(0, 12)); if (LS.get(k)) return; LS.set(k, '1');
   const t = (S.prefs && S.prefs.teacher) || {}, tf = tchF(), sf = h.student.gender === 'f', nm = String(h.student.name || '').split(' ')[0];
-  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name ? (tt || (tf ? 'أستاذة' : 'أستاذ')) + ' <bdi>' + esc(String(t.name).trim().split(/\s+/)[0]) + '</bdi>' : (tf ? 'معلمتك' : 'معلمك');
+  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name ? (tt || (tf ? 'أستاذة' : 'أستاذ')) + ' <bdi>' + esc(String(t.name).trim().replace(/^(أ|ا|د)\.\s*/, '').split(/\s+/)[0]) + '</bdi>' : (tf ? 'معلمتك' : 'معلمك');
   const dd = c.start_date && c.points_end_date ? Math.round((new Date(c.points_end_date) - new Date(c.start_date)) / 864e5) + 1 : 0;
   const pz = (c.prizes || [])[0];
   popQ(1, () => { const m = modal('<div class="hw"><div class="hw-r"><img class="hs-av hw-av" src="' + HS_IMG + '" alt=""><div><p class="hw-n">شيخ النواخذة، مضيف التحدي</p><div class="hs-say">هلا <b>' + esc(nm) + '</b> 👋 ' + who + ' ' + (tf ? 'مجهزة' : 'مجهز') + ' لك ' + esc(c.title || 'تحدي') + '. كل يوم جولة وحدة، ' + (sf ? 'جاهزة' : 'جاهز') + '؟</div></div></div>' +
@@ -536,7 +536,7 @@ function renderHomeP(){
     '</div>' + sNav('home'));
   startCountdown();
   if (!S.demo) { loadDaily(); subjLoad(); avFirst(); lhStudent(); }
-  if (h.played_today && !S.demo && pushBtn() && !LS.get('mc_push_ask')) { LS.set('mc_push_ask', '1'); popQ(3, () => modal('<div class="s-avs center"><div class="lvl-up">🔔</div><h3>تبي نذكّرك؟</h3><p class="sub">نرسل لك تذكير وحد باليوم إذا ما لعبت، ورسائل معلمك توصلك على طول. وما فيه شي بالليل.</p><button class="btn" data-act="s-push">فعّل الإشعارات</button><button class="btn soft" data-act="close-modal">مو الحين</button></div>').classList.add('mid')); }
+  if (h.played_today && !S.demo && pushBtn() && !LS.get('mc_push_ask')) { LS.set('mc_push_ask', '1'); popQ(3, () => modal('<div class="s-avs center"><div class="lvl-up">🔔</div><h3>تبي نذكّرك؟</h3><p class="sub">نرسل لك تذكير واحد باليوم إذا ما لعبت، ورسائل معلمك توصلك على طول. وما فيه شي بالليل.</p><button class="btn" data-act="s-push">فعّل الإشعارات</button><button class="btn soft" data-act="close-modal">مو الحين</button></div>').classList.add('mid')); }
   rtStu(); appAsk();
   if (!h.played_today && h.rank > 1 && h.gap > 0 && !S.demo) rpc('class_leaderboard', { p_token: S.token }).then(lb => {
     const rows = Array.isArray(lb) ? lb : (lb && lb.rows) || [], me = rows.find(r => r.is_me), above = me && rows.filter(r => r.rank < me.rank).sort((a, b) => b.rank - a.rank)[0];
@@ -654,7 +654,7 @@ ACTS['s-push'] = async t => {
     catch(e){ t.disabled = false; toast('ما قدرنا نفعّل التذكير، جرّب بعدين'); }
     return; }
   if (isApp()) return toast('حدّث التطبيق عشان تفعّل الإشعارات');
-  if (isIOS() && !isStandalone()) return modal('<div class="s-avs"><h3>🔔 عشان يوصلك التذكير</h3><p class="sub">على الآيفون لازم تضيف التطبيق للشاشة الرئيسية أول:</p><ol class="push-steps"><li>اضغط زر المشاركة <b>⬆︎</b> تحت</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح التطبيق من الأيقونة، واضغط «ذكّرني» مرة ثانية</li></ol><button class="btn" data-act="close-modal">تمام</button></div>');
+  if (isIOS() && !isStandalone()) return modal('<div class="s-avs"><h3>🔔 عشان يوصلك التذكير</h3><p class="sub">على الآيفون لازم تضيف التطبيق للشاشة الرئيسية أول:</p><ol class="push-steps"><li>اضغط زر المشاركة <b>⬆︎</b> تحت</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح التطبيق من الأيقونة، واضغط «فعّل الإشعارات» مرة ثانية</li></ol><button class="btn" data-act="close-modal">تمام</button></div>');
   if (!('PushManager' in window) || !window.Notification) return toast('جهازك ما يدعم التذكير');
   t.disabled = true;
   try {
@@ -1361,10 +1361,10 @@ function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), lis
   arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck(w.k); lkWxCheck(w, p, list); }
 
 function arBossBtn(w, p){ if (!p || !p.done || !AR_HOST[w.k]) return ''; const b = ((AR.h || {}).boss || {})[w.k] || {};
-  return '<button class="ar-boss' + (b.today ? ' off' : '') + (b.won ? ' won' : '') + '" data-act="ar-boss" data-w="' + esc(w.k) + '"><span class="bi">' + (b.won ? '🏅' : '👑') + '</span><span><b>' + (b.today ? esc(arShort(AR_HOST[w.k][0])) + ' ينتظرك بكرة' : b.won ? 'واجه ' + esc(arShort(AR_HOST[w.k][0])) + ' مرة ثانية' : 'المواجهة الأخيرة مع ' + esc(arShort(AR_HOST[w.k][0]))) + '</b><small>' + (b.today ? 'جولة وحدة كل يوم' : '٥ أسئلة تصعب · ٤ صح تفوز بـ ١٠٠ نقطة') + '</small></span></button>'; }
+  return '<button class="ar-boss' + (b.today ? ' off' : '') + (b.won ? ' won' : '') + '" data-act="ar-boss" data-w="' + esc(w.k) + '"><span class="bi">' + (b.won ? '🏅' : '👑') + '</span><span><b>' + (b.today ? esc(arShort(AR_HOST[w.k][0])) + ' ينتظرك بكرة' : b.won ? 'واجه ' + esc(arShort(AR_HOST[w.k][0])) + ' مرة ثانية' : 'المواجهة الأخيرة مع ' + esc(arShort(AR_HOST[w.k][0]))) + '</b><small>' + (b.today ? 'جولة وحدة كل يوم' : '5 أسئلة تصعب · 4 صح تفوز بـ 100 نقطة') + '</small></span></button>'; }
 ACTS['ar-boss'] = t => { const k = t.dataset.w, b = ((AR.h || {}).boss || {})[k] || {}; if (b.today) return toast('لعبت المواجهة اليوم، ارجع بكرة 👑'); const H = psHost(k);
   modal('<div class="ar-bossm"><img src="' + H.img + '" alt=""><h3>👑 المواجهة الأخيرة</h3><p class="ps-say"><span>' + esc('خلّصت جزر ' + (WT_NAME[k] || '') + '! الحين أنا خصمك، خلنا نشوف') + '</span></p>' +
-    '<ul><li>٥ أسئلة من كل الجزر، كل سؤال أصعب</li><li>جاوب ٤ صح وتفوز</li><li>الفوز: لقب «' + esc(WT1H[k] || '') + '» + ١٠٠ نقطة</li><li>مرة وحدة في اليوم</li></ul>' +
+    '<ul><li>5 أسئلة من كل الجزر، كل سؤال أصعب</li><li>جاوب 4 صح وتفوز</li><li>الفوز: لقب «' + esc(WT1H[k] || '') + '» + 100 نقطة</li><li>مرة وحدة في اليوم</li></ul>' +
     '<button class="btn" data-act="ar-boss-go" data-w="' + esc(k) + '">يلا نبدأ</button><button class="ar-back" data-act="close-modal">مو الحين</button></div>'); };
 ACTS['ar-boss-go'] = async t => { if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, k = t.dataset.w; AR.lastS = k + ':boss'; stopTimer(); closeModals();
   try { const x = await rpc('arena_boss_start', { p_token: S.token, p_w: k }); if (AR.gen !== g) return; haptic();
@@ -1944,7 +1944,7 @@ function arResult(sm){ if (sm && !sm.prac) rtCount();
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   document.body.classList.remove('ar-lock');
   $app.innerHTML = '<div class="sh pvx ar-res ar-res2">' + arTugHtml() +   (hero && '') +
-    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت ' + esc(WT1H[r.opp.hk] || '') + '!' : esc(WT1H[r.opp.hk] || '') + ' فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من ٥، تحتاج ٤. ارجع بكرة') + '</small></div>' : '') +
+    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت ' + esc(WT1H[r.opp.hk] || '') + '!' : esc(WT1H[r.opp.hk] || '') + ' فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من 5، تحتاج 4. ارجع بكرة') + '</small></div>' : '') +
     '<p class="ps-say"><img src="' + psHost(arHostK(AR.lastS)).img + '" alt=""><span>' + esc(r.opp && r.opp.boss ? (sm.result === 'win' ? 'غلبتني! أقرّ لك بالفوز، ومن اليوم أنت «' + (WT1H[r.opp.hk] || '') + '» 🎖' : 'قربت، أنتظرك بكرة') : psPick(PS_RES[sm.result] || PS_RES.lose)) + '</span></p>' + (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + (r.opp && r.opp.boss ? (sm.result === 'win' ? 'فوز المواجهة' : 'المواجهة') : { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result]) + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
@@ -9839,7 +9839,7 @@ ACTS['gd-c'] = async b => { if (GD.busy || GD.asking || GD.who !== 1 || GD.done)
   try { for (let k = 0; ; k++) { try { q = await rpcT(GD.live ? 'kw_lpick' : 'kw_grid_pick', GD.live ? { p_token: S.token, p_run: GD.run, p_cell: i } : { p_token: S.token, p_run: GD.run, p_cell: i }, 6000); break; } catch(e2){ if (k >= 2 || !/timeout|fetch|network|load/i.test((e2 && e2.message) || '')) throw e2; } }   } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); if (/picked/.test((e && e.message) || '')) return gdAnswer(-1);   return toast('النت ضعيف… اضغط المربع مرة ثانية'); }
   if (q && q.late) { GD.busy = false; GD.pick = -1; return gdApply(q.st, GD.g); }
   gdShowQ(q); };
-function gdShowQ(q, el){ const ov = document.getElementById('sp-ov'); if (!ov || !q) return; ov.classList.add('gd-ask'); gdTurn(GD.auto ? 'ما اخترت… اخترنا لك مربع، جاوب!' : 'جاوب وخذ المربع'); GD.auto = 0;
+function gdShowQ(q, el){ { const y = document.querySelector('#sp-ov .gd-yt'); if (y) y.remove(); } const ov = document.getElementById('sp-ov'); if (!ov || !q) return; ov.classList.add('gd-ask'); gdTurn(GD.auto ? 'ما اخترت… اخترنا لك مربع، جاوب!' : 'جاوب وخذ المربع'); GD.auto = 0;
   document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
   GD.busy = false; GD.asking = true; GD.run0 = performance.now() - (+el || 0) * 1000; GD.ver = (GD.ver || 0) + 1; gdClk(); }
 ACTS['gd-a'] = b => { if (!GD.asking || GD.busy) return; gdAnswer(+b.dataset.n); };
