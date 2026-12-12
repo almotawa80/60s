@@ -6279,8 +6279,17 @@ html body .play.pv.pvx.ar-round.ar-round .pv-panel:has(> #mg) > .qbox{min-height
 
 html body .ar-round .ar-qimg{height:min(16dvh,140px);width:auto;object-fit:contain}
 
-@keyframes arJfIn{from{opacity:0}to{opacity:1}}
-html body .play.pv.pvx.ar-round .pv-panel,html body .play.pv.pvx.ar-round .opts .opt{animation-name:arJfIn}
+/* motion #1 (Khalid 2026-12-12): each question slides in from the side, then the answers rise one after another (rounds, islands) */
+@keyframes qSlide{from{opacity:0;transform:translateX(-46px)}to{opacity:1;transform:none}}
+@keyframes oRise{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+html body .play.pv.pvx.ar-round .pv-panel{animation:qSlide .38s cubic-bezier(.2,.8,.3,1) both}
+html body .play.pv.pvx.ar-round .opts .opt,.sp-ov .sp-opts button{animation:oRise .32s cubic-bezier(.2,.8,.3,1) both}
+html body .play.pv.pvx.ar-round .opts .opt:nth-child(1),.sp-ov .sp-opts button:nth-child(1){animation-delay:.18s}
+html body .play.pv.pvx.ar-round .opts .opt:nth-child(2),.sp-ov .sp-opts button:nth-child(2){animation-delay:.26s}
+html body .play.pv.pvx.ar-round .opts .opt:nth-child(3),.sp-ov .sp-opts button:nth-child(3){animation-delay:.34s}
+html body .play.pv.pvx.ar-round .opts .opt:nth-child(4),.sp-ov .sp-opts button:nth-child(4){animation-delay:.42s}
+.sp-ov .sp-q>h2,.sp-ov .sp-q>.sp-qi{animation:qSlide .38s cubic-bezier(.2,.8,.3,1) both}
+@media (prefers-reduced-motion:reduce){html body .play.pv.pvx.ar-round .pv-panel,html body .play.pv.pvx.ar-round .opts .opt,.sp-ov .sp-opts button,.sp-ov .sp-q>h2,.sp-ov .sp-q>.sp-qi{animation:none}}
 
 html body .ar-find.ar-fd #ar-fh{min-height:3.45em;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:.25em}
 

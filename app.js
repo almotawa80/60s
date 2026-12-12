@@ -1192,13 +1192,20 @@ ACTS['ar-isl'] = t => {
       if (!t.classList.contains('front')) { o.__to = j; return; }
       if (j === 3) return k3ClsGo();
       const go = document.querySelector('.ar-go.kwg');
-      if (go) ACTS['ar-play'](go);
+      if (go) islZoom(t, () => ACTS['ar-play'](go));
       return; } }
    const o = document.getElementById('ar-orb'); if (!o || !o.contains(t) || performance.now() - (o.__mv || 0) < 250) return;
   const i = [].indexOf.call(o.querySelectorAll('.ar-isl'), t); if (!t.classList.contains('front')) { o.__to = i; return; }
   if (o.classList.contains('kw') && AR.h && AR.h.lvl.n <= 60 && i > kwCur(AR.h.lvl.n)) { const pv = ipr('isl:' + KW_K[i - 1]), l = pv ? Math.max(0, pv[1] - pv[0]) : 0; return toast(pv && i === kwCur(AR.h.lvl.n) + 1 ? '🔒 جاوب صح على ' + l + ' ' + (l === 1 ? 'سؤال' : l === 2 ? 'سؤالين' : l <= 10 ? 'أسئلة' : 'سؤال') + ' بعد في ' + KW[i - 1][0] + ' وتنفتح' : '🔒 تنفتح بعد جزيرة ' + KW[i - 1][0]); }
   if (t.classList.contains('lk')) return toast('🔒 تنفتح بعد جزيرة ' + t.dataset.h);
-  const go = document.querySelector('.ar-go:not(.wd)'); if (go) ACTS['ar-play'](go); };
+  const go = document.querySelector('.ar-go:not(.wd)'); if (go) islZoom(t, () => ACTS['ar-play'](go)); };
+/* motion #1 (Khalid 2026-12-12): the tapped island grows toward the middle and fades while its sheet/round opens */
+function islZoom(t, fn){ let red = false; try { red = FX.reduce(); } catch(e){} const im = t && t.querySelector('img'); if (red || !im || !im.animate) return fn();
+  const r = im.getBoundingClientRect(); if (!r.width) return fn(); const c = im.cloneNode(); c.removeAttribute('id'); c.className = 'isl-zm';
+  c.style.cssText = 'position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;margin:0;z-index:9000;pointer-events:none;object-fit:contain';
+  document.body.appendChild(c); const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * .42 - (r.top + r.height / 2);
+  c.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx * .6 + 'px,' + dy * .6 + 'px) scale(1.7)', opacity: .9, offset: .55 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(2.4)', opacity: 0 }], { duration: 560, easing: 'cubic-bezier(.3,.6,.3,1)' }).onfinish = () => c.remove();
+  setTimeout(fn, 280); }
 function arOrb(){
   const o = document.getElementById('ar-orb'); if (!o) return;
 
