@@ -3585,19 +3585,14 @@ function rateAsk(k){
   RT.k = k; RT.s = 0; RT.c = ''; RT['a' + k] = 1;
   modal(`<div class="rt-box"><div class="rt-e">${k === 's' ? '🎮' : '👋'}</div><h3>${k === 's' ? 'عجبتك اللعبة؟' : 'شرايك في تحدي الستين؟'}</h3><p class="sub">${k === 's' ? 'قيّمها بالنجوم' : 'رأيك يساعدنا نطوّرها'}</p>
     <div class="rt-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="rt-s" data-v="${n}" aria-label="${n} نجوم">★</button>`).join('')}</div>
-    <button type="button" class="link rt-cm" data-act="rt-cm">✍️ اكتب تعليق</button><p class="rt-ct" id="rt-ct" hidden></p>
+    <textarea class="input rt-tx" id="rt-tx" maxlength="500" rows="3" hidden placeholder="${k === 's' ? 'اكتب تعليقك: شنو عجبك؟ وشنو ما عجبك؟' : 'اكتب تعليقك: شنو عجبك؟ وشنو نحسّن؟'}"></textarea>
     <div class="col"><button class="btn" id="rt-go" data-act="rt-send" disabled>إرسال</button><button class="btn ghost" data-act="rt-later">لاحقاً</button></div></div>`);
   rtMid();
 }
 const rtMid = () => { const m = [...document.querySelectorAll('.modal-back')].pop(); if (m) m.classList.add('rt-mid'); };
-ACTS['rt-s'] = t => { RT.s = +t.dataset.v; t.parentElement.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j < RT.s)); const g = document.getElementById('rt-go'); if (g) g.disabled = false; };
-ACTS['rt-cm'] = () => {
-  modal(`<div class="rt-in"><h3>اكتب تعليقك</h3><textarea class="input" id="rt-tx" maxlength="500" rows="5" placeholder="${RT.k === 's' ? 'شنو عجبك؟ وشنو ما عجبك؟' : 'شنو عجبك؟ وشنو نحسّن؟'}">${esc(RT.c)}</textarea><div class="col"><button class="btn" data-act="rt-cm-ok">تم</button></div></div>`); rtMid();
-  setTimeout(() => { const x = document.getElementById('rt-tx'); if (x) x.focus(); }, 50); };
-ACTS['rt-cm-ok'] = () => { const x = document.getElementById('rt-tx'); RT.c = x ? x.value.trim() : ''; const m = [...document.querySelectorAll('.modal-back')].pop(); if (m) m.remove();
-  const c = document.getElementById('rt-ct'); if (c) { c.hidden = !RT.c; c.textContent = '«' + RT.c + '»'; } const k = document.querySelector('.rt-cm'); if (k && RT.c) k.textContent = '✏️ عدّل التعليق'; };
+ACTS['rt-s'] = t => { RT.s = +t.dataset.v; t.parentElement.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j < RT.s)); const g = document.getElementById('rt-go'); if (g) g.disabled = false; const x = document.getElementById('rt-tx'); if (x) x.hidden = false; };
 ACTS['rt-later'] = () => { const v = LS.get(rtKey(RT.k)); LS.set(rtKey(RT.k), v ? 'done' : String(Date.now())); closeModals(); };
-ACTS['rt-send'] = async () => { if (!RT.s) return;
+ACTS['rt-send'] = async () => { if (!RT.s) return; { const x = document.getElementById('rt-tx'); RT.c = x ? x.value.trim() : ''; }
   try { await rpc(RT.k === 's' ? 'student_rate' : 'teacher_rate', RT.k === 's' ? { p_token: S.token, p_stars: RT.s, p_comment: RT.c || null } : { p_stars: RT.s, p_comment: RT.c || null }); } catch(e){}
   LS.set(rtKey(RT.k), 'done'); closeModals(); toast('شكراً 🙏'); };
 const admIsTest = t => /e2e|اختبار آلي/i.test((t.email || '') + ' ' + (t.name || ''));

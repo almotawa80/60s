@@ -3960,12 +3960,11 @@ html.pg-pin .pg-acts .t-bell,html.pg-pin .pg-acts .t-av{visibility:visible}
 .rt-stars{display:flex;justify-content:center;gap:6px;margin:16px 0 6px}
 .rt-stars button{background:none;border:0;font-size:40px;line-height:1;color:#3A3A3C;cursor:pointer;padding:2px;transition:transform .15s,color .15s}
 .rt-stars button.on{color:#FFCC00;transform:scale(1.08)}
-.rt-cm{margin:6px auto 4px;display:block;font-weight:800}
-.rt-ct{font-size:14px;color:var(--muted);margin:2px 0 8px;word-break:break-word}
-.rt-in textarea{width:100%;margin:10px 0 12px;resize:none}
-.modal-back.rt-mid{align-items:center;padding:20px}
+.rt-tx{width:100%;margin:8px 0 12px;resize:none;font-size:16px;box-sizing:border-box}
+html body .rt-tx:focus{outline:none!important;border-color:#39C7CF!important;box-shadow:0 0 0 2px rgba(57,199,207,.25)!important}
+.modal-back.rt-mid:has(.rt-tx:focus) .rt-e{display:none}
+.modal-back.rt-mid{align-items:center;padding:20px 20px calc(20px + var(--kb,0px));transition:padding-bottom .2s}
 .modal-back.rt-mid .modal{border-radius:28px;max-width:400px;padding:22px 20px 20px;margin:0}
-.rt-in h3{margin:0}
 .ad-rt-a small{display:block;margin-top:4px}
 .modal-back.rt-mid .modal::before{display:none}.modal-back.rt-mid .modal:focus{outline:none}
 
