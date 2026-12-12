@@ -3,6 +3,7 @@
 const cfg = window.APP_CONFIG;
 const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
 const $app = document.getElementById('app');
+const plS = n => '\u2066+' + n + '\u2069';
 const $toast = document.getElementById('toast');
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -269,7 +270,7 @@ ACTS['s-login'] = async () => {
   finally { S.logging = null; if (btn && document.contains(btn)) { btn.removeAttribute('aria-busy'); btn.textContent = lbl; } }
 };
 
-const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','علي','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
+const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
 const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهراء', 'الأحمدي', 'مبارك الكبير'];
 const SO = { st: 1, g: 'b', av: 'sb1', d: '', nk: '', gr: 0 };
 const SO_GR = [[6, 'سادس'], [7, 'سابع'], [8, 'ثامن'], [9, 'تاسع']];
@@ -425,7 +426,7 @@ async function appBadge(){ const B = BDG(); if (!B || !S.home || S.demo) return;
   const h = S.home, n = ((S.prefs && S.prefs.unread) || 0) + (h.phase === 'points' && !h.played_today ? 1 : 0);
   if ((await B.checkPermissions()).display !== 'granted') return;
   n ? await B.set({ count: n }) : await B.clear(); } catch(e){} }
-function bellBadge(){ appBadge(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
+function bellBadge(){ appBadge(); clsBdg(); const b = document.querySelector('.s-bell .bdg'), n = (S.prefs && S.prefs.unread) || 0; if (b) { b.textContent = n > 9 ? '9+' : n; b.style.display = n ? '' : 'none'; } }
 
 const APP_LATEST = 1;
 function appUpdCheck(){ try { const m = /Beat60sApp\/(\d+)/.exec(navigator.userAgent), n = m ? +m[1] : 0; if (!m || n >= APP_LATEST || localStorage.getItem('mc_upd_skip') === String(APP_LATEST)) return;
@@ -498,7 +499,7 @@ const hsLine = t => '<div class="hs-line"><img class="hs-av" src="' + HS_IMG + '
 function hostWel(){ const h = S.home, c = h && h.competition; if (S.demo || !c || !c.id || S.tab !== 'home' || h.phase !== 'points' || h.played_today || h.in_progress_attempt) return;
   const k = 'mc_hw_' + c.id + '_' + (h.student.id || S.token.slice(0, 12)); if (LS.get(k)) return; LS.set(k, '1');
   const t = (S.prefs && S.prefs.teacher) || {}, tf = tchF(), sf = h.student.gender === 'f', nm = String(h.student.name || '').split(' ')[0];
-  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name ? (tt || (tf ? 'أستاذة' : 'أستاذ')) + ' <bdi>' + esc(String(t.name).trim().split(/\s+/)[0]) + '</bdi>' : (tf ? 'معلمتك' : 'معلمك');
+  const tt = /^(أ|ا)\.?$/.test(String(t.title || '').trim()) ? '' : t.title, who = t.name ? (tt || (tf ? 'أستاذة' : 'أستاذ')) + ' <bdi>' + esc(String(t.name).trim().replace(/^(أ|ا|د)\.\s*/, '').split(/\s+/)[0]) + '</bdi>' : (tf ? 'معلمتك' : 'معلمك');
   const dd = c.start_date && c.points_end_date ? Math.round((new Date(c.points_end_date) - new Date(c.start_date)) / 864e5) + 1 : 0;
   const pz = (c.prizes || [])[0];
   popQ(1, () => { const m = modal('<div class="hw"><div class="hw-r"><img class="hs-av hw-av" src="' + HS_IMG + '" alt=""><div><p class="hw-n">شيخ النواخذة، مضيف التحدي</p><div class="hs-say">هلا <b>' + esc(nm) + '</b> 👋 ' + who + ' ' + (tf ? 'مجهزة' : 'مجهز') + ' لك ' + esc(c.title || 'تحدي') + '. كل يوم جولة وحدة، ' + (sf ? 'جاهزة' : 'جاهز') + '؟</div></div></div>' +
@@ -536,7 +537,7 @@ function renderHomeP(){
     '</div>' + sNav('home'));
   startCountdown();
   if (!S.demo) { loadDaily(); subjLoad(); avFirst(); lhStudent(); }
-  if (h.played_today && !S.demo && pushBtn() && !LS.get('mc_push_ask')) { LS.set('mc_push_ask', '1'); popQ(3, () => modal('<div class="s-avs center"><div class="lvl-up">🔔</div><h3>تبي نذكّرك؟</h3><p class="sub">نرسل لك تذكير وحد باليوم إذا ما لعبت، ورسائل معلمك توصلك على طول. وما فيه شي بالليل.</p><button class="btn" data-act="s-push">فعّل الإشعارات</button><button class="btn soft" data-act="close-modal">مو الحين</button></div>').classList.add('mid')); }
+  if (h.played_today && !S.demo && pushBtn() && !LS.get('mc_push_ask')) { LS.set('mc_push_ask', '1'); popQ(3, () => modal('<div class="s-avs center"><div class="lvl-up">🔔</div><h3>تبي نذكّرك؟</h3><p class="sub">نرسل لك تذكير واحد باليوم إذا ما لعبت، ورسائل معلمك توصلك على طول. وما فيه شي بالليل.</p><button class="btn" data-act="s-push">فعّل الإشعارات</button><button class="btn soft" data-act="close-modal">مو الحين</button></div>').classList.add('mid')); }
   rtStu(); appAsk();
   if (!h.played_today && h.rank > 1 && h.gap > 0 && !S.demo) rpc('class_leaderboard', { p_token: S.token }).then(lb => {
     const rows = Array.isArray(lb) ? lb : (lb && lb.rows) || [], me = rows.find(r => r.is_me), above = me && rows.filter(r => r.rank < me.rank).sort((a, b) => b.rank - a.rank)[0];
@@ -654,7 +655,7 @@ ACTS['s-push'] = async t => {
     catch(e){ t.disabled = false; toast('ما قدرنا نفعّل التذكير، جرّب بعدين'); }
     return; }
   if (isApp()) return toast('حدّث التطبيق عشان تفعّل الإشعارات');
-  if (isIOS() && !isStandalone()) return modal('<div class="s-avs"><h3>🔔 عشان يوصلك التذكير</h3><p class="sub">على الآيفون لازم تضيف التطبيق للشاشة الرئيسية أول:</p><ol class="push-steps"><li>اضغط زر المشاركة <b>⬆︎</b> تحت</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح التطبيق من الأيقونة، واضغط «ذكّرني» مرة ثانية</li></ol><button class="btn" data-act="close-modal">تمام</button></div>');
+  if (isIOS() && !isStandalone()) return modal('<div class="s-avs"><h3>🔔 عشان يوصلك التذكير</h3><p class="sub">على الآيفون لازم تضيف التطبيق للشاشة الرئيسية أول:</p><ol class="push-steps"><li>اضغط زر المشاركة <b>⬆︎</b> تحت</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b></li><li>افتح التطبيق من الأيقونة، واضغط «فعّل الإشعارات» مرة ثانية</li></ol><button class="btn" data-act="close-modal">تمام</button></div>');
   if (!('PushManager' in window) || !window.Notification) return toast('جهازك ما يدعم التذكير');
   t.disabled = true;
   try {
@@ -798,7 +799,7 @@ ACTS['s-box'] = async t => {
   FX.win(false);
   const emo = document.getElementById('bx-emo'), hd = document.getElementById('bx-h'), act = document.getElementById('bx-act');
   if (r.prize) { emo.innerHTML = '<span class="bx bx-pop">' + r.prize + '</span>'; hd.textContent = 'ملصق جديد!'; act.innerHTML = '<p class="bx-note">مجموعتك ' + r.count + ' من ' + r.total + ' · تقدر تخليه شخصيتك من «أنا»</p>'; if (S.daily) S.daily.stickers = (S.daily.stickers || []).concat(r.prize); }
-  else if (r.xp) { emo.innerHTML = '<span class="bx bx-pop">⚡</span>'; hd.textContent = '+' + r.xp + ' نقطة لمستواك!'; act.innerHTML = '<p class="bx-note">كمّلت الملصقات كلها 🌟 الصندوق صار يعطيك نقاط مستوى</p>'; if (r.xp_total != null) lvlShow(r.xp_total); }
+  else if (r.xp) { emo.innerHTML = '<span class="bx bx-pop">⚡</span>'; hd.textContent = plS(r.xp) + ' نقطة لمستواك!'; act.innerHTML = '<p class="bx-note">كمّلت الملصقات كلها 🌟 الصندوق صار يعطيك نقاط مستوى</p>'; if (r.xp_total != null) lvlShow(r.xp_total); }
   else { emo.innerHTML = '<span class="bx bx-pop">🌟</span>'; hd.textContent = 'كمّلت المجموعة كلها!'; act.innerHTML = ''; }
 };
 
@@ -1361,10 +1362,10 @@ function arWxDraw(w){ const h = AR.h, on = (h.subjects || []).map(x => x.s), lis
   arOrb(); if (p) { const o = document.getElementById('ar-orb'); if (o && AR.wxSet !== w.k) { AR.wxSet = w.k; o.__to = p.cur; } } arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); psCheck(w.k); lkWxCheck(w, p, list); }
 
 function arBossBtn(w, p){ if (!p || !p.done || !AR_HOST[w.k]) return ''; const b = ((AR.h || {}).boss || {})[w.k] || {};
-  return '<button class="ar-boss' + (b.today ? ' off' : '') + (b.won ? ' won' : '') + '" data-act="ar-boss" data-w="' + esc(w.k) + '"><span class="bi">' + (b.won ? '🏅' : '👑') + '</span><span><b>' + (b.today ? esc(arShort(AR_HOST[w.k][0])) + ' ينتظرك بكرة' : b.won ? 'واجه ' + esc(arShort(AR_HOST[w.k][0])) + ' مرة ثانية' : 'المواجهة الأخيرة مع ' + esc(arShort(AR_HOST[w.k][0]))) + '</b><small>' + (b.today ? 'جولة وحدة كل يوم' : '٥ أسئلة تصعب · ٤ صح تفوز بـ ١٠٠ نقطة') + '</small></span></button>'; }
+  return '<button class="ar-boss' + (b.today ? ' off' : '') + (b.won ? ' won' : '') + '" data-act="ar-boss" data-w="' + esc(w.k) + '"><span class="bi">' + (b.won ? '🏅' : '👑') + '</span><span><b>' + (b.today ? esc(arShort(AR_HOST[w.k][0])) + ' ينتظرك بكرة' : b.won ? 'واجه ' + esc(arShort(AR_HOST[w.k][0])) + ' مرة ثانية' : 'المواجهة الأخيرة مع ' + esc(arShort(AR_HOST[w.k][0]))) + '</b><small>' + (b.today ? 'جولة وحدة كل يوم' : '5 أسئلة تصعب · 4 صح تفوز بـ 100 نقطة') + '</small></span></button>'; }
 ACTS['ar-boss'] = t => { const k = t.dataset.w, b = ((AR.h || {}).boss || {})[k] || {}; if (b.today) return toast('لعبت المواجهة اليوم، ارجع بكرة 👑'); const H = psHost(k);
   modal('<div class="ar-bossm"><img src="' + H.img + '" alt=""><h3>👑 المواجهة الأخيرة</h3><p class="ps-say"><span>' + esc('خلّصت جزر ' + (WT_NAME[k] || '') + '! الحين أنا خصمك، خلنا نشوف') + '</span></p>' +
-    '<ul><li>٥ أسئلة من كل الجزر، كل سؤال أصعب</li><li>جاوب ٤ صح وتفوز</li><li>الفوز: لقب «' + esc(WT1H[k] || '') + '» + ١٠٠ نقطة</li><li>مرة وحدة في اليوم</li></ul>' +
+    '<ul><li>5 أسئلة من كل الجزر، كل سؤال أصعب</li><li>جاوب 4 صح وتفوز</li><li>الفوز: لقب «' + esc(WT1H[k] || '') + '» + 100 نقطة</li><li>مرة وحدة في اليوم</li></ul>' +
     '<button class="btn" data-act="ar-boss-go" data-w="' + esc(k) + '">يلا نبدأ</button><button class="ar-back" data-act="close-modal">مو الحين</button></div>'); };
 ACTS['ar-boss-go'] = async t => { if (AR.busy || S.demo) return; AR.busy = true; const g = ++AR.gen, k = t.dataset.w; AR.lastS = k + ':boss'; stopTimer(); closeModals();
   try { const x = await rpc('arena_boss_start', { p_token: S.token, p_w: k }); if (AR.gen !== g) return; haptic();
@@ -1377,7 +1378,7 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
+  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 
   const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
@@ -1583,7 +1584,7 @@ const PS_F = {
     uranus: 'يدور وهو نايم على جنبه، كأنه كرة تتدحرج 🧊', neptune: 'أبعد كوكب عن الشمس، ورياحه أسرع رياح بالمجموعة الشمسية 💨' },
   art: { colors: 'الأحمر والأصفر والأزرق ألوان أساسية، ومنها نخلط باقي الألوان 🎨', khatt: 'ابن مقلة وضع قواعد الخط العربي قبل أكثر من ١٠٠٠ سنة ✒️', arch: 'المعمار سنان بنى مئات المساجد والجسور، وأشهرها جامع السليمانية في إسطنبول 🕌',
     craft: 'السدو حياكة بدوية من صوف الغنم ووبر الجمال، بألوان الأحمر والأسود والأبيض 🧶', cartoon: 'الرسوم المتحركة صور ثابتة ورا بعض بسرعة، ٢٤ صورة بالثانية تخليها تتحرك 🎬' },
-  hist: { seerah: 'النبي ﷺ وُلد في مكة عام الفيل، والتاريخ الهجري يبدأ من هجرته للمدينة 🕋', caliphs: 'أبو بكر وعمر وعثمان وعلي رضي الله عنهم، وعمر هو اللي بدأ التقويم الهجري 📜',
+  hist: { seerah: 'النبي ﷺ وُلد في مكة عام الفيل، والتاريخ الهجري يبدأ من هجرته للمدينة 🕋', caliphs: 'الخلفاء الراشدون أربعة رضي الله عنهم، وعمر هو اللي بدأ التقويم الهجري 📜',
     states: 'الدولة الأموية امتدت من الأندلس في الغرب لين حدود الصين في الشرق 🏰', scholars: 'الخوارزمي أبو علم الجبر، ومن اسمه جات كلمة «الخوارزمية» في الكمبيوتر 💡',
     kuwait: 'الكويت تأسست قبل أكثر من ٣٠٠ سنة، وأهلها اشتغلوا بالغوص على اللؤلؤ والتجارة ⛵', ancient: 'أهرامات الجيزة عمرها أكثر من ٤٥٠٠ سنة، وظلت أطول بناء بالعالم آلاف السنين 🔺',
     prophets: 'نوح عليه السلام بنى السفينة بأمر الله، وركب معه المؤمنين ومن كل الحيوانات زوجين 🚢',
@@ -1702,10 +1703,10 @@ const lvCum = n => 100 * (n - 1) + 5 * (n - 1) * (n - 2);
 ACTS['ar-lvp'] = () => { const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, cur = Math.min(60, l.n || 1), left = Math.max(0, (l.need || 0) - (l.into || 0)), rows = [];
   for (let n = 1; n <= 60; n++) { const st = n < cur ? 'd' : n === cur ? 'c' : 'n', pts = 100 + 10 * (n - 1);
     rows.push('<li class="lp-' + st + '"' + (n === cur ? ' id="lp-cur"' : '') + '><i>' + (st === 'd' ? '✓' : n) + '</i><span><b>المستوى ' + n + '</b><small>' + (st === 'c' ? 'أنت هنا · باقي ' + left + ' نقطة' : st === 'd' ? 'خلّصته' : 'يحتاج ' + pts + ' نقطة') + '</small></span>' + (n % 10 === 0 ? '<em>' + (n === 60 ? '🏁' : '⭐') + '</em>' : '') + '</li>'); }
-  modal('<div class="lp"><h3 class="sheet-t">مسار المستويات</h3><p class="lp-s">' + (cur >= 60 ? 'وصلت المستوى ٦٠ 🏁' : 'أنت في المستوى <b>' + cur + '</b> من ٦٠ · باقي <b>' + (60 - cur) + '</b> مستوى') + '</p><div class="lp-bar"><i style="width:' + Math.round(cur / 60 * 100) + '%"></i></div><ol class="lp-l">' + rows.join('') + '</ol><button class="btn" data-act="close-modal">تمام</button></div>');
+  modal('<div class="lp"><h3 class="sheet-t">مسار المستويات</h3><p class="lp-s">' + (cur >= 60 ? 'وصلت المستوى 60 🏁' : 'أنت في المستوى <b>' + cur + '</b> من 60 · باقي <b>' + (60 - cur) + '</b> مستوى') + '</p><div class="lp-bar"><i style="width:' + Math.round(cur / 60 * 100) + '%"></i></div><ol class="lp-l">' + rows.join('') + '</ol><button class="btn" data-act="close-modal">تمام</button></div>');
   setTimeout(() => { const e = document.getElementById('lp-cur'), L = e && e.parentNode; if (L) { const a = e.getBoundingClientRect(), b = L.getBoundingClientRect(); L.scrollTop += a.top - b.top - L.clientHeight / 2 + a.height / 2; } }, 60); };
 function wtCard(k){ const a = avCur(), tt = avTitle(), f = ktG() === 'g';
-  modal('<div class="wt-card"><span class="wt-av">' + avI(a || (f ? 'sg1' : 'sb1')) + '</span><small>لقبك</small><b>' + esc(tt || '—') + '</b><p>' + (tt ? 'لقب شخصيتك. ' + (f ? 'غيّري' : 'غيّر') + ' شخصيتك ويتغير لقبك' : (f ? 'اختاري' : 'اختر') + ' شخصية بحرية وتاخذ لقبها') + '</p><button class="btn ghost" data-act="s-av">' + (f ? 'غيّري' : 'غيّر') + ' شخصيتك</button><button class="btn lp-open" data-act="ar-lvp">📈 مسار المستويات ١–٦٠</button><button class="btn" data-act="close-modal">تمام</button></div>'); }
+  modal('<div class="wt-card"><span class="wt-av">' + avI(a || (f ? 'sg1' : 'sb1')) + '</span><small>لقبك</small><b>' + esc(tt || '—') + '</b><p>' + (tt ? 'لقب شخصيتك. ' + (f ? 'غيّري' : 'غيّر') + ' شخصيتك ويتغير لقبك' : (f ? 'اختاري' : 'اختر') + ' شخصية بحرية وتاخذ لقبها') + '</p><button class="btn ghost" data-act="s-av">' + (f ? 'غيّري' : 'غيّر') + ' شخصيتك</button><button class="btn lp-open" data-act="ar-lvp">📈 مسار المستويات 1–60</button><button class="btn" data-act="close-modal">تمام</button></div>'); }
 
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
@@ -1895,7 +1896,7 @@ async function arSubmit(idx){
     if (mgEl) { mgEl.classList.add(res.correct ? 'won' : 'lost'); if (res.correct) FX.correct(mgEl, 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
     else if (res.order) { if (res.correct) FX.correct($app.querySelector('.opts.ord'), 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
     else if (res.correct) FX.correct(btns[ci], 10 + (res.speed || 0), 1); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
-    const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? '+' + (10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
+    const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? plS(10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
     if (res.correct) { const mv = document.getElementById('ar-mav'); if (mv) { const c = document.createElement('i'); c.className = 'ar-coins'; mv.appendChild(c); setTimeout(() => c.remove(), 1300); } }
     setTimeout(() => { if (AR.gen !== g) return; if (r.pv) return arPvEnd(); if (res.summary) return arResult(res.summary); if (res.wait) return arWait(); r.pos = pos + 1; r.q = res.question; arQ(); }, res.correct ? 1200 : 2500);
   } catch(e){ if (AR.gen !== g) return; toast(errMsg(e)); arHome(); }
@@ -1915,8 +1916,9 @@ function ipNews(r, k0){ if (!r || r.study || S.kwd || S.demo || k0 == null || !S
   rpc('arena_home', { p_token: S.token }).then(arH).then(h => { if (!h || !h.iprog || !h.iprog[s]) return; AR.h = h; const p = h.iprog[s], d = Math.max(0, p[0] - k0), box = document.querySelector('.ar-res'); if (!box || AR.r !== r) return;
     let nx = ''; const ki = kwIx(s); if (ki >= 0) nx = KW[ki + 1] ? KW[ki + 1][0] : ''; else { const m = /^(\w+):(\w+)$/.exec(s), w = m && WD.find(x => x.k === m[1]); if (w && w.isl) { const j = w.isl.indexOf(m[2]); nx = w.isl[j + 1] ? arSubj(m[1] + ':' + w.isl[j + 1]).n : ''; } }
     const done = p[0] >= p[1], el = document.createElement('p'); el.className = 'ip-new';
-    el.innerHTML = (d ? '<b>+' + d + '</b> ' + (d === 1 ? 'سؤال جديد عرفته' : d === 2 ? 'سؤالين جداد عرفتهم' : 'أسئلة جديدة عرفتها') + (done || !nx ? '' : ' · ') : '') + (done ? (k0 < p[1] && nx ? ' · انفتحت <b>' + esc(nx) + '</b> 🎉' : '') : nx ? ipLeft(p, nx) : '');
+    el.innerHTML = (d ? '<b>' + plS(d) + '</b> ' + (d === 1 ? 'سؤال جديد عرفته' : d === 2 ? 'سؤالين جداد عرفتهم' : 'أسئلة جديدة عرفتها') + (done || !nx ? '' : ' · ') : '') + (done ? (k0 < p[1] && nx ? ' · انفتحت <b>' + esc(nx) + '</b> 🎉' : '') : nx ? ipLeft(p, nx) : '');
     if (!el.textContent.trim()) return; const hero = box.querySelector('.ar-rhero, .sr2-chip, h1'); if (hero && hero.parentNode) hero.parentNode.insertBefore(el, hero.nextSibling); else box.prepend(el); }).catch(() => {}); }
+function arMoreHint(){ const sh = $app.querySelector('.ar-res2'), se = document.scrollingElement; if (!sh || !se || sh.querySelector('.ar-more') || se.scrollHeight - innerHeight < 60 || scrollY > 30) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'ar-more'; b.setAttribute('aria-label', 'المزيد تحت'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'; b.onclick = () => scrollTo({ top: se.scrollHeight, behavior: 'smooth' }); sh.appendChild(b); const off = () => { if (scrollY > 30 || !b.isConnected) { b.remove(); removeEventListener('scroll', off); } }; addEventListener('scroll', off, { passive: true }); }
 function arResult(sm){ if (sm && !sm.prac) rtCount();
 
   { const tk = PL.tk, r = AR.r;
@@ -1944,16 +1946,17 @@ function arResult(sm){ if (sm && !sm.prac) rtCount();
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   document.body.classList.remove('ar-lock');
   $app.innerHTML = '<div class="sh pvx ar-res ar-res2">' + arTugHtml() +   (hero && '') +
-    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت ' + esc(WT1H[r.opp.hk] || '') + '!' : esc(WT1H[r.opp.hk] || '') + ' فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من ٥، تحتاج ٤. ارجع بكرة') + '</small></div>' : '') +
+    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت ' + esc(WT1H[r.opp.hk] || '') + '!' : esc(WT1H[r.opp.hk] || '') + ' فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من 5، تحتاج 4. ارجع بكرة') + '</small></div>' : '') +
     '<p class="ps-say"><img src="' + psHost(arHostK(AR.lastS)).img + '" alt=""><span>' + esc(r.opp && r.opp.boss ? (sm.result === 'win' ? 'غلبتني! أقرّ لك بالفوز، ومن اليوم أنت «' + (WT1H[r.opp.hk] || '') + '» 🎖' : 'قربت، أنتظرك بكرة') : psPick(PS_RES[sm.result] || PS_RES.lose)) + '</span></p>' + (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
-    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + (r.opp && r.opp.boss ? (sm.result === 'win' ? 'فوز المواجهة' : 'المواجهة') : { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result]) + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
+    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>' + plS(sm.correct_pts) + '</b></div><div><span>سرعة</span><b>' + plS(sm.speed_pts) + '</b></div><div><span>' + (r.opp && r.opp.boss ? (sm.result === 'win' ? 'فوز المواجهة' : 'المواجهة') : { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result]) + '</span><b>' + plS(sm.bonus) + '</b></div>' + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
     hpNewCard() + (r.rk0 ? '<div class="ar-rk" id="ar-rk"></div>' : '') + rvBtn(r) +   '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+  setTimeout(arMoreHint, 900);
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
-  let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
+  let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = plS(n); if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (r.opp && r.opp.boss && AR.h) { AR.h.boss = AR.h.boss || {}; AR.h.boss[r.opp.hk] = { today: true, won: !!((AR.h.boss[r.opp.hk] || {}).won || sm.result === 'win') }; if (AR.h.wpts) AR.h.wpts[r.opp.hk] = (+AR.h.wpts[r.opp.hk] || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
@@ -2148,6 +2151,13 @@ function lbArHtml(d){ const rows = (d && d.rows) || [], me = d && d.me, md = ['�
       '<p class="lba-next">' + (me.above ? 'باقي لك <b>' + nf(me.above.gap) + '</b> ' + (me.above.gap > 10 ? 'نقطة' : me.above.gap > 2 ? 'نقاط' : 'نقطة') + ' وتعدّي <b>' + esc(me.above.name || '') + '</b>' : 'أنت الأول! حافظ على مركزك') +
       (me.below && me.below.gap <= 30 ? '<span class="lba-bel">' + esc(me.below.name || '') + ' وراك ب' + (me.below.gap ? ' <b>' + nf(me.below.gap) + '</b> ' + (me.below.gap > 10 ? 'نقطة' : me.below.gap > 2 ? 'نقاط' : 'نقطة') : 'نفس نقاطك') + '، لا توقف!</span>' : '') + '</p></div>' : '') +
     (!me ? '<div class="lbx-zero">ما لك مركز ' + { day: 'اليوم', week: 'هالأسبوع', month: 'هالشهر', all: '' }[LB.p] + ' للحين. تحدي واحد يدخلك القائمة!</div>' : ''); }
+/* rank went up: my row slides up past the players I overtook, they slide down one place (Khalid 2026-12-12 motion #4); once per new rank per session */
+function lbRise(c){ const me = c && c.querySelector('.lbx-list .lbx-r.me'), em = me && me.querySelector('.lba-up'); if (!em || !me.animate) return; try { if (FX.reduce()) return; } catch(e){}
+  const up = +(em.textContent.match(/\d+/) || [0])[0] || 1, key = LB.p + ':' + (me.querySelector('.lbx-no') || {}).textContent; if (LB.rose === key) return; LB.rose = key;
+  const below = []; let n = me.nextElementSibling; while (n && below.length < up) { if (n.classList.contains('lbx-r')) below.push(n); n = n.nextElementSibling; } if (!below.length) return;
+  const h = me.getBoundingClientRect().height + 6, o = { duration: 900, delay: 750, easing: 'cubic-bezier(.3,.8,.25,1)', fill: 'backwards' };
+  me.style.position = 'relative'; me.style.zIndex = 2; me.animate([{ transform: 'translateY(' + below.length * h + 'px) scale(1.04)', boxShadow: '0 0 0 2px #F5C542' }, { transform: 'translateY(' + below.length * h * .5 + 'px) scale(1.07)', boxShadow: '0 0 18px 2px rgba(245,197,66,.7)', offset: .5 }, { transform: 'none', boxShadow: '0 0 0 0 rgba(245,197,66,0)' }], o);
+  below.forEach(r => r.animate([{ transform: 'translateY(' + -h + 'px)' }, { transform: 'none' }], o)); }
 function lbUp(rank){ const d = new Date(Date.now() + 3 * 3600e3).toISOString(), k = 'mc_lbr_' + LB.p + '_' + (LB.p === 'month' ? d.slice(0, 7) : d.slice(0, 10)) + '_' + String(S.token || '').slice(0, 8);
   const was = +LS.get(k) || 0, sk = k + '_s', seen = LS.get(sk); let up = was && rank < was ? was - rank : 0;
   if (up) LS.set(sk, was + '>' + rank); else if (seen && +seen.split('>')[1] === rank) up = +seen.split('>')[0] - rank; else if (seen && rank !== +seen.split('>')[1]) LS.del(sk);
@@ -2156,7 +2166,7 @@ async function lbPage(){ const tk = LB.t + LB.p + (LB.n = (LB.n || 0) + 1);
   sPage('lb', '<div class="s-pgc">' + lbTabs() + '<div id="lb-body"><div class="spin"></div></div></div>');
   const put = html => { const c = document.getElementById('lb-body'); if (c && S.tab === 'lb' && tk === LB.t + LB.p + LB.n) { c.innerHTML = html; return c; } };
   try {
-    if (LB.t === 'ar') { let d; try { if (LB.p !== 'day' && LB.p !== 'month') LB.p = 'day'; d = await rpc('arena_rank3', { p_token: S.token, p_period: LB.p }).catch(e => { if (/function|schema cache/i.test(e.message || '')) return rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: 'kw' }); throw e; }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } { const c = put(lbArHtml(d)); const me = c && c.querySelector('.lbx-r.me'); if (me && me.closest('.lbx-list')) setTimeout(() => me.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150); } if (LB.p === 'week') champsInto(tk); return; }
+    if (LB.t === 'ar') { let d; try { if (LB.p !== 'day' && LB.p !== 'month') LB.p = 'day'; d = await rpc('arena_rank3', { p_token: S.token, p_period: LB.p }).catch(e => { if (/function|schema cache/i.test(e.message || '')) return rpc('arena_rank2', { p_token: S.token, p_period: LB.p, p_area: 'kw' }); throw e; }); if (d && d.district && LB.dist !== d.district) { LB.dist = d.district; const sg = document.querySelector('.s-pgc > .lb-per'); if (sg && !document.querySelector('.lb-area')) { const w = document.createElement('div'); w.innerHTML = lbTabs(); const ns = w.querySelector('.lb-area'); if (ns) sg.after(ns); } } } catch(e){ if (/function|schema cache/i.test(e.message || '')) return put('<div class="lbx-empty"><span>⏳</span><b>مراكز التحدي العام قريباً</b></div>'); throw e; } { const c = put(lbArHtml(d)); lbRise(c); const me = c && c.querySelector('.lbx-r.me'); if (me && me.closest('.lbx-list')) setTimeout(() => me.scrollIntoView({ block: 'center', behavior: 'smooth' }), 150); } if (LB.p === 'week') champsInto(tk); return; }
     if (LB.t === 'stg') { const d = await rpc('stage_rank', { p_token: S.token }); if (!d || !d.multi) { lbStgSet(false); LB.t = 'cls'; return lbPage(); } put(lbStgHtml(d)); return; }
     if (!S.demo) rpc('stage_rank', { p_token: S.token }).then(d => { if (lbStgSet(!!(d && d.multi)) && S.tab === 'lb') { const sg = document.querySelector('.s-pgc > .lb-seg'); if (sg) { const t = document.createElement('div'); t.innerHTML = lbTabs(); sg.replaceWith(t.firstChild); } } }).catch(() => {});
     const res = await rpc('class_leaderboard', { p_token: S.token });
@@ -2226,7 +2236,7 @@ ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avat
 function avPageHtml(){ return '<div class="s-pgc av2p av2page"><div class="rp2-top av-top"><h3>شخصياتي</h3>' + '</div><div id="av2-grid">' + avGrid() + '</div></div>'; }
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; document.querySelectorAll('#av2-grid button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); const u = document.getElementById('av2-buy'); if (u) u.innerHTML = avBuyBar(); const sv = document.getElementById('av2-save'); if (sv) sv.disabled = avLocked(S.avPick); haptic(); };
-ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; if (t.dataset.arm !== '1') { const h0 = t.innerHTML; t.dataset.arm = '1'; t.classList.add('conf'); t.innerHTML = '<b>تأكيد؟</b>'; setTimeout(() => { if (t.isConnected && !t.disabled) { t.dataset.arm = ''; t.classList.remove('conf'); t.innerHTML = h0; } }, 3000); haptic(); return; } t.disabled = true;
+ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; if ((S.avShop.bal || 0) < (it.price || 0)) { haptic(); return toast('ما يكفي لؤلؤك'); } if (t.dataset.arm !== '1') { const h0 = t.innerHTML; t.dataset.arm = '1'; t.classList.add('conf'); t.innerHTML = '<b>تأكيد؟</b>'; setTimeout(() => { if (t.isConnected && !t.disabled) { t.dataset.arm = ''; t.classList.remove('conf'); t.innerHTML = h0; } }, 3000); haptic(); return; } t.disabled = true;
   try { const r = await rpc('avatar_buy', { p_token: S.token, p_av: a }); S.avShop.bal = r.bal; if (S.avShop.owned.indexOf(a) < 0) S.avShop.owned.push(a); PL.bal = r.bal; try { pearlChip(); } catch(e){} toast('صارت لك ' + (AVX_N[a] || '')); try { FX.win(false); } catch(e){} avRefresh(); }
   catch (e) { t.disabled = false; toast(/no_pearls/.test((e && e.message) || '') ? 'ما يكفي لؤلؤك' : errMsg(e)); } };
 
@@ -2312,7 +2322,8 @@ const FX = (() => {
   }
   const vib = p => { try {
     const H = isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-    if (H) { if (Array.isArray(p)) H.notification({ type: p[0] >= 100 ? 'ERROR' : 'WARNING' }); else H.impact({ style: p <= 25 ? 'LIGHT' : p <= 40 ? 'HEAVY' : 'MEDIUM' }); return; }
+    /* app: heavy tap, then success/error buzz (single impacts were too faint, Khalid 2026-12-12) */
+    if (H) { const t = Array.isArray(p) ? (p[0] >= 100 ? 'ERROR' : 'WARNING') : p === 25 ? 'SUCCESS' : p === 40 ? 'ERROR' : null; const q = x => { if (x && x.catch) x.catch(() => {}); }; q(H.impact({ style: 'HEAVY' })); if (t) setTimeout(() => q(H.notification({ type: t })), 90); return; }
     navigator.vibrate && navigator.vibrate(p); } catch(e){} };
   const layer = () => { let l = document.getElementById('fx'); if (!l) { l = document.createElement('div'); l.id = 'fx'; document.body.appendChild(l); } return l; };
   function burst(x, y, colors, n, spread){
@@ -2347,13 +2358,14 @@ const FX = (() => {
     hurryStop(){ try { FX._hs && FX._hs.stop(); } catch(e){} FX._hs = null; },
     toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
     tick(final, soft){   const v = soft ? .16 : .28; if (final) [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'square', v, i * .06)); else tone(660, .12, 'square', v); },
+    tap(){ try { const H = isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics; if (H) { const x = H.impact({ style: 'LIGHT' }); if (x && x.catch) x.catch(() => {}); } else if (navigator.vibrate) navigator.vibrate(8); } catch(e){} },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
       const k = Math.pow(1.122, Math.max(0, Math.min(3, (combo || 1) - 1)));
       if (!play('correct' + Math.max(1, Math.min(3, combo || 1)))) { tone(660 * k, .12, 'triangle', .22); tone(990 * k, .2, 'triangle', .22, .1); tone(1320 * k, .25, 'sine', .15, .2); } vib(25);
       if (!btn) return; const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       burst(x, y, ['#F5B72B', '#FFE48A', '#4FD394', '#fff'], 26, 120);
-      if (pts) floatText(x, r.top, '+' + pts, 'good');
+      if (pts) floatText(x, r.top, plS(pts), 'good');
       flash('good', 500);
     },
     wrong(btn, timeout){
@@ -2521,7 +2533,7 @@ function demoSubmit(idx, seq){
   else if (ok) FX.correct(btns[q.c], pts); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
   crCap(ok, 1);
   const pop = document.getElementById('pop');
-  if (pop) { pop.className = 'pts-pop ' + (ok ? 'good' : 'bad'); pop.textContent = ok ? '+' + pts + ' نقطة' : (idx == null ? 'انتهى الوقت' : 'إجابة غير صحيحة'); }
+  if (pop) { pop.className = 'pts-pop ' + (ok ? 'good' : 'bad'); pop.textContent = ok ? plS(pts) + ' نقطة' : (idx == null ? 'انتهى الوقت' : 'إجابة غير صحيحة'); }
   setTimeout(() => { if (S.demo !== d || S.cur !== st || !$app.querySelector('.play')) return; const n = (S.demoQ || DEMO_Q).length; if (n === 1) { const x = document.getElementById('pv-x'); if (x) x.click(); return; } if (st.position >= n) showResult({ kind: 'practice', correct_count: S.demo.ok, total_points: S.demo.pts }); else demoQ(st.position + 1); }, 1500);
 }
 
@@ -2842,7 +2854,7 @@ async function submit(idx, seq){
     const pop = document.getElementById('pop');
     if (pop) {
       pop.className = 'pts-pop ' + (r.correct ? 'good' + (combo >= 2 ? ' combo' : '') : 'bad');
-      pop.textContent = r.correct ? '+' + r.points + ' نقطة' + comboTxt(combo) : (idx == null || r.timeout ? 'انتهى الوقت' : '');
+      pop.textContent = r.correct ? plS(r.points) + ' نقطة' + comboTxt(combo) : (idx == null || r.timeout ? 'انتهى الوقت' : '');
 
       if (r.correct && combo >= 2) { const tb = document.getElementById('timer'); if (tb) { let f = tb.querySelector('.cr-fire'); if (!f) { f = document.createElement('span'); f.className = 'cr-fire'; tb.appendChild(f); } f.innerHTML = '<b>' + combo + '</b>'; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } }
     }
@@ -2912,7 +2924,6 @@ async function showResult(sm){
     '<div class="stars-row">' + stars + '</div>' +
     '<div class="center rs-st2 rs3-pts"><div class="big" id="bigpts">0</div><div class="muted">' + (sm && sm.kind === 'practice' ? 'نقاط تدريب · ما تنحسب' : 'نقاط هذه الجولة') + '</div></div>' +
     (rankRow ? '<div class="rows card rs-st3">' + rankRow + '</div>' : '') +
-    (S.upMsg ? '<div class="s-up">' + S.upMsg + '</div>' : '') +
     reviewHtml() +
     '<button class="btn rv2-done" data-act="s-reload">تم</button></div></div>';
   const target = sm ? sm.total_points : 0, el = document.getElementById('bigpts'), t0 = performance.now();
@@ -3569,7 +3580,7 @@ ACTS['app-get'] = async () => { const c = myCode(); if (c) { try { await navigat
 async function appGift(){ try { if (!isApp() || !S.token || S.demo) return; const k = 'mc_appg_' + String(S.token).slice(0, 12); if (LS.get(k)) return;
   const r = await rpc('pearl_app_gift', { p_token: S.token }); if (!r) return; if (r.ok || r.why === 'done') LS.set(k, '1'); if (!r.ok) return;
   PL.bal = r.bal; pearlChip();
-  popQ(1, () => modal('<div class="s-avs center ap-ask"><img class="ap-ic" src="img/mg/chest-o.webp?v=1" alt=""><p class="pl-k">هدية التطبيق</p><h3>+' + r.got + ' ' + PL_ICON + '</h3><p class="sub">شكراً إنك نزّلت التطبيق. صار عندك ' + r.bal + ' لؤلؤة.</p><button class="btn" data-act="close-modal">يلا!</button></div>')); } catch(e){} }
+  popQ(1, () => modal('<div class="s-avs center ap-ask"><img class="ap-ic" src="img/mg/chest-o.webp?v=1" alt=""><p class="pl-k">هدية التطبيق</p><h3>' + plS(r.got) + ' ' + PL_ICON + '</h3><p class="sub">شكراً إنك نزّلت التطبيق. صار عندك ' + r.bal + ' لؤلؤة.</p><button class="btn" data-act="close-modal">يلا!</button></div>')); } catch(e){} }
 ACTS['sl-paste'] = async () => { try { const t = await navigator.clipboard.readText(); if (t && S.fill) S.fill(t); else toast('ما فيه رمز منسوخ'); } catch(e){ const i = document.getElementById('code'); if (i) i.focus(); toast('اضغط مطوّل على المربعات واختر لصق'); } };
 const rtKey = k => k === 's' ? 'mc_rt_s_' + String(S.token || '').slice(0, 12) : 'mc_rt_t_' + ((T.user && T.user.id) || '').slice(0, 12);
 
@@ -3581,21 +3592,16 @@ async function rtTeacher(){ if (ADM.st && ADM.st.act) return; if (!rtDue('t') ||
   setTimeout(() => { if (location.hash.indexOf('#/t/home') === 0 && !document.querySelector('.modal-back')) rateAsk('t'); else rtTeacher.on = 0; }, 1500); }
 function rateAsk(k){
   RT.k = k; RT.s = 0; RT.c = ''; RT['a' + k] = 1;
-  modal(`<div class="rt-box"><div class="rt-e">${k === 's' ? '🎮' : '👋'}</div><h3>${k === 's' ? 'عجبتك اللعبة؟' : 'شرايك في تحدي الستين؟'}</h3><p class="sub">${k === 's' ? 'قيّمها بالنجوم' : 'رأيك يساعدنا نطوّرها'}</p>
+  modal(`<div class="rt-box"><img class="rt-e" src="icon-512.png?i=11" alt="" draggable="false"><h3>${k === 's' ? 'عجبتك اللعبة؟' : 'شرايك في تحدي الستين؟'}</h3><p class="sub">${k === 's' ? 'قيّمها بالنجوم' : 'رأيك يساعدنا نطوّرها'}</p>
     <div class="rt-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="rt-s" data-v="${n}" aria-label="${n} نجوم">★</button>`).join('')}</div>
-    <button type="button" class="link rt-cm" data-act="rt-cm">✍️ اكتب تعليق</button><p class="rt-ct" id="rt-ct" hidden></p>
+    <textarea class="input rt-tx" id="rt-tx" maxlength="500" rows="3" hidden placeholder="${k === 's' ? 'اكتب تعليقك: شنو عجبك؟ وشنو ما عجبك؟' : 'اكتب تعليقك: شنو عجبك؟ وشنو نحسّن؟'}"></textarea>
     <div class="col"><button class="btn" id="rt-go" data-act="rt-send" disabled>إرسال</button><button class="btn ghost" data-act="rt-later">لاحقاً</button></div></div>`);
   rtMid();
 }
 const rtMid = () => { const m = [...document.querySelectorAll('.modal-back')].pop(); if (m) m.classList.add('rt-mid'); };
-ACTS['rt-s'] = t => { RT.s = +t.dataset.v; t.parentElement.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j < RT.s)); const g = document.getElementById('rt-go'); if (g) g.disabled = false; };
-ACTS['rt-cm'] = () => {
-  modal(`<div class="rt-in"><h3>اكتب تعليقك</h3><textarea class="input" id="rt-tx" maxlength="500" rows="5" placeholder="${RT.k === 's' ? 'شنو عجبك؟ وشنو ما عجبك؟' : 'شنو عجبك؟ وشنو نحسّن؟'}">${esc(RT.c)}</textarea><div class="col"><button class="btn" data-act="rt-cm-ok">تم</button></div></div>`); rtMid();
-  setTimeout(() => { const x = document.getElementById('rt-tx'); if (x) x.focus(); }, 50); };
-ACTS['rt-cm-ok'] = () => { const x = document.getElementById('rt-tx'); RT.c = x ? x.value.trim() : ''; const m = [...document.querySelectorAll('.modal-back')].pop(); if (m) m.remove();
-  const c = document.getElementById('rt-ct'); if (c) { c.hidden = !RT.c; c.textContent = '«' + RT.c + '»'; } const k = document.querySelector('.rt-cm'); if (k && RT.c) k.textContent = '✏️ عدّل التعليق'; };
+ACTS['rt-s'] = t => { RT.s = +t.dataset.v; t.parentElement.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j < RT.s)); const g = document.getElementById('rt-go'); if (g) g.disabled = false; const x = document.getElementById('rt-tx'); if (x) x.hidden = false; };
 ACTS['rt-later'] = () => { const v = LS.get(rtKey(RT.k)); LS.set(rtKey(RT.k), v ? 'done' : String(Date.now())); closeModals(); };
-ACTS['rt-send'] = async () => { if (!RT.s) return;
+ACTS['rt-send'] = async () => { if (!RT.s) return; { const x = document.getElementById('rt-tx'); RT.c = x ? x.value.trim() : ''; }
   try { await rpc(RT.k === 's' ? 'student_rate' : 'teacher_rate', RT.k === 's' ? { p_token: S.token, p_stars: RT.s, p_comment: RT.c || null } : { p_stars: RT.s, p_comment: RT.c || null }); } catch(e){}
   LS.set(rtKey(RT.k), 'done'); closeModals(); toast('شكراً 🙏'); };
 const admIsTest = t => /e2e|اختبار آلي/i.test((t.email || '') + ' ' + (t.name || ''));
@@ -8340,7 +8346,7 @@ const OPTS = {
   cname: { t: 'صيغة اسم الصف', back: '#/t/sset', o: () => [['slash', 'السادس / أ', ''], ['short', '6أ', ''], ['long', 'الصف السادس - أ', '']].map(x => [x[0], cnameDemo(x[0]), '']) },
   def_stage: { t: 'المرحلة الافتراضية', back: '#/t/sset', o: () => [['', 'آخر مرحلة اخترتها', '']].concat(Object.keys(STAGE_AR).map(k => [k, STAGE_AR[k], ''])) },
   def_gender: { t: 'نوع الصف الافتراضي', back: '#/t/sset', o: () => [['', 'بدون', 'تختاره كل مرة'], ['m', 'بنين', ''], ['f', 'بنات', ''], ['mix', 'مختلط', '']] },
-  stu_name: { t: 'كيف تشوف أسماء طلابك', back: '#/t/sset', o: () => [['tri_fam', 'ثلاثي مع العائلة', 'محمد أحمد علي العلي'], ['tri', 'ثلاثي بدون العائلة', 'محمد أحمد علي'], ['first_fam', 'الأول وحرف العائلة', 'محمد ع.'], ['first', 'الاسم الأول فقط', 'محمد']] },
+  stu_name: { t: 'كيف تشوف أسماء طلابك', back: '#/t/sset', o: () => [['tri_fam', 'ثلاثي مع العائلة', 'محمد أحمد سالم السالم'], ['tri', 'ثلاثي بدون العائلة', 'محمد أحمد علي'], ['first_fam', 'الأول وحرف العائلة', 'محمد ع.'], ['first', 'الاسم الأول فقط', 'محمد']] },
   stu_sort: { t: 'ترتيب قائمة الطلبة', back: '#/t/sset', o: () => [['no', 'حسب الإضافة', ''], ['name', 'أبجدي', ''], ['pts', 'حسب النقاط', 'أثناء التحدي']] }
 };
 const optGet = k => OPTS[k].get ? OPTS[k].get() : String(SG(k));
@@ -9560,7 +9566,7 @@ function pearlChip(){ let c = document.getElementById('pl-chip');
 
 function plPos(c){
   const R = Math.max(14, window.innerWidth / 2 - 224) + 10;
-  { const tl = document.querySelector('#sp-ov:last-of-type .kw-tl') || document.querySelector('#sp-ov .kw-tl'); if (tl && tl.offsetParent !== null) { const q = tl.getBoundingClientRect(); c.style.right = 'auto'; c.style.left = Math.round(q.right + 22) + 'px'; c.style.top = Math.round(q.top + Math.min(q.height, 44) / 2 - 16) + 'px'; c.classList.add('pl-l', 'pl-ov'); plGPos(R); return; } c.classList.remove('pl-ov'); c.style.top = ''; } if ((typeof NB3 !== 'undefined') && document.body.classList.contains('nb3')) { c.style.right = 'auto'; c.style.left = Math.round(R) + 'px'; c.classList.add('pl-l'); }   else { c.style.left = 'auto'; c.style.right = Math.round(R) + 'px'; c.classList.remove('pl-l'); }
+  { const tl = document.querySelector('#sp-ov:last-of-type .kw-tl') || document.querySelector('#sp-ov .kw-tl'); if (tl && tl.offsetParent !== null) { const q = tl.getBoundingClientRect(); c.style.right = 'auto'; c.style.left = Math.round(q.right + 22) + 'px'; c.style.top = Math.round(q.top + Math.min(q.height, 44) / 2 - 16) + 'px'; c.classList.add('pl-l', 'pl-ov'); plGPos(R); return; } c.classList.remove('pl-ov'); c.style.top = ''; } if ((typeof NB3 !== 'undefined') && (document.body.classList.contains('nb3') || (/^#\/s|^#\/?$|^$/.test(location.hash || '') && $app.querySelector(':scope > .spin')))) { c.style.right = 'auto'; c.style.left = Math.round(R) + 'px'; c.classList.add('pl-l'); const bl = document.querySelector('#app > .s-top .s-bell'); if (bl) requestAnimationFrame(() => { const cr = c.getBoundingClientRect(); if (!cr.width) return; bl.style.position = 'fixed'; bl.style.left = Math.round(cr.right + 12) + 'px'; bl.style.right = 'auto'; bl.style.top = Math.round(cr.top + cr.height / 2 - 23) + 'px'; bl.style.zIndex = '46'; }); }   else { c.style.right = 'auto'; c.style.left = Math.round(R) + 'px'; c.classList.add('pl-l'); }
   plGPos(R); }
 
 function plGPos(R){ const g0 = document.getElementById('pl-gift'); if (g0 && !g0.hidden) { const g = g0; if (R == null) R = Math.max(14, window.innerWidth / 2 - 224) + 10;
@@ -9594,7 +9600,7 @@ function plFly(src, from, to){ if (!src || to <= from) { PL.bal = to; return; } 
     const dx = tx - sx, dy = ty - sy, jx = (Math.random() - .5) * 120, jy = -40 - Math.random() * 60;
     const an = im.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: 'translate(' + (jx) + 'px,' + (jy) + 'px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.7)', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
     an.onfinish = () => { im.remove(); landed++; const v = landed >= n ? to : Math.round(from + (to - from) * landed / n); if (b) b.textContent = v; PL.bal = v; PL.shown = v;
-      c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); try { FX.play('coin', .5); } catch(e){} }; }, 500 + k * 90); }
+      c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); try { FX.play('coin', .5); FX.tap(); } catch(e){} }; }, 500 + k * 90); }
 function plFlyEnd(){ if (PL.fly && PL.flyTo != null) PL.bal = PL.flyTo; PL.fly = false; PL.flyTo = null; const c = document.getElementById('pl-chip'); if (c) c.classList.remove('pl-front'); document.querySelectorAll('.pl-fly').forEach(e => e.remove()); }
 
 ACTS['pl-gift'] = async g => { if (!PL.ready) return shellOpen(); if (g.classList.contains('pl-busy')) return; g.classList.add('pl-busy');
@@ -9608,7 +9614,7 @@ ACTS['pl-chip'] = () => shellOpen();
 ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.classList.add('pl-op');
   try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { bal: r.bal, next: r.next, ready: false });
     const h = document.getElementById('pl-h'), s = document.getElementById('pl-s'), x = document.getElementById('pl-x');
-    if (r.ok) { try { FX.win(false); } catch(e){} if (h) h.innerHTML = '+' + r.got + ' ' + PL_ICON; let v = from; const st = Math.max(1, Math.round((r.bal - from) / 25)), t = setInterval(() => { v = Math.min(r.bal, v + st); if (s) s.textContent = 'صار عندك ' + v + ' لؤلؤة'; if (v >= r.bal) clearInterval(t); }, 40); }
+    if (r.ok) { try { FX.win(false); } catch(e){} if (h) h.innerHTML = plS(r.got) + ' ' + PL_ICON; let v = from; const st = Math.max(1, Math.round((r.bal - from) / 25)), t = setInterval(() => { v = Math.min(r.bal, v + st); if (s) s.textContent = 'صار عندك ' + v + ' لؤلؤة'; if (v >= r.bal) clearInterval(t); }, 40); }
     else { if (h) h.textContent = 'استلمتها قبل'; if (s) s.textContent = 'محارتك الجاية بعد ' + plLeft() + ' ساعة'; }
     if (x) x.style.visibility = ''; pearlChip();
   } catch(e){ b.disabled = false; b.classList.remove('pl-op'); toast('النت ضعيف… جرّب مرة ثانية'); } };
@@ -9645,7 +9651,21 @@ async function kwStartFail(e, tk){ const net = rpcNet(e); let n = 0;
 async function spStart(tk){ if (!tk) return; const g = ++AR.gen; const r = await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
   if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id, p_tf: true, p_img: true }); } catch(e){ spClose(); return kwStartFail(e, tk); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
   kwSeekOff(); spRun(r, tk, g); }
-const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove());
+/* motion (Khalid 2026-12-12): 3-2-1 numbers pop and pulse (cinBeat restarts the CSS beat); island results drop in and count up (kwResFx) */
+const cinBeat = c => { c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; };
+function kwCount(el, to, ms, delay){ if (!el || !(to > 0)) return; let red = false; try { red = FX.reduce(); } catch(e){} if (red) return; el.textContent = plS(0);
+  setTimeout(() => { const t0 = performance.now(), step = () => { if (!el.isConnected) return; const k = Math.min(1, (performance.now() - t0) / ms), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = plS(v); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, delay); }
+function kwResFx(ov, x){ const rc = ov && ov.querySelector('.sp-res .sp-rc'); if (!rc) return; rc.classList.add('rs-in'); if (x.result === 'win') rc.classList.add('rs-w');
+  kwCount(rc.querySelector('.sp-got b'), x.got, 900, 750); const p = rc.querySelector('.sp-pts'); if (p && x.pts > 0) { p.innerHTML = '<b></b> نقطة لمستواك'; p.firstChild.textContent = plS(x.pts); kwCount(p.firstChild, x.pts, 900, 1000); } }
+/* opponent found → round: the two avatars glide from the VS spot to their places in the round (Khalid 2026-12-12: no sudden jump). kwSeekOff keeps where they were; kwMorph(ov, me, op) animates the new ones from there. */
+let KM = null;
+const kwSeekOff = () => { KM = null; const s = document.querySelector('#sp-ov.sp-sk.found'), a = s && s.querySelector('.sp-skv .sp-pl:not(.op) .sp-av'), b = s && s.querySelector('#sp-who');
+  if (a && b) KM = { me: a.getBoundingClientRect(), op: b.getBoundingClientRect() }; document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove()); };
+function kwMorph(ov, me, op){ const m = KM; KM = null; if (!m || !ov) return; try { if (FX.reduce()) return; } catch(e){}
+  ov.classList.add('km'); setTimeout(() => ov.classList.remove('km'), 1400);
+  [[me, m.me], [op, m.op]].forEach(([el, r]) => { if (!el || !el.animate || !r.width) return; const n = el.getBoundingClientRect(); if (!n.width) return;
+    const dx = r.left + r.width / 2 - (n.left + n.width / 2), dy = r.top + r.height / 2 - (n.top + n.height / 2), k = r.width / n.width;
+    el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }, { transform: 'translate(' + dx * .45 + 'px,' + (dy * .45 - 14) + 'px) scale(' + (1 + (k - 1) * .45) * 1.12 + ')', offset: .45 }, { transform: 'none' }], { duration: 950, delay: 120, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'backwards' }); }); }
 
 function kwFly(src, dst, n, each){ if (!src || !dst) return; const s = src.getBoundingClientRect(), sx = s.left + s.width / 2, sy = s.top + s.height / 2;
   for (let k = 0; k < n; k++) setTimeout(() => { if (!dst.isConnected) return; const e = dst.getBoundingClientRect(), dx = e.left + e.width / 2 - sx, dy = e.top + e.height / 2 - sy, jx = (Math.random() - .5) * 60, jy = -24 - Math.random() * 36;
@@ -9676,10 +9696,10 @@ async function kwSeek(tk, g){ SP.done = true; SP.seek = g; SP.stk = tk; SP.toBot
   if (!r) { try { const x = await rpc('kw_leave', { p_token: S.token }); if (x && x.run) r = x; } catch(e){} }
   SP.seek = 0; if (AR.gen !== g) return;
   if (!r) { const ho = spHost(), w = document.getElementById('sp-who'), n = document.getElementById('sp-skn'), h = document.getElementById('sp-skh'), p = document.getElementById('sp-skp'), bb = document.getElementById('sp-skb');
-    if (w) { w.innerHTML = '<img src="' + ho[1] + '" alt="">'; w.classList.add('in'); } if (n) n.textContent = ho[0]; if (h) h.textContent = 'تلعب مع ' + ho[0]; if (p) p.textContent = ''; if (bb) bb.hidden = true; ov.classList.add('found');
+    if (w) { w.innerHTML = '<img src="' + ho[1] + '" alt="">'; w.classList.add('in'); } if (n) n.textContent = ho[0]; if (h) h.textContent = 'تلعب مع ' + ho[0]; if (p) p.style.visibility = 'hidden'; if (bb) bb.hidden = true; ov.classList.add('found');
     kwFly(w, document.getElementById('sp-pot'), 6); await gdSleep(1050); if (AR.gen !== g) return; potLock(prize); await gdSleep(650); if (AR.gen !== g) return; }
   if (r) { const w = document.getElementById('sp-who'), n = document.getElementById('sp-skn'), h = document.getElementById('sp-skh'), p = document.getElementById('sp-skp'), bb = document.getElementById('sp-skb');
-    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('in'); } if (n) n.textContent = (r.opp && r.opp.n) || 'خصمك'; if (h) h.textContent = 'لقينا خصمك!'; if (p) p.textContent = ''; if (bb) bb.hidden = true;
+    if (w) { w.innerHTML = avI(spOpAv(r.opp && r.opp.av)); w.classList.add('in'); } if (n) n.textContent = (r.opp && r.opp.n) || 'خصمك'; if (h) h.textContent = 'لقينا خصمك!'; if (p) p.style.visibility = 'hidden'; if (bb) bb.hidden = true;
     ov.classList.add('found'); try { FX.tick(); } catch(e){} kwFly(w, document.getElementById('sp-pot'), 6); await gdSleep(1050); if (AR.gen !== g) return; potLock(prize); await gdSleep(650); if (AR.gen !== g) return; }
   return r || null; }
 ACTS['sp-bot'] = () => { SP.toBot = true; const b = document.getElementById('sp-skb'); if (b) b.disabled = true; };
@@ -9693,9 +9713,9 @@ async function spRun(r, tk, g, res){ PL.tk = null; SP.toBot = false; SP.seek = 0
     '<div class="sp-clk" id="sp-clk"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="arc"/></svg><div><b>' + SP.secs + '</b><small>ثانية</small></div></div>' +
     '<div class="sp-pl op' + (live ? ' live' : '') + '"><span class="sp-av">' + opA + '</span><small>' + esc(opN) + '</small></div></div>' +
     '<div class="sp-row" id="sp-row">' + spDots() + '</div><div class="sp-q" id="sp-q"></div><div class="sp-opts" id="sp-opts"></div><div class="sp-combo" id="sp-combo"></div><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); kwMorph(ov, ov.querySelector('.sp-top .sp-pl:not(.op) .sp-av'), ov.querySelector('.sp-top .sp-pl.op .sp-av'));
   let last = 0; while (performance.now() < go) { if (AR.gen !== g) return; const n = Math.min(3, Math.ceil((go - performance.now()) / 800)), c = document.querySelector('#sp-cin b'); if (!c) return;
-    if (n !== last) { c.textContent = n; last = n; try { FX.tick(); } catch(e){} } await new Promise(z => setTimeout(z, 50)); }
+    if (n !== last) { c.textContent = n; last = n; cinBeat(c); try { FX.tick(); } catch(e){} } await new Promise(z => setTimeout(z, 50)); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove();
   SP.t0 = performance.now();
 
@@ -9744,8 +9764,8 @@ async function spEnd(){ if (SP.done) return; SP.done = true; rtCount(); LS.del('
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
-    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>' + plS(x.got) + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">' + plS((x.pts || 0)) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); kwResFx(ov, x); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 function spClose(){ if (SP.seek) { SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {}); } clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); document.querySelectorAll('#sp-ov').forEach(x => x.remove()); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
 
 const KW_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>';
@@ -9754,7 +9774,7 @@ ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'),
   if (SP.seek && ov.classList.contains('sp-sk')) { const tk = SP.stk;
     if (!await ask('الجولة ما بدت، ولؤلؤك يرجع لك.', { title: 'تطلع؟', ok: 'خروج', cancel: 'أكمل', danger: false, safe: true })) return;
     if (!SP.seek || document.querySelector('#sp-ov.found')) return; SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {});
-    const fee = tk.fee || 0; potSet('#sp-potn', 0); kwFly(document.getElementById('sp-pot'), document.getElementById('sp-bal'), 6, (k, n) => potSet('#sp-bal b', Math.round((PL.bal || 0) + fee * k / n)));
+    const fee = tk.fee || 0; potSet('#sp-potn', 0); kwFly(document.getElementById('sp-pot'), document.getElementById('sp-bal'), 6, (k, n) => { potSet('#sp-bal b', Math.round((PL.bal || 0) + fee * k / n)); try { FX.tap(); } catch(e){} });
     await gdSleep(1100); spClose();
     try { const n = +(await rpc('pearl_void', { p_token: S.token, p_ticket: tk.id, p_quit: true })) || 0; if (n) { if (PL.bal != null) PL.bal += n; pearlChip(); toast('رجعنا لؤلؤك'); } } catch(_){}
     return; }
@@ -9814,10 +9834,10 @@ async function gdStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs 
   const ov = document.createElement('div'); ov.className = 'play sp-ov gd-ov'; ov.id = 'sp-ov';
   ov.innerHTML = '<div class="gd-top">' + gdRing('me', avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1'), 'أنت', GD_SEC) + '<div class="gd-tw"><span id="gd-tn">' + (r.first === 1 ? 'أنت تبدأ' : 'خصمك يبدأ') + '</span><i id="gd-tt" hidden></i></div>' + gdRing('op', opImg, ho[0], GD_SEC) + '</div>' +
     '<div class="gd-grid" id="gd-grid"></div><div class="gd-qa" id="gd-qa"></div><p class="gd-hint" id="gd-hint">٣ على خط تفوز · اللي يخلص وقته يخسر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw();
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw(); kwMorph(ov, ov.querySelector('.gd-pl.me .gd-ring'), ov.querySelector('.gd-pl.op .gd-ring'));
   if (rs) { const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); toast('نكمل جولتك…'); } else {
   const go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 3900);
-  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
+  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; cinBeat(c); try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(Math.max(0, go - performance.now())); if (AR.gen !== g) return;   }
   GD.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(GD.iv); gdClk(); }, 100);
   if (live) { GD.busy = false; r.st.rt = performance.now(); gdApply(r.st, g); return kwPoll(g); }
@@ -9840,7 +9860,7 @@ ACTS['gd-c'] = async b => { if (GD.busy || GD.asking || GD.who !== 1 || GD.done)
   try { for (let k = 0; ; k++) { try { q = await rpcT(GD.live ? 'kw_lpick' : 'kw_grid_pick', GD.live ? { p_token: S.token, p_run: GD.run, p_cell: i } : { p_token: S.token, p_run: GD.run, p_cell: i }, 6000); break; } catch(e2){ if (k >= 2 || !/timeout|fetch|network|load/i.test((e2 && e2.message) || '')) throw e2; } }   } catch(e){ GD.busy = false; GD.pick = -1; gdDraw(); if (/picked/.test((e && e.message) || '')) return gdAnswer(-1);   return toast('النت ضعيف… اضغط المربع مرة ثانية'); }
   if (q && q.late) { GD.busy = false; GD.pick = -1; return gdApply(q.st, GD.g); }
   gdShowQ(q); };
-function gdShowQ(q, el){ const ov = document.getElementById('sp-ov'); if (!ov || !q) return; ov.classList.add('gd-ask'); gdTurn(GD.auto ? 'ما اخترت… اخترنا لك مربع، جاوب!' : 'جاوب وخذ المربع'); GD.auto = 0;
+function gdShowQ(q, el){ { const y = document.querySelector('#sp-ov .gd-yt'); if (y) y.remove(); } const ov = document.getElementById('sp-ov'); if (!ov || !q) return; ov.classList.add('gd-ask'); gdTurn(GD.auto ? 'ما اخترت… اخترنا لك مربع، جاوب!' : 'جاوب وخذ المربع'); GD.auto = 0;
   document.getElementById('gd-qa').innerHTML = '<div class="sp-q"><h2>' + esc(q.b) + '</h2></div><div class="sp-opts">' + q.o.map((o, n) => '<button data-act="gd-a" data-n="' + n + '">' + esc(String(o)) + '</button>').join('') + '</div>';
   GD.busy = false; GD.asking = true; GD.run0 = performance.now() - (+el || 0) * 1000; GD.ver = (GD.ver || 0) + 1; gdClk(); }
 ACTS['gd-a'] = b => { if (!GD.asking || GD.busy) return; gdAnswer(+b.dataset.n); };
@@ -9863,8 +9883,8 @@ async function gdEnd(x){ if (GD.done) return; GD.done = true; LS.del('mc_kwr'); 
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? (GD.idq === 2 ? 'خصمك ما لعب دورين ورا بعض' : 'خصمك طلع من الجولة') : x.quit === 1 && GD.idq === 1 ? 'ما لعبت دورين ورا بعض' : x.out === 1 ? 'خلص وقتك ⏱️' : x.out === 2 ? 'خلص وقت خصمك ⏱️' : x.line ? (x.line === 1 ? '٣ على خط واحد!' : 'خصمك سوّى خط') : x.me + ' مربعات مقابل ' + x.opp) + '</p>' +
-    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>' + plS(x.got) + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">' + plS((x.pts || 0)) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); kwResFx(ov, x);
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 
 async function kwPoll(g){ const gd = GD.live && GD.g === g, B = gd ? GD : SM;
@@ -9946,10 +9966,10 @@ async function smStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs 
   const ov = document.createElement('div'); ov.className = 'play sp-ov sm-ov'; ov.id = 'sp-ov';
   ov.innerHTML = smCard('op', live ? '<span class="av">' + avI(spOpAv(r.opp && r.opp.av)) + '</span>' : '<img class="av" src="' + ho[1] + '" alt="">', ho[0]) + '<div class="sm-mid" id="sm-mid"></div>' + smCard('me', '<span class="av">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1') + '</span>', 'أنت') +
     '<p class="gd-hint">ساعتك تمشي بس في دورك · الغلط ينقص ٥ ثواني · اللي تخلص ساعته أول يخسر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick();
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick(); kwMorph(ov, ov.querySelector('#sm-me .av'), ov.querySelector('#sm-op .av'));
   if (rs) { const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); toast('نكمل جولتك…'); } else {
   const go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 3900);
-  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
+  for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; cinBeat(c); try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); await gdSleep(Math.max(0, go - performance.now())); if (AR.gen !== g) return; }
   SM.iv = setInterval(() => { if (AR.gen !== g || !document.getElementById('sp-ov')) return clearInterval(SM.iv); smTick(); }, 100);
   if (live) { SM.busy = false; r.st.rt = performance.now(); smApply(r.st, g); return kwPoll(g); }
@@ -9983,8 +10003,8 @@ async function smEnd(x){ if (SM.done) return; SM.done = true; LS.del('mc_kwr'); 
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? 'خصمك طلع من الجولة' : w ? 'خلصت ساعة خصمك أول' : 'خلصت ساعتك أول') + '</p>' +
-    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>' + plS(x.got) + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">' + plS((x.pts || 0)) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); kwResFx(ov, x);
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 
 const KW3 = [0, 7, 8], K3_ON = true;
@@ -10036,11 +10056,21 @@ psBtn = () => '';
 const NB3 = true;
 const NB3_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
+/* level bars fill from the value the player saw last time (Khalid 2026-12-12 motion #6): every new .nb3-lv / .cw-bar bar animates from the stored n:pc to now */
+(() => { const seen = new WeakSet(); let q = 0, A = null;
+  const go = e => e.animate([{ width: A.from + '%' }, { width: A.to + '%' }], { duration: 1200, delay: A.start - performance.now(), easing: 'cubic-bezier(.3,.8,.3,1)', fill: 'backwards' });
+  const run = () => { q = 0; const els = [...document.querySelectorAll('.nb3-lv s, .cw-bar i')].filter(e => !seen.has(e)); if (!els.length) return;
+    if (A && performance.now() < A.start + 1200) { els.forEach(e => { seen.add(e); if (e.animate) go(e); }); return; }
+    const h = AR.h || {}, l = h.lvlAll || h.lvl; if (!l || !S.token) return; const n = l.n || 1, pc = n >= 60 ? 100 : l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
+    const k = 'mc_lvw_' + String(S.token).slice(0, 8), was = String(LS.get(k) || '').split(':'), wn = +was[0] || 0, wp = +was[1] || 0; let red = false; try { red = FX.reduce(); } catch(e){}
+    A = null; if (!red && wn && wn <= n && !(wn === n && wp >= pc)) A = { from: wn === n ? wp : 0, to: pc, start: performance.now() + 400 };
+    els.forEach(e => { seen.add(e); if (A && e.animate) go(e); }); LS.set(k, n + ':' + pc); };
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.documentElement, { childList: true, subtree: true }); })();
 function nb3Lv(){ const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, n = l.n || 1, pc = n >= 60 ? 100 : l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
   return '<button class="nb3-lv" data-act="ar-lvs" data-k="isl" aria-label="مستواي"><b>المستوى ' + n + '</b><i><s style="width:' + pc + '%"></s></i></button>'; }
 function nb3Draw(){  let r = document.getElementById('nb3'); if (document.documentElement.classList.contains('pg-un')) return;
   const on = S.token && S.home && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
-  document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; return; }
+  document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } return; }
   if (!r) { r = document.createElement('div'); r.id = 'nb3'; document.body.appendChild(r); }
   const main = S.tab === 'ar', st = S.home.student || {}, av = (AR.h && AR.h.avatar) || st.avatar;
   const side = [['lb', 'img/ui/side-rank.webp?v=1', 'المراكز'], ['bd', 'img/ui/side-badge.webp?v=1', 'شاراتي']].filter(x => !(S.solo && x[0] === 'bd'));
@@ -10048,7 +10078,9 @@ function nb3Draw(){  let r = document.getElementById('nb3'); if (document.docume
   r.innerHTML = (main ? '<button class="nb3-av" data-act="s-tab" data-t="me" aria-label="أنا">' + (av ? avI(av) : esc(String(st.name || '?').trim().charAt(0))) + '</button>' + nb3Lv() +
       '<div class="nb3-side">' + side.map(x => '<button data-act="s-tab" data-t="' + x[0] + '"><img src="' + x[1] + '" alt="" draggable="false"><span>' + x[2] + '</span></button>').join('') + '</div>'
     : '<button class="nb3-bk" data-act="s-tab" data-t="' + (S.nbBack || 'ar') + '" aria-label="رجوع">' + NB3_BK + '</button>');
-  plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } }
+  plGPos(); { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } clsBdg(); }
+function clsBdg(){ try { const h = S.home, n = S.solo || !h ? 0 : ((S.prefs && S.prefs.unread) || 0) + (h.phase === 'points' && !h.played_today && !h.in_progress_attempt ? 1 : 0), i = WD.findIndex(w => w.k === 'cls');
+  document.querySelectorAll('#ar-orb .wd-i[data-i="' + i + '"], .k3-cls').forEach(b => { let e = b.querySelector(':scope > .cls-bdg'); if (!n) { if (e) e.remove(); return; } if (!e) { e = document.createElement('b'); e.className = 'cls-bdg'; b.appendChild(e); } e.textContent = n > 9 ? '9+' : n; }); } catch(e){} }
 
 setInterval(() => { const sm = document.querySelector('#pl-gift small:not(.pl-gl)'), cd = document.getElementById('pl-cd'); if (!sm && !cd) return; if (PL.next && new Date(PL.next) <= Date.now()) { if (!PL.ready && !PL.chk) { PL.chk = 1; setTimeout(() => { PL.chk = 0; }, 5000); try { pearlCheck(); } catch(e){} } return; } const t = plLeft(); if (sm) sm.textContent = t; if (cd) cd.textContent = t; }, 1000);
 
