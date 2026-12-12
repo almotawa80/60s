@@ -10182,7 +10182,6 @@ html body .ps-card .ps-x2{position:absolute;top:-14px;right:-12px;width:38px;hei
 html.has-appbar body #pl-chip,html.has-appbar body .nb3-av,html.has-appbar body .nb3-lv{translate:0 56px}
 @media (orientation:landscape) and (min-width:900px) and (min-height:640px){
 html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .play.pv.pvx.ar-round,html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .play.sp-ov,html body:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .sp-ov{padding-top:max(calc(env(safe-area-inset-top,0px) + 10px),calc(min(100vw,600px)*.195 - 2px))!important}
-html body:not(#a):not(#b):not(#c):not(#d) .ar-wd .ar-on2,html body:not(#a):not(#b):not(#c):not(#d) .ar-on2{align-self:center!important;margin:0 auto 8px!important}
 }
 html body:not(#a):not(#b) .rs3-art{width:min(72vw,270px,28vh)}
 html body.wide .t-title{height:60px;line-height:60px;margin:-8px 0}
@@ -10197,3 +10196,5 @@ html body .so .so-g12 .so-t.on .avi.avn{box-shadow:0 0 0 3px #fff,0 0 18px var(-
 @media (prefers-reduced-motion:reduce){.ar-more{animation:none}}
 
 .gd-hint{max-width:calc(100% - 120px);margin-left:auto!important;margin-right:auto!important;text-wrap:balance}
+/* live player counts hidden for now (Khalid 2026-12-12): show again when there are more players */
+.ar-on,.ar-pill{display:none!important}
