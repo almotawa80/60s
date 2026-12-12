@@ -9644,7 +9644,15 @@ async function kwStartFail(e, tk){ const net = rpcNet(e); let n = 0;
 async function spStart(tk){ if (!tk) return; const g = ++AR.gen; const r = await kwSeek(tk, g); if (r === undefined || AR.gen !== g) return;
   if (!r) { let b; try { b = await rpc('kw_speed_start', { p_token: S.token, p_ticket: tk.id, p_tf: true, p_img: true }); } catch(e){ spClose(); return kwStartFail(e, tk); } if (AR.gen !== g) return; kwSeekOff(); return spRun(b, tk, g); }
   kwSeekOff(); spRun(r, tk, g); }
-const kwSeekOff = () => document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove());
+/* opponent found → round: the two avatars glide from the VS spot to their places in the round (Khalid 2026-12-12: no sudden jump). kwSeekOff keeps where they were; kwMorph(ov, me, op) animates the new ones from there. */
+let KM = null;
+const kwSeekOff = () => { KM = null; const s = document.querySelector('#sp-ov.sp-sk.found'), a = s && s.querySelector('.sp-skv .sp-pl:not(.op) .sp-av'), b = s && s.querySelector('#sp-who');
+  if (a && b) KM = { me: a.getBoundingClientRect(), op: b.getBoundingClientRect() }; document.querySelectorAll('#sp-ov.sp-sk').forEach(x => x.remove()); };
+function kwMorph(ov, me, op){ const m = KM; KM = null; if (!m || !ov) return; try { if (FX.reduce()) return; } catch(e){}
+  ov.classList.add('km'); setTimeout(() => ov.classList.remove('km'), 1000);
+  [[me, m.me], [op, m.op]].forEach(([el, r]) => { if (!el || !el.animate || !r.width) return; const n = el.getBoundingClientRect(); if (!n.width) return;
+    const dx = r.left + r.width / 2 - (n.left + n.width / 2), dy = r.top + r.height / 2 - (n.top + n.height / 2), k = r.width / n.width;
+    el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k + ')' }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.25,.8,.25,1)' }); }); }
 
 function kwFly(src, dst, n, each){ if (!src || !dst) return; const s = src.getBoundingClientRect(), sx = s.left + s.width / 2, sy = s.top + s.height / 2;
   for (let k = 0; k < n; k++) setTimeout(() => { if (!dst.isConnected) return; const e = dst.getBoundingClientRect(), dx = e.left + e.width / 2 - sx, dy = e.top + e.height / 2 - sy, jx = (Math.random() - .5) * 60, jy = -24 - Math.random() * 36;
@@ -9692,7 +9700,7 @@ async function spRun(r, tk, g, res){ PL.tk = null; SP.toBot = false; SP.seek = 0
     '<div class="sp-clk" id="sp-clk"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="arc"/></svg><div><b>' + SP.secs + '</b><small>ثانية</small></div></div>' +
     '<div class="sp-pl op' + (live ? ' live' : '') + '"><span class="sp-av">' + opA + '</span><small>' + esc(opN) + '</small></div></div>' +
     '<div class="sp-row" id="sp-row">' + spDots() + '</div><div class="sp-q" id="sp-q"></div><div class="sp-opts" id="sp-opts"></div><div class="sp-combo" id="sp-combo"></div><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu'));
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); kwMorph(ov, ov.querySelector('.sp-top .sp-pl:not(.op) .sp-av'), ov.querySelector('.sp-top .sp-pl.op .sp-av'));
   let last = 0; while (performance.now() < go) { if (AR.gen !== g) return; const n = Math.min(3, Math.ceil((go - performance.now()) / 800)), c = document.querySelector('#sp-cin b'); if (!c) return;
     if (n !== last) { c.textContent = n; last = n; try { FX.tick(); } catch(e){} } await new Promise(z => setTimeout(z, 50)); }
   const ci = document.getElementById('sp-cin'); if (ci) ci.remove();
@@ -9813,7 +9821,7 @@ async function gdStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs 
   const ov = document.createElement('div'); ov.className = 'play sp-ov gd-ov'; ov.id = 'sp-ov';
   ov.innerHTML = '<div class="gd-top">' + gdRing('me', avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1'), 'أنت', GD_SEC) + '<div class="gd-tw"><span id="gd-tn">' + (r.first === 1 ? 'أنت تبدأ' : 'خصمك يبدأ') + '</span><i id="gd-tt" hidden></i></div>' + gdRing('op', opImg, ho[0], GD_SEC) + '</div>' +
     '<div class="gd-grid" id="gd-grid"></div><div class="gd-qa" id="gd-qa"></div><p class="gd-hint" id="gd-hint">٣ على خط تفوز · اللي يخلص وقته يخسر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw();
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); gdDraw(); kwMorph(ov, ov.querySelector('.gd-pl.me .gd-ring'), ov.querySelector('.gd-pl.op .gd-ring'));
   if (rs) { const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); toast('نكمل جولتك…'); } else {
   const go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 3900);
   for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }
@@ -9945,7 +9953,7 @@ async function smStart(tk, rs){ if (!tk) return; const g = ++AR.gen; let r = rs 
   const ov = document.createElement('div'); ov.className = 'play sp-ov sm-ov'; ov.id = 'sp-ov';
   ov.innerHTML = smCard('op', live ? '<span class="av">' + avI(spOpAv(r.opp && r.opp.av)) + '</span>' : '<img class="av" src="' + ho[1] + '" alt="">', ho[0]) + '<div class="sm-mid" id="sm-mid"></div>' + smCard('me', '<span class="av">' + avI(h.avatar || (S.home && S.home.student && S.home.student.avatar) || 'p1') + '</span>', 'أنت') +
     '<p class="gd-hint">ساعتك تمشي بس في دورك · الغلط ينقص ٥ ثواني · اللي تخلص ساعته أول يخسر</p><div class="sp-cin" id="sp-cin"><b>3</b></div>';
-  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick();
+  document.body.appendChild(ov); kwTools(ov); pearlChip(); document.dispatchEvent(new Event('mc-mu')); smTick(); kwMorph(ov, ov.querySelector('#sm-me .av'), ov.querySelector('#sm-op .av'));
   if (rs) { const ci = document.getElementById('sp-cin'); if (ci) ci.remove(); toast('نكمل جولتك…'); } else {
   const go = performance.now() + (live ? Math.max(1500, r.wait_ms || 0) : 3900);
   for (const n of [3, 2, 1]) { const c = document.querySelector('#sp-cin b'); if (!c || AR.gen !== g) return; c.textContent = n; try { FX.tick(); } catch(e){} await gdSleep(Math.max(300, Math.min(800, (go - performance.now()) / n))); }

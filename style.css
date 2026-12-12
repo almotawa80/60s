@@ -10201,3 +10201,7 @@ html body .so .so-g12 .so-t.on .avi.avn{box-shadow:0 0 0 3px #fff,0 0 18px var(-
 .gd-hint{max-width:calc(100% - 120px);margin-left:auto!important;margin-right:auto!important;text-wrap:balance}
 /* live player counts hidden for now (Khalid 2026-12-12): show again when there are more players */
 .ar-on,.ar-pill{display:none!important}
+/* kwMorph: while the avatars glide in, the rest of the round fades in and the 3-2-1 waits for them */
+@keyframes kmIn{from{opacity:0}to{opacity:1}}
+.sp-ov.km .sp-cin{animation:kmIn .3s .6s both}
+.sp-ov.km .sp-clk,.sp-ov.km #sp-row,.sp-ov.km .sp-top small,.sp-ov.km .gd-tw,.sp-ov.km .gd-grid,.sp-ov.km .gd-hint,.sp-ov.km .gd-pl>b,.sp-ov.km .gd-pl>small,.sp-ov.km .gd-mk,.sp-ov.km .gd-ring>svg,.sp-ov.km .sm-mid,.sp-ov.km .sm-clk .n,.sp-ov.km .sm-clk>b{animation:kmIn .45s .25s both}
