@@ -3,6 +3,7 @@
 const cfg = window.APP_CONFIG;
 const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY);
 const $app = document.getElementById('app');
+const plS = n => '\u2066+' + n + '\u2069';
 const $toast = document.getElementById('toast');
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -798,7 +799,7 @@ ACTS['s-box'] = async t => {
   FX.win(false);
   const emo = document.getElementById('bx-emo'), hd = document.getElementById('bx-h'), act = document.getElementById('bx-act');
   if (r.prize) { emo.innerHTML = '<span class="bx bx-pop">' + r.prize + '</span>'; hd.textContent = 'ملصق جديد!'; act.innerHTML = '<p class="bx-note">مجموعتك ' + r.count + ' من ' + r.total + ' · تقدر تخليه شخصيتك من «أنا»</p>'; if (S.daily) S.daily.stickers = (S.daily.stickers || []).concat(r.prize); }
-  else if (r.xp) { emo.innerHTML = '<span class="bx bx-pop">⚡</span>'; hd.textContent = '+' + r.xp + ' نقطة لمستواك!'; act.innerHTML = '<p class="bx-note">كمّلت الملصقات كلها 🌟 الصندوق صار يعطيك نقاط مستوى</p>'; if (r.xp_total != null) lvlShow(r.xp_total); }
+  else if (r.xp) { emo.innerHTML = '<span class="bx bx-pop">⚡</span>'; hd.textContent = plS(r.xp) + ' نقطة لمستواك!'; act.innerHTML = '<p class="bx-note">كمّلت الملصقات كلها 🌟 الصندوق صار يعطيك نقاط مستوى</p>'; if (r.xp_total != null) lvlShow(r.xp_total); }
   else { emo.innerHTML = '<span class="bx bx-pop">🌟</span>'; hd.textContent = 'كمّلت المجموعة كلها!'; act.innerHTML = ''; }
 };
 
@@ -1895,7 +1896,7 @@ async function arSubmit(idx){
     if (mgEl) { mgEl.classList.add(res.correct ? 'won' : 'lost'); if (res.correct) FX.correct(mgEl, 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
     else if (res.order) { if (res.correct) FX.correct($app.querySelector('.opts.ord'), 10 + (res.speed || 0), 1); else FX.wrong(null, idx == null); }
     else if (res.correct) FX.correct(btns[ci], 10 + (res.speed || 0), 1); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
-    const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? '+' + (10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
+    const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? plS(10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
     if (res.correct) { const mv = document.getElementById('ar-mav'); if (mv) { const c = document.createElement('i'); c.className = 'ar-coins'; mv.appendChild(c); setTimeout(() => c.remove(), 1300); } }
     setTimeout(() => { if (AR.gen !== g) return; if (r.pv) return arPvEnd(); if (res.summary) return arResult(res.summary); if (res.wait) return arWait(); r.pos = pos + 1; r.q = res.question; arQ(); }, res.correct ? 1200 : 2500);
   } catch(e){ if (AR.gen !== g) return; toast(errMsg(e)); arHome(); }
@@ -1915,8 +1916,9 @@ function ipNews(r, k0){ if (!r || r.study || S.kwd || S.demo || k0 == null || !S
   rpc('arena_home', { p_token: S.token }).then(arH).then(h => { if (!h || !h.iprog || !h.iprog[s]) return; AR.h = h; const p = h.iprog[s], d = Math.max(0, p[0] - k0), box = document.querySelector('.ar-res'); if (!box || AR.r !== r) return;
     let nx = ''; const ki = kwIx(s); if (ki >= 0) nx = KW[ki + 1] ? KW[ki + 1][0] : ''; else { const m = /^(\w+):(\w+)$/.exec(s), w = m && WD.find(x => x.k === m[1]); if (w && w.isl) { const j = w.isl.indexOf(m[2]); nx = w.isl[j + 1] ? arSubj(m[1] + ':' + w.isl[j + 1]).n : ''; } }
     const done = p[0] >= p[1], el = document.createElement('p'); el.className = 'ip-new';
-    el.innerHTML = (d ? '<b>+' + d + '</b> ' + (d === 1 ? 'سؤال جديد عرفته' : d === 2 ? 'سؤالين جداد عرفتهم' : 'أسئلة جديدة عرفتها') + (done || !nx ? '' : ' · ') : '') + (done ? (k0 < p[1] && nx ? ' · انفتحت <b>' + esc(nx) + '</b> 🎉' : '') : nx ? ipLeft(p, nx) : '');
+    el.innerHTML = (d ? '<b>' + plS(d) + '</b> ' + (d === 1 ? 'سؤال جديد عرفته' : d === 2 ? 'سؤالين جداد عرفتهم' : 'أسئلة جديدة عرفتها') + (done || !nx ? '' : ' · ') : '') + (done ? (k0 < p[1] && nx ? ' · انفتحت <b>' + esc(nx) + '</b> 🎉' : '') : nx ? ipLeft(p, nx) : '');
     if (!el.textContent.trim()) return; const hero = box.querySelector('.ar-rhero, .sr2-chip, h1'); if (hero && hero.parentNode) hero.parentNode.insertBefore(el, hero.nextSibling); else box.prepend(el); }).catch(() => {}); }
+function arMoreHint(){ const sh = $app.querySelector('.ar-res2'), se = document.scrollingElement; if (!sh || !se || sh.querySelector('.ar-more') || se.scrollHeight - innerHeight < 60 || scrollY > 30) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'ar-more'; b.setAttribute('aria-label', 'المزيد تحت'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'; b.onclick = () => scrollTo({ top: se.scrollHeight, behavior: 'smooth' }); sh.appendChild(b); const off = () => { if (scrollY > 30 || !b.isConnected) { b.remove(); removeEventListener('scroll', off); } }; addEventListener('scroll', off, { passive: true }); }
 function arResult(sm){ if (sm && !sm.prac) rtCount();
 
   { const tk = PL.tk, r = AR.r;
@@ -1947,13 +1949,14 @@ function arResult(sm){ if (sm && !sm.prac) rtCount();
     (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت ' + esc(WT1H[r.opp.hk] || '') + '!' : esc(WT1H[r.opp.hk] || '') + ' فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من 5، تحتاج 4. ارجع بكرة') + '</small></div>' : '') +
     '<p class="ps-say"><img src="' + psHost(arHostK(AR.lastS)).img + '" alt=""><span>' + esc(r.opp && r.opp.boss ? (sm.result === 'win' ? 'غلبتني! أقرّ لك بالفوز، ومن اليوم أنت «' + (WT1H[r.opp.hk] || '') + '» 🎖' : 'قربت، أنتظرك بكرة') : psPick(PS_RES[sm.result] || PS_RES.lose)) + '</span></p>' + (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
-    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>+' + sm.correct_pts + '</b></div><div><span>سرعة</span><b>+' + sm.speed_pts + '</b></div><div><span>' + (r.opp && r.opp.boss ? (sm.result === 'win' ? 'فوز المواجهة' : 'المواجهة') : { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result]) + '</span><b>+' + sm.bonus + '</b></div>' + '</div>' +
+    '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>' + plS(sm.correct_pts) + '</b></div><div><span>سرعة</span><b>' + plS(sm.speed_pts) + '</b></div><div><span>' + (r.opp && r.opp.boss ? (sm.result === 'win' ? 'فوز المواجهة' : 'المواجهة') : { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result]) + '</span><b>' + plS(sm.bonus) + '</b></div>' + '</div>' +
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
     hpNewCard() + (r.rk0 ? '<div class="ar-rk" id="ar-rk"></div>' : '') + rvBtn(r) +   '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+  setTimeout(arMoreHint, 900);
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
-  let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = '+' + n; if (n >= sm.pts) clearInterval(iv); }, 40);
+  let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = plS(n); if (n >= sm.pts) clearInterval(iv); }, 40);
   if (AR.h) { if (AR.h.kpts != null) { AR.h.lvlAll = a; if (/^(\*|isl:)/.test(r.subject || AR.lastS || '*')) { AR.h.kpts = (+AR.h.kpts || 0) + sm.pts; AR.h.lvl = arLvl(AR.h.kpts); } } else AR.h.lvl = a; AR.h.pts = (AR.h.pts || 0) + sm.pts; AR.h.today = (AR.h.today || 0) + 1; AR.h.games = (AR.h.games || 0) + 1; }
   if (r.opp && r.opp.boss && AR.h) { AR.h.boss = AR.h.boss || {}; AR.h.boss[r.opp.hk] = { today: true, won: !!((AR.h.boss[r.opp.hk] || {}).won || sm.result === 'win') }; if (AR.h.wpts) AR.h.wpts[r.opp.hk] = (+AR.h.wpts[r.opp.hk] || 0) + sm.pts; }
   if (sm.result === 'win' || sm.up) FX.win && FX.win(sm.me === r.nq); else FX.meh && FX.meh();
@@ -2226,7 +2229,7 @@ ACTS['s-av'] = async () => { if (!S.home) return; S.avPick = S.home.student.avat
 function avPageHtml(){ return '<div class="s-pgc av2p av2page"><div class="rp2-top av-top"><h3>شخصياتي</h3>' + '</div><div id="av2-grid">' + avGrid() + '</div></div>'; }
 ACTS['s-avt'] = t => { S.avTab = t.dataset.k; t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t)); const g = document.getElementById('av2-grid'); if (g) g.innerHTML = avGrid(); haptic(); };
 ACTS['s-avp'] = t => { S.avPick = t.dataset.v; document.querySelectorAll('#av2-grid button').forEach(b => b.classList.toggle('on', b === t)); const b = document.getElementById('av2-big'); if (b) b.innerHTML = avBig(); const u = document.getElementById('av2-buy'); if (u) u.innerHTML = avBuyBar(); const sv = document.getElementById('av2-save'); if (sv) sv.disabled = avLocked(S.avPick); haptic(); };
-ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; if (t.dataset.arm !== '1') { const h0 = t.innerHTML; t.dataset.arm = '1'; t.classList.add('conf'); t.innerHTML = '<b>تأكيد؟</b>'; setTimeout(() => { if (t.isConnected && !t.disabled) { t.dataset.arm = ''; t.classList.remove('conf'); t.innerHTML = h0; } }, 3000); haptic(); return; } t.disabled = true;
+ACTS['av-buy'] = async t => { const a = t.dataset.v || S.avPick, it = avShopIt(a); if (!it || t.disabled) return; if ((S.avShop.bal || 0) < (it.price || 0)) { haptic(); return toast('ما يكفي لؤلؤك'); } if (t.dataset.arm !== '1') { const h0 = t.innerHTML; t.dataset.arm = '1'; t.classList.add('conf'); t.innerHTML = '<b>تأكيد؟</b>'; setTimeout(() => { if (t.isConnected && !t.disabled) { t.dataset.arm = ''; t.classList.remove('conf'); t.innerHTML = h0; } }, 3000); haptic(); return; } t.disabled = true;
   try { const r = await rpc('avatar_buy', { p_token: S.token, p_av: a }); S.avShop.bal = r.bal; if (S.avShop.owned.indexOf(a) < 0) S.avShop.owned.push(a); PL.bal = r.bal; try { pearlChip(); } catch(e){} toast('صارت لك ' + (AVX_N[a] || '')); try { FX.win(false); } catch(e){} avRefresh(); }
   catch (e) { t.disabled = false; toast(/no_pearls/.test((e && e.message) || '') ? 'ما يكفي لؤلؤك' : errMsg(e)); } };
 
@@ -2353,7 +2356,7 @@ const FX = (() => {
       if (!play('correct' + Math.max(1, Math.min(3, combo || 1)))) { tone(660 * k, .12, 'triangle', .22); tone(990 * k, .2, 'triangle', .22, .1); tone(1320 * k, .25, 'sine', .15, .2); } vib(25);
       if (!btn) return; const r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       burst(x, y, ['#F5B72B', '#FFE48A', '#4FD394', '#fff'], 26, 120);
-      if (pts) floatText(x, r.top, '+' + pts, 'good');
+      if (pts) floatText(x, r.top, plS(pts), 'good');
       flash('good', 500);
     },
     wrong(btn, timeout){
@@ -2521,7 +2524,7 @@ function demoSubmit(idx, seq){
   else if (ok) FX.correct(btns[q.c], pts); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
   crCap(ok, 1);
   const pop = document.getElementById('pop');
-  if (pop) { pop.className = 'pts-pop ' + (ok ? 'good' : 'bad'); pop.textContent = ok ? '+' + pts + ' نقطة' : (idx == null ? 'انتهى الوقت' : 'إجابة غير صحيحة'); }
+  if (pop) { pop.className = 'pts-pop ' + (ok ? 'good' : 'bad'); pop.textContent = ok ? plS(pts) + ' نقطة' : (idx == null ? 'انتهى الوقت' : 'إجابة غير صحيحة'); }
   setTimeout(() => { if (S.demo !== d || S.cur !== st || !$app.querySelector('.play')) return; const n = (S.demoQ || DEMO_Q).length; if (n === 1) { const x = document.getElementById('pv-x'); if (x) x.click(); return; } if (st.position >= n) showResult({ kind: 'practice', correct_count: S.demo.ok, total_points: S.demo.pts }); else demoQ(st.position + 1); }, 1500);
 }
 
@@ -2842,7 +2845,7 @@ async function submit(idx, seq){
     const pop = document.getElementById('pop');
     if (pop) {
       pop.className = 'pts-pop ' + (r.correct ? 'good' + (combo >= 2 ? ' combo' : '') : 'bad');
-      pop.textContent = r.correct ? '+' + r.points + ' نقطة' + comboTxt(combo) : (idx == null || r.timeout ? 'انتهى الوقت' : '');
+      pop.textContent = r.correct ? plS(r.points) + ' نقطة' + comboTxt(combo) : (idx == null || r.timeout ? 'انتهى الوقت' : '');
 
       if (r.correct && combo >= 2) { const tb = document.getElementById('timer'); if (tb) { let f = tb.querySelector('.cr-fire'); if (!f) { f = document.createElement('span'); f.className = 'cr-fire'; tb.appendChild(f); } f.innerHTML = '<b>' + combo + '</b>'; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } }
     }
@@ -3568,7 +3571,7 @@ ACTS['app-get'] = async () => { const c = myCode(); if (c) { try { await navigat
 async function appGift(){ try { if (!isApp() || !S.token || S.demo) return; const k = 'mc_appg_' + String(S.token).slice(0, 12); if (LS.get(k)) return;
   const r = await rpc('pearl_app_gift', { p_token: S.token }); if (!r) return; if (r.ok || r.why === 'done') LS.set(k, '1'); if (!r.ok) return;
   PL.bal = r.bal; pearlChip();
-  popQ(1, () => modal('<div class="s-avs center ap-ask"><img class="ap-ic" src="img/mg/chest-o.webp?v=1" alt=""><p class="pl-k">هدية التطبيق</p><h3>+' + r.got + ' ' + PL_ICON + '</h3><p class="sub">شكراً إنك نزّلت التطبيق. صار عندك ' + r.bal + ' لؤلؤة.</p><button class="btn" data-act="close-modal">يلا!</button></div>')); } catch(e){} }
+  popQ(1, () => modal('<div class="s-avs center ap-ask"><img class="ap-ic" src="img/mg/chest-o.webp?v=1" alt=""><p class="pl-k">هدية التطبيق</p><h3>' + plS(r.got) + ' ' + PL_ICON + '</h3><p class="sub">شكراً إنك نزّلت التطبيق. صار عندك ' + r.bal + ' لؤلؤة.</p><button class="btn" data-act="close-modal">يلا!</button></div>')); } catch(e){} }
 ACTS['sl-paste'] = async () => { try { const t = await navigator.clipboard.readText(); if (t && S.fill) S.fill(t); else toast('ما فيه رمز منسوخ'); } catch(e){ const i = document.getElementById('code'); if (i) i.focus(); toast('اضغط مطوّل على المربعات واختر لصق'); } };
 const rtKey = k => k === 's' ? 'mc_rt_s_' + String(S.token || '').slice(0, 12) : 'mc_rt_t_' + ((T.user && T.user.id) || '').slice(0, 12);
 
@@ -9607,7 +9610,7 @@ ACTS['pl-chip'] = () => shellOpen();
 ACTS['pl-open'] = async (b) => { if (b.disabled) return; b.disabled = true; b.classList.add('pl-op');
   try { const r = await rpc('pearl_shell', { p_token: S.token }); const from = PL.bal || 0; Object.assign(PL, { bal: r.bal, next: r.next, ready: false });
     const h = document.getElementById('pl-h'), s = document.getElementById('pl-s'), x = document.getElementById('pl-x');
-    if (r.ok) { try { FX.win(false); } catch(e){} if (h) h.innerHTML = '+' + r.got + ' ' + PL_ICON; let v = from; const st = Math.max(1, Math.round((r.bal - from) / 25)), t = setInterval(() => { v = Math.min(r.bal, v + st); if (s) s.textContent = 'صار عندك ' + v + ' لؤلؤة'; if (v >= r.bal) clearInterval(t); }, 40); }
+    if (r.ok) { try { FX.win(false); } catch(e){} if (h) h.innerHTML = plS(r.got) + ' ' + PL_ICON; let v = from; const st = Math.max(1, Math.round((r.bal - from) / 25)), t = setInterval(() => { v = Math.min(r.bal, v + st); if (s) s.textContent = 'صار عندك ' + v + ' لؤلؤة'; if (v >= r.bal) clearInterval(t); }, 40); }
     else { if (h) h.textContent = 'استلمتها قبل'; if (s) s.textContent = 'محارتك الجاية بعد ' + plLeft() + ' ساعة'; }
     if (x) x.style.visibility = ''; pearlChip();
   } catch(e){ b.disabled = false; b.classList.remove('pl-op'); toast('النت ضعيف… جرّب مرة ثانية'); } };
@@ -9743,8 +9746,8 @@ async function spEnd(){ if (SP.done) return; SP.done = true; rtCount(); LS.del('
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + x.me + ' صح مقابل ' + x.opp + '</p>' +
-    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>' + plS(x.got) + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">' + plS((x.pts || 0)) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>'); if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 function spClose(){ if (SP.seek) { SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {}); } clearInterval(SP.iv); clearInterval(GD.iv); GD.done = true; clearInterval(SM.iv); SM.done = true; SP.done = true; AR.gen++; plFlyEnd(); document.querySelectorAll('#sp-ov').forEach(x => x.remove()); pearlChip(); document.dispatchEvent(new Event('mc-mu')); try { if (S.tab === 'ar') arHome(); } catch(e){} }
 
 const KW_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>';
@@ -9862,8 +9865,8 @@ async function gdEnd(x){ if (GD.done) return; GD.done = true; LS.del('mc_kwr'); 
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? (GD.idq === 2 ? 'خصمك ما لعب دورين ورا بعض' : 'خصمك طلع من الجولة') : x.quit === 1 && GD.idq === 1 ? 'ما لعبت دورين ورا بعض' : x.out === 1 ? 'خلص وقتك ⏱️' : x.out === 2 ? 'خلص وقت خصمك ⏱️' : x.line ? (x.line === 1 ? '٣ على خط واحد!' : 'خصمك سوّى خط') : x.me + ' مربعات مقابل ' + x.opp) + '</p>' +
-    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>' + plS(x.got) + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">' + plS((x.pts || 0)) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 
 async function kwPoll(g){ const gd = GD.live && GD.g === g, B = gd ? GD : SM;
@@ -9982,8 +9985,8 @@ async function smEnd(x){ if (SM.done) return; SM.done = true; LS.del('mc_kwr'); 
   try { w ? FX.win(false) : FX.meh(); } catch(e){}
   const ov = document.getElementById('sp-ov'); if (!ov) return;
   ov.insertAdjacentHTML('beforeend', '<div class="sp-res"><div class="sp-rc"><span class="sp-av">' + avI((AR.h || {}).avatar || 'p1') + '</span><h3>' + (w ? 'فزت!' : d ? 'تعادل' : 'خسرت') + '</h3><p>' + (x.quit === 2 ? 'خصمك طلع من الجولة' : w ? 'خلصت ساعة خصمك أول' : 'خلصت ساعتك أول') + '</p>' +
-    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>+' + x.got + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
-    '<small class="sp-pts">+' + (x.pts || 0) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
+    (x.got > 0 ? '<div class="sp-got">' + PL_ICON + '<b>' + plS(x.got) + '</b><small>' + (w ? 'جائزتك' : 'رجع لك الدخول') + '</small></div>' : '<div class="sp-got no"><small>ما كسبت لؤلؤ هالمرة</small></div>') +
+    '<small class="sp-pts">' + plS((x.pts || 0)) + ' نقطة لمستواك</small><button class="btn sp-again" data-act="sp-again">العب مرة ثانية</button><button class="btn soft" data-act="sp-close">رجوع للجزر</button></div></div>');
   if (x.bal != null) { if (x.got > 0) plFly(ov.querySelector('.sp-got .pl-ic'), x.bal - x.got, x.bal); else PL.bal = x.bal; } document.dispatchEvent(new Event('mc-mu')); }
 
 const KW3 = [0, 7, 8], K3_ON = true;
