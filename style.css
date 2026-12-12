@@ -3955,7 +3955,10 @@ html.pg-pin .pg-acts .t-bell,html.pg-pin .pg-acts .t-av{visibility:visible}
 .ad-rt-b i{flex:1;height:7px;border-radius:4px;background:#2C2C2E;overflow:hidden;display:block}.ad-rt-b u{display:block;height:100%;background:#FFCC00;border-radius:4px}
 .ad-cm{cursor:default}
 .rt-box{text-align:center;position:relative}
-.rt-e{font-size:46px;line-height:1;margin:4px 0 6px}
+.rt-e{position:absolute;top:-46px;left:50%;transform:translateX(-50%);display:block;width:92px;height:92px;margin:0;border-radius:22px;border:3px solid #0E2456;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+html body .modal-back.rt-mid .modal:has(.rt-e){position:relative;overflow:visible;padding-top:58px;margin-top:46px}
+html body .modal-back.rt-mid .rt-box{position:static}
+html body .modal-back.rt-mid:has(.rt-tx:focus) .modal{padding-top:22px;margin-top:0}
 .rt-box h3{margin:0}
 .rt-stars{display:flex;justify-content:center;gap:6px;margin:16px 0 6px}
 .rt-stars button{background:none;border:0;font-size:40px;line-height:1;color:#3A3A3C;cursor:pointer;padding:2px;transition:transform .15s,color .15s}

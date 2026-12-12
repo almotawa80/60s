@@ -3583,7 +3583,7 @@ async function rtTeacher(){ if (ADM.st && ADM.st.act) return; if (!rtDue('t') ||
   setTimeout(() => { if (location.hash.indexOf('#/t/home') === 0 && !document.querySelector('.modal-back')) rateAsk('t'); else rtTeacher.on = 0; }, 1500); }
 function rateAsk(k){
   RT.k = k; RT.s = 0; RT.c = ''; RT['a' + k] = 1;
-  modal(`<div class="rt-box"><div class="rt-e">${k === 's' ? '🎮' : '👋'}</div><h3>${k === 's' ? 'عجبتك اللعبة؟' : 'شرايك في تحدي الستين؟'}</h3><p class="sub">${k === 's' ? 'قيّمها بالنجوم' : 'رأيك يساعدنا نطوّرها'}</p>
+  modal(`<div class="rt-box"><img class="rt-e" src="icon-512.png?i=11" alt="" draggable="false"><h3>${k === 's' ? 'عجبتك اللعبة؟' : 'شرايك في تحدي الستين؟'}</h3><p class="sub">${k === 's' ? 'قيّمها بالنجوم' : 'رأيك يساعدنا نطوّرها'}</p>
     <div class="rt-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-act="rt-s" data-v="${n}" aria-label="${n} نجوم">★</button>`).join('')}</div>
     <textarea class="input rt-tx" id="rt-tx" maxlength="500" rows="3" hidden placeholder="${k === 's' ? 'اكتب تعليقك: شنو عجبك؟ وشنو ما عجبك؟' : 'اكتب تعليقك: شنو عجبك؟ وشنو نحسّن؟'}"></textarea>
     <div class="col"><button class="btn" id="rt-go" data-act="rt-send" disabled>إرسال</button><button class="btn ghost" data-act="rt-later">لاحقاً</button></div></div>`);
