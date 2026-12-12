@@ -269,7 +269,7 @@ ACTS['s-login'] = async () => {
   finally { S.logging = null; if (btn && document.contains(btn)) { btn.removeAttribute('aria-busy'); btn.textContent = lbl; } }
 };
 
-const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','علي','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
+const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
 const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهراء', 'الأحمدي', 'مبارك الكبير'];
 const SO = { st: 1, g: 'b', av: 'sb1', d: '', nk: '', gr: 0 };
 const SO_GR = [[6, 'سادس'], [7, 'سابع'], [8, 'ثامن'], [9, 'تاسع']];
@@ -1377,7 +1377,7 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '"><span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
+  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 
   const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
@@ -1583,7 +1583,7 @@ const PS_F = {
     uranus: 'يدور وهو نايم على جنبه، كأنه كرة تتدحرج 🧊', neptune: 'أبعد كوكب عن الشمس، ورياحه أسرع رياح بالمجموعة الشمسية 💨' },
   art: { colors: 'الأحمر والأصفر والأزرق ألوان أساسية، ومنها نخلط باقي الألوان 🎨', khatt: 'ابن مقلة وضع قواعد الخط العربي قبل أكثر من ١٠٠٠ سنة ✒️', arch: 'المعمار سنان بنى مئات المساجد والجسور، وأشهرها جامع السليمانية في إسطنبول 🕌',
     craft: 'السدو حياكة بدوية من صوف الغنم ووبر الجمال، بألوان الأحمر والأسود والأبيض 🧶', cartoon: 'الرسوم المتحركة صور ثابتة ورا بعض بسرعة، ٢٤ صورة بالثانية تخليها تتحرك 🎬' },
-  hist: { seerah: 'النبي ﷺ وُلد في مكة عام الفيل، والتاريخ الهجري يبدأ من هجرته للمدينة 🕋', caliphs: 'أبو بكر وعمر وعثمان وعلي رضي الله عنهم، وعمر هو اللي بدأ التقويم الهجري 📜',
+  hist: { seerah: 'النبي ﷺ وُلد في مكة عام الفيل، والتاريخ الهجري يبدأ من هجرته للمدينة 🕋', caliphs: 'الخلفاء الراشدون أربعة رضي الله عنهم، وعمر هو اللي بدأ التقويم الهجري 📜',
     states: 'الدولة الأموية امتدت من الأندلس في الغرب لين حدود الصين في الشرق 🏰', scholars: 'الخوارزمي أبو علم الجبر، ومن اسمه جات كلمة «الخوارزمية» في الكمبيوتر 💡',
     kuwait: 'الكويت تأسست قبل أكثر من ٣٠٠ سنة، وأهلها اشتغلوا بالغوص على اللؤلؤ والتجارة ⛵', ancient: 'أهرامات الجيزة عمرها أكثر من ٤٥٠٠ سنة، وظلت أطول بناء بالعالم آلاف السنين 🔺',
     prophets: 'نوح عليه السلام بنى السفينة بأمر الله، وركب معه المؤمنين ومن كل الحيوانات زوجين 🚢',
@@ -8340,7 +8340,7 @@ const OPTS = {
   cname: { t: 'صيغة اسم الصف', back: '#/t/sset', o: () => [['slash', 'السادس / أ', ''], ['short', '6أ', ''], ['long', 'الصف السادس - أ', '']].map(x => [x[0], cnameDemo(x[0]), '']) },
   def_stage: { t: 'المرحلة الافتراضية', back: '#/t/sset', o: () => [['', 'آخر مرحلة اخترتها', '']].concat(Object.keys(STAGE_AR).map(k => [k, STAGE_AR[k], ''])) },
   def_gender: { t: 'نوع الصف الافتراضي', back: '#/t/sset', o: () => [['', 'بدون', 'تختاره كل مرة'], ['m', 'بنين', ''], ['f', 'بنات', ''], ['mix', 'مختلط', '']] },
-  stu_name: { t: 'كيف تشوف أسماء طلابك', back: '#/t/sset', o: () => [['tri_fam', 'ثلاثي مع العائلة', 'محمد أحمد علي العلي'], ['tri', 'ثلاثي بدون العائلة', 'محمد أحمد علي'], ['first_fam', 'الأول وحرف العائلة', 'محمد ع.'], ['first', 'الاسم الأول فقط', 'محمد']] },
+  stu_name: { t: 'كيف تشوف أسماء طلابك', back: '#/t/sset', o: () => [['tri_fam', 'ثلاثي مع العائلة', 'محمد أحمد سالم السالم'], ['tri', 'ثلاثي بدون العائلة', 'محمد أحمد علي'], ['first_fam', 'الأول وحرف العائلة', 'محمد ع.'], ['first', 'الاسم الأول فقط', 'محمد']] },
   stu_sort: { t: 'ترتيب قائمة الطلبة', back: '#/t/sset', o: () => [['no', 'حسب الإضافة', ''], ['name', 'أبجدي', ''], ['pts', 'حسب النقاط', 'أثناء التحدي']] }
 };
 const optGet = k => OPTS[k].get ? OPTS[k].get() : String(SG(k));

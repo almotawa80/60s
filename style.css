@@ -2212,7 +2212,7 @@ body.dark .q5-sb.on small{color:#4ADE80}
 .p3-tfb button.f.on{border-color:#E5484D;background:color-mix(in srgb,#E5484D 20%,var(--card))}
 .opts.tf{grid-template-columns:1fr 1fr!important}
 .opts.tf .opt{min-height:clamp(110px,22dvh,190px)}
-.opts.tf .opt.oc0{background:#1F9D55!important}.opts.tf .opt.oc1{background:#E5484D!important}
+.opts.tf .opt.oc0{background:#1F9D55!important}.opts.tf .opt.oc1{background:#E8590C!important}
 .opts.tf .opt .shp{font-size:30px}.opts.tf .opt .txt{font-size:24px;font-weight:900}
 .p3-seg{grid-template-columns:repeat(3,1fr)}
 
@@ -2223,7 +2223,7 @@ body.dark .q5-sb.on small{color:#4ADE80}
 .opts.ord .opt.picked{outline:4px solid #fff;outline-offset:-4px}
 .opts.ord .opt.picked .shp{background:#fff;color:#222}
 html body[data-theme] .pv .opts.kc.tf .opt.oc0:not(.good):not(.bad){background:#1F9D55!important;border-color:#167A41!important;box-shadow:0 5px 0 #0F5A30!important}
-html body[data-theme] .pv .opts.kc.tf .opt.oc1:not(.good):not(.bad){background:#E5484D!important;border-color:#B5132E!important;box-shadow:0 5px 0 #8F0F24!important}
+html body[data-theme] .pv .opts.kc.tf .opt.oc1:not(.good):not(.bad){background:#E8590C!important;border-color:#B8470A!important;box-shadow:0 5px 0 #8A3507!important}
 .p3-seg button{white-space:nowrap;padding:0 6px;font-size:14px}
 .q4-qf .q4-tf,.q4-qf .q4-or{display:none}.q4-qf.m1 .q4-tf{display:block}.q4-qf.m2 .q4-or{display:flex;flex-direction:column;gap:8px}.q4-qf.m1 .q4-mc,.q4-qf.m2 .q4-mc{display:none}
 .q4-mc{display:flex;flex-direction:column;gap:8px}
@@ -2259,7 +2259,7 @@ html body[data-theme] .pv.pvx .opts.kc.long .opt .txt{font-size:16px!important}
 html body[data-theme] .pv.pvx .opts .opt.good:nth-child(n){background:#1F9D55!important;color:#fff!important;box-shadow:0 5px 0 #136B38!important}
 html body[data-theme] .pv.pvx .opts .opt.bad:nth-child(n){background:#C8102E!important;color:#fff!important;box-shadow:0 5px 0 #7A0A1C!important}
 html body[data-theme] .pv.pvx .opts.kc.tf .opt.oc0 .letter.shp{color:#1F9D55!important}
-html body[data-theme] .pv.pvx .opts.kc.tf .opt.oc1 .letter.shp{color:#FF453A!important}
+html body[data-theme] .pv.pvx .opts.kc.tf .opt.oc1 .letter.shp{color:#FF8A3D!important}
 html body[data-theme] .pv.pvx .opts.kc.tf .opt.good .letter.shp,html body[data-theme] .pv.pvx .opts.kc.tf .opt.bad .letter.shp{color:#fff!important}
 html body[data-theme] .pv.pvx .opts.ord .opt.picked:not(.good):not(.bad){background:#3A3A3C!important;box-shadow:0 5px 0 #C8102E!important}
 html body[data-theme] .pv.pvx .opts.ord .letter.shp{color:#fff!important;border-radius:50%}
@@ -5881,7 +5881,7 @@ html body.wide:not(.dark):not(#a):not(#b) :is(.sub,.tm-pop button,.t-nav span,.t
 #appbar .ab-t{flex:1;display:flex;flex-direction:column;line-height:1.25;min-width:0}
 #appbar .ab-t b{font-size:14px;font-weight:800}
 #appbar .ab-t small{font-size:12px;color:#C7D3DE}
-#appbar .ab-go{background:#C8102E;color:#fff;font-weight:800;font-size:14px;padding:6px 18px;border-radius:999px;text-decoration:none}
+#appbar .ab-go{background:#2B6390;color:#fff;font-weight:800;font-size:14px;padding:6px 18px;border-radius:999px;text-decoration:none}
 #appbar .ab-x{background:none;border:0;color:#C7D3DE;font-size:16px;padding:4px 6px}
 
 html:has(body:not(.wide)),html body:not(.wide)[data-theme]{background-color:var(--n2)!important}
@@ -10179,3 +10179,4 @@ img.e3{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block;marg
 html body .ps-card .ps-x2{position:absolute;top:-14px;right:-12px;width:38px;height:38px;border-radius:50%;border:2px solid #F6EBD3;background:#16305A;color:#fff;font-size:17px;font-weight:700;display:grid;place-items:center;padding:0;z-index:3;box-shadow:0 4px 10px rgba(0,0,0,.35)}
 .rv3-img{display:block;width:100%;max-height:180px;object-fit:contain;background:#fff;border-radius:12px;padding:6px;margin:4px 0 8px}
 #ar-orb .wd-i>.cls-bdg,.k3-cls>.cls-bdg{position:absolute;top:8%;right:14%;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#FF3B30;color:#fff;font:700 17px/30px -apple-system,"SF Pro Text",system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:3;pointer-events:none}
+html.has-appbar body #pl-chip,html.has-appbar body .nb3-av,html.has-appbar body .nb3-lv{translate:0 56px}
