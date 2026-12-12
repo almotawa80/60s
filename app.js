@@ -2313,16 +2313,10 @@ const FX = (() => {
     const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = 900; g.gain.value = vol || .5; s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start();
   }
-  /* haptics probe (Khalid 2026-12-12: no vibration in the app): once per app launch, sends whether the Haptics plugin exists and what its call returned in a request URL (read it from the API logs). Remove after the cause is found. */
-  let hapSent = 0;
-  const hapProbe = (H, pr) => { if (hapSent || !isApp()) return; hapSent = 1;
-    const send = r => { try { const P = window.Capacitor && window.Capacitor.Plugins; const body = '⚙️ hap-probe ' + JSON.stringify({ has: !!H, r, cap: !!window.Capacitor, plugins: P ? Object.keys(P).join(',') : null, native: window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform(), avail: window.Capacitor && window.Capacitor.isPluginAvailable && window.Capacitor.isPluginAvailable('Haptics') }) + '\n' + navigator.userAgent;
-      fetch(cfg.SUPABASE_URL + '/rest/v1/feedback?select=id&limit=0&hp=' + encodeURIComponent(body.slice(0, 600)), { headers: { apikey: cfg.SUPABASE_KEY } }).catch(() => {}); } catch(e){} };
-    if (pr && pr.then) pr.then(() => send('ok'), e => send('err:' + String((e && (e.message || e.code || e)) || '').slice(0, 120))); else send(pr === null && !H ? 'noH' : 'sync'); };
   const vib = p => { try {
     const H = isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-    if (H) { const pr = Array.isArray(p) ? H.notification({ type: p[0] >= 100 ? 'ERROR' : 'WARNING' }) : H.impact({ style: p <= 25 ? 'LIGHT' : p <= 40 ? 'HEAVY' : 'MEDIUM' }); hapProbe(H, pr); return; }
-    hapProbe(null, null);
+    /* app: correct = success buzz, wrong = error buzz (stronger than single impacts, which Khalid could not feel 2026-12-12) */
+    if (H) { const t = Array.isArray(p) ? (p[0] >= 100 ? 'ERROR' : 'WARNING') : p === 25 ? 'SUCCESS' : p === 40 ? 'ERROR' : null; const pr = t ? H.notification({ type: t }) : H.impact({ style: 'HEAVY' }); if (pr && pr.catch) pr.catch(() => {}); return; }
     navigator.vibrate && navigator.vibrate(p); } catch(e){} };
   const layer = () => { let l = document.getElementById('fx'); if (!l) { l = document.createElement('div'); l.id = 'fx'; document.body.appendChild(l); } return l; };
   function burst(x, y, colors, n, spread){
