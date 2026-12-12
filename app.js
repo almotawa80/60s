@@ -2351,6 +2351,7 @@ const FX = (() => {
     hurryStop(){ try { FX._hs && FX._hs.stop(); } catch(e){} FX._hs = null; },
     toggle(){ LS.set('mc_sound', on() ? '0' : '1'); return on(); },
     tick(final, soft){   const v = soft ? .16 : .28; if (final) [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'square', v, i * .06)); else tone(660, .12, 'square', v); },
+    tap(){ try { const H = isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics; if (H) { const x = H.impact({ style: 'LIGHT' }); if (x && x.catch) x.catch(() => {}); } else if (navigator.vibrate) navigator.vibrate(8); } catch(e){} },
     heart(){ tone(70, .14, 'sine', .55); tone(60, .16, 'sine', .45, .18); vib([30, 80, 30]); },
     correct(btn, pts, combo){
       const k = Math.pow(1.122, Math.max(0, Math.min(3, (combo || 1) - 1)));
@@ -9592,7 +9593,7 @@ function plFly(src, from, to){ if (!src || to <= from) { PL.bal = to; return; } 
     const dx = tx - sx, dy = ty - sy, jx = (Math.random() - .5) * 120, jy = -40 - Math.random() * 60;
     const an = im.animate([{ transform: 'translate(0,0) scale(.6)', opacity: 0 }, { transform: 'translate(' + (jx) + 'px,' + (jy) + 'px) scale(1.15)', opacity: 1, offset: .25 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.7)', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' });
     an.onfinish = () => { im.remove(); landed++; const v = landed >= n ? to : Math.round(from + (to - from) * landed / n); if (b) b.textContent = v; PL.bal = v; PL.shown = v;
-      c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); try { FX.play('coin', .5); } catch(e){} }; }, 500 + k * 90); }
+      c.classList.remove('pl-up'); void c.offsetWidth; c.classList.add('pl-up'); try { FX.play('coin', .5); FX.tap(); } catch(e){} }; }, 500 + k * 90); }
 function plFlyEnd(){ if (PL.fly && PL.flyTo != null) PL.bal = PL.flyTo; PL.fly = false; PL.flyTo = null; const c = document.getElementById('pl-chip'); if (c) c.classList.remove('pl-front'); document.querySelectorAll('.pl-fly').forEach(e => e.remove()); }
 
 ACTS['pl-gift'] = async g => { if (!PL.ready) return shellOpen(); if (g.classList.contains('pl-busy')) return; g.classList.add('pl-busy');
@@ -9752,7 +9753,7 @@ ACTS['kw-quit'] = async () => { const all = document.querySelectorAll('#sp-ov'),
   if (SP.seek && ov.classList.contains('sp-sk')) { const tk = SP.stk;
     if (!await ask('الجولة ما بدت، ولؤلؤك يرجع لك.', { title: 'تطلع؟', ok: 'خروج', cancel: 'أكمل', danger: false, safe: true })) return;
     if (!SP.seek || document.querySelector('#sp-ov.found')) return; SP.seek = 0; rpc('kw_leave', { p_token: S.token }).catch(() => {});
-    const fee = tk.fee || 0; potSet('#sp-potn', 0); kwFly(document.getElementById('sp-pot'), document.getElementById('sp-bal'), 6, (k, n) => potSet('#sp-bal b', Math.round((PL.bal || 0) + fee * k / n)));
+    const fee = tk.fee || 0; potSet('#sp-potn', 0); kwFly(document.getElementById('sp-pot'), document.getElementById('sp-bal'), 6, (k, n) => { potSet('#sp-bal b', Math.round((PL.bal || 0) + fee * k / n)); try { FX.tap(); } catch(e){} });
     await gdSleep(1100); spClose();
     try { const n = +(await rpc('pearl_void', { p_token: S.token, p_ticket: tk.id, p_quit: true })) || 0; if (n) { if (PL.bal != null) PL.bal += n; pearlChip(); toast('رجعنا لؤلؤك'); } } catch(_){}
     return; }
