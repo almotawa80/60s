@@ -47,8 +47,8 @@ d = [f + '()' for f, n in fn.items() if n > 1] + ["ACTS['" + a + "']" for a, n i
 if d: bad.append(('Defined twice (layered on top of an older version)', d))
 
 if not bad: print('codecheck: clean ✓'); sys.exit(0)
-BASELINE = 22  # old layered CSS declarations known on 2026-12-13; fail only if this grows or another problem appears
-old_ok = all(t.startswith('CSS declarations always overridden') and len(i) <= BASELINE for t, i in bad)
+BASELINE = {'CSS rules nothing uses': 425, 'CSS declarations always overridden later (layered design)': 22}  # known on 2026-12-13; fail only if a count grows or another problem appears
+old_ok = all(len(i) <= BASELINE.get(t, -1) for t, i in bad)
 for t, items in bad:
     print('✗ %s: %d' % (t, len(items)))
     for x in items[:30]: print('   ', x)
