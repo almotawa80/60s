@@ -10232,7 +10232,7 @@ html body .fr-op .avi img,html body .fr-op .avi.avn img{width:100%!important;hei
 #fr-tip{position:fixed;inset:0;z-index:60;pointer-events:none}
 #fr-tip .fr-top{position:absolute;left:12px;right:12px;width:auto;max-width:520px;margin:0 auto}
 #fr-tip .fr-hand{opacity:1}
-#fr-ui .fr-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);left:12px;right:12px;width:auto;max-width:520px;margin:0 auto}
+#fr-ui .fr-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);transition:top .45s cubic-bezier(.3,1.3,.5,1),left .45s ease;left:12px;right:12px;width:auto;max-width:520px;margin:0 auto}
 #fr-ui.lo .fr-top{display:none}
 .fr-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);pointer-events:auto;border:1px solid rgba(255,255,255,.25);background:rgba(11,29,75,.85);color:#dfe7ff;font:700 14px Cairo,sans-serif;border-radius:99px;padding:5px 16px;cursor:pointer}
 .fr-hand{position:fixed;width:70px;height:70px;z-index:1001;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));opacity:0;transition:opacity .3s}

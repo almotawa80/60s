@@ -332,15 +332,25 @@ function frTick(){ const st = frSt(); if (!st) return frEnd();
   if (orb) { const keep = tap && orb.contains(tap) ? tap : swp; const og = [...orb.querySelectorAll('.ar-isl:not(.ar-gh)')], gh = [...orb.querySelectorAll('.ar-isl.ar-gh')]; og.forEach((e, i) => { e.classList.toggle('fr-off', e !== keep); if (gh[i]) gh[i].classList.toggle('fr-off', e !== keep); }); }
   if (md && !(tap && md.contains(tap))) { tap = null; swp = null; }
   ui.classList.toggle('lo', !!(md && tap));
-  { let y = 0; document.querySelectorAll('#pl-chip,#nb3,.wd-top,.ar-me,#lvl,.s-top').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.top < innerHeight / 3 && r.bottom > y) y = r.bottom; });
-    const t = Math.round(y + 10) + 'px', ft = ui.querySelector('.fr-top'); if (y && ft.style.top !== t) ft.style.top = t; }
   if (FR.say !== say) { FR.say = say; const b = ui.querySelector('.fr-bub'); b.textContent = say; b.parentNode.hidden = !say; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   const h = ui.querySelector('.fr-hand');
   const tr = tap && tap.getBoundingClientRect(); if (tr && tr.width) { const r = tr, low = r.bottom > innerHeight - 90; h.className = 'fr-hand tap'; if (low) { h.className = 'fr-hand tap dn'; h.style.left = Math.round(r.left + r.width / 2 - 35) + 'px'; h.style.top = Math.round(r.top - 74) + 'px'; } else { h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 80, r.top + Math.min(r.height - 14, Math.max(r.height * .7, 40)))) + 'px'; } }
   else if (swp && orb && !(orb.__mv && performance.now() - orb.__mv < 900)) { const o = orb.getBoundingClientRect(), r = swp.getBoundingClientRect(), right = r.left + r.width / 2 > o.left + o.width / 2;
     const pb = document.querySelector('.ar-go.sb'), fe = orb.querySelector('.ar-isl.front') || (pb && [].find.call(orb.querySelectorAll('.ar-isl'), e => e.dataset.s === pb.dataset.s)), fr = fe && fe.getBoundingClientRect(), y = fr && fr.height ? fr.top + fr.height * .6 : o.top + o.height * .6;
     h.className = 'fr-hand ' + (right ? 'swl' : 'swr'); h.style.left = Math.round(o.left + o.width / 2 - 37) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 170, y)) + 'px'; }
-  else h.className = 'fr-hand'; }
+  else h.className = 'fr-hand';
+  frPlace(ui, tap || (swp && orb && (orb.querySelector('.ar-isl.front') || swp)), h); }
+/* the host bubble sits next to the thing to do: above it (and above the hand) when there is room, else below; never over the top bar */
+function frPlace(ui, el, h){ const ft = ui.querySelector('.fr-top'); if (!ft || ft.hidden) return;
+  let top0 = 0; document.querySelectorAll('#pl-chip,#nb3,.wd-top,.ar-me,#lvl,.s-top').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.top < innerHeight / 3 && r.bottom > top0) top0 = r.bottom; }); top0 += 10;
+  const bh = ft.offsetHeight || 90; let y = top0;
+  const r = el && el.getBoundingClientRect(); if (r && r.width) { let a = r.top, b = r.bottom; const hr = h && h.className !== 'fr-hand' && h.getBoundingClientRect(); if (hr && hr.width) { a = Math.min(a, hr.top); b = Math.max(b, hr.bottom); }
+    if (a - bh - 8 >= top0) y = a - bh - 8;
+    else { const sl = r.left - 12, sr = innerWidth - r.right - 12;
+      if (Math.max(sl, sr) >= 300) { const w = Math.min(380, Math.max(sl, sr) - 12), x = sr >= sl ? r.right + 12 : r.left - 12 - w;
+        Object.assign(ft.style, { left: Math.round(x) + 'px', right: 'auto', width: w + 'px', top: Math.round(Math.max(top0, r.top + r.height / 2 - bh / 2)) + 'px' }); return; }
+      y = b + 8 + bh <= innerHeight - 8 ? b + 8 : top0; } }
+  Object.assign(ft.style, { left: '', right: '', width: '', top: Math.round(y) + 'px' }); }
 
 /* the tutorial round: 3 easy Islamic questions against شيخ النواخذة, hand on the first answer, wrong answers just retry */
 const FR_Q = [
