@@ -286,7 +286,7 @@ function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-code">عندي رمز</button></div>'; }
 
 /* first-run tour for a new player without a class: worlds → curricula → Islamic tutorial round → pearl chest → Kuwait islands */
-const FR = { k: 'mc_fr', t: 0, say: '', who: '' };
+const FR = { k: 'mc_fr', t: 0, say: '' };
 function frGet(){ try { return JSON.parse(LS.get(FR.k) || 'null'); } catch(e){ return null; } }
 function frSt(){ const f = frGet(), id = S.home && S.home.student && S.home.student.id; return f && S.solo && id && f.id === id ? f.st : ''; }
 function frOn(){ return !!frSt(); }
@@ -304,18 +304,18 @@ function frTip(){ const t = +LS.get('mc_fr_me') || 0; if (!t || !S.solo || S.tab
 const FR_T = 'التربية الإسلامية';
 function frTick(){ const st = frSt(); if (!st) return frEnd();
   let ui = document.getElementById('fr-ui');
-  if (!ui) { ui = document.createElement('div'); ui.id = 'fr-ui'; ui.innerHTML = '<div class="fr-hd fr-top"><img alt=""><p class="fr-bub"></p></div><img class="fr-hand" src="img/e3/1f446.webp?v=1" alt=""><button class="fr-skip" data-act="fr-skip">تخطّي</button>'; document.body.appendChild(ui); }
+  if (!ui) { ui = document.createElement('div'); ui.id = 'fr-ui'; ui.innerHTML = '<div class="fr-hd fr-top"><img src="av/host-isl.webp?v=1" alt=""><p class="fr-bub"></p></div><img class="fr-hand" src="img/e3/1f446.webp?v=1" alt=""><button class="fr-skip" data-act="fr-skip">تخطّي</button>'; document.body.appendChild(ui); }
   const busy = S.tab !== 'ar' || document.getElementById('fr-rd') || document.querySelector('.play,#sp-ov,.cin');
   ui.hidden = !!busy; document.body.classList.toggle('fr-on', !busy); document.body.dataset.fr = st; if (busy) return;
   const orb = document.getElementById('ar-orb'), md = document.querySelector('.modal-back'), wd = orb && orb.classList.contains('wd') && !AR.w;
-  let say = '', who = 'isl', tap = null, swp = null;
+  let say = '', tap = null, swp = null;
   if (st === 'w1' || st === 'w2') { const want = st === 'w1' ? 'cur' : 'isl';
     if (AR.w === want) { frSet(st === 'w1' ? 's1' : 'k1'); return frTick(); }
     if (AR.w) { say = 'ارجع للعوالم'; tap = document.querySelector('.wd-bk'); }
     else if (wd) { const i = WD.findIndex(w => w.k === want), el = orb.querySelectorAll('.ar-isl')[i], f = orb.querySelector('.ar-isl.front');
       if (el && f === el) { say = st === 'w1' ? 'هذا عالم «مناهج الكويت»، فيه أسئلة كتابك. اضغطه وادخل' : 'هذي «جزر الكويت». اضغطها وادخل'; tap = el; }
       else { say = st === 'w1' ? 'هذي العوالم. اسحب بإصبعك لين توصل «مناهج الكويت»' : 'الحين العب باللؤلؤ في «جزر الكويت». اسحب لين توصلها'; swp = el; } } }
-  else if (st === 's1') { who = 'cur';
+  else if (st === 's1') {
     if (AR.w !== 'cur') { frSet('w1'); return frTick(); }
     const pb = document.querySelector('.ar-go.sb'), el = orb && [].find.call(orb.querySelectorAll('.ar-isl:not(.soon)'), e => e.dataset.s === FR_T);
     if (!el || (pb && pb.dataset.s === FR_T)) { say = el ? 'هذي «التربية الإسلامية». اضغطها وابدأ الجولة' : 'اضغط على المادة وابدأ الجولة'; tap = el || (orb && [].find.call(orb.querySelectorAll('.ar-isl'), e => pb && e.dataset.s === pb.dataset.s)); }
@@ -332,7 +332,8 @@ function frTick(){ const st = frSt(); if (!st) return frEnd();
   if (orb) { const keep = tap && orb.contains(tap) ? tap : swp; const og = [...orb.querySelectorAll('.ar-isl:not(.ar-gh)')], gh = [...orb.querySelectorAll('.ar-isl.ar-gh')]; og.forEach((e, i) => { e.classList.toggle('fr-off', e !== keep); if (gh[i]) gh[i].classList.toggle('fr-off', e !== keep); }); }
   if (md && !(tap && md.contains(tap))) { tap = null; swp = null; }
   ui.classList.toggle('lo', !!(md && tap));
-  if (FR.who !== who) { FR.who = who; ui.querySelector('.fr-top img').src = 'av/host-' + who + '.webp?v=1'; }
+  { let y = 0; document.querySelectorAll('#pl-chip,#nb3,.wd-top,.ar-me,#lvl,.s-top').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.top < innerHeight / 3 && r.bottom > y) y = r.bottom; });
+    const t = Math.round(y + 10) + 'px', ft = ui.querySelector('.fr-top'); if (y && ft.style.top !== t) ft.style.top = t; }
   if (FR.say !== say) { FR.say = say; const b = ui.querySelector('.fr-bub'); b.textContent = say; b.parentNode.hidden = !say; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   const h = ui.querySelector('.fr-hand');
   const tr = tap && tap.getBoundingClientRect(); if (tr && tr.width) { const r = tr, low = r.bottom > innerHeight - 90; h.className = 'fr-hand tap'; if (low) { h.className = 'fr-hand tap dn'; h.style.left = Math.round(r.left + r.width / 2 - 35) + 'px'; h.style.top = Math.round(r.top - 74) + 'px'; } else { h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 80, r.top + Math.min(r.height - 14, Math.max(r.height * .7, 40)))) + 'px'; } }
@@ -341,7 +342,7 @@ function frTick(){ const st = frSt(); if (!st) return frEnd();
     h.className = 'fr-hand ' + (right ? 'swl' : 'swr'); h.style.left = Math.round(o.left + o.width / 2 - 37) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 170, y)) + 'px'; }
   else h.className = 'fr-hand'; }
 
-/* the tutorial round: 3 easy Islamic questions against النوخذة, hand on the first answer, wrong answers just retry */
+/* the tutorial round: 3 easy Islamic questions against شيخ النواخذة, hand on the first answer, wrong answers just retry */
 const FR_Q = [
   { t: 'كَمْ صَلَاةً نُصَلِّي فِي اليَوْمِ؟', im: '1f54c', o: ['2', '3', '5', '7'], c: 2, help: 1 },
   { t: 'إِلَى أَيْنَ نَتَّجِهُ فِي الصَّلَاةِ؟', o: [{ i: '1f319' }, { i: '1f54b' }, { i: '2600' }, { i: '1f41f' }], c: 1 },
@@ -352,11 +353,11 @@ const frLater = (f, ms) => FRR.tm.push(setTimeout(f, ms));
 function frClr(){ FRR.tm.forEach(clearTimeout); FRR.tm = []; const h = document.querySelector('#fr-rd .fr-hand'); if (h) h.className = 'fr-hand'; }
 function frRound(){ frClr(); let o = document.getElementById('fr-rd'); if (!o) { o = document.createElement('div'); o.id = 'fr-rd'; document.body.appendChild(o); }
   Object.assign(FRR, { i: 0, me: 0, bot: 0 });
-  o.innerHTML = '<div class="fr-vs"><div class="fr-vsr"><figure>' + frAv() + '<span>أنت</span></figure><b>ضد</b><figure><img src="av/nokhatha.webp?v=1" alt=""><span>النوخذة</span></figure></div><span class="fr-pill">التربية الإسلامية · جولة تجريبية</span></div>';
+  o.innerHTML = '<div class="fr-vs"><div class="fr-vsr"><figure>' + frAv() + '<span>أنت</span></figure><b>ضد</b><figure><img src="av/host-isl.webp?v=1" alt=""><span>شيخ النواخذة</span></figure></div><span class="fr-pill">التربية الإسلامية · جولة تجريبية</span></div>';
   frLater(frAsk, 1900); }
 function frAsk(){ frClr(); FRR.busy = true; const q = FR_Q[FRR.i], o = document.getElementById('fr-rd'); if (!o) return;
-  o.innerHTML = '<div class="fr-hd"><img src="av/host-cur.webp?v=1" alt=""><p class="fr-bub">اسمع السؤال</p></div>' +
-    '<div class="fr-rtop"><span class="fr-sc">' + frAv() + '<b id="fr-me">' + FRR.me + '</b></span><span class="fr-dots">' + FR_Q.map((x, k) => '<i' + (k < FRR.i ? ' class="on"' : '') + '></i>').join('') + '</span><span class="fr-sc"><b id="fr-bot">' + FRR.bot + '</b><img src="av/nokhatha.webp?v=1" alt=""></span></div>' +
+  o.innerHTML = '<div class="fr-hd"><img src="av/host-isl.webp?v=1" alt=""><p class="fr-bub">اسمع السؤال</p></div>' +
+    '<div class="fr-rtop"><span class="fr-sc">' + frAv() + '<b id="fr-me">' + FRR.me + '</b></span><span class="fr-dots">' + FR_Q.map((x, k) => '<i' + (k < FRR.i ? ' class="on"' : '') + '></i>').join('') + '</span><span class="fr-sc"><b id="fr-bot">' + FRR.bot + '</b><img src="av/host-isl.webp?v=1" alt=""></span></div>' +
     '<div class="fr-q">' + (q.im ? '<img src="img/e3/' + q.im + '.webp?v=1" alt="">' : '') + q.t + '</div>' +
     '<div class="fr-ops">' + q.o.map((x, k) => '<button class="fr-op" data-act="fr-ans" data-i="' + k + '">' + (x.i ? '<img class="em" src="img/e3/' + x.i + '.webp?v=1" alt="">' : '<span' + (x.length > 3 ? ' class="w"' : '') + '>' + x + '</span>') + '</button>').join('') + '</div>' +
     '<p class="fr-free">أول جولة بدون وقت</p><img class="fr-hand" src="img/e3/1f446.webp?v=1" alt="">';
@@ -371,7 +372,7 @@ ACTS['fr-ans'] = b => { if (FRR.busy) return; const q = FR_Q[FRR.i], k = +b.data
   FRR.me += 30; if (FRR.i === 1) FRR.bot += 30; frLater(() => { const a = document.getElementById('fr-me'), c = document.getElementById('fr-bot'); if (a) a.textContent = FRR.me; if (c) c.textContent = FRR.bot; }, 500);
   frLater(() => { FRR.i++; if (FRR.i < FR_Q.length) frAsk(); else frWin(); }, 1500); };
 function frWin(){ frClr(); const o = document.getElementById('fr-rd'); if (!o) return; const gl = S.home && S.home.student && S.home.student.gender === 'f';
-  o.innerHTML = '<div class="fr-win"><span class="fr-rays"></span>' + frAv() + '<h2>' + (gl ? 'فزتي على النوخذة!' : 'فزت على النوخذة!') + '</h2><span class="fr-stars">' + '<img src="img/ar/cr-star.webp?v=1" alt="">'.repeat(3) + '</span><p>' + (gl ? 'الحين تعرفين' : 'الحين تعرف') + ' الطريق: العوالم، ثم المناهج، ثم مادتك.</p><button class="btn fr-go" data-act="fr-next">يلا نكمل</button></div>';
+  o.innerHTML = '<div class="fr-win"><span class="fr-rays"></span>' + frAv() + '<h2>' + (gl ? 'فزتي على شيخ النواخذة!' : 'فزت على شيخ النواخذة!') + '</h2><span class="fr-stars">' + '<img src="img/ar/cr-star.webp?v=1" alt="">'.repeat(3) + '</span><p>' + (gl ? 'الحين تعرفين' : 'الحين تعرف') + ' الطريق: العوالم، ثم المناهج، ثم مادتك.</p><button class="btn fr-go" data-act="fr-next">يلا نكمل</button></div>';
   try { FX.win(); } catch(e){} }
 ACTS['fr-next'] = () => { frClr(); const o = document.getElementById('fr-rd'); if (o) o.remove(); frSet('w2'); AR.w = null; arDraw(); };
 
@@ -1106,7 +1107,7 @@ const AR_W = { b: ['صقر','فهد','نجم','بطل','ذيب','فارس','بر
 const AR_EMI = { wow: 100, clap: 101, fire: 102, strong: 103, cry: 104, laugh: 105 };
 function arEm(k){ return AR_EMI[k] ? '<img class="ar-emi" src="img/ic/' + AR_EMI[k] + '.png" alt="" draggable="false" decoding="sync">' : '<svg viewBox="0 0 40 40" aria-hidden="true">' + AR_EM[k] + '</svg>'; }
 
-const AR_HOST0 = { isl: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=2', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=2', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=2', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=2', '📜'] };
+const AR_HOST0 = { isl: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '⛵'], cur: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '📚'], cont: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '🧭'], sol: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '🚀'], art: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '🎨'], hist: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '📜'] };
 
 const AR_HOST = Object.fromEntries(Object.keys(AR_HOST0).map(k => [k, [AR_HOST0.isl[0], AR_HOST0.isl[1], AR_HOST0[k][2]]]));
 function arHostK(subj){ const m = /^(\w+):/.exec(subj || ''); return m && AR_HOST[m[1]] ? m[1] : (typeof AR !== 'undefined' && AR.w === 'cur' && subj && subj !== '*') ? 'cur' : 'isl'; }
@@ -1250,7 +1251,7 @@ const WT = { cur: { b: ['مبتدئ', 'مجتهد', 'متفوّق', 'نابغة'
 const WT_NAME = { isl: 'الجزر', cur: 'مناهج الكويت', cont: 'القارات', sol: 'مجرّة المنوعات', art: 'الفنون', hist: 'التاريخ' };
 
 const wtGold = k => !!(((AR.h || {}).boss || {})[k] || {}).won;
-const WT1H = { isl: 'شيخ النواخذة', cont: 'ابن بطوطة', sol: 'ابن فرناس', art: 'سنان', hist: 'ابن خلدون', cur: 'ابن سينا' };
+const WT1H = { isl: 'شيخ النواخذة', cont: 'رحّالة القارات', sol: 'رائد الفضاء', art: 'فنان الجزر', hist: 'مؤرخ الزمان', cur: 'بطل المناهج' };
 const WT1 = k => !WT1H[k] ? '' : wtGold(k) ? WT1H[k] : (ktG() === 'g' ? 'رفيقة ' : 'رفيق ') + WT1H[k];
 const wtChip = k => avTitle() ? '<small class="wt-t">' + esc(avTitle()) + '</small>' : '';
 
@@ -1667,10 +1668,10 @@ const PS_W = ['isl', 'cont', 'sol', 'art', 'hist'];
 const PS_GO = { isl: '⛵ يلا نبحر', cont: '✈️ يلا نسافر', sol: '🚀 يلا ننطلق للفضاء', art: '🎨 يلا نرسم', hist: '📜 يلا نرجع بالزمن', cur: '📚 يلا نذاكر' };
 const PS_HI = {
   isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٣ جزر، كل جزيرة فيها تحدي مختلف، وكل ما فزت كسبت لؤلؤ.',
-  cont: 'يا هلا ومسهلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نلف القارات سوا، وكل قارة تفوز فيها تاخذ ختمها.',
-  sol: 'أهلاً وسهلاً! أنا عباس بن فرناس، أول واحد حاول يطير. يلا نطير في مجرّة المنوعات: كل كوكب له أسئلته، وكل كوكب تفوز فيه تاخذ ختمه.',
-  art: 'حياك الله! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٤ جزر من الفن، وكل جزيرة تفوز فيها تاخذ ختمها.',
-  hist: 'السلام عليكم! أنا ابن خلدون، أحب التاريخ وأكتبه. معاك ٧ جزر من تاريخنا، وكل جزيرة تفوز فيها تاخذ ختمها.',
+  cont: 'يا هلا ومسهلا! أنا شيخ النواخذة. تعال نلف القارات سوا، وكل قارة تفوز فيها تاخذ ختمها.',
+  sol: 'أهلاً وسهلاً! أنا شيخ النواخذة. يلا نطير في مجرّة المنوعات: كل كوكب له أسئلته، وكل كوكب تفوز فيه تاخذ ختمه.',
+  art: 'حياك الله! أنا شيخ النواخذة. معاك ٤ جزر من الفن، وكل جزيرة تفوز فيها تاخذ ختمها.',
+  hist: 'السلام عليكم! أنا شيخ النواخذة. معاك ٧ جزر من تاريخنا، وكل جزيرة تفوز فيها تاخذ ختمها.',
   cur: 'حياك الله يا بطل! أنا شيخ النواخذة. هني أسئلة كتابك المدرسي، اختار مادتك وخلنا نذاكر سوا.' };
 const PS_F = {
   isl: ['أصغر جزيرة في الكويت، والسلاحف البحرية تجي تبيض على رملها كل صيف 🐢', 'جزيرة صغيرة قريبة من فيلكا، وحولها شعاب مرجانية ملوّنة 🐠', 'أول أرض كويتية ارتفع عليها علم الكويت يوم التحرير سنة ١٩٩١ 🇰🇼',
@@ -2046,7 +2047,7 @@ function arResult(sm){ if (sm && !sm.prac) rtCount();
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   document.body.classList.remove('ar-lock');
   $app.innerHTML = '<div class="sh pvx ar-res ar-res2">' + arTugHtml() +   (hero && '') +
-    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت ' + esc(WT1H[r.opp.hk] || '') + '!' : esc(WT1H[r.opp.hk] || '') + ' فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من 5، تحتاج 4. ارجع بكرة') + '</small></div>' : '') +
+    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت شيخ النواخذة!' : 'شيخ النواخذة فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من 5، تحتاج 4. ارجع بكرة') + '</small></div>' : '') +
     '<p class="ps-say"><img src="' + psHost(arHostK(AR.lastS)).img + '" alt=""><span>' + esc(r.opp && r.opp.boss ? (sm.result === 'win' ? 'غلبتني! أقرّ لك بالفوز، ومن اليوم أنت «' + (WT1H[r.opp.hk] || '') + '» 🎖' : 'قربت، أنتظرك بكرة') : psPick(PS_RES[sm.result] || PS_RES.lose)) + '</span></p>' + (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>' + plS(sm.correct_pts) + '</b></div><div><span>سرعة</span><b>' + plS(sm.speed_pts) + '</b></div><div><span>' + (r.opp && r.opp.boss ? (sm.result === 'win' ? 'فوز المواجهة' : 'المواجهة') : { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result]) + '</span><b>' + plS(sm.bonus) + '</b></div>' + '</div>' +
