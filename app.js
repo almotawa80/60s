@@ -292,8 +292,15 @@ function frSt(){ const f = frGet(), id = S.home && S.home.student && S.home.stud
 function frOn(){ return !!frSt(); }
 function frSet(st){ const f = frGet(); if (!f) return; f.st = st; LS.set(FR.k, JSON.stringify(f)); }
 function frRun(){ if (frOn() && !FR.t) FR.t = setInterval(frTick, 300); }
-function frEnd(){ LS.del(FR.k); clearInterval(FR.t); FR.t = 0; FR.say = ''; const u = document.getElementById('fr-ui'); if (u) u.remove(); document.body.classList.remove('fr-on'); delete document.body.dataset.fr; }
+function frEnd(){ document.querySelectorAll('.fr-off').forEach(e => e.classList.remove('fr-off')); if (frGet()) LS.set('mc_fr_me', String(Date.now())); LS.del(FR.k); clearInterval(FR.t); FR.t = 0; FR.say = ''; const u = document.getElementById('fr-ui'); if (u) u.remove(); document.body.classList.remove('fr-on'); delete document.body.dataset.fr; }
 ACTS['fr-skip'] = () => frEnd();
+/* a day after the tour: one-time pointer to the profile picture (the «أنا» page: character, code, settings) */
+function frTip(){ const t = +LS.get('mc_fr_me') || 0; if (!t || !S.solo || S.tab !== 'ar' || AR.w || Date.now() - t < 20 * 36e5 || document.querySelector('.modal-back,.ps-ov,#fr-tip,.play,#sp-ov')) return;
+  const av = document.querySelector('#nb3 .nb3-av'), r = av && av.getBoundingClientRect(); if (!r || !r.width) return; LS.del('mc_fr_me');
+  const o = document.createElement('div'); o.id = 'fr-tip'; o.innerHTML = '<div class="fr-hd fr-top"><img src="av/host-isl.webp?v=1" alt=""><p class="fr-bub pop">هني صفحتك! اضغط على صورتك وتغيّر شخصيتك وتشوف رمزك</p></div><img class="fr-hand tap" src="img/e3/1f446.webp?v=1" alt="">';
+  const h = o.querySelector('.fr-hand'); h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(r.bottom - 6) + 'px';
+  const top = o.querySelector('.fr-top'); top.style.top = Math.round(r.bottom + 70) + 'px';
+  document.body.appendChild(o); const off = () => { o.remove(); document.removeEventListener('pointerdown', off, true); }; setTimeout(() => document.addEventListener('pointerdown', off, true), 400); setTimeout(off, 9000); }
 const FR_T = 'التربية الإسلامية';
 function frTick(){ const st = frSt(); if (!st) return frEnd();
   let ui = document.getElementById('fr-ui');
@@ -307,7 +314,7 @@ function frTick(){ const st = frSt(); if (!st) return frEnd();
     if (AR.w) { say = 'ارجع للعوالم'; tap = document.querySelector('.wd-bk'); }
     else if (wd) { const i = WD.findIndex(w => w.k === want), el = orb.querySelectorAll('.ar-isl')[i], f = orb.querySelector('.ar-isl.front');
       if (el && f === el) { say = st === 'w1' ? 'هذا عالم «مناهج الكويت»، فيه أسئلة كتابك. اضغطه وادخل' : 'هذي «جزر الكويت». اضغطها وادخل'; tap = el; }
-      else { say = st === 'w1' ? 'هذي العوالم. اسحب بإصبعك لين توصل «مناهج الكويت»' : 'باللؤلؤ تلعب تحديات «جزر الكويت». اسحب لين توصلها'; swp = el; } } }
+      else { say = st === 'w1' ? 'هذي العوالم. اسحب بإصبعك لين توصل «مناهج الكويت»' : 'الحين العب باللؤلؤ في «جزر الكويت». اسحب لين توصلها'; swp = el; } } }
   else if (st === 's1') { who = 'cur';
     if (AR.w !== 'cur') { frSet('w1'); return frTick(); }
     const pb = document.querySelector('.ar-go.sb'), el = orb && [].find.call(orb.querySelectorAll('.ar-isl:not(.soon)'), e => e.dataset.s === FR_T);
@@ -315,21 +322,23 @@ function frTick(){ const st = frSt(); if (!st) return frEnd();
     else { say = 'اسحب لين توصل «التربية الإسلامية»'; swp = el; } }
   else if (st === 'chest') { const g = document.getElementById('pl-gift');
     if (AR.w) { AR.w = null; arDraw(); return; }
-    if (PL.ready === false && !document.querySelector('#pl-gift.pl-busy,#pl-gift.pl-pop')) { frSet('w2'); return; }
-    say = 'هذا صندوق اللؤلؤ. كل يوم فيه هدية لك، اضغطه!'; tap = g && !g.hidden ? g : null; }
+    if (PL.ready === false && !document.querySelector('#pl-gift.pl-busy,#pl-gift.pl-pop')) { frSet('w1'); return; }
+    say = 'أهلاً فيك! هذا صندوق اللؤلؤ، كل يوم فيه هدية لك. اضغطه وخذ لؤلؤك'; tap = g && !g.hidden ? g : null; }
   else if (st === 'k1') {
     if (AR.w !== 'isl') { frSet('w2'); return frTick(); }
     const k = document.querySelector('.k3m .k3b[data-act="pk-go"]');
     if (k) { say = 'العب «تحدي السرعة» باللؤلؤ اللي معك'; tap = k; }
     else { say = 'اضغط على الجزيرة، وتبدأ أول تحدي لك!'; tap = document.querySelector('#ar-orb .ar-isl.front'); } }
+  if (orb) { const keep = tap && orb.contains(tap) ? tap : swp; const og = [...orb.querySelectorAll('.ar-isl:not(.ar-gh)')], gh = [...orb.querySelectorAll('.ar-isl.ar-gh')]; og.forEach((e, i) => { e.classList.toggle('fr-off', e !== keep); if (gh[i]) gh[i].classList.toggle('fr-off', e !== keep); }); }
   if (md && !(tap && md.contains(tap))) { tap = null; swp = null; }
   ui.classList.toggle('lo', !!(md && tap));
   if (FR.who !== who) { FR.who = who; ui.querySelector('.fr-top img').src = 'av/host-' + who + '.webp?v=1'; }
   if (FR.say !== say) { FR.say = say; const b = ui.querySelector('.fr-bub'); b.textContent = say; b.parentNode.hidden = !say; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   const h = ui.querySelector('.fr-hand');
-  const tr = tap && tap.getBoundingClientRect(); if (tr && tr.width) { const r = tr, low = r.bottom > innerHeight - 90; h.className = 'fr-hand tap'; if (low) { h.style.left = Math.round(r.left - 62) + 'px'; h.style.top = Math.round(r.top - 30) + 'px'; } else { h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 80, r.top + Math.min(r.height - 14, Math.max(r.height * .7, 40)))) + 'px'; } }
+  const tr = tap && tap.getBoundingClientRect(); if (tr && tr.width) { const r = tr, low = r.bottom > innerHeight - 90; h.className = 'fr-hand tap'; if (low) { h.className = 'fr-hand tap dn'; h.style.left = Math.round(r.left + r.width / 2 - 35) + 'px'; h.style.top = Math.round(r.top - 74) + 'px'; } else { h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 80, r.top + Math.min(r.height - 14, Math.max(r.height * .7, 40)))) + 'px'; } }
   else if (swp && orb && !(orb.__mv && performance.now() - orb.__mv < 900)) { const o = orb.getBoundingClientRect(), r = swp.getBoundingClientRect(), right = r.left + r.width / 2 > o.left + o.width / 2;
-    h.className = 'fr-hand ' + (right ? 'swl' : 'swr'); h.style.left = Math.round(o.left + o.width / 2 - 37) + 'px'; h.style.top = Math.round(o.top + o.height * .45) + 'px'; }
+    const pb = document.querySelector('.ar-go.sb'), fe = orb.querySelector('.ar-isl.front') || (pb && [].find.call(orb.querySelectorAll('.ar-isl'), e => e.dataset.s === pb.dataset.s)), fr = fe && fe.getBoundingClientRect(), y = fr && fr.height ? fr.top + fr.height * .6 : o.top + o.height * .6;
+    h.className = 'fr-hand ' + (right ? 'swl' : 'swr'); h.style.left = Math.round(o.left + o.width / 2 - 37) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 170, y)) + 'px'; }
   else h.className = 'fr-hand'; }
 
 /* the tutorial round: 3 easy Islamic questions against النوخذة, hand on the first answer, wrong answers just retry */
@@ -364,7 +373,7 @@ ACTS['fr-ans'] = b => { if (FRR.busy) return; const q = FR_Q[FRR.i], k = +b.data
 function frWin(){ frClr(); const o = document.getElementById('fr-rd'); if (!o) return; const gl = S.home && S.home.student && S.home.student.gender === 'f';
   o.innerHTML = '<div class="fr-win"><span class="fr-rays"></span>' + frAv() + '<h2>' + (gl ? 'فزتي على النوخذة!' : 'فزت على النوخذة!') + '</h2><span class="fr-stars">' + '<img src="img/ar/cr-star.webp?v=1" alt="">'.repeat(3) + '</span><p>' + (gl ? 'الحين تعرفين' : 'الحين تعرف') + ' الطريق: العوالم، ثم المناهج، ثم مادتك.</p><button class="btn fr-go" data-act="fr-next">يلا نكمل</button></div>';
   try { FX.win(); } catch(e){} }
-ACTS['fr-next'] = () => { frClr(); const o = document.getElementById('fr-rd'); if (o) o.remove(); frSet('chest'); AR.w = null; arDraw(); pearlCheck(); };
+ACTS['fr-next'] = () => { frClr(); const o = document.getElementById('fr-rd'); if (o) o.remove(); frSet('w2'); AR.w = null; arDraw(); };
 
 function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); return l && l.token ? l : null; } catch(e){ return null; } }
 ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } if (NAT() && !S.gcFind) { closeModals(); if (!$app.children.length) $app.innerHTML = '<div class="spin"></div>'; return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: '', av: '', gr: 0 }); soStep(1); };
@@ -390,7 +399,7 @@ ACTS['so-gr'] = async t => { if (SO.busy || !SO.av) return; SO.busy = 1; SO.gr =
     if (r && r._err === 'not_kw') return soNotKw();
     if (r && r._err) throw new Error(r._err);
     try { await rpc('solo_set_grade', { p_token: r.token, p_grade: SO.gr }); LS.set('mc_st_g', String(SO.gr)); } catch(e2){}
-    profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1'); LS.set(FR.k, JSON.stringify({ id: r.student.id, st: 'w1' }));
+    profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1'); LS.set(FR.k, JSON.stringify({ id: r.student.id, st: 'chest' }));
     loadHome();
   } catch(e){ t.classList.remove('sel'); const b = document.getElementById('so-err'); if (b) b.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; }
   finally { SO.busy = 0; } };
@@ -1503,7 +1512,7 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
 
 function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
-function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700);
+function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700); if (!frOn()) setTimeout(frTip, 1500);
   sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
     '<p class="wd-tip">اضغط على العالم وادخل</p></div>');
@@ -1800,7 +1809,7 @@ function wtCard(k){ const a = avCur(), tt = avTitle(), f = ktG() === 'g';
 
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
-  if (frSt() === 's1' && t.classList && t.classList.contains('ar-go')) return frRound();
+  if (frSt() === 's1') { if (t.dataset && t.dataset.s === FR_T) return frRound(); if (document.querySelector('#ar-orb .ar-isl[data-s="' + FR_T + '"]:not(.soon)')) return; }
 
   { const i = kwIx(t.dataset && t.dataset.s);
     if (!(i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid)) {
