@@ -270,22 +270,124 @@ ACTS['s-login'] = async () => {
   finally { S.logging = null; if (btn && document.contains(btn)) { btn.removeAttribute('aria-busy'); btn.textContent = lbl; } }
 };
 
-const SO_W = { b: ['صقر','شاهين','فهد','مشاري','نواف','مشعل','غانم','ماجد','خالد','سالم','مصعب','محمد','عبدالله','فيصل','يوسف','حمد','بدر','طلال','ناصر'], g: ['دانة','لولوة','ريم','موزة','حصة','سبيكة','منيرة','فرح','نورة','فاطمة','مريم','شيخة','العنود','دلال','سارة','لطيفة','هيا','جود','روان','شهد'], x: ['البحر','الديرة','الفريج','السيف','البر','الدقيقة','الدانة','الخليج'] };
-const SO_D = ['العاصمة', 'حولي', 'الفروانية', 'الجهراء', 'الأحمدي', 'مبارك الكبير'];
-const SO = { st: 1, g: 'b', av: 'sb1', d: '', nk: '', gr: 0 };
-const SO_GR = [[6, 'سادس'], [7, 'سابع'], [8, 'ثامن'], [9, 'تاسع']];
-const soRoll = () => { const l = SO_W[SO.g]; SO.nk = l[Math.floor(Math.random() * l.length)]; };
+const SO = { st: 1, g: '', av: '', gr: 0 };
+const SO_Q = { 1: 'أنت ولد ولا بنت؟', 2: 'اختر شخصيتك', 3: 'أنت بأي صف؟' };
 function soStep(n){ SO.st = n; stopTimer(); document.body.classList.remove('wide');
-  const dots = '', back = '<button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>';
-  let b = '';
-  if (n === 2) b = '<h2>أنت في أي صف؟</h2><p class="so-sub">الأسئلة تجيك من منهج صفك</p><div class="so-g2 so-grs">' + SO_GR.map(x => '<button class="so-t so-gr' + (SO.gr === x[0] ? ' on' : '') + '" data-act="so-gr" data-v="' + x[0] + '"><span class="so-grn">' + x[0] + '</span><b>' + x[1] + '</b></button>').join('') + '</div>';
-  if (n === 1) b = '<h2>اختر شخصيتك</h2><div class="so-g3 so-g12">' + AV_FREE.b.concat(AV_FREE.g).map(k => '<button class="so-t so-av' + (SO.av === k ? ' on' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.av ? '' : ' disabled') + '>يلا نلعب</button>';
-  if (n === 3) b = '<h2>منطقتك التعليمية</h2><p class="so-sub">عشان تنافس أبطال منطقتك</p><div class="so-g2">' + SO_D.map(d => '<button class="so-t so-d' + (SO.d === d ? ' on' : '') + '" data-act="so-d" data-v="' + esc(d) + '"><b>' + esc(d) + '</b></button>').join('') + '</div><p class="so-sub">اسمك يطلع تلقائي، مثل <b dir="ltr">beat 412</b></p><div id="so-err"></div><button class="btn so-go" data-act="so-go"' + (SO.d ? '' : ' disabled') + '>يلا نلعب</button>';
-  $app.innerHTML = '<div class="sh pvx so">' + back + dots + b + '</div>'; scrollTo(0, 0); }
+  const q = n === 3 && SO.g === 'g' ? 'أنتِ بأي صف؟' : SO_Q[n], say = { 1: 'هلا والله! خلنا نتعرف عليك.', 2: 'هذي شخصيتك اللي بتلعب فيها.', 3: 'الأسئلة تجيك من كتب صفك.' }[n];
+  let ops = '';
+  if (n === 1) ops = '<div class="fr-ops">' + [['b', 'sb5', 'ولد'], ['g', 'sg5', 'بنت']].map(x => '<button class="fr-op' + (SO.g === x[0] ? ' sel' : '') + '" data-act="so-g" data-v="' + x[0] + '">' + avI(x[1]) + '<small>' + x[2] + '</small></button>').join('') + '</div>';
+  if (n === 2) ops = '<div class="fr-ops">' + AV_FREE[SO.g || 'b'].slice(0, 4).map(k => '<button class="fr-op' + (SO.av === k ? ' sel' : '') + '" data-act="so-av" data-v="' + k + '">' + avI(k) + '</button>').join('') + '</div>';
+  if (n === 3) ops = '<div class="fr-ops c3">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(g => '<button class="fr-op" data-act="so-gr" data-v="' + g + '">' + g + '</button>').join('') + '</div>';
+  $app.innerHTML = '<div class="sh pvx so fr-so"><button class="so-back" data-act="so-back" aria-label="رجوع">' + ic('back') + '</button>' +
+    '<div class="fr-hd"><img src="av/host-isl.webp?v=1" alt=""><p class="fr-bub">' + say + '</p></div>' +
+    '<div class="fr-dots">' + [1, 2, 3].map(i => '<i' + (i < n ? ' class="on"' : '') + '></i>').join('') + '</div>' +
+    '<div class="fr-q">' + q + '</div>' + ops + '<div id="so-err"></div><p class="fr-free">بدون وقت · اضغط على جوابك</p></div>';
+  scrollTo(0, 0); }
 function soNotKw(){ $app.innerHTML = '<div class="sh pvx so so-kw"><button class="so-back" data-act="so-back0" aria-label="رجوع">' + ic('back') + '</button><div class="so-kwb"><span>🇰🇼</span><b>اللعب بدون رمز متاح داخل الكويت</b><p class="so-sub">عندك رمز من معلمك؟ اكتبه وادخل من أي مكان.</p></div><button class="btn" data-act="so-code">عندي رمز</button></div>'; }
 
+/* first-run tour for a new player without a class: worlds → curricula → Islamic tutorial round → pearl chest → Kuwait islands */
+const FR = { k: 'mc_fr', t: 0, say: '' };
+function frGet(){ try { return JSON.parse(LS.get(FR.k) || 'null'); } catch(e){ return null; } }
+function frSt(){ const f = frGet(), id = S.home && S.home.student && S.home.student.id; return f && S.solo && id && f.id === id ? f.st : ''; }
+function frOn(){ return !!frSt(); }
+function frSet(st){ const f = frGet(); if (!f) return; f.st = st; LS.set(FR.k, JSON.stringify(f)); }
+function frRun(){ if (frOn() && !FR.t) FR.t = setInterval(frTick, 300); }
+function frEnd(){ document.querySelectorAll('.fr-off').forEach(e => e.classList.remove('fr-off')); if (frGet()) LS.set('mc_fr_me', String(Date.now())); LS.del(FR.k); clearInterval(FR.t); FR.t = 0; FR.say = ''; const u = document.getElementById('fr-ui'); if (u) u.remove(); document.body.classList.remove('fr-on'); delete document.body.dataset.fr; }
+ACTS['fr-skip'] = () => frEnd();
+/* a day after the tour: one-time pointer to the profile picture (the «أنا» page: character, code, settings) */
+function frTip(){ const t = +LS.get('mc_fr_me') || 0; if (!t || !S.solo || S.tab !== 'ar' || AR.w || Date.now() - t < 20 * 36e5 || document.querySelector('.modal-back,.ps-ov,#fr-tip,.play,#sp-ov')) return;
+  const av = document.querySelector('#nb3 .nb3-av'), r = av && av.getBoundingClientRect(); if (!r || !r.width) return; LS.del('mc_fr_me');
+  const o = document.createElement('div'); o.id = 'fr-tip'; o.innerHTML = '<div class="fr-hd fr-top"><img src="av/host-isl.webp?v=1" alt=""><p class="fr-bub pop">هني صفحتك! اضغط على صورتك وتغيّر شخصيتك وتشوف رمزك</p></div><img class="fr-hand tap" src="img/e3/1f446.webp?v=1" alt="">';
+  const h = o.querySelector('.fr-hand'); h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(r.bottom - 6) + 'px';
+  const top = o.querySelector('.fr-top'); top.style.top = Math.round(r.bottom + 70) + 'px';
+  document.body.appendChild(o); const off = () => { o.remove(); document.removeEventListener('pointerdown', off, true); }; setTimeout(() => document.addEventListener('pointerdown', off, true), 400); setTimeout(off, 9000); }
+const FR_T = 'التربية الإسلامية';
+function frTick(){ const st = frSt(); if (!st) return frEnd();
+  let ui = document.getElementById('fr-ui');
+  if (!ui) { ui = document.createElement('div'); ui.id = 'fr-ui'; ui.innerHTML = '<div class="fr-hd fr-top"><img src="av/host-isl.webp?v=1" alt=""><p class="fr-bub"></p></div><img class="fr-hand" src="img/e3/1f446.webp?v=1" alt=""><button class="fr-skip" data-act="fr-skip">تخطّي</button>'; document.body.appendChild(ui); }
+  const busy = S.tab !== 'ar' || document.getElementById('fr-rd') || document.querySelector('.play,#sp-ov,.cin');
+  ui.hidden = !!busy; document.body.classList.toggle('fr-on', !busy); document.body.dataset.fr = st; if (busy) return;
+  const orb = document.getElementById('ar-orb'), md = document.querySelector('.modal-back'), wd = orb && orb.classList.contains('wd') && !AR.w;
+  let say = '', tap = null, swp = null;
+  if (st === 'w1' || st === 'w2') { const want = st === 'w1' ? 'cur' : 'isl';
+    if (AR.w === want) { frSet(st === 'w1' ? 's1' : 'k1'); return frTick(); }
+    if (AR.w) { say = 'ارجع للعوالم'; tap = document.querySelector('.wd-bk'); }
+    else if (wd) { const i = WD.findIndex(w => w.k === want), el = orb.querySelectorAll('.ar-isl')[i], f = orb.querySelector('.ar-isl.front');
+      if (el && f === el) { say = st === 'w1' ? 'هذا عالم «مناهج الكويت»، فيه أسئلة كتابك. اضغطه وادخل' : 'هذي «جزر الكويت». اضغطها وادخل'; tap = el; }
+      else { say = st === 'w1' ? 'هذي العوالم. اسحب بإصبعك لين توصل «مناهج الكويت»' : 'الحين العب باللؤلؤ في «جزر الكويت». اسحب لين توصلها'; swp = el; } } }
+  else if (st === 's1') {
+    if (AR.w !== 'cur') { frSet('w1'); return frTick(); }
+    const pb = document.querySelector('.ar-go.sb'), el = orb && [].find.call(orb.querySelectorAll('.ar-isl:not(.soon)'), e => e.dataset.s === FR_T);
+    if (!el || (pb && pb.dataset.s === FR_T)) { say = el ? 'هذي «التربية الإسلامية». اضغطها وابدأ الجولة' : 'اضغط على المادة وابدأ الجولة'; tap = el || (orb && [].find.call(orb.querySelectorAll('.ar-isl'), e => pb && e.dataset.s === pb.dataset.s)); }
+    else { say = 'اسحب لين توصل «التربية الإسلامية»'; swp = el; } }
+  else if (st === 'chest') { const g = document.getElementById('pl-gift');
+    if (AR.w) { AR.w = null; arDraw(); return; }
+    if (PL.ready === false && !document.querySelector('#pl-gift.pl-busy,#pl-gift.pl-pop')) { frSet('w1'); return; }
+    say = 'أهلاً فيك! هذا صندوق اللؤلؤ، كل يوم فيه هدية لك. اضغطه وخذ لؤلؤك'; tap = g && !g.hidden ? g : null; }
+  else if (st === 'k1') {
+    if (AR.w !== 'isl') { frSet('w2'); return frTick(); }
+    const k = document.querySelector('.k3m .k3b[data-act="pk-go"]');
+    if (k) { say = 'العب «تحدي السرعة» باللؤلؤ اللي معك'; tap = k; }
+    else { say = 'اضغط على الجزيرة، وتبدأ أول تحدي لك!'; tap = document.querySelector('#ar-orb .ar-isl.front'); } }
+  if (orb) { const keep = tap && orb.contains(tap) ? tap : swp; const og = [...orb.querySelectorAll('.ar-isl:not(.ar-gh)')], gh = [...orb.querySelectorAll('.ar-isl.ar-gh')]; og.forEach((e, i) => { e.classList.toggle('fr-off', e !== keep); if (gh[i]) gh[i].classList.toggle('fr-off', e !== keep); }); }
+  if (md && !(tap && md.contains(tap))) { tap = null; swp = null; }
+  ui.classList.toggle('lo', !!(md && tap));
+  if (FR.say !== say) { FR.say = say; const b = ui.querySelector('.fr-bub'); b.textContent = say; b.parentNode.hidden = !say; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  const h = ui.querySelector('.fr-hand');
+  const tr = tap && tap.getBoundingClientRect(); if (tr && tr.width) { const r = tr, low = r.bottom > innerHeight - 90; h.className = 'fr-hand tap'; if (low) { h.className = 'fr-hand tap dn'; h.style.left = Math.round(r.left + r.width / 2 - 35) + 'px'; h.style.top = Math.round(r.top - 74) + 'px'; } else { h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 80, r.top + Math.min(r.height - 14, Math.max(r.height * .7, 40)))) + 'px'; } }
+  else if (swp && orb && !(orb.__mv && performance.now() - orb.__mv < 900)) { const o = orb.getBoundingClientRect(), r = swp.getBoundingClientRect(), right = r.left + r.width / 2 > o.left + o.width / 2;
+    const pb = document.querySelector('.ar-go.sb'), fe = orb.querySelector('.ar-isl.front') || (pb && [].find.call(orb.querySelectorAll('.ar-isl'), e => e.dataset.s === pb.dataset.s)), fr = fe && fe.getBoundingClientRect(), y = fr && fr.height ? fr.top + fr.height * .6 : o.top + o.height * .6;
+    h.className = 'fr-hand ' + (right ? 'swl' : 'swr'); h.style.left = Math.round(o.left + o.width / 2 - 37) + 'px'; h.style.top = Math.round(Math.min(innerHeight - 170, y)) + 'px'; }
+  else h.className = 'fr-hand';
+  frPlace(ui, tap || (swp && orb && (orb.querySelector('.ar-isl.front') || swp)), h); }
+/* the host bubble sits next to the thing to do: above it (and above the hand) when there is room, else below; never over the top bar */
+function frPlace(ui, el, h){ const ft = ui.querySelector('.fr-top'); if (!ft || ft.hidden) return;
+  let top0 = 0; document.querySelectorAll('#pl-chip,#nb3,.wd-top,.ar-me,#lvl,.s-top').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.top < innerHeight / 3 && r.bottom > top0) top0 = r.bottom; }); top0 += 10;
+  const bh = ft.offsetHeight || 90; let y = top0;
+  const r = el && el.getBoundingClientRect(); if (r && r.width) { let a = r.top, b = r.bottom; const hr = h && h.className !== 'fr-hand' && h.getBoundingClientRect(); if (hr && hr.width) { a = Math.min(a, hr.top); b = Math.max(b, hr.bottom); }
+    if (a - bh - 8 >= top0) y = a - bh - 8;
+    else { const sl = r.left - 12, sr = innerWidth - r.right - 12;
+      if (Math.max(sl, sr) >= 300) { const w = Math.min(380, Math.max(sl, sr) - 12), x = sr >= sl ? r.right + 12 : r.left - 12 - w;
+        Object.assign(ft.style, { left: Math.round(x) + 'px', right: 'auto', width: w + 'px', top: Math.round(Math.max(top0, r.top + r.height / 2 - bh / 2)) + 'px' }); return; }
+      y = b + 8 + bh <= innerHeight - 8 ? b + 8 : top0; } }
+  Object.assign(ft.style, { left: '', right: '', width: '', top: Math.round(y) + 'px' }); }
+
+/* the tutorial round: 3 easy Islamic questions against شيخ النواخذة, hand on the first answer, wrong answers just retry */
+const FR_Q = [
+  { t: 'كَمْ صَلَاةً نُصَلِّي فِي اليَوْمِ؟', im: '1f54c', o: ['2', '3', '5', '7'], c: 2, help: 1 },
+  { t: 'إِلَى أَيْنَ نَتَّجِهُ فِي الصَّلَاةِ؟', o: [{ i: '1f319' }, { i: '1f54b' }, { i: '2600' }, { i: '1f41f' }], c: 1 },
+  { t: 'مَاذَا نَقُولُ قَبْلَ الأَكْلِ؟', o: ['الحَمْدُ لِلّٰهِ', 'بِسْمِ اللّٰهِ', 'صَبَاحُ الخَيْرِ', 'مَعَ السَّلَامَةِ'], c: 1 }];
+const FRR = { i: 0, me: 0, bot: 0, busy: false, tm: [] };
+const frAv = () => avI((AR.h && AR.h.avatar) || (S.home && S.home.student && S.home.student.avatar) || 'sb5');
+const frLater = (f, ms) => FRR.tm.push(setTimeout(f, ms));
+function frClr(){ FRR.tm.forEach(clearTimeout); FRR.tm = []; const h = document.querySelector('#fr-rd .fr-hand'); if (h) h.className = 'fr-hand'; }
+function frRound(){ frClr(); let o = document.getElementById('fr-rd'); if (!o) { o = document.createElement('div'); o.id = 'fr-rd'; document.body.appendChild(o); }
+  Object.assign(FRR, { i: 0, me: 0, bot: 0 });
+  o.innerHTML = '<div class="fr-vs"><div class="fr-vsr"><figure>' + frAv() + '<span>أنت</span></figure><b>ضد</b><figure><img src="av/host-isl.webp?v=1" alt=""><span>شيخ النواخذة</span></figure></div><span class="fr-pill">التربية الإسلامية · جولة تجريبية</span></div>';
+  frLater(frAsk, 1900); }
+function frAsk(){ frClr(); FRR.busy = true; const q = FR_Q[FRR.i], o = document.getElementById('fr-rd'); if (!o) return;
+  o.innerHTML = '<div class="fr-hd"><img src="av/host-isl.webp?v=1" alt=""><p class="fr-bub">اسمع السؤال</p></div>' +
+    '<div class="fr-rtop"><span class="fr-sc">' + frAv() + '<b id="fr-me">' + FRR.me + '</b></span><span class="fr-dots">' + FR_Q.map((x, k) => '<i' + (k < FRR.i ? ' class="on"' : '') + '></i>').join('') + '</span><span class="fr-sc"><b id="fr-bot">' + FRR.bot + '</b><img src="av/host-isl.webp?v=1" alt=""></span></div>' +
+    '<div class="fr-q">' + (q.im ? '<img src="img/e3/' + q.im + '.webp?v=1" alt="">' : '') + q.t + '</div>' +
+    '<div class="fr-ops">' + q.o.map((x, k) => '<button class="fr-op" data-act="fr-ans" data-i="' + k + '">' + (x.i ? '<img class="em" src="img/e3/' + x.i + '.webp?v=1" alt="">' : '<span' + (x.length > 3 ? ' class="w"' : '') + '>' + x + '</span>') + '</button>').join('') + '</div>' +
+    '<p class="fr-free">أول جولة بدون وقت</p><img class="fr-hand" src="img/e3/1f446.webp?v=1" alt="">';
+  const bs = [...o.querySelectorAll('.fr-op')], qq = o.querySelector('.fr-q'); qq.classList.add('rd'); frLater(() => qq.classList.remove('rd'), 1300);
+  bs.forEach((b, k) => { frLater(() => b.classList.add('rd'), 1400 + k * 500); frLater(() => b.classList.remove('rd'), 1850 + k * 500); });
+  frLater(() => { FRR.busy = false; if (q.help) { frSay('اضغط على الجواب الصح'); frPoint(bs[q.c], 300); } else { frSay('دورك! اختر الجواب'); frLater(() => { frSay('فكّر شوي… أنا أساعدك'); frPoint(bs[q.c], 0); }, 6000); } }, 1400 + bs.length * 500 + 100); }
+function frSay(t){ const b = document.querySelector('#fr-rd .fr-bub'); if (!b) return; b.textContent = t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+function frPoint(el, ms){ frLater(() => { const h = document.querySelector('#fr-rd .fr-hand'); if (!h || !el) return; const r = el.getBoundingClientRect(); h.style.left = Math.round(r.left + r.width / 2 - 30) + 'px'; h.style.top = Math.round(r.top + r.height - 14) + 'px'; h.className = 'fr-hand tap'; }, ms); }
+ACTS['fr-ans'] = b => { if (FRR.busy) return; const q = FR_Q[FRR.i], k = +b.dataset.i;
+  if (k !== q.c) { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); try { FX.wrong(); } catch(e){} frClr(); frSay('قريب! جرّب مرة ثانية'); frPoint(document.querySelectorAll('#fr-rd .fr-op')[q.c], 900); return; }
+  frClr(); FRR.busy = true; b.classList.add('ok'); try { FX.correct(); } catch(e){} haptic(); frSay(['أحسنت!', 'كفو عليك!', 'بطل!'][FRR.i]);
+  FRR.me += 30; if (FRR.i === 1) FRR.bot += 30; frLater(() => { const a = document.getElementById('fr-me'), c = document.getElementById('fr-bot'); if (a) a.textContent = FRR.me; if (c) c.textContent = FRR.bot; }, 500);
+  frLater(() => { FRR.i++; if (FRR.i < FR_Q.length) frAsk(); else frWin(); }, 1500); };
+function frWin(){ frClr(); const o = document.getElementById('fr-rd'); if (!o) return; const gl = S.home && S.home.student && S.home.student.gender === 'f';
+  o.innerHTML = '<div class="fr-win"><span class="fr-rays"></span>' + frAv() + '<h2>' + (gl ? 'فزتي على شيخ النواخذة!' : 'فزت على شيخ النواخذة!') + '</h2><span class="fr-stars">' + '<img src="img/ar/cr-star.webp?v=1" alt="">'.repeat(3) + '</span><p>' + (gl ? 'الحين تعرفين' : 'الحين تعرف') + ' الطريق: العوالم، ثم المناهج، ثم مادتك.</p><button class="btn fr-go" data-act="fr-next">يلا نكمل</button></div>';
+  try { FX.win(); } catch(e){} }
+ACTS['fr-next'] = () => { frClr(); const o = document.getElementById('fr-rd'); if (o) o.remove(); frSet('w2'); AR.w = null; arDraw(); };
+
 function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { const l = JSON.parse(LS.get('mc_solo_last') || 'null'); return l && l.token ? l : null; } catch(e){ return null; } }
-ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } if (NAT() && !S.gcFind) { closeModals(); if (!$app.children.length) $app.innerHTML = '<div class="spin"></div>'; return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: 'b', av: '', d: '', nk: '', gr: 0 }); soStep(1); };
+ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } if (NAT() && !S.gcFind) { closeModals(); if (!$app.children.length) $app.innerHTML = '<div class="spin"></div>'; return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: '', av: '', gr: 0 }); soStep(1); };
 ACTS['solo-cont'] = () => { const l = soLast(); closeModals(); if (!l) return ACTS['solo-new'](); profAdd({ token: l.token, name: l.name, cls: '', code: l.code, solo: true }); loadHome(); };
 
 const soWebIOS = () => !isApp();
@@ -301,16 +403,17 @@ ACTS['solo-go'] = async t => { if (NAT() && !S.gcFind) { S.gcFind = 1;
   modal('<h3 class="sheet-t">تكمل بحسابك؟</h3><p class="so-sub">آخر لاعب على هذا الجهاز: <b dir="ltr">' + esc(l.name || '') + '</b>، بنفس مستواه ونقاطه.</p><button class="btn" data-act="solo-cont">أكمل بحسابي</button><button class="btn ghost" data-act="solo-new">لاعب جديد</button>'); };
 ACTS['so-back'] = () => SO.st > 1 ? soStep(SO.st - 1) : studentLogin();
 ACTS['so-back0'] = () => studentLogin();
-ACTS['so-av'] = t => { SO.av = t.dataset.v; SO.g = SO.av[1] === 'g' ? 'g' : 'b'; $app.querySelectorAll('.so-av').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
-ACTS['so-gr'] = t => { SO.gr = +t.dataset.v; $app.querySelectorAll('.so-gr').forEach(b => b.classList.toggle('on', b === t)); setTimeout(() => soStep(3), 220); };
-ACTS['so-d'] = t => { SO.d = t.dataset.v; $app.querySelectorAll('.so-d').forEach(b => b.classList.toggle('on', b === t)); const g = $app.querySelector('.so-go'); if (g) g.disabled = false; };
-ACTS['so-go'] = async t => { if (t.disabled || !SO.av) return; t.disabled = true; const lbl = t.textContent; t.textContent = 'لحظة…';
-  try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: SO.d || null, p_nick: 'beat', p_device: devId(), p_grade: SO.gr || null });
+ACTS['so-g'] = t => { if (SO.g !== t.dataset.v) SO.av = ''; SO.g = t.dataset.v; t.classList.add('sel'); setTimeout(() => soStep(2), 300); };
+ACTS['so-av'] = t => { SO.av = t.dataset.v; t.classList.add('sel'); setTimeout(() => soStep(3), 300); };
+ACTS['so-gr'] = async t => { if (SO.busy || !SO.av) return; SO.busy = 1; SO.gr = +t.dataset.v; t.classList.add('sel');
+  try { const r = await rpc('solo_signup', { p_gender: SO.g === 'g' ? 'f' : 'm', p_avatar: SO.av, p_district: null, p_nick: 'beat', p_device: devId(), p_grade: null });
     if (r && r._err === 'not_kw') return soNotKw();
     if (r && r._err) throw new Error(r._err);
-    profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1');
+    try { await rpc('solo_set_grade', { p_token: r.token, p_grade: SO.gr }); LS.set('mc_st_g', String(SO.gr)); } catch(e2){}
+    profAdd({ token: r.token, name: r.nick, cls: '', code: r.code, solo: true }); LS.set('mc_solo_new_' + r.student.id, '1'); LS.set(FR.k, JSON.stringify({ id: r.student.id, st: 'chest' }));
     loadHome();
-  } catch(e){ t.disabled = false; t.textContent = lbl; const b = document.getElementById('so-err'); if (b) b.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; } };
+  } catch(e){ t.classList.remove('sel'); const b = document.getElementById('so-err'); if (b) b.innerHTML = '<div class="err" role="alert">' + esc(errMsg(e)) + '</div>'; }
+  finally { SO.busy = 0; } };
 
 async function sReLogin(){ const old = S.token, pr = profs().find(p => p.token === old); if (!pr || !pr.code || S.reLog === old) return false; S.reLog = old;
   try { const r = await rpc('student_login', { p_code: pr.code }); if (!r || !r.token) return false;
@@ -328,7 +431,7 @@ async function soloLoad(){ stopTimer(); document.body.classList.remove('wide'); 
   if (r && !r.solo) { const a = profs(), p = a.find(x => x.token === S.token); if (p) { delete p.solo; profSave(a); } S.solo = false; return loadHome(); }
   S.home = { solo: true, tok: S.token, me: r, student: { id: r.id, name: r.nick || r.name, avatar: r.avatar, gender: r.gender }, class: null, phase: 'none' };
   { const a = profs(), i = a.findIndex(p => p.token === S.token); if (i >= 0) { a[i].name = r.nick || r.name; a[i].code = r.code; profSave(a); } LS.set('mc_code', r.code); }
-  LB.t = 'ar'; { let st = null; try { st = sessionStorage.getItem('mc_stab'); sessionStorage.removeItem('mc_stab'); } catch(e){} if (st && st !== 'ar' && st !== 'home' && S_TABS.includes(st)) { arHome(); setTimeout(() => ACTS['s-tab']({ dataset: { t: st } }), 0); gcSync(); return; } } arHome(); gcSync(); }
+  LB.t = 'ar'; { let st = null; try { st = sessionStorage.getItem('mc_stab'); sessionStorage.removeItem('mc_stab'); } catch(e){} if (st && st !== 'ar' && st !== 'home' && S_TABS.includes(st)) { arHome(); setTimeout(() => ACTS['s-tab']({ dataset: { t: st } }), 0); gcSync(); return; } } arHome(); gcSync(); frRun(); }
 
 function soLvBar(l){ const n = l.n || 1, need = l.need || 0, into = l.into || 0; if (!need) return '';
   const pc = Math.max(3, Math.min(100, Math.round(into * 100 / need)));
@@ -1014,7 +1117,7 @@ const AR_W = { b: ['صقر','فهد','نجم','بطل','ذيب','فارس','بر
 const AR_EMI = { wow: 100, clap: 101, fire: 102, strong: 103, cry: 104, laugh: 105 };
 function arEm(k){ return AR_EMI[k] ? '<img class="ar-emi" src="img/ic/' + AR_EMI[k] + '.png" alt="" draggable="false" decoding="sync">' : '<svg viewBox="0 0 40 40" aria-hidden="true">' + AR_EM[k] + '</svg>'; }
 
-const AR_HOST0 = { isl: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '⛵'], cur: ['ابن سينا', 'av/host-cur.webp?v=2', '📚'], cont: ['ابن بطوطة', 'av/host-cont.webp?v=2', '🧭'], sol: ['عباس بن فرناس', 'av/host-sol.webp?v=2', '🚀'], art: ['المعمار سنان', 'av/host-art.webp?v=2', '🎨'], hist: ['ابن خلدون', 'av/host-hist.webp?v=2', '📜'] };
+const AR_HOST0 = { isl: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '⛵'], cur: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '📚'], cont: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '🧭'], sol: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '🚀'], art: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '🎨'], hist: ['شيخ النواخذة', 'av/host-isl.webp?v=1', '📜'] };
 
 const AR_HOST = Object.fromEntries(Object.keys(AR_HOST0).map(k => [k, [AR_HOST0.isl[0], AR_HOST0.isl[1], AR_HOST0[k][2]]]));
 function arHostK(subj){ const m = /^(\w+):/.exec(subj || ''); return m && AR_HOST[m[1]] ? m[1] : (typeof AR !== 'undefined' && AR.w === 'cur' && subj && subj !== '*') ? 'cur' : 'isl'; }
@@ -1066,7 +1169,7 @@ async function arHome(){ try {
   const h0 = AR.h ? JSON.stringify(AR.h) : ''; if (AR.h) arDraw(); else sPage('ar', '<div class="s-pgc"><div class="spin"></div></div>');
   try { AR.h = await rpc('arena_home', { p_token: S.token }).then(arH); try { LS.set(hk, JSON.stringify(AR.h)); } catch(e){} }
   catch(e){ if (AR.gen === g && S.tab === 'ar') sPage('ar', sErrHtml(e, 's-tab', ' data-t="ar"')); return; }
-  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); setTimeout(champsPop, 1500);     const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else ktPromo(); arNow(g); }
+  if (AR.gen === g && S.tab === 'ar') { if (!h0 || JSON.stringify(AR.h) !== h0 || !document.getElementById('ar-orb')) arDraw(); setTimeout(dareAfterHome, 600); if (!frOn()) setTimeout(champsPop, 1500);     const st0 = (S.home && S.home.student) || {}; if (AR.h.setup && !AR.asked && !(st0.avatar && (st0.gender === 'm' || st0.gender === 'f'))) { AR.asked = true; arProfile(); } else if (!frOn()) ktPromo(); arNow(g); }
 } finally { setTimeout(kwResume, 600);   } }
 
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
@@ -1158,7 +1261,7 @@ const WT = { cur: { b: ['مبتدئ', 'مجتهد', 'متفوّق', 'نابغة'
 const WT_NAME = { isl: 'الجزر', cur: 'مناهج الكويت', cont: 'القارات', sol: 'مجرّة المنوعات', art: 'الفنون', hist: 'التاريخ' };
 
 const wtGold = k => !!(((AR.h || {}).boss || {})[k] || {}).won;
-const WT1H = { isl: 'شيخ النواخذة', cont: 'ابن بطوطة', sol: 'ابن فرناس', art: 'سنان', hist: 'ابن خلدون', cur: 'ابن سينا' };
+const WT1H = { isl: 'شيخ النواخذة', cont: 'رحّالة القارات', sol: 'رائد الفضاء', art: 'فنان الجزر', hist: 'مؤرخ الزمان', cur: 'بطل المناهج' };
 const WT1 = k => !WT1H[k] ? '' : wtGold(k) ? WT1H[k] : (ktG() === 'g' ? 'رفيقة ' : 'رفيق ') + WT1H[k];
 const wtChip = k => avTitle() ? '<small class="wt-t">' + esc(avTitle()) + '</small>' : '';
 
@@ -1233,7 +1336,7 @@ function arOrb(){
       nm.querySelector(':scope > b').textContent = f.dataset.n; { const cs = nm.querySelector('.ci-st'); if (cs) cs.innerHTML = f.dataset.st || ''; const ck = document.getElementById('ci-rk'); if (ck) { ck.innerHTML = f.dataset.rk || ''; ck.hidden = !f.dataset.rk; } } { const tt = nm.querySelector('.isl-t'); if (tt) tt.textContent = AR_T[f.dataset.s] || ''; } { const pb = document.querySelector('.ar-go.sb'); if (pb) { pb.dataset.s = f.dataset.s; pb.classList.toggle('off', f.classList.contains('soon')); } if (pb && pb.dataset.st !== f.dataset.s) { pb.dataset.st = f.dataset.s; stLine(); } } { const ht = nm.querySelector('.wx-hint'); if (ht) { const w = WD.find(x => x.k === AR.w), p = w && wxProg(w), i = els.indexOf(f); if (p && p.L) { const ds = nm.querySelector('.kw-st'), pv = i > 0 && p.L[i - 1], l = pv ? Math.max(0, pv[1] - pv[0]) : 0; if (ds) ds.innerHTML = !f.classList.contains('lk') && i === p.cur && !p.done ? ipBar(p.ip) : ''; ht.innerHTML = f.classList.contains('lk') ? '🔒 ' + (i === p.cur + 1 && pv ? 'جاوب صح على <b>' + l + '</b> ' + (l === 1 ? 'سؤال' : l === 2 ? 'سؤالين' : l <= 10 ? 'أسئلة' : 'سؤال') + ' بعد في <b>' + esc(f.dataset.h) + '</b> وتنفتح' : 'تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>') : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? ipLeft(p.ip, els[i + 1].dataset.n) : 'آخر جزيرة 🏁'; } else { const ds = nm.querySelector('.kw-st'); if (ds) ds.innerHTML = p && !f.classList.contains('lk') && i === p.cur && !p.done ? Array.from({ length: WX_PER }, (_, k) => '<i class="' + (k < p.inSt ? 'f' : k === p.inSt ? 'n' : '') + '"></i>').join('') : ''; } ht.innerHTML = !p ? '' : f.classList.contains('lk') ? '🔒 تنفتح بعد جزيرة <b>' + esc(f.dataset.h) + '</b>' : i < p.cur || p.done ? 'خلّصتها ✓' : i === p.cur && i < p.n - 1 ? 'باقي <b>' + (WX_PER - p.inSt) + '</b> ' + (WX_PER - p.inSt === 1 ? 'محطة' : 'محطات') + ' وتفتح جزيرة <b>' + esc(els[i + 1].dataset.n) + '</b> 🔓' : 'آخر جزيرة 🏁'; } } pl.dataset.s = f.dataset.s; pl.hidden = !c; pl.querySelector('b').textContent = c; els.forEach((e, i) => e.classList.toggle('front', i === bi)); } };
   const tick = t => { if (!o.isConnected) return; AR.angs[key] = ang; const dt = Math.min(50, t - last); last = t;
     if (!drag && n > 1 && o.__to != null) { const tg = o.__to * 2 * Math.PI / n * (kw || wd ? 1 : -1), P = 2 * Math.PI; let df = ((tg - ang) % P + P + Math.PI) % P - Math.PI; if (Math.abs(df) < .002) { ang += df; o.__to = null; } else ang += df * Math.min(1, dt / 90); vel = 0; idle = 0; }
-    else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!red && !S.kwd && !(AR.w === 'cur' && stOn()) && !document.querySelector('.modal-back') && (idle += dt) > 1500) ang += .00016 * dt;       }
+    else if (!drag && n > 1) { if (Math.abs(vel) > .00002) { ang += vel * dt; vel *= .94; idle = 0; } else if (!red && !S.kwd && !frOn() && !(AR.w === 'cur' && stOn()) && !document.querySelector('.modal-back') && (idle += dt) > 1500) ang += .00016 * dt;       }
     place(); requestAnimationFrame(tick); };
   o.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: ang, px: e.clientX, pt: e.timeStamp }; moved = false; vel = 0; });
   o.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) { moved = true; o.__mv = performance.now(); } ang = drag.a + dx / 140; const dt = e.timeStamp - drag.pt; if (dt > 0) vel = (e.clientX - drag.px) / 140 / dt; drag.px = e.clientX; drag.pt = e.timeStamp; });
@@ -1420,7 +1523,7 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
 
 function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
-function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700);
+function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700); if (!frOn()) setTimeout(frTip, 1500);
   sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
     '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
     '<p class="wd-tip">اضغط على العالم وادخل</p></div>');
@@ -1575,10 +1678,10 @@ const PS_W = ['isl', 'cont', 'sol', 'art', 'hist'];
 const PS_GO = { isl: '⛵ يلا نبحر', cont: '✈️ يلا نسافر', sol: '🚀 يلا ننطلق للفضاء', art: '🎨 يلا نرسم', hist: '📜 يلا نرجع بالزمن', cur: '📚 يلا نذاكر' };
 const PS_HI = {
   isl: 'هلا وغلا! أنا شيخ النواخذة. عندنا ٣ جزر، كل جزيرة فيها تحدي مختلف، وكل ما فزت كسبت لؤلؤ.',
-  cont: 'يا هلا ومسهلا! أنا ابن بطوطة، طفت الدنيا ٢٩ سنة. تعال نلف القارات سوا، وكل قارة تفوز فيها تاخذ ختمها.',
-  sol: 'أهلاً وسهلاً! أنا عباس بن فرناس، أول واحد حاول يطير. يلا نطير في مجرّة المنوعات: كل كوكب له أسئلته، وكل كوكب تفوز فيه تاخذ ختمه.',
-  art: 'حياك الله! أنا المعمار سنان، بنيت مساجد وجسور. معاك ٤ جزر من الفن، وكل جزيرة تفوز فيها تاخذ ختمها.',
-  hist: 'السلام عليكم! أنا ابن خلدون، أحب التاريخ وأكتبه. معاك ٧ جزر من تاريخنا، وكل جزيرة تفوز فيها تاخذ ختمها.',
+  cont: 'يا هلا ومسهلا! أنا شيخ النواخذة. تعال نلف القارات سوا، وكل قارة تفوز فيها تاخذ ختمها.',
+  sol: 'أهلاً وسهلاً! أنا شيخ النواخذة. يلا نطير في مجرّة المنوعات: كل كوكب له أسئلته، وكل كوكب تفوز فيه تاخذ ختمه.',
+  art: 'حياك الله! أنا شيخ النواخذة. معاك ٤ جزر من الفن، وكل جزيرة تفوز فيها تاخذ ختمها.',
+  hist: 'السلام عليكم! أنا شيخ النواخذة. معاك ٧ جزر من تاريخنا، وكل جزيرة تفوز فيها تاخذ ختمها.',
   cur: 'حياك الله يا بطل! أنا شيخ النواخذة. هني أسئلة كتابك المدرسي، اختار مادتك وخلنا نذاكر سوا.' };
 const PS_F = {
   isl: ['أصغر جزيرة في الكويت، والسلاحف البحرية تجي تبيض على رملها كل صيف 🐢', 'جزيرة صغيرة قريبة من فيلكا، وحولها شعاب مرجانية ملوّنة 🐠', 'أول أرض كويتية ارتفع عليها علم الكويت يوم التحرير سنة ١٩٩١ 🇰🇼',
@@ -1633,7 +1736,7 @@ function psScene(k, island, title, text, btn, act){ const H = psHost(k);
     '<button class="ps-ok" data-act="' + act + '">' + esc(btn) + '</button></div></div>'; }
 
 function psCheck(k){ psPull().then(() => psCheck0(k)); }
-function psCheck0(k){ if (S.demo || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h) return; const g = AR.gen;
+function psCheck0(k){ if (S.demo || frOn() || (PS_W.indexOf(k) < 0 && k !== 'cur') || !AR.h) return; const g = AR.gen;
   setTimeout(() => { if (AR.gen !== g || S.tab !== 'ar' || ((AR.w || 'isl') !== k && !(k === 'isl' && AR.w === 'isl')) || document.querySelector('.ps-ov,.modal')) return;
     let o = psGet(); const d = psDone(k); if (k === 'isl' && !AR.h.lvl) return;
     if (!o) { o = { hi: {} }; if (!AR.h.lvl) return; PS_W.forEach(w => { o[w] = psDone(w).map((x, i) => x ? i : -1).filter(i => i >= 0); }); psSave(o); }
@@ -1717,6 +1820,7 @@ function wtCard(k){ const a = avCur(), tt = avTitle(), f = ktG() === 'g';
 
 const KW_AR = ['420/405', '414/420', '386/420', '420/358', '420/349', '369/420', '420/242', '420/384', '420/323'];
 ACTS['ar-play'] = async t => {
+  if (frSt() === 's1') { if (t.dataset && t.dataset.s === FR_T) return frRound(); if (document.querySelector('#ar-orb .ar-isl[data-s="' + FR_T + '"]:not(.soon)')) return; }
 
   { const i = kwIx(t.dataset && t.dataset.s);
     if (!(i < 0 || !t.classList || !t.classList.contains('ar-go') || S.demo || t.dataset.paid)) {
@@ -1953,7 +2057,7 @@ function arResult(sm){ if (sm && !sm.prac) rtCount();
     (sm.me === r.nq && r.nq ? '<img class="ar-rst" src="img/ar/rs-stars.webp?v=1" alt="" draggable="false">' : '') + '<div class="ar-rbn"><h1>' + head + '</h1></div></div>';
   document.body.classList.remove('ar-lock');
   $app.innerHTML = '<div class="sh pvx ar-res ar-res2">' + arTugHtml() +   (hero && '') +
-    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت ' + esc(WT1H[r.opp.hk] || '') + '!' : esc(WT1H[r.opp.hk] || '') + ' فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من 5، تحتاج 4. ارجع بكرة') + '</small></div>' : '') +
+    (r.opp && r.opp.boss ? '<div class="ar-bossr ' + esc(sm.result) + '"><span>' + (sm.result === 'win' ? '🏅' : '👑') + '</span><b>' + (sm.result === 'win' ? 'هزمت شيخ النواخذة!' : 'شيخ النواخذة فاز هالمرة') + '</b><small>' + (sm.result === 'win' ? 'لقبك الجديد: «' + esc(WT1H[r.opp.hk] || '') + '» ✨' : 'جبت ' + sm.me + ' من 5، تحتاج 4. ارجع بكرة') + '</small></div>' : '') +
     '<p class="ps-say"><img src="' + psHost(arHostK(AR.lastS)).img + '" alt=""><span>' + esc(r.opp && r.opp.boss ? (sm.result === 'win' ? 'غلبتني! أقرّ لك بالفوز، ومن اليوم أنت «' + (WT1H[r.opp.hk] || '') + '» 🎖' : 'قربت، أنتظرك بكرة') : psPick(PS_RES[sm.result] || PS_RES.lose)) + '</span></p>' + (r.opp && r.opp.bot ? '' : '<div class="ar-remo" id="ar-remo"><div>' + Object.keys(AR_EM).map(k => '<button data-act="ar-remo" data-k="' + k + '" aria-label="' + AR_EMN[k] + '">' + arEm(k) + '</button>').join('') + '</div></div>') +
     '<div class="ar-gain"><span id="ar-gn">+0</span> <small>نقطة</small></div>' + ((AR.h && AR.h.today >= 20) ? '<p class="ar-cap lo">خلصت نقاط اليوم، هذي الجولة للمتعة</p>' : (AR.h && AR.h.today >= 10) ? '<p class="ar-cap lo">نص النقاط: لعبت ' + AR.h.today + ' جولات اليوم</p>' : '') +
     '<div class="ar-rows"><div><span>إجابات صح (' + sm.me + ' من ' + r.nq + ')</span><b>' + plS(sm.correct_pts) + '</b></div><div><span>سرعة</span><b>' + plS(sm.speed_pts) + '</b></div><div><span>' + (r.opp && r.opp.boss ? (sm.result === 'win' ? 'فوز المواجهة' : 'المواجهة') : { win: 'فوز', draw: 'تعادل', lose: 'مشاركة' }[sm.result]) + '</span><b>' + plS(sm.bonus) + '</b></div>' + '</div>' +
@@ -9630,7 +9734,7 @@ const PK = [['speed', 50, 100, 1], ['speed', 100, 200, 4], ['speed', 350, 700, 1
 const PK_T = { speed: '⚡ تحدي السرعة', grid: '⭕ شبكة الجزيرة', split: '⏱️ الدقيقة المقسومة' };
 const pkLvl = () => { const h = AR.h || {}; return (h.lvlAll && h.lvlAll.n) || (h.lvl && h.lvl.n) || 1; };
 
-ACTS['pk-go'] = async b => { if (b.disabled) return;   if (document.getElementById('sp-ov') || Date.now() - (PL.going || 0) < 5000) return; PL.going = Date.now(); b.disabled = true; const i = +b.dataset.i;
+ACTS['pk-go'] = async b => { if (b.disabled) return; if (frOn()) frEnd();   if (document.getElementById('sp-ov') || Date.now() - (PL.going || 0) < 5000) return; PL.going = Date.now(); b.disabled = true; const i = +b.dataset.i;
   try { const r = await rpc('pearl_enter', { p_token: S.token, p_isl: i });
     if (!r.ok) { PL.going = 0; b.disabled = false; closeModals(); return toast(r.err === 'locked' ? '🔒 تنفتح عند المستوى ' + r.lvl : 'رصيدك ما يكفي'); }
     PL.bal = r.bal; PL.tk = { id: r.ticket, i, prize: r.prize, fee: r.fee }; pearlChip(); closeModals();
