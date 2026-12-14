@@ -370,7 +370,7 @@ function soLast(){ const p = profs().find(x => x.solo); if (p) return p; try { c
 ACTS['solo-new'] = () => { if (soWebIOS()) { closeModals(); return ACTS['solo-go'](); } if (NAT() && !S.gcFind) { closeModals(); if (!$app.children.length) $app.innerHTML = '<div class="spin"></div>'; return ACTS['solo-go'](); } closeModals(); Object.assign(SO, { g: '', av: '', gr: 0 }); soStep(1); };
 ACTS['solo-cont'] = () => { const l = soLast(); closeModals(); if (!l) return ACTS['solo-new'](); profAdd({ token: l.token, name: l.name, cls: '', code: l.code, solo: true }); loadHome(); };
 
-const soWebIOS = () => !isApp();
+const soWebIOS = () => !isApp() && !/beta/.test(location.host);
 const SO_STORE = '<a class="btn so-store" href="https://apps.apple.com/app/id6837764184" target="_blank" rel="noopener">نزّل التطبيق</a>';
 ACTS['solo-go'] = async t => { if (NAT() && !S.gcFind) { S.gcFind = 1;
     if (t) t.setAttribute('aria-busy', 'true'); const r = await gcCall('find'); if (t) t.removeAttribute('aria-busy');
