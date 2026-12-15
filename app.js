@@ -550,6 +550,7 @@ ACTS['s-msgs'] = async () => {
   } catch(e){ m.remove(); toast(errMsg(e)); }
 };
 ACTS['s-reload'] = () => S.demo ? renderHome() : loadHome();
+ACTS['rs-kw'] = () => { if (S.demo) return renderHome(); AR.w = 'isl'; S.nb3In = 0; S.noAuto = false; loadHome(); };
 
 function renderHome(){
   S.tab = 'home';
@@ -1174,10 +1175,11 @@ async function arHome(){ try {
 
 function arNow(g){ setTimeout(async () => { if (AR.gen !== g || S.tab !== 'ar' || !document.getElementById('ar-orb')) return;
 
-  if (document.hidden || ![].some.call(document.querySelectorAll('#ar-now, .ar-pill[data-s]'), e => e.offsetParent)) return arNow(g);
+  if (document.hidden || ![].some.call(document.querySelectorAll('#ar-now, .ar-pill[data-s], .wd-nm'), e => e.offsetParent)) return arNow(g);
   try { const h = await rpc('arena_home', { p_token: S.token }).then(arH); if (AR.gen !== g || S.tab !== 'ar') return; AR.h = h;
     const top = document.getElementById('ar-now'); if (top) { top.hidden = !h.now; top.querySelector('b').textContent = h.now || 0; }
     document.querySelectorAll('.ar-pill[data-s]').forEach(el => { const x = (h.subjects || []).find(y => y.s === el.dataset.s), n = x && x.now || 0; el.hidden = !n; el.querySelector('b').textContent = n; });
+    if (document.querySelector('.wd-nm') && AR.wf != null) arWdInfo(AR.wf);
   } catch(e){}
   arNow(g); }, 8000); }
 
@@ -1489,7 +1491,8 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
   const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
-    '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
+    '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' +
+    (frOn() ? '' : '<button class="sp-play sp-play2 ar-go wd" data-act="wd-play" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>');
 
   const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
     const at = h.indexOf('data-i="' + i + '"'); if (at < 0) return h; const st = h.lastIndexOf('<button', at), en = h.indexOf('</button>', at);
@@ -1502,7 +1505,7 @@ function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (nm && nm
   if (w.soon) { nm.querySelector('.wd-inf').textContent = '🔒 قريباً'; const pl0 = nm.querySelector('.ar-pill'); if (pl0) pl0.hidden = true; const g0 = document.querySelector('.ar-go.wd'); if (g0) { g0.classList.add('off'); g0.querySelector('span').textContent = 'قريباً'; } return; }
   const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (((k3Hi() + 1) + ' من 3')) : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : w.k === 'cls' ? (S.solo ? ' · ادخل صفك برمز معلمك وتحدَّ ربعك' : S.home && S.home.played_today ? ' · لعبت جولة اليوم ✓' : ' · جولة اليوم تنتظرك') : ''));
   const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
-  const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'ادخل' : wdHas(w) ? '🔒' : 'قريباً'; } }
+  const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'العب' : wdHas(w) ? '🔒' : 'قريباً'; } }
 
 const WD_FOG = { cont: -130, sol: 120, art: 60, hist: 135, sport: -130 };
 function wdFogP(w){ const m = WD_LOCK[w.k] || 1; return Math.max(0, Math.min(1, (m - wdNeed(w)) / m)); }
@@ -1523,10 +1526,9 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
 
 function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
-function arWdDraw(){ const h = AR.h; setTimeout(wdUnlockCheck, 700); if (!frOn()) setTimeout(frTip, 1500);
-  sPage('ar', '<div class="ar ar-wd">' + '<span class="ar-on ar-on2" id="ar-now"' + (h.now ? '' : ' hidden') + '><i></i><b>' + (h.now || 0) + '</b> موجودين الحين</span>' +
-    '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
-    '<p class="wd-tip">اضغط على العالم وادخل</p></div>');
+function arWdDraw(){ setTimeout(wdUnlockCheck, 700); if (!frOn()) setTimeout(frTip, 1500);
+  { const sh = S.home, ci = WD.findIndex(w => w.k === 'cls'); if (!AR.wdCls && !S.solo && ci >= 0 && sh && sh.phase === 'points' && !sh.played_today) { AR.wdCls = 1; AR.angs = AR.angs || {}; AR.angs.wd = ci * 2 * Math.PI / WD.length; } }
+  sPage('ar', '<div class="ar ar-wd">' + '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() + '</div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
 
 function cwMeHtml(h){ const l = h.lvlAll || h.lvl || {}, st = (S.home && S.home.student) || {}, pc = l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
@@ -1669,6 +1671,7 @@ function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (w.k === 'cls') retu
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
   if (el) el.classList.add('zoom'); a.classList.add('wd-out'); haptic && haptic(); setTimeout(go, 420); }
+ACTS['wd-play'] = () => { const i = AR.wf == null ? 0 : AR.wf; arWdGo(i, document.querySelectorAll('#ar-orb .ar-isl')[i]); };
 ACTS['ar-wd'] = t => { if (!t.classList.contains('front')) { const o = document.getElementById('ar-orb'); if (o) o.__to = +t.dataset.i; return; } arWdGo(+t.dataset.i, t); };
 ACTS['ar-wback'] = () => { const a = document.querySelector('.ar'), go = () => { AR.w = null; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-back'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(); a.classList.add('wd-leave'); setTimeout(go, 300); };
@@ -3036,7 +3039,7 @@ async function showResult(sm){
     '<div class="center rs-st2 rs3-pts"><div class="big" id="bigpts">0</div><div class="muted">' + (sm && sm.kind === 'practice' ? 'نقاط تدريب · ما تنحسب' : 'نقاط هذه الجولة') + '</div></div>' +
     (rankRow ? '<div class="rows card rs-st3">' + rankRow + '</div>' : '') +
     reviewHtml() +
-    '<button class="btn rv2-done" data-act="s-reload">تم</button></div></div>';
+    '<div class="rs-foot"><button class="btn rv2-done" data-act="rs-kw">العب جزر الكويت</button><button class="rs-back" data-act="s-reload">رجوع</button></div></div></div>';
   const target = sm ? sm.total_points : 0, el = document.getElementById('bigpts'), t0 = performance.now();
   if (FX.reduce()) { if (el) el.textContent = target; } else setTimeout(() => { const t1 = performance.now(); (function roll(t){ const k = Math.min(1, Math.max(0, (t - t1) / 1000)), e = 1 - Math.pow(1 - k, 3); if (el) el.textContent = Math.round(target * e); if (k < 1) requestAnimationFrame(roll); })(t1); }, 1500);
 }
