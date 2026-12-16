@@ -1491,8 +1491,7 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
   const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
-    '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>' +
-    (frOn() ? '' : '<button class="sp-play sp-play2 ar-go wd" data-act="wd-play" aria-label="العب"><img src="img/ar/lb-play-n.webp?v=1" alt="" draggable="false"><span>العب</span></button>');
+    '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 
   const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
     const at = h.indexOf('data-i="' + i + '"'); if (at < 0) return h; const st = h.lastIndexOf('<button', at), en = h.indexOf('</button>', at);
@@ -1528,7 +1527,8 @@ function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + 
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
 function arWdDraw(){ setTimeout(wdUnlockCheck, 700); if (!frOn()) setTimeout(frTip, 1500);
   { const sh = S.home, ci = WD.findIndex(w => w.k === 'cls'); if (!AR.wdCls && !S.solo && ci >= 0 && sh && sh.phase === 'points' && !sh.played_today) { AR.wdCls = 1; AR.angs = AR.angs || {}; AR.angs.wd = ci * 2 * Math.PI / WD.length; } }
-  sPage('ar', '<div class="ar ar-wd">' + '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() + '</div>');
+  sPage('ar', '<div class="ar ar-wd">' + '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
+    '<p class="wd-tip">اضغط على العالم وادخل</p></div>');
   arOrb(); arFit(); requestAnimationFrame(arFit); setTimeout(arFit, 400); }
 
 function cwMeHtml(h){ const l = h.lvlAll || h.lvl || {}, st = (S.home && S.home.student) || {}, pc = l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
@@ -1671,7 +1671,6 @@ function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (w.k === 'cls') retu
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
   if (el) el.classList.add('zoom'); a.classList.add('wd-out'); haptic && haptic(); setTimeout(go, 420); }
-ACTS['wd-play'] = () => { const i = AR.wf == null ? 0 : AR.wf; arWdGo(i, document.querySelectorAll('#ar-orb .ar-isl')[i]); };
 ACTS['ar-wd'] = t => { if (!t.classList.contains('front')) { const o = document.getElementById('ar-orb'); if (o) o.__to = +t.dataset.i; return; } arWdGo(+t.dataset.i, t); };
 ACTS['ar-wback'] = () => { const a = document.querySelector('.ar'), go = () => { AR.w = null; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-back'); };
   if (!a || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(); a.classList.add('wd-leave'); setTimeout(go, 300); };
