@@ -10274,16 +10274,12 @@ html body #fr-rd .fr-win .avi{width:140px!important;height:140px!important}
 @media (max-height:700px){.fr-op{min-height:78px}html body .fr-op .avi.avn{width:72px!important;height:72px!important}.fr-q{min-height:74px;font-size:20px}.fr-hd img{width:56px;height:56px}.fr-bub{font-size:15px}}
 .rs-back{display:block;margin:4px auto 0;padding:10px 24px;background:none;border:0;color:#C7D3E6;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 html body .result.rs3{padding-bottom:150px!important}
-html body .rs-foot{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:540px;margin:0 auto;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 6px);background:linear-gradient(to bottom,rgba(8,22,56,0),rgba(8,22,56,.92) 26%,#081638)}
+html body .rs-foot{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0 auto;padding:22px max(20px,calc((100% - 500px) / 2)) calc(env(safe-area-inset-bottom,0px) + 6px);background:linear-gradient(to bottom,rgba(8,22,56,0),rgba(8,22,56,.55) 35%,rgba(8,22,56,.7))}
 html body .rs-foot .rv2-done{margin:0!important;width:100%}
 /* «جولة اليوم» (1424b) */
-.ar-vs2 .side .dl-vsw{display:block;width:150px;height:150px}
-.ar-vs2 .side .dl-vsw img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
 html body .dl-tug .dl-tgm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding-top:78px!important}
-html body .dl-tug .dl-tgm img{width:62px;height:62px;object-fit:contain}
 html body .dl-tug .dl-tgm b{font-size:17px;font-weight:900;color:#F5C243}
 html body .dl-tug .dl-tgm small{font-size:13px;color:#C7D3E6;font-weight:700}
-html body .dl-tug{justify-content:flex-start}
 html body .sh.dl-res{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 78px) 22px 150px;min-height:100dvh}
 .dl-res .dl-day{font-weight:900;font-size:18px;color:#F5C243;margin:0}
 .dl-res .dl-h{font-size:40px;font-weight:900;margin:14px 0 0;color:#fff}
@@ -10302,7 +10298,5 @@ html body .sh.dl-res{display:flex;flex-direction:column;align-items:center;text-
 /* «تحدَّ صديقك» clearer (1424b) */
 html body:not(.wide):not(#a):not(#b):not(#c):not(#d) .sh.pvx.ar-res .ar-rb2 .ar-shr .btn.ghost.ar-dare2{min-height:52px!important;font-size:17px!important;font-weight:900!important;background:none!important;border:2px solid #E3B23C!important;color:#F5C243!important;border-radius:18px!important}
 .ar-isl .mv-sun{width:34%;animation:wdB 10s linear infinite}
-/* result footer: full width, soft fade (Khalid 1424b4: no dark box on iPad) */
-html body .rs-foot{max-width:none!important;padding-left:max(20px,calc((100% - 500px) / 2))!important;padding-right:max(20px,calc((100% - 500px) / 2))!important;background:linear-gradient(to bottom,rgba(8,22,56,0),rgba(8,22,56,.55) 35%,rgba(8,22,56,.7))!important}
 html body .dl-tug{position:relative}
 html body .dl-tug .dl-tgm{position:absolute;left:0;right:0;top:0;pointer-events:none}
