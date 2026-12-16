@@ -1248,7 +1248,7 @@ function lkRun(key, real, name, label, ok, fallback, onDone){ const age = lkAge(
     window.lkScene({ shell: 'img/ar/lks/shell-' + key.replace(':', '-') + '.webp?v=1', real, name, label, player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT[key] || LK_ATD[age], onDone }); }).catch(fallback); }
 function lkUnlockW(s, w, n, tot, fallback){ lkRun(s, wdSrc(s), arSubj(s).n, 'الجزيرة ' + n + ' من ' + tot, () => S.tab === 'ar' && AR.w === w.k, fallback); }
 
-function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
+function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : w.k === 'day' ? 3 : 1), w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
 
 function lkWxCheck(w, p, list){ if (!p || S.demo || !S.token) return; const key = 'mc_lkw_' + String(S.token).slice(-8) + '_' + w.k, was = LS.get(key);
   LS.set(key, String(p.cur)); if (was === null || !(p.cur > Number(was))) return; const s = list[p.cur]; if (!lkAge(s)) return; const g = AR.gen;
@@ -1396,7 +1396,7 @@ const WD = [
 for (let i = WD.length - 1; i >= 0; i--) if (WD[i].soon) WD.splice(i, 1);
 
 WD.splice(1, 0, { k: 'cls', n: 'صفّي', d: 'تحدي الصف', mv: 'none', c: '#5AA9FF', open: 1 });
-WD.push({ k: 'day', n: 'جولة اليوم', d: '5 أسئلة نفسها لكل اللاعبين', mv: 'none', c: '#F5B72B', open: 1 });
+WD.push({ k: 'day', n: 'جولة اليوم', d: '5 أسئلة نفسها لكل اللاعبين', mv: 'sun', c: '#F5B72B', open: 1 });
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || psBtn()) + '</div>'; }
 
@@ -1496,7 +1496,7 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
+  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : w.k === 'day' ? 3 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 
   const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
@@ -1530,7 +1530,7 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
   const pop = () => modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>');
   lkUnlockWorld(w, i, pop); }
 
-function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
+function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : w.k === 'day' ? 3 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
 function arWdDraw(){ setTimeout(wdUnlockCheck, 700); if (!DL.info || dlLeft() <= 0) setTimeout(() => dlLoad(), 200); if (!frOn()) setTimeout(frTip, 1500);
   { const sh = S.home, ci = WD.findIndex(w => w.k === 'cls'); if (!AR.wdCls && !S.solo && ci >= 0 && sh && sh.phase === 'points' && !sh.played_today) { AR.wdCls = 1; AR.angs = AR.angs || {}; AR.angs.wd = ci * 2 * Math.PI / WD.length; } }
@@ -1898,7 +1898,7 @@ function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
   $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
-    '<div class="side b">' + (r.daily ? '<span class="dl-vsw"><img src="img/ar/w/day.webp?v=1" alt="" draggable="false"></span><b>جولة اليوم</b><small>نفس الأسئلة لكل اللاعبين</small>' : arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot && o.boss ? '<small>👑 المواجهة الأخيرة</small>' : '')) + '</div>'   +
+    '<div class="side b">' + (r.daily ? '<span class="dl-vsw"><img src="img/ar/w/day.webp?v=3" alt="" draggable="false"></span><b>جولة اليوم</b><small>نفس الأسئلة لكل اللاعبين</small>' : arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot && o.boss ? '<small>👑 المواجهة الأخيرة</small>' : '')) + '</div>'   +
     '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.daily ? '' : r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=2" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '')   + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
