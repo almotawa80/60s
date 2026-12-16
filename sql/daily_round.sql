@@ -55,7 +55,7 @@ begin
            r.nq, r.secs, r.status, r.ans
       from public.arena_rounds r
      where r.opp->>'daily' = v_d::text and r.status in ('done', 'left')
-       and not exists (select 1 from public.students s where s.id = r.student_id and s.name like 'روبوت%')),
+       and (r.student_id = v_sid or not exists (select 1 from public.students s where s.id = r.student_id and s.name like 'روبوت%'))),
   rk as (select r.*, row_number() over (order by r.ok desc, r.t, r.student_id) rnk from r)
   select jsonb_build_object(
     'day', v_d,
@@ -78,7 +78,10 @@ begin
   v_sid := private.student_from_token(p_token);
   v_d := (now() at time zone 'Asia/Kuwait')::date;
   perform pg_advisory_xact_lock(hashtext('daily' || v_sid::text));
-  if exists (select 1 from public.arena_rounds where student_id = v_sid and opp->>'daily' = v_d::text) then raise exception 'daily_done'; end if;
+  if exists (select 1 from public.arena_rounds where student_id = v_sid and opp->>'daily' = v_d::text) then
+    update public.arena_rounds set status = 'left' where student_id = v_sid and opp->>'daily' = v_d::text and status = 'playing';
+    return jsonb_build_object('done', true);
+  end if;
   v_q := private.daily_set(v_d); v_nq := coalesce(array_length(v_q, 1), 0);
   if v_nq < 3 then raise exception 'no_questions'; end if;
   insert into public.arena_players (student_id) values (v_sid) on conflict do nothing;

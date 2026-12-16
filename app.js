@@ -2179,7 +2179,8 @@ async function dlGo(){ if (AR.busy) return; if (!S.token) { LS.set('mc_today', '
   const d0 = DL.info; if (d0 && d0.me && d0.day) return dlResult(null);
   AR.busy = true; const g = ++AR.gen;
   try { if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH);
-    const r = await rpc('daily_start', { p_token: S.token }); if (AR.gen !== g) return; haptic && haptic(); S.tab = 'ar'; DL.info = null;
+    const r = await rpc('daily_start', { p_token: S.token }); if (AR.gen !== g) return;
+    if (r && r.done) { await dlLoad(true); if (AR.gen === g) dlResult(null); return; } haptic && haptic(); S.tab = 'ar'; DL.info = null;
     AR.lastS = '*'; AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 0, q: r.question, daily: 1 });
     await arVs(g); if (AR.gen !== g) return; arQ(); }
   catch(e){ if (/daily_done/.test((e && e.message) || '')) { await dlLoad(true); if (AR.gen === g) dlResult(null); } else toast(errMsg(e)); }
