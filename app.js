@@ -1898,7 +1898,7 @@ function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
   $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
-    '<div class="side b">' + (r.daily ? '<span class="dl-vsw"><img src="img/ar/w/day.webp?v=3" alt="" draggable="false"></span><b>جولة اليوم</b><small>نفس الأسئلة لكل اللاعبين</small>' : arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot && o.boss ? '<small>👑 المواجهة الأخيرة</small>' : '')) + '</div>'   +
+    '<div class="side b">' + (r.daily ? arAv('', '', '', 'bot:isl') + '<b>شيخ النواخذة</b><small>جولة اليوم</small>' : arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot && o.boss ? '<small>👑 المواجهة الأخيرة</small>' : '')) + '</div>'   +
     '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.daily ? '' : r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=2" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '')   + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
