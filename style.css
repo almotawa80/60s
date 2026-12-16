@@ -10276,3 +10276,28 @@ html body #fr-rd .fr-win .avi{width:140px!important;height:140px!important}
 html body .result.rs3{padding-bottom:150px!important}
 html body .rs-foot{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:540px;margin:0 auto;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 6px);background:linear-gradient(to bottom,rgba(8,22,56,0),rgba(8,22,56,.92) 26%,#081638)}
 html body .rs-foot .rv2-done{margin:0!important;width:100%}
+/* «جولة اليوم» (1424b) */
+.ar-vs2 .side .dl-vsw{display:block;width:150px;height:150px}
+.ar-vs2 .side .dl-vsw img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+html body .dl-tug .dl-tgm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-top:4px}
+html body .dl-tug .dl-tgm img{width:62px;height:62px;object-fit:contain}
+html body .dl-tug .dl-tgm b{font-size:17px;font-weight:900;color:#F5C243}
+html body .dl-tug .dl-tgm small{font-size:13px;color:#C7D3E6;font-weight:700}
+html body .dl-tug{justify-content:flex-start}
+html body .sh.dl-res{display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 78px) 22px 150px;min-height:100dvh}
+.dl-res .dl-day{font-weight:900;font-size:18px;color:#F5C243;margin:0}
+.dl-res .dl-h{font-size:40px;font-weight:900;margin:14px 0 0;color:#fff}
+.dl-res .dl-sc{font-size:20px;color:#C7D3E6;margin:4px 0 0}
+.dl-res .dl-sc b{font-size:30px;color:#fff}
+.dl-res .dl-dots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
+.dl-res .dl-dots i{width:40px;height:40px;border-radius:50%;display:block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.dl-res .dl-dots .g{background:#30D158}.dl-res .dl-dots .r{background:#FF453A}
+.dl-res .dl-st{display:flex;gap:10px;width:100%;max-width:420px;margin-top:18px}
+.dl-res .dl-st div{flex:1;background:#1A3D82;border-radius:16px;padding:10px 6px}
+.dl-res .dl-st b{display:block;font-size:24px;font-weight:900;color:#F5C243}
+.dl-res .dl-st span{font-size:13px;color:#C7D3E6}
+.dl-res .dl-nx{margin-top:16px;font-size:15px;color:#C7D3E6}
+.dl-res .dl-nx b{color:#fff;font-variant-numeric:tabular-nums}
+.dl-pre{white-space:pre-wrap;text-align:right;direction:rtl;font:inherit;font-size:15px;line-height:1.7;background:rgba(255,255,255,.06);border-radius:14px;padding:12px;margin:0 0 12px}
+/* «تحدَّ صديقك» clearer (1424b) */
+html body:not(.wide):not(#a):not(#b):not(#c):not(#d) .sh.pvx.ar-res .ar-rb2 .ar-shr .btn.ghost.ar-dare2{min-height:52px!important;font-size:17px!important;font-weight:900!important;background:none!important;border:2px solid #E3B23C!important;color:#F5C243!important;border-radius:18px!important}
