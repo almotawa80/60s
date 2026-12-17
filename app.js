@@ -2200,7 +2200,7 @@ function dlResult(r, d){ d = d || DL.info; if (!d || !d.me) { toast('ما قدر
   clearInterval(DL.t); DL.t = setInterval(() => { const c = document.getElementById('dl-cd'); if (!c) return clearInterval(DL.t); const l = dlLeft(); c.textContent = dlClk(l); if (l <= 0) { clearInterval(DL.t); DL.info = null; } }, 1000);
   if (ok === nq) setTimeout(() => { try { FX.win(); } catch(e){} }, 300); }
 function dlText(){ const d = DL.info, m = d && d.me; if (!m) return '';
-  return 'تحدي الستين · جولة اليوم ' + dlDate(d.day) + '\n' + dlDots(d).map(x => x ? '🟢' : '🔴').join('') + '\n' + m.ok + ' من ' + m.nq + ' · ⏱ ' + m.t + ' ث · مركزي ' + m.rank + '\nتقدر تجيب أحسن؟ ' + location.origin + location.pathname + '#/today'; }
+  return 'تحدي الستين · جولة اليوم ' + dlDate(d.day) + '\n' + dlDots(d).map(x => x ? '🟢' : '🔴').join('') + '\n' + m.ok + ' من ' + m.nq + ' · ⏱ ' + m.t + ' ث · مركزي ' + m.rank + '\nتقدر تجيب أحسن؟ ' + 'https://beat60s.com/today/'; }
 ACTS['dl-share'] = async () => { const t = dlText(); if (!t) return;
   if (navigator.share) { try { await navigator.share({ text: t }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
   modal('<div class="sh-mo center"><pre class="dl-pre">' + esc(t) + '</pre><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t) + '">💬 أرسل بالواتساب</a><button class="btn ghost" data-act="copy" data-v="' + esc(t) + '">📋 نسخ</button></div>'); };
