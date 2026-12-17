@@ -1248,7 +1248,7 @@ function lkRun(key, real, name, label, ok, fallback, onDone){ const age = lkAge(
     window.lkScene({ shell: 'img/ar/lks/shell-' + key.replace(':', '-') + '.webp?v=1', real, name, label, player: (h.student && h.student.name) || '', sound: !FX.on || FX.on(), v: ver, kind: age === 'stone' ? '' : age, at: LK_AT[key] || LK_ATD[age], onDone }); }).catch(fallback); }
 function lkUnlockW(s, w, n, tot, fallback){ lkRun(s, wdSrc(s), arSubj(s).n, 'الجزيرة ' + n + ' من ' + tot, () => S.tab === 'ar' && AR.w === w.k, fallback); }
 
-function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
+function lkUnlockWorld(w, i, fallback){ if (!lkAge('world:' + w.k)) return fallback(); lkRun('world:' + w.k, 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : w.k === 'day' ? 3 : 1), w.n, 'عالم جديد', () => S.tab === 'ar', fallback, () => { if (S.tab === 'ar') { AR.w = w.k; arDraw(); } }); }
 
 function lkWxCheck(w, p, list){ if (!p || S.demo || !S.token) return; const key = 'mc_lkw_' + String(S.token).slice(-8) + '_' + w.k, was = LS.get(key);
   LS.set(key, String(p.cur)); if (was === null || !(p.cur > Number(was))) return; const s = list[p.cur]; if (!lkAge(s)) return; const g = AR.gen;
@@ -1396,6 +1396,7 @@ const WD = [
 for (let i = WD.length - 1; i >= 0; i--) if (WD[i].soon) WD.splice(i, 1);
 
 WD.splice(1, 0, { k: 'cls', n: 'صفّي', d: 'تحدي الصف', mv: 'none', c: '#5AA9FF', open: 1 });
+WD.push({ k: 'day', n: 'جولة اليوم', d: '5 أسئلة نفسها لكل اللاعبين', mv: 'sun', c: '#F5B72B', open: 1 });
 const WD_BK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function wdTop(t, extra){ return '<div class="wd-top"><button class="wd-bk" data-act="ar-wback" aria-label="رجوع للعوالم">' + WD_BK + '</button><b>' + esc(t) + '</b>' + (extra || psBtn()) + '</div>'; }
 
@@ -1495,7 +1496,7 @@ function wdNow(k){ const h = AR.h || {}, sb = h.subjects || [], cur = sb.filter(
   const wx = sb.filter(x => /^\w+:/.test(x.s)), wxn = wx.reduce((a, x) => a + (x.now || 0), 0), wn = p => wx.filter(x => x.s.indexOf(p + ':') === 0).reduce((a, x) => a + (x.now || 0), 0);
   return k === 'cur' ? cur - wxn : k === 'isl' ? Math.max(0, (h.now || 0) - cur) : wn(k); }
 function arWdHtml(){
-  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
+  const h = '<div class="ar-orb wd" id="ar-orb"><div class="ar-ring"></div>' + WD.map((w, i) => '<button class="ar-isl wd-i' + (wdOpen(w) ? '' : ' soon') + (!wdOpen(w) && wdHas(w) ? ' wd-lkd' + (lkAge('world:' + w.k) ? ' age age-' + lkAge('world:' + w.k) : '') : '') + '" style="--c:' + w.c + '" data-act="ar-wd" data-i="' + i + '" aria-label="' + esc(w.soon ? 'عالم جديد قريباً' : w.n) + '"><span class="ar-glow"></span><span class="wd-g"><img class="wd-b" src="' + (!wdOpen(w) && wdHas(w) && lkSrc('world:' + w.k) || 'img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : w.k === 'day' ? 3 : 1)) + '" alt="" draggable="false" decoding="sync" data-k="wd-' + w.k + '">' + (w.mv === 'none' ? '' : '<span class="mv mv-' + w.mv + '"><img src="img/ar/w/' + w.mv + '.webp?v=2" alt="" draggable="false"></span>') + '' + '</span>' + (!wdOpen(w) && wdHas(w) ? wdCnt(w) : '') + (wdOpen(w) || wdHas(w) ? '' : '<em>' + (S.kwd && !w.soon ? '🔒' : 'قريباً') + '</em>') + '</button>').join('') +
     '</div><div class="ar-onm wd-nm" id="ar-onm"><b></b><small class="kw-inf wd-inf"></small><span class="ar-pill" hidden><i></i><b>0</b> يلعبون الحين</span></div>';
 
   const i = WD.findIndex(w => w.k === 'cls'); if (!S.solo || i < 0) return h;
@@ -1507,8 +1508,9 @@ function arWdInfo(i){ const nm = document.getElementById('ar-onm'); if (nm && nm
 
   nm.querySelector(':scope > b').textContent = w.soon ? 'عالم جديد' : w.n;
   if (w.soon) { nm.querySelector('.wd-inf').textContent = '🔒 قريباً'; const pl0 = nm.querySelector('.ar-pill'); if (pl0) pl0.hidden = true; const g0 = document.querySelector('.ar-go.wd'); if (g0) { g0.classList.add('off'); g0.querySelector('span').textContent = 'قريباً'; } return; }
-  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (((k3Hi() + 1) + ' من 3')) : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : w.k === 'cls' ? (S.solo ? ' · ادخل صفك برمز معلمك وتحدَّ ربعك' : S.home && S.home.played_today ? ' · لعبت جولة اليوم ✓' : ' · جولة اليوم تنتظرك') : ''));
-  const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.hidden = !c; pl.querySelector('b').textContent = c;
+  const op = wdOpen(w); nm.querySelector('.wd-inf').textContent = (!op && wdHas(w) ? '🔒 ' + wdLkTxt(wdNeed(w)) + ' وينفتح لك' : w.d + (!op ? (S.kwd && !w.soon ? ' · في التطبيق' : ' · قريباً') : w.k === 'isl' ? ' · الجزيرة ' + (((k3Hi() + 1) + ' من 3')) : w.k === 'cur' && stpG() ? ' · الصف ' + stpG() : w.k === 'cls' ? (S.solo ? ' · ادخل صفك برمز معلمك وتحدَّ ربعك' : S.home && S.home.played_today ? ' · لعبت جولة الصف ✓' : ' · جولة الصف تنتظرك') : ''));
+  const pl = nm.querySelector('.ar-pill'), c = wdNow(w.k); pl.innerHTML = '<i></i><b>' + c + '</b> يلعبون الحين'; pl.hidden = !c;
+  if (w.k === 'day' && op) { const d = DL.info; nm.querySelector('.wd-inf').textContent = dlInf(); if (!d) dlLoad(); }
   const go = document.querySelector('.ar-go.wd'); if (go) { go.classList.toggle('off', !op); go.querySelector('span').textContent = op ? 'العب' : wdHas(w) ? '🔒' : 'قريباً'; } }
 
 const WD_FOG = { cont: -130, sol: 120, art: 60, hist: 135, sport: -130 };
@@ -1528,9 +1530,9 @@ function wdUnlockCheck(){ if (!AR.h || !AR.h.wpts || !S.token) return; const key
   const pop = () => modal('<div class="wd-lkm wd-new"><span class="wd-nb">🔓 انفتح عالم جديد!</span>' + wdBreakHtml(w) + '<h3>' + esc(w.n) + '</h3><p>' + esc(w.d) + '</p><button class="btn" data-act="wd-newgo" data-i="' + i + '">يلا ندخل</button><button class="btn ghost" data-act="close-modal">بعدين</button></div>');
   lkUnlockWorld(w, i, pop); }
 
-function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
+function wdBreakHtml(w){ const b = lkBreakHtml('img/ar/w/' + w.k + '.webp?v=' + (w.k === 'cls' ? 2 : w.k === 'day' ? 3 : 1), 'world:' + w.k); if (b) return '<span class="wd-lkw">' + b + '</span>'; return '<span class="wd-lkw wd-brk"><img src="img/ar/w/' + w.k + '.webp?v=1" alt=""></span>'; }
 ACTS['wd-newgo'] = t => { closeModals(); const i = +t.dataset.i, w = WD[i]; if (w) { AR.w = w.k; arDraw(); } };
-function arWdDraw(){ setTimeout(wdUnlockCheck, 700); if (!frOn()) setTimeout(frTip, 1500);
+function arWdDraw(){ setTimeout(wdUnlockCheck, 700); if (!DL.info || dlLeft() <= 0) setTimeout(() => dlLoad(), 200); if (!frOn()) setTimeout(frTip, 1500);
   { const sh = S.home, ci = WD.findIndex(w => w.k === 'cls'); if (!AR.wdCls && !S.solo && ci >= 0 && sh && sh.phase === 'points' && !sh.played_today) { AR.wdCls = 1; AR.angs = AR.angs || {}; AR.angs.wd = ci * 2 * Math.PI / WD.length; } }
   sPage('ar', '<div class="ar ar-wd">' + '<h2 class="wd-h">اختر عالمك</h2>' + arWdHtml() +
     '<p class="wd-tip">اضغط على العالم وادخل</p></div>');
@@ -1670,7 +1672,7 @@ ACTS['stp-lp'] = t => { const i = +t.dataset.i, s = STPX.s, l = i < 0 ? [] : STP
 
 ACTS['cws-ls'] = async t => { if (S.demo || S.kwd) return toast('المذاكرة داخل التطبيق'); const s = (t && t.dataset && t.dataset.s) || (document.querySelector('.ar-go.sb') || {}).dataset.s; if (!s) return;
   if (!(await stpNeed())) return; if (!stpLes(s, stpG()).length) return toast('هالمادة ما فيها أسئلة لصفك بعد'); STPX.fromW = true; stpL1(s); };
-function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (w.k === 'cls') return k3ClsGo(); if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
+function arWdGo(i, el){ const w = WD[i]; if (!w) return; if (w.k === 'cls') return k3ClsGo(); if (w.k === 'day' && wdOpen(w)) return dlGo(); if (!wdOpen(w)) return S.kwd ? toast('هذا العالم داخل التطبيق، جرّب جزر الكويت 🏝') : wdHas(w) ? wdLkAsk(w) : toast('قريباً إن شاء الله');
 
   const a = document.querySelector('.ar'); el = el || document.querySelectorAll('#ar-orb .ar-isl')[i];
   const go = () => { AR.w = w.k; arDraw(); const b = document.querySelector('.ar'); if (b) b.classList.add('wd-in'); };
@@ -1894,10 +1896,10 @@ function arLock(g){ const rad = document.getElementById('ar-rad'), o = AR.r && A
 
 function arVs(g){
   const r = AR.r, h = AR.h || {}, o = r.opp, im = AR_IMG[r.subject];
-  $app.innerHTML = '<div class="ar-vs2 vs4"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
+  $app.innerHTML = '<div class="ar-vs2 vs4' + (r.daily ? ' dl-vs' : '') + '"><div class="side a">' + arAv(h.avatar, h.nick, '', h.av) + '<b>' + esc(h.nick || 'أنت') + '</b><small>' + esc(wtTitle(arHostK(r.subject))) + '</small></div>' +
     '<div class="mid"><div class="sw" id="ar-num" role="status" aria-label="مواجهة"></div></div>' +
-    '<div class="side b">' + arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot && o.boss ? '<small>👑 المواجهة الأخيرة</small>' : '') + '</div>'   +
-    '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=2" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '')   + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
+    '<div class="side b">' + (r.daily ? '<b class="dl-vst">جولة اليوم</b><small>نفس الأسئلة لكل اللاعبين</small>' : arAv(o.avatar, o.name, '', o.av) + '<b>' + esc(o.name || '') + '</b>' + (o.bot && o.boss ? '<small>👑 المواجهة الأخيرة</small>' : '')) + '</div>'   +
+    '<p class="cap">' + (r.study ? 'مذاكرة · بدون نقاط · ' : '') + (r.live ? '<span class="ar-live"><i></i>مباشر</span> · ' : '') + (r.daily ? '' : r.subject && r.subject !== '*' && wdSrc(r.subject) ? '<img src="' + wdSrc(r.subject) + '" alt="" draggable="false">' + esc(arSubj(r.subject).n) + ' · ' : h.lvl ? '<img src="img/ar/kw/i' + (kwCur(h.lvl.n) + 1) + '.webp?v=2" alt="" draggable="false">' + esc(KW[kwCur(h.lvl.n)][0]) + ' · ' : '')   + '' + r.nq + ' أسئلة · ' + r.secs + ' ث للسؤال</p></div>';
   return new Promise(res => { let c = 3;
     const step = () => { if (AR.gen !== g) return res(); const n = document.getElementById('ar-num'); if (c === 0 || !n) return res();
       n.innerHTML = '<span class="cd">' + c + '</span>'; FX.tick && FX.tick(c === 1); c--; setTimeout(step, 800); };
@@ -1915,6 +1917,8 @@ function arTug(){ { const md = document.getElementById('ar-md'), od = document.g
 
 function arShort(n){ const m = { 'عباس بن فرناس': 'ابن فرناس', 'المعمار سنان': 'سنان' }; if (m[n]) return m[n]; const w = String(n).trim().split(/\s+/); return n.length > 11 && w.length > 2 ? w.slice(0, 2).join(' ') : n; }
 function arTugHtml(){ const r = AR.r, h = AR.h || {}, s = arScore();
+  if (r.daily) return '<div class="ar-tug ar-tg2 dl-tug"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span><span class="ar-dots" id="ar-md">' + arDots(r.me) + '</span></div>' +
+    '<div class="dl-tgm"><b>جولة اليوم</b><small>سؤال ' + (r.pos + 1) + ' من ' + r.nq + '</small></div><b id="ar-o" hidden>0</b><span id="ar-od" hidden></span></div>';
   return '<div class="ar-tug ar-tg2' + (r.prac ? ' prac' : '') + '"><div class="pl"><span class="ar-avw" id="ar-mav">' + arAv(h.avatar, h.nick, '', h.av) + '</span><span class="ar-scp">أنت<b id="ar-m">' + s.m + '</b></span><span class="ar-dots" id="ar-md">' + arDots(r.me) + '</span></div>' +
     '<div class="ar-tgm"><span class="ar-vsx">ضد</span></div>' +
     '<div class="pl"><span class="ar-avw" id="ar-oav">' + arAv(r.opp.avatar, r.opp.name, '', r.opp.av) + '</span><span class="ar-scp">' + esc(arShort(r.opp.name || '')) + '<b id="ar-o">' + s.o + '</b></span><span class="ar-dots" id="ar-od">' + arDots(r.op) + '</span></div></div>'; }
@@ -1929,7 +1933,7 @@ function arQ(){
   $app.innerHTML = '<div class="play pv pvx ar-round' + (qe ? ' qa-kid' : '') + '"><button class="icon-btn pv-btn ar-x" data-act="ar-quit" aria-label="الخروج من الجولة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg></button><button class="icon-btn pv-btn ar-mu' + (MU.on() ? '' : ' off') + '" data-act="ar-mu" aria-label="كتم الموسيقى">' + ic(MU.on() ? 'sound' : 'mute') + '</button>' + (QA.au(qe) ? QA.tgHtml() : '') + arTugHtml() +
     '<div class="ar-clk" id="timer"><i class="ar-rays"></i><img class="bl" src="img/ic/22.png" alt="" draggable="false"><div class="ar-swc"><b id="tnum">' + arD(r.secs) + '</b><small>ثانية</small></div><img class="bl r" src="img/ic/22.png" alt="" draggable="false"><i id="tfg" hidden></i></div>' +
     '<div class="pv-panel"><div class="qbox' + (q.image ? ' has-img' : '') + '">' + (q.image ? '<img class="q-img ar-qimg' + (q.reveal === 'blur' ? ' blur' : '') + '" id="ar-qimg" src="' + esc(q.image) + '" alt="صورة السؤال" draggable="false">' : '') + '<span>' + esc(qv(q.body)) + '</span>' + (QA.au(qe) ? '<button class="qa-spk" data-act="qa-q" aria-label="اسمع السؤال">' + QA.ic() + '</button>' : '') + '</div><div class="pts-pop" id="pop"></div>' +
-    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (QA.au(qe) && QA.au(QA.get(o)) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">' + QA.ic() + '</span>' : '') + '</button>').join('') + '</div></div>') + arHpHtml(isGame || isTf || isOrd) + '</div>';
+    (isGame ? '<div class="mg" id="mg"></div></div>' : (isOrd ? '<p class="ar-ordh">اضغطها بالترتيب الصحيح</p>' : '') + '<div class="opts kc' + (long ? ' long' : '') + (isTf ? ' tf' : '') + (isOrd ? ' ord' : '') + '">' + q.options.map((o, i) => '<button class="opt oc' + i + '" data-act="' + (isOrd ? 'ar-ord' : 'ar-ans') + '" data-idx="' + i + '">' + (isTf ? '<span class="letter shp" aria-hidden="true">' + ['✓', '✗'][i] + '</span>' : isOrd ? '<span class="letter shp" aria-hidden="true"></span>' : '') + '<span class="txt">' + esc(qv(o)) + '</span>' + (QA.au(qe) && QA.au(QA.get(o)) ? '<span class="qa-o" data-act="qa-o" data-i="' + i + '" aria-label="اسمع الجواب">' + QA.ic() + '</span>' : '') + '</button>').join('') + '</div></div>') + (r.daily ? '' : arHpHtml(isGame || isTf || isOrd)) + '</div>';
 
   AR.q0 = performance.now(); requestAnimationFrame(() => { fitOpts(); arFitQ(); });
 
@@ -1954,7 +1958,7 @@ function arQ(){
   const go0 = () => { if (!qe || !FX.on()) return begin(); const box = document.getElementById('timer'); if (box) box.classList.add('qa-wait');
     QA.read(q, [...$app.querySelectorAll('.opts .opt')]).then(ok => { if (AR.gen !== g || AR.r !== r || AR.lock) return; if (box) box.classList.remove('qa-wait');
       (ok && !r.pv ? rpc('arena_ready', { p_token: S.token, p_round: r.round, p_pos: r.pos }).catch(() => {}) : Promise.resolve()).then(() => { if (AR.gen === g && AR.r === r) begin(); }); }); };
-  if (!hpTip(go)) go();
+  if (r.daily || !hpTip(go)) go();
 }
 
 const HP = [['fanar', 'الفنار', 'شال جوابين غلط', 1], ['shiraa', 'الشراع', '+5 ثواني', 2], ['seeb', 'السيب', 'يبدّل السؤال', 4], ['dana', 'الدانة', '+10 إذا جاوبت صح', 6], ['gargoor', 'القرقور', 'فخ: إذا جاوبت صح تنقص نقطة من خصمك', 8]];
@@ -1994,7 +1998,7 @@ ACTS['ar-ord'] = t => { if (AR.lock || !AR.r || !AR.r.q) return; const i = +t.da
   if (AR.ord.length === n) { AR.lock = true; AR.tm = null; let code = Math.pow(10, n); AR.ord.forEach((d, k) => { code += d * Math.pow(10, n - 1 - k); }); arSubmit(code); } };
 ACTS['ar-now'] = t => { AR.now = true; t.disabled = true; };
 ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_token: S.token, p_round: null }).catch(() => {}); arHome(); };
-ACTS['ar-quit'] = async () => { QA.stop(); if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask('الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
+ACTS['ar-quit'] = async () => { QA.stop(); if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask(AR.r && AR.r.daily ? 'جولة اليوم محاولة وحدة، وتنحسب لك اللي جاوبته بس.' : 'الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
 async function arSubmit(idx){
   const r = AR.r, g = AR.gen, pos = r.pos; AR.tm = null; MG.end = null; MG.tap = null;
   const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; }); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
@@ -2016,7 +2020,7 @@ async function arSubmit(idx){
     else if (res.correct) FX.correct(btns[ci], 10 + (res.speed || 0), 1); else FX.wrong(idx != null ? btns[idx] : null, idx == null);
     const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? plS(10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
     if (res.correct) { const mv = document.getElementById('ar-mav'); if (mv) { const c = document.createElement('i'); c.className = 'ar-coins'; mv.appendChild(c); setTimeout(() => c.remove(), 1300); } }
-    setTimeout(() => { if (AR.gen !== g) return; if (r.pv) return arPvEnd(); if (res.summary) return arResult(res.summary); if (res.wait) return arWait(); r.pos = pos + 1; r.q = res.question; arQ(); }, res.correct ? 1200 : 2500);
+    setTimeout(() => { if (AR.gen !== g) return; if (r.pv) return arPvEnd(); if (res.summary) return r.daily ? dlDone(r) : arResult(res.summary); if (res.wait) return arWait(); r.pos = pos + 1; r.q = res.question; arQ(); }, res.correct ? 1200 : 2500);
   } catch(e){ if (AR.gen !== g) return; toast(errMsg(e)); arHome(); }
 }
 
@@ -2038,6 +2042,7 @@ function ipNews(r, k0){ if (!r || r.study || S.kwd || S.demo || k0 == null || !S
     if (!el.textContent.trim()) return; const hero = box.querySelector('.ar-rhero, .sr2-chip, h1'); if (hero && hero.parentNode) hero.parentNode.insertBefore(el, hero.nextSibling); else box.prepend(el); }).catch(() => {}); }
 function arMoreHint(){ const sh = $app.querySelector('.ar-res2'), se = document.scrollingElement; if (!sh || !se || sh.querySelector('.ar-more') || se.scrollHeight - innerHeight < 60 || scrollY > 30) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'ar-more'; b.setAttribute('aria-label', 'المزيد تحت'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'; b.onclick = () => scrollTo({ top: se.scrollHeight, behavior: 'smooth' }); sh.appendChild(b); const off = () => { if (scrollY > 30 || !b.isConnected) { b.remove(); removeEventListener('scroll', off); } }; addEventListener('scroll', off, { passive: true }); }
 function arResult(sm){ if (sm && !sm.prac) rtCount();
+  { const r0 = AR.r; if (r0 && r0.round && r0.opp && r0.opp.dare && S.token && !r0.notif) { r0.notif = 1; rpc('dare_notify', { p_token: S.token, p_round: r0.round }).catch(() => {}); } }
 
   { const tk = PL.tk, r = AR.r;
     if (tk && r && r.round && !r.prac && kwIx(r.subject) === tk.i) { PL.tk = null;
@@ -2071,7 +2076,7 @@ function arResult(sm){ if (sm && !sm.prac) rtCount();
     '<div class="ar-lvb"><div class="segs">' + Array.from({ length: SEG }, (_, i) => '<i class="' + (i < f0 ? 'f' : i < f1 ? 'f new' : '') + '" style="animation-delay:' + (.9 + (i - f0) * .12).toFixed(2) + 's"></i>').join('') + '</div>' +
     '<div class="l"><span>مستوى <b>' + b.n + '</b></span><span>' + (sm.up ? 'اكتمل!' : 'باقي ' + (a.need - a.into) + ' لمستوى ' + (a.n + 1)) + '</span></div></div>' +
     (sm.up ? '<div class="ar-up">' + (sm.tier_up ? 'انفتحت بوابة ' + (a.n >= 31 ? 6 : 4) + ' أسئلة! ' : '') + 'صعدت لدرجة ' + a.n + '، عقربك تقدّم ثانية</div>' : '') +
-    hpNewCard() + (r.rk0 ? '<div class="ar-rk" id="ar-rk"></div>' : '') + rvBtn(r) +   '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare" data-act="ar-dare">⚔️ تحدَّ ربعك</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
+    hpNewCard() + (r.rk0 ? '<div class="ar-rk" id="ar-rk"></div>' : '') + rvBtn(r) +   '<div class="ar-rbtns ar-rb2">' + (r.opp && r.opp.boss ? '<button class="btn" data-act="s-tab" data-t="ar">رجوع للعالم</button>' : '<button class="btn" data-act="ar-play" data-s="' + esc(AR.lastS || '*') + '">جولة ثانية</button>') + (r.round && !S.kwd ? '<div class="ar-shr"><button class="btn ghost ar-dare ar-dare2" data-act="ar-dare">⚔️ ' + (r.opp && r.opp.dare ? 'رد التحدي على <bdi>' + esc(arShort(r.opp.name || '')) + '</bdi>' : 'تحدَّ صديقك يهزمك') + '</button></div>' : '') + '<button class="ar-back" data-act="s-tab" data-t="ar">رجوع للحلبة</button></div></div>';
   setTimeout(arMoreHint, 900);
   AR.last = { round: r.round, me: sm.me, nq: r.nq, result: sm.result, t: Math.round((r.me || []).reduce((a, x) => a + (+(x && x.t) || 0), 0)) };
   let n = 0; const step = Math.max(1, Math.round(sm.pts / 22)), iv = setInterval(() => { n = Math.min(sm.pts, n + step); const el = document.getElementById('ar-gn'); if (!el || AR.gen !== g) return clearInterval(iv); el.textContent = plS(n); if (n >= sm.pts) clearInterval(iv); }, 40);
@@ -2154,9 +2159,53 @@ ACTS['dr-go'] = async t => { const code = t.dataset.c; LS.set('mc_dare', code);
   finally { AR.busy = false; } };
 
 function dareAfterHome(){ const c = LS.get('mc_dare'); if (c && S.token) { LS.del('mc_dare'); return dareLanding(c); }
+  if (dlAfterHome()) return;
   if (DARE.news || !S.token) return; DARE.news = 1;
   rpc('arena_dare_news', { p_token: S.token }).then(l => { if (!l || !l.length || S.tab !== 'ar') return; const x = l[l.length - 1];
     toast((l.length > 1 ? l.length + ' من ربعك قبلوا تحديك، آخرهم ' : '') + x.nick + ' ' + (x.result === 'win' ? 'غلبك 😮 رد عليه بتحدي!' : x.result === 'draw' ? 'تعادل معك 🤝' : 'قبل تحديك وخسر 😎')); }, () => {}); }
+
+const DL = {};
+const dlHM = sec => { sec = Math.max(0, sec | 0); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? h + ' س' + (m ? ' و' + m + ' د' : '') : m + ' د'; };
+const dlClk = sec => { sec = Math.max(0, sec | 0); const z = n => String(n).padStart(2, '0'); return z(Math.floor(sec / 3600)) + ':' + z(Math.floor(sec % 3600 / 60)) + ':' + z(sec % 60); };
+function dlLeft(){ const d = DL.info; return d ? Math.max(0, d.left - Math.round((Date.now() - d.at) / 1000)) : 0; }
+function dlInf(){ const d = DL.info; if (!d) return '5 أسئلة نفسها لكل اللاعبين';
+  if (d.me) return '✓ ' + d.me.ok + ' من ' + d.me.nq + ' · مركزك ' + d.me.rank + ' · جولة جديدة بعد ' + dlHM(dlLeft());
+  return '5 أسئلة لكل اللاعبين' + (d.n ? ' · لعبها ' + d.n : '') + ' · تخلص بعد ' + dlHM(dlLeft()); }
+async function dlLoad(force){ if (!S.token || S.demo || S.kwd) return null; if (DL.busy && !force) return DL.info; DL.busy = true;
+  try { const d = await rpc('daily_info', { p_token: S.token }); d.at = Date.now(); DL.info = d;
+    const nm = document.querySelector('.wd-nm'); if (nm && AR.wf != null && WD[AR.wf] && WD[AR.wf].k === 'day') arWdInfo(AR.wf); return d; }
+  catch(e){ return null; } finally { DL.busy = false; } }
+async function dlGo(){ if (AR.busy) return; if (!S.token) { LS.set('mc_today', '1'); return (profs().length || soLast() || soWebIOS()) ? studentLogin() : ACTS['solo-new'](); }
+  const d0 = DL.info; if (d0 && d0.me && d0.day) return dlResult(null);
+  AR.busy = true; const g = ++AR.gen;
+  try { if (!AR.h) AR.h = await rpc('arena_home', { p_token: S.token }).then(arH);
+    const r = await rpc('daily_start', { p_token: S.token }); if (AR.gen !== g) return;
+    if (r && r.done) { await dlLoad(true); if (AR.gen === g) dlResult(null); return; } haptic && haptic(); S.tab = 'ar'; DL.info = null;
+    AR.lastS = '*'; AR.r = Object.assign(r, { pos: 0, me: [], op: [], emoN: 0, q: r.question, daily: 1 });
+    await arVs(g); if (AR.gen !== g) return; arQ(); }
+  catch(e){ if (/daily_done/.test((e && e.message) || '')) { await dlLoad(true); if (AR.gen === g) dlResult(null); } else toast(errMsg(e)); }
+  finally { AR.busy = false; } }
+async function dlDone(r){ const g = ++AR.gen; r.done = true; $app.innerHTML = '<div class="sh pvx dl-res"><div class="spin"></div></div>';
+  const d = await dlLoad(true); if (AR.gen !== g) return; dlResult(r, d); }
+function dlDots(d){ const m = d && d.me, a = (m && m.dots) || []; const out = []; for (let i = 0; i < ((m && m.nq) || 5); i++) out.push(a[i] === true); return out; }
+function dlDate(day){ try { const a = new Date(day + 'T12:00:00'); return a.getDate() + ' ' + ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][a.getMonth()]; } catch(e){ return ''; } }
+function dlResult(r, d){ d = d || DL.info; if (!d || !d.me) { toast('ما قدرنا نجيب نتيجتك، جرّب بعد شوي'); return arHome(); }
+  const m = d.me, ok = m.ok, nq = m.nq, H = ok === nq ? 'كاملة!' : ok >= nq - 1 ? 'ممتاز!' : ok >= 3 ? 'زين!' : 'حاول بكرة!';
+  S.tab = 'ar'; document.body.classList.remove('ar-lock');
+  $app.innerHTML = '<div class="sh pvx dl-res"><p class="dl-day">جولة اليوم · ' + esc(dlDate(d.day)) + '</p><h2 class="dl-h">' + H + '</h2><p class="dl-sc"><b>' + ok + '</b> من ' + nq + '</p>' +
+    '<div class="dl-dots">' + dlDots(d).map(x => '<i class="' + (x ? 'g' : 'r') + '"></i>').join('') + '</div>' +
+    '<div class="dl-st"><div><b>' + m.rank + '</b><span>مركزك من ' + d.n + '</span></div><div><b>' + m.t + ' ث</b><span>وقتك</span></div><div><b>🔥 ' + (d.streak || 1) + '</b><span>' + ((d.streak || 1) === 1 ? 'يوم' : 'أيام ورا بعض') + '</span></div></div>' +
+    '<p class="dl-nx">الجولة الجاية بعد <b id="dl-cd" dir="ltr">' + dlClk(dlLeft()) + '</b></p>' + (r ? rvBtn(r) : '') +
+    '<div class="rs-foot"><button class="btn rv2-done" data-act="dl-share">شارك نتيجتك</button><button class="rs-back" data-act="dl-back">رجوع</button></div></div>';
+  clearInterval(DL.t); DL.t = setInterval(() => { const c = document.getElementById('dl-cd'); if (!c) return clearInterval(DL.t); const l = dlLeft(); c.textContent = dlClk(l); if (l <= 0) { clearInterval(DL.t); DL.info = null; } }, 1000);
+  if (ok === nq) setTimeout(() => { try { FX.win(); } catch(e){} }, 300); }
+function dlText(){ const d = DL.info, m = d && d.me; if (!m) return '';
+  return 'تحدي الستين · جولة اليوم ' + dlDate(d.day) + '\n' + dlDots(d).map(x => x ? '🟢' : '🔴').join('') + '\n' + m.ok + ' من ' + m.nq + ' · ⏱ ' + m.t + ' ث · مركزي ' + m.rank + '\nتقدر تجيب أحسن؟ ' + location.origin + location.pathname + '#/today'; }
+ACTS['dl-share'] = async () => { const t = dlText(); if (!t) return;
+  if (navigator.share) { try { await navigator.share({ text: t }); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  modal('<div class="sh-mo center"><pre class="dl-pre">' + esc(t) + '</pre><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(t) + '">💬 أرسل بالواتساب</a><button class="btn ghost" data-act="copy" data-v="' + esc(t) + '">📋 نسخ</button></div>'); };
+ACTS['dl-back'] = () => { clearInterval(DL.t); AR.w = null; arHome(); };
+function dlAfterHome(){ if (LS.get('mc_today') && S.token) { LS.del('mc_today'); const i = WD.findIndex(w => w.k === 'day'); if (i >= 0) { AR.w = null; AR.angs = AR.angs || {}; AR.angs.wd = i * 2 * Math.PI / WD.length; } setTimeout(dlGo, 300); return true; } return false; }
 
 const CH = {};
 const chMedal = k => ['🥇', '🥈', '🥉'][k - 1] || '';
@@ -9306,6 +9355,7 @@ function route(){
   else if (h.indexOf('#/j/') === 0) studentJoin(dcu(h.slice(4)));
   else if (h.indexOf('#/p/') === 0) { if (window.top !== window) document.documentElement.classList.add('embed'); else pvClose(true); demoStart(h.slice(4)); }
   else if (h.indexOf('#/w/') === 0 || h === '#/w') shLanding(dcu(h.slice(4)));
+  else if (h === '#/today') { LS.set('mc_today', '1'); history.replaceState(null, '', '#/s'); studentRoute(); }
   else if (h.indexOf('#/d/') === 0) { const dc = dcu(h.slice(4)).toUpperCase().replace(/[^A-Z0-9]/g, ''); dareLanding(dc); }
   else if (h.indexOf('#/c/') === 0) { S.preCode = dcu(h.slice(4)); history.replaceState(null, '', '#/s'); studentLogin(); }
   else studentRoute();
