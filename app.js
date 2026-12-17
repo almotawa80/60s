@@ -2706,16 +2706,17 @@ function demoSubmit(idx, seq){
 const QA_CUT = { 'b/aca624aea1cbce94': 4.1, 'b/da422447276c6a6b': 2.6, 'b/1d78a4212f8accff': 6.1, 'b/1e1ad01906c3a811': 6.4 };
 const QA = (() => {
   let map = null, loading = null, gen = 0, src = null;
-  const base = (window.APP_CONFIG && APP_CONFIG.SUPABASE_URL || '') + '/storage/v1/object/public/qa/', bufs = {};
+  const base = (window.APP_CONFIG && APP_CONFIG.SUPABASE_URL || '') + '/storage/v1/object/public/qa/', bufs = {}, sv = {};
   const load = () => map ? Promise.resolve(map) : loading || (loading = fetch('tts/qa.json?v=' + ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('?v=')[1]).then(r => r.ok ? r.json() : {}).then(m => (map = m)).catch(() => (map = {})));
   const young = () => !!(S.home && S.home.class && stageOf(S.home.class.name) === 'p') || !!S.demo;
   const get = t => map && map[String(t || '').trim()]; const au = e => !!(e && e[1] && e[2] !== 0); const off = () => LS.get('mc_qa_off') === '1';
   const voice = () => (typeof ktG === 'function' ? ktG() : 'b');
-  function buf(id){ const k = voice() + '/' + id; if (bufs[k]) return bufs[k]; const ac = FX.ctx();
-    return bufs[k] = fetch(base + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete bufs[k]; return null; }); }
+  /* One voice for all (Khalid 2026-12-17): «عبدالرحمن» recordings live under r/; texts not recorded in r yet fall back to the old boy/girl voice. */
+  function buf(id){ const k = 'r/' + id; if (bufs[k]) return bufs[k]; const ac = FX.ctx(), get1 = v => fetch(base + v + '/' + id + '.mp3').then(r => r.ok ? ((sv[id] = v), r) : null);
+    return bufs[k] = get1('r').then(r => r || get1(voice())).then(r => { if (!r) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).catch(() => { delete bufs[k]; return null; }); }
   function stop(){ gen++; if (src) { try { src.stop(); } catch(e){} src = null; } MU.duck && MU.duck(1); }
   async function say(id, g){ const b = await Promise.race([buf(id), new Promise(r => setTimeout(() => r(null), 4000))]), ac = FX.ctx(); if (!b || !ac || g !== gen) return false;
-    const cut = QA_CUT[voice() + '/' + id], dur = cut ? Math.min(b.duration, cut) : b.duration;
+    const cut = QA_CUT[sv[id] + '/' + id], dur = cut ? Math.min(b.duration, cut) : b.duration;
     return new Promise(res => { const s = ac.createBufferSource(), v = ac.createGain(); v.gain.value = 1; s.buffer = b; s.connect(v).connect(ac.destination); src = s; let done = false; const fin = () => { if (!done) { done = true; res(true); } }; s.onended = fin; setTimeout(fin, (dur + .5) * 1000);
       if (cut) { const t0 = ac.currentTime; v.gain.setValueAtTime(1, t0 + Math.max(0, dur - .25)); v.gain.linearRampToValueAtTime(0, t0 + dur); s.start(0, 0, dur); } else s.start(); }); }
 
