@@ -1,10 +1,11 @@
 // Read-aloud audio (Khalid 2026-12-03): renders queued private.tts_jobs with ElevenLabs into public bucket «qa» as <voice>/<h>.mp3.
 // Called from SQL (private.tts_kick) with header x-cron; the API key is the function secret ELEVENLABS_API_KEY.
+// Voice r = «عبدالرحمن» library voice, one voice for all students (Khalid 2026-12-17).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const VOICES: Record<string, string> = { g: "GufjDqLOetuECc8m38r3", b: "tzmJOQ58en3VtaVHoUAT" };
+const VOICES: Record<string, string> = { g: "GufjDqLOetuECc8m38r3", b: "tzmJOQ58en3VtaVHoUAT", r: "KfYUTAF49N2CPU3iKuMi" };
 // Per-voice reading settings; null = the voice's own saved settings (Khalid 2026-12-03 preferred the girl's design sample over a slower tuned take).
-const SET: Record<string, Record<string, number | boolean> | null> = { GufjDqLOetuECc8m38r3: null };
+const SET: Record<string, Record<string, number | boolean> | null> = { GufjDqLOetuECc8m38r3: null, KfYUTAF49N2CPU3iKuMi: null };
 const DEF = { stability: 0.6, similarity_boost: 0.8, speed: 0.9 };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 Deno.serve(async (req) => {
