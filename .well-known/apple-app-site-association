@@ -7,7 +7,9 @@
           { "/": "/privacy.html", "exclude": true },
           { "/": "/about.html", "exclude": true },
           { "/": "/", "comment": "join and login links live in the hash: /#/j/CODE, /#/c/CODE" },
-          { "/": "/index.html" }
+          { "/": "/index.html" },
+          { "/": "/today/", "comment": "daily round share link" },
+          { "/": "/today" }
         ]
       }
     ]
