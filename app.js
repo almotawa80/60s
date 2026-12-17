@@ -2116,7 +2116,8 @@ function cvLogo(x, im, cx, y, w){ if (!im) return; const h = w * im.height / im.
 function cvWm(x, wm, cx, y, w){ if (!wm) return y; const h = w * wm.height / wm.width; x.drawImage(wm, cx - w / 2, y, w, h); return y + h; }
 function arMeInfo(){ const h = AR.h || {}, l = h.lvl || { n: 1 }, k = kwCur(l.n); return { nick: h.nick || '', k, isl: KW[k][0], ch: ktImg(ktG(), k), dist: (S.home && S.home.me && S.home.me.district) || LB.dist || '' }; }
 async function arInviteCanvas(d){ const m = arMeInfo(), W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const [lg, ch, boom, wm] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(m.ch), null, shImg('img/wordmark2.webp?v=1')]);
+  const myAv = AV_OLD[(AR.h && AR.h.avatar) || (S.home && S.home.student && S.home.student.avatar) || ''] || (AR.h && AR.h.avatar) || (S.home && S.home.student && S.home.student.avatar), myF = myAv && AV_IMG[myAv];
+  const [lg, ch, boom, wm] = await Promise.all([shImg('img/logo-cut.webp?v=1'), shImg(myF ? 'av/' + myF + '.webp' : m.ch), null, shImg('img/wordmark2.webp?v=1')]);
   cvBg(x, W, H, 540); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
   cvWm(x, wm, W / 2, cvLogo(x, lg, W / 2, 30, 230) + 10, 190);
   cvTxt(x, (d.nick || m.nick) + ' يتحداك ⚔️', W / 2, 322, 900, 70, '#F5B72B', W - 80);
@@ -2141,7 +2142,7 @@ async function dareLanding(code){ document.body.classList.remove('wide'); $app.i
   if (!d) { LS.del('mc_dare'); $app.innerHTML = '<div class="sh pvx dr-land"><p class="muted center">الرابط انتهى أو غلط.</p><button class="btn" data-act="dr-home">ادخل اللعبة</button></div>'; return; }
   const g = d.gender === 'f' ? 'g' : 'b', k = kwCur(d.lvl || 1);
   $app.innerHTML = '<div class="sh pvx dr-land"><img class="dr-lg" src="img/logo-hero.webp?v=2" alt="" draggable="false">' +
-    '<div class="dr-vs"><span class="dr-av"><img src="' + ktImg(g, k) + '" alt="" draggable="false"></span><img class="dr-boom" src="img/ar/boom.webp?v=1" alt="" draggable="false"><span class="dr-av dr-q">؟</span></div>' +
+    '<div class="dr-vs"><span class="dr-av"><img src="' + chImg(d) + '" alt="" draggable="false"></span><img class="dr-boom" src="img/ar/boom.webp?v=1" alt="" draggable="false"><span class="dr-av dr-q">؟</span></div>' +
     '<h2><bdi>' + esc(d.nick) + '</bdi> يتحداك!</h2><p class="dr-sub">جاب <b>' + d.me + ' من ' + d.nq + '</b>' + (d.t ? ' بـ<b>' + d.t + ' ثانية</b>' : '') + '.<br>جاوب نفس أسئلته وحاول تغلبه.</p>' +
     '<button class="btn dr-go" data-act="dr-go" data-c="' + esc(code) + '">اقبل التحدي</button>' +
     (S.token ? '' : '<p class="dr-hint">ما عندك حساب؟ تسويه بـ4 ضغطات، بدون رمز</p><button class="btn ghost" data-act="dr-code">عندي رمز من معلمي</button>') + '</div>'; }
