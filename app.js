@@ -695,7 +695,7 @@ ACTS['s-lvl'] = () => { if (AR.h && (AR.h.lvlAll || AR.h.lvl) && ACTS['ar-lvp'])
 const isApp = () => /Beat60sApp/.test(navigator.userAgent);
 
 (() => { const A = isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (!A) return;
-  const open = u => { try { const x = new URL(u); if (!/(^|\.)beat60s\.com$/.test(x.hostname) || !x.hash || x.hash === location.hash) return; location.hash = x.hash; } catch(e){} };
+  const open = u => { try { const x = new URL(u); if (!/(^|\.)beat60s\.com$/.test(x.hostname)) return; const hh = /^\/today\/?$/.test(x.pathname) ? '#/today' : x.hash; if (!hh || hh === location.hash) return; location.hash = hh; } catch(e){} };
   try { A.addListener('appUrlOpen', e => open(e && e.url)); A.getLaunchUrl().then(r => open(r && r.url), () => {}); } catch(e){} })();
 
 const BIO = () => (isApp() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric) || null;
