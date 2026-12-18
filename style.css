@@ -7456,8 +7456,8 @@ html.embed body.ar-lock #app { overflow: hidden; }
 .so-join b { font-size: 17px; font-weight: 800; color: #F5B72B; }
 .so-join small { color: #9FB3C4; }
 
-.opt.sent{outline:2px solid rgba(255,255,255,.85);outline-offset:-2px;animation:optsent .6s ease-in-out infinite alternate}
-@keyframes optsent{from{opacity:1}to{opacity:.7}}
+html body:not(#a):not(#b):not(#c) .opts.wait .opt.sent{transform:translateY(4px) scale(.98)!important;opacity:1!important;outline:3px solid #FFD15C;outline-offset:2px;box-shadow:0 1px 0 rgba(0,0,0,.35)!important;transition:transform .06s,box-shadow .06s;animation:none!important}
+html body:not(#a):not(#b):not(#c) .opts.wait .opt:not(.sent){opacity:.5!important;transition:opacity .12s}
 
 .ch-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
 .ch-chip{flex:0 0 auto;min-width:64px;border:1px solid var(--line,rgba(127,127,127,.3));background:transparent;color:inherit;border-radius:14px;padding:7px 14px;font:inherit;text-align:center;cursor:pointer}

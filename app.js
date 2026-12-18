@@ -2001,12 +2001,13 @@ ACTS['ar-cancel'] = () => { AR.gen++; AR.busy = false; rpc('arena_leave', { p_to
 ACTS['ar-quit'] = async () => { QA.stop(); if (AR.r && AR.r.pv) { AR.gen++; AR.tm = null; return arPvEnd(1); } if (!await ask(AR.r && AR.r.daily ? 'جولة اليوم محاولة وحدة، وتنحسب لك اللي جاوبته بس.' : 'الجولة ما تنحسب لك.', { title: 'الخروج من الجولة؟', ok: 'خروج', cancel: 'أكمل الجولة', danger: true, safe: true })) return; AR.gen++; AR.tm = null; clearTimeout(AR.ot); if (AR.r) { AR.r.dead = true; rpc('arena_leave', { p_token: S.token, p_round: AR.r.round }).catch(() => {}); } arHome(); };
 async function arSubmit(idx){
   const r = AR.r, g = AR.gen, pos = r.pos; AR.tm = null; MG.end = null; MG.tap = null;
-  const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); btns.forEach(b => { b.disabled = true; }); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
+  const btns = $app.querySelectorAll('.opt'), mgEl = document.getElementById('mg'); optPick(idx); { const qi = document.getElementById('ar-qimg'); if (qi) { qi.style.filter = ''; qi.classList.remove('blur'); } }
   try {
 
     let res; if (r.pv) res = arPvRes(r, idx); else for (let k = 0; ; k++) { try { res = await rpc('arena_answer', { p_token: S.token, p_round: r.round, p_pos: pos, p_chosen: idx }); break; } catch (e) { const m = (e && e.message) || '';
       if (k < 2 && /fetch|network|load failed|timeout|abort|offline/i.test(m)) { await new Promise(ok => setTimeout(ok, 900 * (k + 1))); if (AR.gen !== g) return; continue; }
       if (k > 0 && /wrong_position/.test(m)) { toast('النت انقطع، وإجابتك انحسبت'); return arHome(); } throw e; } }
+    optUnpick();
     if (AR.gen !== g) return;
     const ci = res.correct_index;
     if (res.order) { const mine = AR.ord || []; btns.forEach((b, i) => { const k = res.order.indexOf(i), sh = b.querySelector('.shp'); if (sh) sh.textContent = String(k + 1); b.classList.add(mine[k] === i ? 'good' : 'bad'); }); }
@@ -2021,7 +2022,7 @@ async function arSubmit(idx){
     const pop = document.getElementById('pop'); if (pop) { pop.className = 'pts-pop ' + (res.correct ? 'good' : 'bad'); pop.textContent = res.correct ? plS(10 + (res.speed || 0)) + ' نقطة' : (idx == null ? 'انتهى الوقت' : ''); }
     if (res.correct) { const mv = document.getElementById('ar-mav'); if (mv) { const c = document.createElement('i'); c.className = 'ar-coins'; mv.appendChild(c); setTimeout(() => c.remove(), 1300); } }
     setTimeout(() => { if (AR.gen !== g) return; if (r.pv) return arPvEnd(); if (res.summary) return r.daily ? dlDone(r) : arResult(res.summary); if (res.wait) return arWait(); r.pos = pos + 1; r.q = res.question; arQ(); }, res.correct ? 1200 : 2500);
-  } catch(e){ if (AR.gen !== g) return; toast(errMsg(e)); arHome(); }
+  } catch(e){ optUnpick(); if (AR.gen !== g) return; toast(errMsg(e)); arHome(); }
 }
 
 function arPoll(r){ if (!r.live) return;
@@ -2990,11 +2991,11 @@ async function submit(idx, seq){
   if (S.demo) return demoSubmit(idx, seq);
   const st = S.cur, gen = S.gen;
   if (!st) return;
-  const pop0 = document.getElementById('pop'); if (pop0) { pop0.className = 'pts-pop wait'; pop0.textContent = 'جارٍ تسجيل الإجابة…'; }
-  $app.querySelectorAll('.opt').forEach(b => { b.disabled = true; });
-  { const pb = idx != null && !seq ? $app.querySelectorAll('.opt')[idx] : null; if (pb) pb.classList.add('sent'); }
+  optPick(idx != null && !seq ? idx : null);
+  const waitT = setTimeout(() => { const p0 = document.getElementById('pop'); if (p0 && S.cur === st && !p0.textContent) { p0.className = 'pts-pop wait'; p0.textContent = 'جارٍ تسجيل الإجابة…'; } }, 700);
   try {
     const res = await rpc('submit_answer', { p_token: S.token, p_attempt: st.attempt_id, p_position: st.position, p_chosen: idx });
+    clearTimeout(waitT); optUnpick();
     if (S.gen !== gen || S.cur !== st) return;
     const r = res.result, ci = r.correct_index != null ? r.correct_index : (r.correct ? idx : null);
 
@@ -3032,6 +3033,7 @@ async function submit(idx, seq){
       else showQuestion(res.next);
     }, r.correct ? 1200 : 2500);
   } catch(e){
+    clearTimeout(waitT); optUnpick();
     if (S.gen !== gen || S.cur !== st) return;
     S.locked = false;
     { const pw = document.getElementById('pop'); if (pw) { pw.className = 'pts-pop wait'; pw.textContent = 'النت ضعيف… نحاول'; } }
@@ -3050,6 +3052,19 @@ function ordMark(btns, seq, order, ok){
     b.disabled = true; if (right >= 0) b.querySelector('.shp').textContent = '1234'[right];
     b.classList.add(ok || (right >= 0 && mine === right) ? 'good' : right >= 0 ? 'bad' : 'dim'); });
 }
+function optPick(idx){
+  const bs = $app.querySelectorAll('.opt'); bs.forEach(b => { b.disabled = true; });
+  const pb = idx != null ? bs[idx] : null; if (!pb || !/^(s-answer|ar-ans)$/.test(pb.dataset.act || '')) return;
+  pb.classList.add('sent'); const w = pb.closest('.opts'); if (w) w.classList.add('wait');
+  try { FX.tap(); } catch(e){}
+}
+function optUnpick(){ $app.querySelectorAll('.opts.wait').forEach(w => w.classList.remove('wait')); $app.querySelectorAll('.opt.sent').forEach(b => b.classList.remove('sent')); }
+document.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button > 0) return;
+  const t = e.target.closest && e.target.closest('.opt[data-act="s-answer"],.opt[data-act="ar-ans"]');
+  if (!t || t.disabled || e.target.closest('.qa-o')) return;
+  ACTS[t.dataset.act](t, e);
+}, true);
 function optMark(b, sym, sr){ if (b.querySelector('.opt-mk')) return; const m = document.createElement('span'); m.className = 'opt-mk'; m.textContent = sym; m.setAttribute('aria-hidden', 'true'); b.appendChild(m); b.setAttribute('aria-label', (b.querySelector('.txt') || b).textContent + '، ' + sr); }
 function reviewHtml(){
 
