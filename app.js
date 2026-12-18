@@ -9357,7 +9357,7 @@ function route(){
   else if (h.indexOf('#/j/') === 0) studentJoin(dcu(h.slice(4)));
   else if (h.indexOf('#/p/') === 0) { if (window.top !== window) document.documentElement.classList.add('embed'); else pvClose(true); demoStart(h.slice(4)); }
   else if (h.indexOf('#/w/') === 0 || h === '#/w') shLanding(dcu(h.slice(4)));
-  else if (h === '#/today') { LS.set('mc_today', '1'); history.replaceState(null, '', '#/s'); studentRoute(); }
+  else if (h === '#/today') { LS.set('mc_today', '1'); history.replaceState(null, '', '#/s'); studentRoute(); setTimeout(nb3Draw, 900); setTimeout(nb3Draw, 2500); }
   else if (h.indexOf('#/d/') === 0) { const dc = dcu(h.slice(4)).toUpperCase().replace(/[^A-Z0-9]/g, ''); dareLanding(dc); }
   else if (h.indexOf('#/c/') === 0) { S.preCode = dcu(h.slice(4)); history.replaceState(null, '', '#/s'); studentLogin(); }
   else studentRoute();
@@ -10237,7 +10237,7 @@ const NB3_BK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function nb3Lv(){ const h = AR.h || {}, l = h.lvlAll || h.lvl || {}, n = l.n || 1, pc = n >= 60 ? 100 : l.need ? Math.min(100, Math.round(100 * (l.into || 0) / l.need)) : 0;
   return '<button class="nb3-lv" data-act="ar-lvs" data-k="isl" aria-label="مستواي"><b>المستوى ' + n + '</b><i><s style="width:' + pc + '%"></s></i></button>'; }
 function nb3Draw(){  let r = document.getElementById('nb3'); if (document.documentElement.classList.contains('pg-un')) return;
-  const on = S.token && S.home && /^#\/s|^#\/?$|^$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
+  const on = S.token && S.home && /^#\/s|^#\/?$|^$|^#\/today$/.test(location.hash || '') && !document.querySelector('.play') && $app.querySelector(':scope > .s-nav');
   document.body.classList.toggle('nb3', !!on); if (!on) { if (r) r.hidden = true; { const c = document.getElementById('pl-chip'); if (c && !c.hidden) plPos(c); } return; }
   if (!r) { r = document.createElement('div'); r.id = 'nb3'; document.body.appendChild(r); }
   const main = S.tab === 'ar', st = S.home.student || {}, av = (AR.h && AR.h.avatar) || st.avatar;
