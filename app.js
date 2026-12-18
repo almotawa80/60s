@@ -1632,7 +1632,7 @@ function stpCard(){ const on = stOn(), g = stpG(), sel = stpSubs(), lim = sel.fi
   const v = t => '<b class="stp-v">' + esc(t) + '</b>', ch = '<span class="set-chev">' + ic('back') + '</span>';
   return '<div id="stp">' +
     '<div class="s-me-l stp-gr">' + (S.solo ? '<button class="stp-r" data-act="stp-g"><i>' + ic('user') + '</i><span class="grow">صفي<small>للمذاكرة بدون نقاط</small></span>' + v(g ? ST_GN[g] : 'اختر') + ch + '</button>' : ('<div class="stp-r"><i>' + ic('user') + '</i><span class="grow">صفي<small>من معلمك</small></span>' + v(ST_GN[g] || (S.home && S.home.class && S.home.class.name) || '') + '</div>')) + '</div>' +
-    '<p class="stp-h">📖 مذاكرتي</p><p class="stp-d">فعّلها واختر موادك ودروسك، وأسئلة «مناهج الكويت» تجيك منها بدون نقاط.</p>' +
+    '<p class="stp-h">📖 مذاكرتي</p><p class="stp-d">' + (on ? 'شغّال: الأسئلة من منهج صفك والدروس اللي تختارها، بدون نقاط.' : 'طافي: تلعب بالنقاط، والأسئلة تصعب مع مستواك وممكن تجيك من صفوف أعلى. فعّله لو تبي أسئلة صفك بس.') + '</p>' +
     '<div class="s-me-l stp' + (on ? '' : ' off') + '">' +
     '<button data-act="stp-on"><i>' + ic('book') + '</i><span class="grow">وضع المذاكرة</span><em class="sw' + (on ? ' on' : '') + '"></em></button>' +
     '<button class="stp-r" data-act="stp-s"><i>' + ic('layers') + '</i><span class="grow">موادي</span>' + v(sel.length ? sel.map(s => arSubj(s).n).join('، ') : 'كل المواد') + ch + '</button>' +
